@@ -397,6 +397,14 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
                     status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
                     goto done;
                 }
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+                if (total_responder_cert_chain_buffer_length >
+                    sizeof(spdm_context->connection_info.peer_used_cert_chain[slot_id].buffer)) {
+                    libspdm_release_receiver_buffer (spdm_context);
+                    status = LIBSPDM_STATUS_BUFFER_FULL;
+                    goto done;
+                }
+#endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
             } else if (req_msg_offset + rsp_msg_portion_length +
                        rsp_msg_remainder_length != total_responder_cert_chain_buffer_length) {
                 libspdm_release_receiver_buffer (spdm_context);
