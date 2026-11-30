@@ -2866,6 +2866,174 @@ static void libspdm_test_responder_receive_send_rsp_case33(void **state)
 #endif
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) && (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+extern size_t libspdm_secret_lib_psk_finish_opaque_data_size;
+extern bool g_generate_psk_finish_opaque_data;
+#endif
+
+/**
+ * Test 34: in a session in the HANDSHAKING state, the Requester sends PSK_FINISH and the
+ * Integrator's OpaqueData makes PSK_FINISH_RSP larger than the Requester's DataTransferSize. The
+ * Responder answers with ErrorCode=LargeResponse, and the Requester retrieves PSK_FINISH_RSP in
+ * two chunks.
+ * Expected behavior: the session stays in the HANDSHAKING state after ErrorCode=LargeResponse and
+ * after the first CHUNK_RESPONSE, as the Requester protects the next CHUNK_GET with the handshake
+ * keys, and is ESTABLISHED after the CHUNK_RESPONSE with LastChunk.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is not set, as
+ * the case runs in a PSK session that uses AES-256-GCM.
+ **/
+static void libspdm_test_responder_receive_send_rsp_case34(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) && (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_session_info_t *session_info;
+    const uint32_t session_id = 0xFFFFFFFF;
+    uint32_t response_session_id;
+    libspdm_chunk_info_t *get_info;
+    uint8_t psk_finish_request[sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t) +
+                               LIBSPDM_MAX_HASH_SIZE];
+    size_t psk_finish_request_size;
+    spdm_chunk_get_request_14_t chunk_get_request;
+    uint8_t placeholder_th1[LIBSPDM_MAX_HASH_SIZE];
+    uint8_t hash_data[LIBSPDM_MAX_HASH_SIZE];
+    uint32_t hash_size;
+    void *message;
+    size_t message_size;
+    void *response;
+    size_t response_size;
+    uint32_t chunk_seq_no;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 34;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->connection_info.algorithm.other_params_support =
+        SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP_RESPONDER_WITH_CONTEXT |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+    spdm_context->connection_info.capability.data_transfer_size =
+        CHUNK_GET_UNIT_TEST_OVERRIDE_DATA_TRANSFER_SIZE;
+    spdm_context->connection_info.capability.max_spdm_msg_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+    libspdm_reset_message_a(spdm_context);
+
+    spdm_context->latest_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_session_info_set_psk_hint(session_info, LIBSPDM_TEST_PSK_HINT_STRING,
+                                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
+    libspdm_set_mem(placeholder_th1, sizeof(placeholder_th1), 0xAA);
+    if (!libspdm_generate_session_handshake_key(session_info->secured_message_context,
+                                                placeholder_th1)) {
+        assert_true(false);
+        return;
+    }
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_HANDSHAKING);
+
+    /* The OpaqueData makes PSK_FINISH_RSP fill two chunks, as the first also carries
+     * LargeMessageSize. */
+    g_generate_psk_finish_opaque_data = true;
+    libspdm_secret_lib_psk_finish_opaque_data_size =
+        2 * (CHUNK_GET_UNIT_TEST_OVERRIDE_DATA_TRANSFER_SIZE -
+             sizeof(spdm_chunk_response_response_14_t)) - sizeof(uint32_t) -
+        sizeof(spdm_psk_finish_response_t) - sizeof(uint16_t);
+
+    /* PSK_FINISH with no OpaqueData. Message A and message K are empty, so RequesterVerifyData is
+     * the HMAC of the hash of PSK_FINISH without RequesterVerifyData. */
+    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    libspdm_zero_mem(psk_finish_request, sizeof(psk_finish_request));
+    ((spdm_message_header_t *)psk_finish_request)->spdm_version = SPDM_MESSAGE_VERSION_14;
+    ((spdm_message_header_t *)psk_finish_request)->request_response_code = SPDM_PSK_FINISH;
+    psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t);
+    libspdm_hash_all(m_libspdm_use_hash_algo, psk_finish_request, psk_finish_request_size,
+                     hash_data);
+    libspdm_hmac_all_with_request_finished_key(session_info->secured_message_context,
+                                               hash_data, hash_size,
+                                               psk_finish_request + psk_finish_request_size);
+    psk_finish_request_size += hash_size;
+
+    libspdm_copy_mem(spdm_context->last_spdm_request,
+                     libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context),
+                     psk_finish_request, psk_finish_request_size);
+    spdm_context->last_spdm_request_size = psk_finish_request_size;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+
+    libspdm_acquire_sender_buffer(spdm_context, &message_size, &message);
+    response = message;
+    response_size = message_size;
+    response_session_id = session_id;
+    status = libspdm_build_response(spdm_context, &response_session_id, false, &response_size,
+                                    &response);
+    libspdm_release_sender_buffer(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    get_info = &spdm_context->chunk_context.get;
+    assert_true(get_info->chunk_in_use);
+    assert_int_equal(libspdm_secured_message_get_session_state(
+                         session_info->secured_message_context),
+                     LIBSPDM_SESSION_STATE_HANDSHAKING);
+
+    for (chunk_seq_no = 0; chunk_seq_no < 2; chunk_seq_no++) {
+        libspdm_zero_mem(&chunk_get_request, sizeof(chunk_get_request));
+        chunk_get_request.header.spdm_version = SPDM_MESSAGE_VERSION_14;
+        chunk_get_request.header.request_response_code = SPDM_CHUNK_GET;
+        chunk_get_request.header.param2 = get_info->chunk_handle;
+        chunk_get_request.chunk_seq_no = chunk_seq_no;
+        libspdm_copy_mem(spdm_context->last_spdm_request,
+                         libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context),
+                         &chunk_get_request, sizeof(chunk_get_request));
+        spdm_context->last_spdm_request_size = sizeof(chunk_get_request);
+        spdm_context->last_spdm_request_session_id_valid = true;
+        spdm_context->last_spdm_request_session_id = session_id;
+
+        libspdm_acquire_sender_buffer(spdm_context, &message_size, &message);
+        response = message;
+        response_size = message_size;
+        response_session_id = session_id;
+        status = libspdm_build_response(spdm_context, &response_session_id, false,
+                                        &response_size, &response);
+        libspdm_release_sender_buffer(spdm_context);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+        if (chunk_seq_no == 0) {
+            assert_true(get_info->chunk_in_use);
+            assert_int_equal(libspdm_secured_message_get_session_state(
+                                 session_info->secured_message_context),
+                             LIBSPDM_SESSION_STATE_HANDSHAKING);
+        }
+    }
+
+    g_generate_psk_finish_opaque_data = false;
+
+    assert_false(get_info->chunk_in_use);
+    assert_int_equal(libspdm_secured_message_get_session_state(
+                         session_info->secured_message_context),
+                     LIBSPDM_SESSION_STATE_ESTABLISHED);
+#else
+    skip();
+#endif
+}
+
 
 int libspdm_rsp_receive_send_test(void)
 {
@@ -2988,6 +3156,9 @@ int libspdm_rsp_receive_send_test(void)
                                libspdm_unit_test_reset_context),
         /* Within the session the ERROR is encoded before the session is terminated */
         cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case33,
+                               libspdm_unit_test_reset_context),
+        /* A chunked FINISH_RSP establishes the session after its last chunk */
+        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case34,
                                libspdm_unit_test_reset_context),
     };
 

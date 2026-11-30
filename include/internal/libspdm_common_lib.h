@@ -549,6 +549,7 @@ typedef struct {
     void* large_message;
     size_t large_message_size;
     size_t large_message_capacity;
+    uint8_t large_message_code;
 } libspdm_chunk_info_t;
 
 typedef struct {
