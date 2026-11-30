@@ -304,7 +304,7 @@
 - Configuration macros changed:
     - `LIBSPDM_MAX_CERT_CHAIN_SIZE` and `LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE` are defined only when
       `LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT` is enabled.
-    - `LIBSPDM_MAX_CERT_CHAIN_SIZE` defaults to 0x28000 when an SLH-DSA parameter set is enabled, as
+    - `LIBSPDM_MAX_CERT_CHAIN_SIZE` defaults to 0x40000 when an SLH-DSA parameter set is enabled, as
       they all are by default, and to 0x8000 when only ML-DSA is. It was 0x1000, which remains the
       default otherwise.
     - `LIBSPDM_MAX_ROOT_CERT_SUPPORT` is defined only when `LIBSPDM_CERT_PARSE_SUPPORT` is enabled.
