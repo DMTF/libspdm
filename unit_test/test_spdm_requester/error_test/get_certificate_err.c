@@ -128,6 +128,28 @@ static libspdm_return_t receive_message(
         spdm_response->header.param1 = SPDM_ERROR_CODE_BUSY;
         cert_chain_length = 0;
         break;
+    case 0x17: {
+        /* {ERROR} With LargeCertChain, LargeRemainderLength makes the certificate chain one byte
+         * larger than LIBSPDM_MAX_CERT_CHAIN_SIZE. */
+        spdm_certificate_large_response_t *spdm_large_response;
+
+        spdm_large_response = (void *)spdm_response;
+        spdm_large_response->header.param1 = SPDM_CERTIFICATE_RESPONSE_LARGE_CERT_CHAIN;
+        spdm_large_response->portion_length = 0;
+        spdm_large_response->remainder_length = 0;
+        spdm_large_response->large_portion_length = (uint32_t)sizeof(m_cert_chain);
+        spdm_large_response->large_remainder_length =
+            (uint32_t)(LIBSPDM_MAX_CERT_CHAIN_SIZE + 1 - sizeof(m_cert_chain));
+        libspdm_copy_mem(spdm_large_response + 1, sizeof(m_cert_chain),
+                         m_cert_chain, sizeof(m_cert_chain));
+
+        libspdm_transport_test_encode_message(
+            spdm_context, NULL, false, false,
+            sizeof(spdm_certificate_large_response_t) + sizeof(m_cert_chain),
+            spdm_large_response, response_size, response);
+
+        return LIBSPDM_STATUS_SUCCESS;
+    }
     default:
         assert_true(false);
         break;
@@ -728,6 +750,44 @@ static void req_get_certificate_err_case22(void **state)
     spdm_context->retry_times = 0;
 }
 
+/**
+ * Test 23: With LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT, the Requester records the certificate chain
+ *          in a buffer of LIBSPDM_MAX_CERT_CHAIN_SIZE bytes. In an SPDM 1.4 connection the first
+ *          CERTIFICATE response gives a certificate chain one byte larger than that, which the
+ *          Integrator's buffer can hold.
+ * Expected Behavior: Returns LIBSPDM_STATUS_BUFFER_FULL without recording the response or the
+ *                    certificate chain. Skipped without LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT.
+ **/
+static void req_get_certificate_err_case23(void **state)
+{
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    static uint8_t cert_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE + 1];
+    size_t cert_chain_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x17;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_LARGE_RESP_CAP;
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = 0;
+
+    cert_chain_size = sizeof(cert_chain);
+    status = libspdm_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain);
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_FULL);
+    assert_int_equal(spdm_context->transcript.message_b.buffer_size, 0);
+    assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer_size, 0);
+#else
+    skip();
+#endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+}
+
 int libspdm_req_get_certificate_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -753,6 +813,7 @@ int libspdm_req_get_certificate_error_test(void)
         cmocka_unit_test(req_get_certificate_err_case20),
         cmocka_unit_test(req_get_certificate_err_case21),
         cmocka_unit_test(req_get_certificate_err_case22),
+        cmocka_unit_test(req_get_certificate_err_case23),
     };
 
     libspdm_test_context_t test_context = {
