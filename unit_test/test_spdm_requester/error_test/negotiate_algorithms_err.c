@@ -22,7 +22,33 @@ typedef struct {
     uint16_t reserved3;
     spdm_negotiate_algorithms_common_struct_table_t struct_table[4];
 } libspdm_algorithms_response_spdm11_t;
+
+typedef struct {
+    spdm_message_header_t header;
+    uint16_t length;
+    uint8_t measurement_specification_sel;
+    uint8_t other_params_selection;
+    uint32_t measurement_hash_algo;
+    uint32_t base_asym_sel;
+    uint32_t base_hash_sel;
+    uint32_t pqc_asym_sel;
+    uint8_t reserved2[7];
+    uint8_t mel_specification_sel;
+    uint8_t ext_asym_sel_count;
+    uint8_t ext_hash_sel_count;
+    uint16_t reserved3;
+    spdm_negotiate_algorithms_common_struct_table_t struct_table[6];
+} libspdm_algorithms_response_spdm14_t;
 #pragma pack()
+
+/* No PqcAsymAlgo, ReqPqcAsymAlg or KEMAlg algorithm is assigned to bit 15. */
+#define LIBSPDM_TEST_UNDEFINED_PQC_ALGO 0x8000
+
+/* PqcAsymSel and the ReqPqcAsymAlg and KEMAlg selections of the ALGORITHMS response for case
+ * 0x2E, which selects the classical algorithm of every pair. */
+static uint32_t m_pqc_asym_sel;
+static uint16_t m_req_pqc_asym_alg_sel;
+static uint16_t m_kem_alg_sel;
 
 static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_VCA_BUFFER_SIZE];
 
@@ -127,6 +153,8 @@ static libspdm_return_t send_message(
     case 0x2C:
         return LIBSPDM_STATUS_SUCCESS;
     case 0x2D:
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0x2E:
         return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -1690,6 +1718,55 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
+    case 0x2E: {
+        libspdm_algorithms_response_spdm14_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+
+        spdm_response_size = sizeof(libspdm_algorithms_response_spdm14_t);
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        libspdm_zero_mem(spdm_response, spdm_response_size);
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_14;
+        spdm_response->header.request_response_code = SPDM_ALGORITHMS;
+        spdm_response->header.param1 = 6;
+        spdm_response->header.param2 = 0;
+        spdm_response->length = sizeof(libspdm_algorithms_response_spdm14_t);
+        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->pqc_asym_sel = m_pqc_asym_sel;
+        spdm_response->struct_table[0].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
+        spdm_response->struct_table[0].alg_count = 0x20;
+        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[1].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
+        spdm_response->struct_table[1].alg_count = 0x20;
+        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[2].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
+        spdm_response->struct_table[2].alg_count = 0x20;
+        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[3].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
+        spdm_response->struct_table[3].alg_count = 0x20;
+        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[4].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_PQC_ASYM_ALG;
+        spdm_response->struct_table[4].alg_count = 0x20;
+        spdm_response->struct_table[4].alg_supported = m_req_pqc_asym_alg_sel;
+        spdm_response->struct_table[5].alg_type =
+            SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEM_ALG;
+        spdm_response->struct_table[5].alg_count = 0x20;
+        spdm_response->struct_table[5].alg_supported = m_kem_alg_sel;
+
+        libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
+                                              spdm_response_size,
+                                              spdm_response, response_size, response);
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
     default:
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
@@ -3124,6 +3201,133 @@ static void req_negotiate_algorithms_err_case44(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_NEGOTIATION_FAIL);
 }
 
+/**
+ * Test 45: In SPDM 1.4 the total number of bits set in BaseAsymSel and PqcAsymSel shall be no
+ * more than one. The ALGORITHMS response selects a BaseAsymSel and, in PqcAsymSel, an undefined
+ * algorithm that the Requester did not offer.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
+ **/
+static void req_negotiate_algorithms_err_case45(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2E;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
+    spdm_context->local_context.capability.flags = 0;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->local_context.algorithm.measurement_hash_algo =
+        m_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.pqc_asym_algo = 0;
+    spdm_context->local_context.algorithm.req_pqc_asym_alg = 0;
+    spdm_context->local_context.algorithm.kem_alg = 0;
+    libspdm_reset_message_a(spdm_context);
+
+    m_pqc_asym_sel = LIBSPDM_TEST_UNDEFINED_PQC_ALGO;
+    m_req_pqc_asym_alg_sel = 0;
+    m_kem_alg_sel = 0;
+
+    status = libspdm_negotiate_algorithms(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+}
+
+/**
+ * Test 46: In SPDM 1.4 the total number of bits set in the AlgSupported fields of the DHE and
+ * KEMAlg structures shall be no more than one. The ALGORITHMS response selects a DHE group and,
+ * in KEMAlg, an undefined algorithm that the Requester did not offer.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
+ **/
+static void req_negotiate_algorithms_err_case46(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2E;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
+    spdm_context->local_context.capability.flags = 0;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->local_context.algorithm.measurement_hash_algo =
+        m_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.pqc_asym_algo = 0;
+    spdm_context->local_context.algorithm.req_pqc_asym_alg = 0;
+    spdm_context->local_context.algorithm.kem_alg = 0;
+    libspdm_reset_message_a(spdm_context);
+
+    m_pqc_asym_sel = 0;
+    m_req_pqc_asym_alg_sel = 0;
+    m_kem_alg_sel = LIBSPDM_TEST_UNDEFINED_PQC_ALGO;
+
+    status = libspdm_negotiate_algorithms(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+}
+
+/**
+ * Test 47: In SPDM 1.4 the total number of bits set in the AlgSupported fields of the
+ * ReqBaseAsymAlg and ReqPqcAsymAlg structures shall be no more than one. The ALGORITHMS response
+ * selects a ReqBaseAsymAlg and, in ReqPqcAsymAlg, an undefined algorithm that the Requester did
+ * not offer.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
+ **/
+static void req_negotiate_algorithms_err_case47(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2E;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
+    spdm_context->local_context.capability.flags = 0;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->local_context.algorithm.measurement_hash_algo =
+        m_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.pqc_asym_algo = 0;
+    spdm_context->local_context.algorithm.req_pqc_asym_alg = 0;
+    spdm_context->local_context.algorithm.kem_alg = 0;
+    libspdm_reset_message_a(spdm_context);
+
+    m_pqc_asym_sel = 0;
+    m_req_pqc_asym_alg_sel = LIBSPDM_TEST_UNDEFINED_PQC_ALGO;
+    m_kem_alg_sel = 0;
+
+    status = libspdm_negotiate_algorithms(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+}
+
 int libspdm_req_negotiate_algorithms_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -3171,6 +3375,9 @@ int libspdm_req_negotiate_algorithms_error_test(void)
         cmocka_unit_test(req_negotiate_algorithms_err_case42),
         cmocka_unit_test(req_negotiate_algorithms_err_case43),
         cmocka_unit_test(req_negotiate_algorithms_err_case44),
+        cmocka_unit_test(req_negotiate_algorithms_err_case45),
+        cmocka_unit_test(req_negotiate_algorithms_err_case46),
+        cmocka_unit_test(req_negotiate_algorithms_err_case47),
     };
 
     libspdm_test_context_t test_context = {

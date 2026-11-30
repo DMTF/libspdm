@@ -342,6 +342,10 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
             status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
             goto receive_done;
         }
+        if ((spdm_response->base_asym_sel != 0) && (spdm_response->pqc_asym_sel != 0)) {
+            status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
+            goto receive_done;
+        }
     }
     if (spdm_response->ext_asym_sel_count > 0) {
         status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
@@ -537,8 +541,7 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
         } else {
             pqc_algo_size = 0;
         }
-        if (((algo_size == 0) && (pqc_algo_size == 0)) ||
-            ((algo_size != 0) && (pqc_algo_size != 0))) {
+        if ((algo_size == 0) && (pqc_algo_size == 0)) {
             status = LIBSPDM_STATUS_NEGOTIATION_FAIL;
             goto receive_done;
         }
@@ -596,6 +599,19 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
                          sizeof(uint32_t) * ext_alg_count);
         }
 
+        if (spdm_response->header.spdm_version >= SPDM_MESSAGE_VERSION_14) {
+            if ((spdm_context->connection_info.algorithm.dhe_named_group != 0) &&
+                (spdm_context->connection_info.algorithm.kem_alg != 0)) {
+                status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
+                goto receive_done;
+            }
+            if ((spdm_context->connection_info.algorithm.req_base_asym_alg != 0) &&
+                (spdm_context->connection_info.algorithm.req_pqc_asym_alg != 0)) {
+                status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
+                goto receive_done;
+            }
+        }
+
         if (libspdm_is_capabilities_flag_supported(
                 spdm_context, true,
                 SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP,
@@ -608,8 +624,7 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
             } else {
                 pqc_algo_size = 0;
             }
-            if (((algo_size == 0) && (pqc_algo_size == 0)) ||
-                ((algo_size != 0) && (pqc_algo_size != 0))) {
+            if ((algo_size == 0) && (pqc_algo_size == 0)) {
                 status = LIBSPDM_STATUS_NEGOTIATION_FAIL;
                 goto receive_done;
             }
@@ -661,8 +676,7 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
             } else {
                 pqc_algo_size = 0;
             }
-            if (((algo_size == 0) && (pqc_algo_size == 0)) ||
-                ((algo_size != 0) && (pqc_algo_size != 0))) {
+            if ((algo_size == 0) && (pqc_algo_size == 0)) {
                 status = LIBSPDM_STATUS_NEGOTIATION_FAIL;
                 goto receive_done;
             }
