@@ -588,8 +588,6 @@ libspdm_return_t libspdm_build_response(void *spdm_context, const uint32_t *sess
     uint8_t *large_buffer;
     size_t large_buffer_size;
     libspdm_chunk_info_t *get_info;
-    spdm_chunk_response_response_t *chunk_rsp;
-    uint8_t *chunk_ptr;
     size_t chunk_send_ack_response_header_size;
     #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
@@ -849,6 +847,12 @@ response_dispatched:
                 get_info->large_message = large_buffer;
                 get_info->large_message_size = my_response_size;
             }
+            if (is_app_message) {
+                get_info->large_message_code = 0;
+            } else {
+                get_info->large_message_code =
+                    ((spdm_message_header_t *)get_info->large_message)->request_response_code;
+            }
 
             status = libspdm_generate_extended_error_response(context,
                                                               SPDM_ERROR_CODE_LARGE_RESPONSE, 0,
@@ -923,10 +927,8 @@ response_dispatched:
         }
         break;
     case SPDM_CHUNK_RESPONSE:
-        chunk_rsp = (spdm_chunk_response_response_t *)my_response;
-        chunk_ptr = (uint8_t *)(((uint32_t *)(chunk_rsp + 1)) + 1);
-        if (chunk_rsp->chunk_seq_no == 0) {
-            request_response_code = ((spdm_message_header_t *)chunk_ptr)->request_response_code;
+        if ((spdm_response->param1 & SPDM_CHUNK_GET_RESPONSE_ATTRIBUTE_LAST_CHUNK) != 0) {
+            request_response_code = context->chunk_context.get.large_message_code;
         }
         break;
     default:
