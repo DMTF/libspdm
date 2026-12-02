@@ -4,8 +4,6 @@
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
-#define LIBSPDM_MAX_CERT_CHAIN_SIZE 0x2000
-
 #include "spdm_unit_test.h"
 #include "library/spdm_common_lib.h"
 #include "library/spdm_crypt_ext_lib.h"

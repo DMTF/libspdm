@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2025 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -28,6 +28,7 @@
  * because unit test uses it own way to track transcript. */
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT == 0
 
+#ifndef LIBSPDM_MAX_CERT_CHAIN_SIZE
 /* MLDSA - 0x8000, SLHDSA - 0x28000 */
 #if ((LIBSPDM_SLH_DSA_SHA2_128S_SUPPORT) || \
     (LIBSPDM_SLH_DSA_SHAKE_128S_SUPPORT) || \
@@ -49,6 +50,7 @@
 #else
 #define LIBSPDM_MAX_CERT_CHAIN_SIZE 0x1000
 #endif
+#endif /* LIBSPDM_MAX_CERT_CHAIN_SIZE */
 
 #define LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE 0x1000
 
