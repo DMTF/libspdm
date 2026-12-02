@@ -235,10 +235,10 @@ libspdm_return_t libspdm_transport_test_decode_message(
 
         secured_message_context =
             libspdm_get_secured_message_context_via_session_id(
-                spdm_context, *secured_message_session_id);
+                spdm_context, libspdm_read_uint32((const uint8_t *)secured_message_session_id));
         if (secured_message_context == NULL) {
             spdm_error.error_code = SPDM_ERROR_CODE_INVALID_SESSION;
-            spdm_error.session_id = *secured_message_session_id;
+            spdm_error.session_id = libspdm_read_uint32((const uint8_t *)secured_message_session_id);
             libspdm_set_last_spdm_error_struct(spdm_context,
                                                &spdm_error);
             return LIBSPDM_STATUS_UNSUPPORTED_CAP;
@@ -248,7 +248,7 @@ libspdm_return_t libspdm_transport_test_decode_message(
         app_message = *message;
         app_message_size = *message_size;
         status = libspdm_decode_secured_message(
-            secured_message_context, *secured_message_session_id,
+            secured_message_context, libspdm_read_uint32((const uint8_t *)secured_message_session_id),
             is_request_message, secured_message_size, secured_message,
             &app_message_size, (void **)&app_message,
             &spdm_secured_message_callbacks);

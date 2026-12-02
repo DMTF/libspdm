@@ -202,7 +202,7 @@ static void libspdm_test_transport_mctp_case3(void **state)
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_non_null(session_id);
-    assert_int_equal(*session_id, m_session_id);
+    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
     assert_false(is_app_message);
     assert_int_equal(message_size, sizeof(m_spdm_message));
     assert_memory_equal(message, m_spdm_message, sizeof(m_spdm_message));
@@ -245,7 +245,7 @@ static void libspdm_test_transport_mctp_case4(void **state)
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_non_null(session_id);
-    assert_int_equal(*session_id, m_session_id);
+    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
     assert_true(is_app_message);
     assert_int_equal(message_size, sizeof(m_app_message));
     assert_memory_equal(message, m_app_message, sizeof(m_app_message));

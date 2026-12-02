@@ -260,7 +260,7 @@ static void rsp_communication_case3(void **state)
                                                    &response_size, (void **)&response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_non_null(session_id);
-    assert_int_equal(*session_id, m_session_id);
+    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
     assert_true(is_app_message);
     assert_int_equal(response_size, sizeof(m_app_response));
     assert_memory_equal(response, m_app_response, sizeof(m_app_response));
