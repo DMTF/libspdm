@@ -30,6 +30,7 @@ static libspdm_return_t send_message(
     switch (spdm_test_context->case_id) {
     case 0x1:
     case 0x2:
+    case 0x8:
         m_libspdm_local_buffer_size = 0;
         libspdm_copy_mem(m_libspdm_local_buffer, sizeof(m_libspdm_local_buffer),
                          (const uint8_t *)request + header_size, request_size - header_size);
@@ -614,6 +615,58 @@ static libspdm_return_t receive_message(
         /* WALKAROUND: If just use single context to encode message and then decode message */
         ((libspdm_secured_message_context_t *)(session_info->secured_message_context))
         ->application_secret.response_data_sequence_number--;
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0x8: { /*correct ENDPOINT_INFO message with an ML-DSA-44 signature*/
+        spdm_endpoint_info_response_t *spdm_response;
+        uint8_t *ptr;
+        size_t sig_size;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+
+        sig_size = libspdm_get_pqc_asym_signature_size(SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44);
+        spdm_response_size = sizeof(spdm_endpoint_info_response_t) +
+                             SPDM_NONCE_SIZE + sizeof(uint32_t) +
+                             endpoint_info_buffer_size + sig_size;
+
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_14;
+        spdm_response->header.request_response_code = SPDM_ENDPOINT_INFO;
+        spdm_response->header.param1 = 0;
+        spdm_response->header.param2 = 0; /* slot_id */
+        ptr = (uint8_t *)(spdm_response + 1);
+
+        libspdm_get_random_number(SPDM_NONCE_SIZE, ptr);
+        ptr += SPDM_NONCE_SIZE;
+
+        libspdm_write_uint32(ptr, endpoint_info_buffer_size); /* ep_info_len */
+        ptr += sizeof(uint32_t);
+
+        libspdm_copy_mem(ptr, endpoint_info_buffer_size,
+                         m_endpoint_info_buffer, endpoint_info_buffer_size);
+        ptr += endpoint_info_buffer_size;
+
+        libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
+                         sizeof(m_libspdm_local_buffer) -
+                         (&m_libspdm_local_buffer[m_libspdm_local_buffer_size] -
+                          m_libspdm_local_buffer),
+                         spdm_response, (size_t)ptr - (size_t)spdm_response);
+        m_libspdm_local_buffer_size += ((size_t)ptr - (size_t)spdm_response);
+        libspdm_responder_data_sign(
+            spdm_context,
+            spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
+                0, SPDM_ENDPOINT_INFO,
+                0, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44, m_libspdm_use_hash_algo,
+                false, m_libspdm_local_buffer, m_libspdm_local_buffer_size,
+                ptr, &sig_size);
+        ptr += sig_size;
+
+        libspdm_transport_test_encode_message(spdm_context, NULL, false,
+                                              false, spdm_response_size,
+                                              spdm_response, response_size,
+                                              response);
     }
         return LIBSPDM_STATUS_SUCCESS;
     default:
@@ -1235,6 +1288,101 @@ static void req_get_endpoint_info_case7(void **state)
 #endif
 }
 
+/**
+ * Test 8: Successful response to get a endpoint info with signature, where the Responder's
+ *         certificate chain in slot 0 carries an ML-DSA-44 key
+ * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ **/
+static void req_get_endpoint_info_case8(void **state)
+{
+#if LIBSPDM_ML_DSA_44_SUPPORT
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    void *data;
+    size_t data_size;
+    uint8_t sub_code;
+    uint8_t request_attributes;
+    uint8_t slot_id;
+    uint32_t ep_info_length;
+    uint8_t ep_info_record[LIBSPDM_MAX_ENDPOINT_INFO_LENGTH];
+    uint8_t requester_nonce_in[SPDM_NONCE_SIZE];
+    uint8_t requester_nonce[SPDM_NONCE_SIZE];
+    uint8_t responder_nonce[SPDM_NONCE_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x8;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags =
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_EP_INFO_CAP_SIG;
+    if (!libspdm_read_pqc_responder_public_certificate_chain(
+            m_libspdm_use_hash_algo, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
+            &data, &data_size, NULL, NULL)) {
+        assert(false);
+    }
+    libspdm_reset_message_a(spdm_context);
+    libspdm_reset_message_e(spdm_context, NULL);
+
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = 0;
+    spdm_context->connection_info.algorithm.pqc_asym_algo =
+        SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44;
+
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
+    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+                     data, data_size);
+#else
+    libspdm_hash_all(
+        spdm_context->connection_info.algorithm.base_hash_algo,
+        data, data_size,
+        spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash);
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
+        libspdm_get_hash_size(spdm_context->connection_info.algorithm.base_hash_algo);
+    libspdm_get_pqc_leaf_cert_public_key_from_cert_chain(
+        spdm_context->connection_info.algorithm.base_hash_algo,
+        spdm_context->connection_info.algorithm.pqc_asym_algo,
+        data, data_size,
+        &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
+#endif
+
+    slot_id = 0;
+    sub_code = SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER;
+    request_attributes = SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED;
+    ep_info_length = LIBSPDM_MAX_ENDPOINT_INFO_LENGTH;
+
+    libspdm_get_random_number(SPDM_NONCE_SIZE, requester_nonce_in);
+    for (int index = 0; index < SPDM_NONCE_SIZE; index++) {
+        requester_nonce[index] = 0x00;
+        responder_nonce[index] = 0x00;
+    }
+
+    status = libspdm_get_endpoint_info(spdm_context, NULL, request_attributes,
+                                       sub_code, slot_id,
+                                       &ep_info_length, ep_info_record,
+                                       requester_nonce_in, requester_nonce,
+                                       responder_nonce);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    for (int index = 0; index < SPDM_NONCE_SIZE; index++) {
+        assert_int_equal (requester_nonce_in[index], requester_nonce[index]);
+    }
+    /* Completion of GET_ENDPOINT_INFO sets IL1/IL2 to null. */
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(spdm_context->transcript.message_e.buffer_size, 0);
+#else
+    assert_null(spdm_context->transcript.digest_context_il1il2);
+#endif
+    free(data);
+#else
+    skip();
+#endif /* LIBSPDM_ML_DSA_44_SUPPORT */
+}
+
 int libspdm_req_get_endpoint_info_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1245,6 +1393,7 @@ int libspdm_req_get_endpoint_info_test(void)
         cmocka_unit_test(req_get_endpoint_info_case5),
         cmocka_unit_test(req_get_endpoint_info_case6),
         cmocka_unit_test(req_get_endpoint_info_case7),
+        cmocka_unit_test_setup(req_get_endpoint_info_case8, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

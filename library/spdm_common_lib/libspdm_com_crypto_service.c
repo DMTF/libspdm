@@ -1461,13 +1461,25 @@ bool libspdm_verify_endpoint_info_signature(libspdm_context_t *spdm_context,
         }
 
         if (is_requester) {
-            result = libspdm_asym_get_public_key_from_x509(
-                spdm_context->connection_info.algorithm.base_asym_algo,
-                cert_buffer, cert_buffer_size, &context);
+            if (spdm_context->connection_info.algorithm.pqc_asym_algo != 0) {
+                result = libspdm_pqc_asym_get_public_key_from_x509(
+                    spdm_context->connection_info.algorithm.pqc_asym_algo,
+                    cert_buffer, cert_buffer_size, &context);
+            } else {
+                result = libspdm_asym_get_public_key_from_x509(
+                    spdm_context->connection_info.algorithm.base_asym_algo,
+                    cert_buffer, cert_buffer_size, &context);
+            }
         } else {
-            result = libspdm_req_asym_get_public_key_from_x509(
-                spdm_context->connection_info.algorithm.req_base_asym_alg,
-                cert_buffer, cert_buffer_size, &context);
+            if (spdm_context->connection_info.algorithm.req_pqc_asym_alg != 0) {
+                result = libspdm_req_pqc_asym_get_public_key_from_x509(
+                    spdm_context->connection_info.algorithm.req_pqc_asym_alg,
+                    cert_buffer, cert_buffer_size, &context);
+            } else {
+                result = libspdm_req_asym_get_public_key_from_x509(
+                    spdm_context->connection_info.algorithm.req_base_asym_alg,
+                    cert_buffer, cert_buffer_size, &context);
+            }
         }
         if (!result) {
             return false;
