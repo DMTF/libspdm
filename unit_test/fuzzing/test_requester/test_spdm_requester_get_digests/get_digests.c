@@ -134,6 +134,8 @@ void libspdm_test_requester_get_digests_case1(void **State)
     libspdm_reset_message_b(spdm_context);
 }
 
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
 void libspdm_test_requester_get_digests_case2(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -185,6 +187,7 @@ void libspdm_test_requester_get_digests_case2(void **State)
     libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
     libspdm_get_digest(spdm_context, &session_id, &slot_mask, &total_digest_buffer);
 }
+#endif
 
 libspdm_test_context_t m_libspdm_requester_get_diges_test_context = {
     LIBSPDM_TEST_CONTEXT_VERSION,
@@ -208,10 +211,13 @@ void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
     libspdm_test_requester_get_digests_case1(&State);
     libspdm_unit_test_group_teardown(&State);
 
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
     /* Successful response, get digest in session*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_requester_get_digests_case2(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif
 
 }
 #else
