@@ -1410,6 +1410,113 @@ static void rsp_set_certificate_rsp_case15(void **state)
     free(m_libspdm_set_certificate_request);
 }
 
+/**
+ * Test 16: the Requester erases a slot whose certificate chain awaits a reset and is not yet
+ * installed.
+ * Expected Behavior: the slot counts as populated, so the erase is processed, and the Responder
+ * again requires a reset.
+ **/
+static void rsp_set_certificate_rsp_case16(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_set_certificate_response_t *spdm_response;
+    spdm_set_certificate_request_t *spdm_request;
+    size_t spdm_request_size;
+    void *cert_chain;
+    size_t cert_chain_size;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
+    uint8_t slot_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x10;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_SET_CERT_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_INSTALL_RESET_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.multi_key_conn_rsp = false;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    slot_id = 3;
+    spdm_context->local_context.cert_slot_reset_mask &= (uint8_t) ~(1 << slot_id);
+
+    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                         m_libspdm_use_asym_algo, &cert_chain,
+                                                         &cert_chain_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+
+    spdm_request_size = sizeof(spdm_set_certificate_request_t) + cert_chain_size;
+    spdm_request = malloc(spdm_request_size);
+    assert_non_null(spdm_request);
+
+    /* Install a certificate chain in the slot, which requires a reset. */
+    spdm_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_request->header.request_response_code = SPDM_SET_CERTIFICATE;
+    spdm_request->header.param1 = slot_id;
+    spdm_request->header.param2 = 0;
+    libspdm_copy_mem(spdm_request + 1, cert_chain_size, cert_chain, cert_chain_size);
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_set_certificate(spdm_context, spdm_request_size,
+                                                  spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_RESET_REQUIRED);
+    assert_int_not_equal(spdm_context->local_context.cert_slot_reset_mask & (1 << slot_id), 0);
+
+    /* The sample installs the chain at once; an Integrator that waits for the reset has not. */
+    assert_non_null(spdm_context->local_context.local_cert_chain_provision[slot_id]);
+    spdm_context->local_context.local_cert_chain_provision[slot_id] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[slot_id] = 0;
+
+    /* Erase the slot before the reset. */
+    spdm_request->header.param1 = slot_id | SPDM_SET_CERTIFICATE_REQUEST_ATTRIBUTES_ERASE;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_set_certificate(spdm_context,
+                                                  sizeof(spdm_set_certificate_request_t),
+                                                  spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_RESET_REQUIRED);
+    assert_int_equal(spdm_response->header.param2, 0);
+
+    spdm_context->local_context.cert_slot_reset_mask &= (uint8_t) ~(1 << slot_id);
+    spdm_context->local_context.capability.flags &=
+        ~SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_INSTALL_RESET_CAP;
+    spdm_context->last_spdm_request_session_id_valid = false;
+    free(cert_chain);
+    free(spdm_request);
+}
+
 int libspdm_rsp_set_certificate_rsp_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1440,6 +1547,8 @@ int libspdm_rsp_set_certificate_rsp_test(void)
         cmocka_unit_test(rsp_set_certificate_rsp_case14),
         /* SetCertModel = GenericCert for slot 0 */
         cmocka_unit_test(rsp_set_certificate_rsp_case15),
+        /* Erase of a slot whose certificate chain awaits a reset */
+        cmocka_unit_test(rsp_set_certificate_rsp_case16),
     };
 
     libspdm_test_context_t test_context = {

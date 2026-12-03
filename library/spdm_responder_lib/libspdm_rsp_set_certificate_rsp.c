@@ -237,6 +237,14 @@ libspdm_return_t libspdm_get_response_set_certificate(libspdm_context_t *spdm_co
                                                    response_size, response);
         }
 
+        /* A slot is populated if it holds a certificate chain or one awaits a reset. */
+        if ((old_local_cert_chain == NULL) &&
+            ((spdm_context->local_context.cert_slot_reset_mask & (1 << slot_id)) == 0)) {
+            return libspdm_generate_error_response(spdm_context,
+                                                   SPDM_ERROR_CODE_INVALID_REQUEST, 0,
+                                                   response_size, response);
+        }
+
         /* erase slot_id cert_chain*/
         result = libspdm_update_local_cert_chain(
             spdm_context,
