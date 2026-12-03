@@ -1,1 +1,1 @@
-libspdm version 4.0.0
+libspdm version 4.1.0 (pending and unreleased)
