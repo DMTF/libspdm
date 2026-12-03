@@ -503,6 +503,9 @@ typedef struct {
     void *payload_buffer;
     size_t payload_buffer_size;
     size_t payload_buffer_max_size;
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+    uint8_t *event_group_count;
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
     bool use_large_cert_chain;
     /* The certificate model of the certificate chain that GET_CERTIFICATE is retrieving. */
     uint8_t cert_model;
