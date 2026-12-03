@@ -71,6 +71,12 @@ static uint32_t m_handler_calls;
 /* Set when the handler is told that the encapsulated EVENT_ACK answered its SEND_EVENT. */
 static bool m_send_event_acknowledged;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+/* The subscription that handler case 0xB4 requests, and whether it has been acknowledged. */
+static uint8_t m_subscribe_list[0x20];
+static uint8_t m_subscribe_list_len;
+static bool m_subscription_acknowledged;
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 
 static libspdm_return_t encap_flow_handler(
     void *spdm_context, const uint32_t *session_id, libspdm_encap_flow_type_t encap_flow_type,
@@ -387,6 +393,23 @@ static libspdm_return_t encap_flow_handler(
         *terminate_flow = true;
         break;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+    case 0xB4:
+        /* Issue SUBSCRIBE_EVENT_TYPES, then confirm that the encapsulated
+         * SUBSCRIBE_EVENT_TYPES_ACK is reported as the response to it. */
+        assert_non_null(session_id);
+        assert_int_equal(encap_flow_type, LIBSPDM_ENCAP_FLOW_GENERAL);
+        if (last_request_code == 0) {
+            return libspdm_get_encap_request_subscribe_event_types(
+                spdm_context, *session_id, 1, m_subscribe_list_len, m_subscribe_list,
+                request_size, request);
+        }
+        assert_int_equal(last_request_code, SPDM_SUBSCRIBE_EVENT_TYPES);
+        assert_int_equal(encap_response_status, LIBSPDM_STATUS_SUCCESS);
+        m_subscription_acknowledged = true;
+        *terminate_flow = true;
+        break;
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     case 0xA2:
         /* The DIGESTS that an ERROR(ResponseNotReady) deferred has finally been delivered. It is
@@ -3626,8 +3649,10 @@ static void rsp_encapsulated_request_case16(void **State)
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_GET_ENDPOINT_INFO, true },
         { LIBSPDM_ENCAP_FLOW_GENERAL, true, SPDM_KEY_UPDATE, true },
         { LIBSPDM_ENCAP_FLOW_GENERAL, true, SPDM_SEND_EVENT, true },
+        { LIBSPDM_ENCAP_FLOW_GENERAL, true, SPDM_SUBSCRIBE_EVENT_TYPES, true },
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_KEY_UPDATE, false },
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_SEND_EVENT, false },
+        { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_SUBSCRIBE_EVENT_TYPES, false },
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_CHALLENGE, false },
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_END_SESSION, false },
     };
@@ -4208,6 +4233,119 @@ static void rsp_encapsulated_request_case21(void **State)
     spdm_context->last_spdm_request_session_id_valid = false;
 }
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+/**
+ * Test 28 (GET_ENCAPSULATED_REQUEST then DELIVER_ENCAPSULATED_RESPONSE) a complete encapsulated
+ * SUBSCRIBE_EVENT_TYPES round trip within a session.
+ * Expected behavior: the Responder issues SUBSCRIBE_EVENT_TYPES with the Integrator's
+ * subscription, and the encapsulated SUBSCRIBE_EVENT_TYPES_ACK is validated and reported to the
+ * handler as the response to it. The handler then ends the flow.
+ **/
+static void rsp_encapsulated_request_case28(void **State)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_session_info_t *session_info;
+    spdm_encapsulated_request_response_t *spdm_response;
+    spdm_encapsulated_response_ack_response_t *spdm_ack;
+    spdm_deliver_encapsulated_response_request_t *spdm_request;
+    spdm_subscribe_event_types_ack_response_t *subscribe_event_types_ack;
+    const spdm_subscribe_event_types_request_t *encap_request;
+    uint8_t temp_buf[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t response_size;
+    uint32_t session_id;
+
+    spdm_test_context = *State;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xB4;
+    m_case_id = spdm_test_context->case_id;
+    m_subscription_acknowledged = false;
+    generate_dmtf_event_group(m_subscribe_list, &m_subscribe_list_len,
+                              SPDM_SUBSCRIBE_EVENT_TYPES_REQUEST_ATTRIBUTE_ALL,
+                              false, false, false, false);
+
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EVENT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    libspdm_register_encap_flow_handler(spdm_context, encap_flow_handler);
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
+    session_info->encap_context.flow_type = LIBSPDM_ENCAP_FLOW_NONE;
+    session_info->encap_context.request_id = 0;
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    session_info->encap_context.response_not_ready = false;
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    /* The Requester polls, and the Responder answers with the encapsulated
+     * SUBSCRIBE_EVENT_TYPES. */
+    response_size = sizeof(response);
+    status = libspdm_get_response_encapsulated_request(spdm_context,
+                                                       m_libspdm_encapsulated_request_t2_size,
+                                                       &m_libspdm_encapsulated_request_t2,
+                                                       &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_encapsulated_request_response_t) +
+                     sizeof(spdm_subscribe_event_types_request_t) + m_subscribe_list_len);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ENCAPSULATED_REQUEST);
+    encap_request = (const void *)(spdm_response + 1);
+    assert_int_equal(encap_request->header.request_response_code, SPDM_SUBSCRIBE_EVENT_TYPES);
+    assert_int_equal(encap_request->header.param1, 1);
+    assert_int_equal(encap_request->subscribe_list_len, m_subscribe_list_len);
+    assert_memory_equal(encap_request + 1, m_subscribe_list, m_subscribe_list_len);
+
+    /* The Requester delivers SUBSCRIBE_EVENT_TYPES_ACK. */
+    spdm_request = (void *)temp_buf;
+    spdm_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_request->header.request_response_code = SPDM_DELIVER_ENCAPSULATED_RESPONSE;
+    spdm_request->header.param1 = session_info->encap_context.request_id;
+    spdm_request->header.param2 = 0;
+
+    subscribe_event_types_ack = (void *)(spdm_request + 1);
+    subscribe_event_types_ack->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    subscribe_event_types_ack->header.request_response_code = SPDM_SUBSCRIBE_EVENT_TYPES_ACK;
+    subscribe_event_types_ack->header.param1 = 0;
+    subscribe_event_types_ack->header.param2 = 0;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_encapsulated_response_ack(
+        spdm_context,
+        sizeof(spdm_deliver_encapsulated_response_request_t) +
+        sizeof(spdm_subscribe_event_types_ack_response_t),
+        spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* The handler was told that the Requester acknowledged the subscription, and ended the flow,
+     * so no further request is encapsulated. */
+    assert_true(m_subscription_acknowledged);
+    spdm_ack = (void *)response;
+    assert_int_equal(spdm_ack->header.request_response_code, SPDM_ENCAPSULATED_RESPONSE_ACK);
+    assert_int_equal(spdm_ack->header.param2,
+                     SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_ABSENT);
+    assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_NONE);
+
+    spdm_context->last_spdm_request_session_id_valid = false;
+}
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 /* Deliver the portion of the Requester's certificate chain that starts at offset, in either the
@@ -7154,6 +7292,10 @@ int libspdm_rsp_encapsulated_request_test(void)
         /* A complete encapsulated SEND_EVENT round trip within a session */
         cmocka_unit_test(rsp_encapsulated_request_case21),
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+        /* A complete encapsulated SUBSCRIBE_EVENT_TYPES round trip within a session */
+        cmocka_unit_test(rsp_encapsulated_request_case28),
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
         /* A certificate chain delivered in several portions without consulting the handler */
         cmocka_unit_test_teardown(rsp_encapsulated_response_ack_case31, discard_slot0_teardown),

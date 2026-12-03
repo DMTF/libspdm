@@ -39,6 +39,7 @@ target_sources(test_spdm_responder
         encap_challenge.c
         encapsulated_request.c
         encap_send_event.c
+        encap_subscribe_event_types.c
         event_ack.c
         supported_event_types.c
         subscribe_event_types_ack.c
@@ -54,6 +55,7 @@ target_sources(test_spdm_responder
         error_test/endpoint_info_err.c
         error_test/encap_get_endpoint_info_err.c
         error_test/encap_send_event_err.c
+        error_test/encap_subscribe_event_types_err.c
         error_test/event_ack_err.c
         error_test/set_certificate_rsp_err.c
         error_test/psk_finish_rsp_err.c
