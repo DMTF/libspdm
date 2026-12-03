@@ -98,6 +98,7 @@ int libspdm_rsp_encap_send_event_error_test(void);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP*/
 
 int libspdm_rsp_set_certificate_rsp_test(void);
+int libspdm_rsp_set_certificate_rsp_error_test(void);
 int libspdm_rsp_csr_test(void);
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
@@ -300,6 +301,9 @@ int main(void)
 
     #if LIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP
     if (libspdm_rsp_set_certificate_rsp_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_rsp_set_certificate_rsp_error_test() != 0) {
         return_value = 1;
     }
     #endif /* LIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP */
