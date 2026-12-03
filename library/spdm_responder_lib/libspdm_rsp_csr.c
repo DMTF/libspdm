@@ -75,6 +75,7 @@ libspdm_return_t libspdm_get_response_csr(libspdm_context_t *spdm_context,
     }
 
     session_id = NULL;
+    session_info = NULL;
     if (spdm_context->last_spdm_request_session_id_valid) {
         session_id = &spdm_context->last_spdm_request_session_id;
         session_info = libspdm_get_session_info_via_session_id(
@@ -156,6 +157,9 @@ libspdm_return_t libspdm_get_response_csr(libspdm_context_t *spdm_context,
             response_size, response);
     }
 #endif /* LIBSPDM_CERT_PARSE_SUPPORT */
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     LIBSPDM_ASSERT(*response_size >= sizeof(spdm_csr_response_t));
 

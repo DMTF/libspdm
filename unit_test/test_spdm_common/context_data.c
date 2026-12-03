@@ -5168,6 +5168,126 @@ static void libspdm_test_reset_context_session_id_to_terminate_case84(void **sta
     assert_int_equal(spdm_context->session_id_to_terminate, INVALID_SESSION_ID);
 }
 
+/* Negotiate the given version and start M1/M2 with message B. */
+static void libspdm_test_start_m1m2(libspdm_context_t *spdm_context, uint8_t version,
+                                    libspdm_connection_state_t connection_state)
+{
+    const uint8_t message[] = { 0x10, SPDM_GET_DIGESTS, 0x00, 0x00 };
+    libspdm_return_t status;
+
+    spdm_context->connection_info.version = version << SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = connection_state;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+
+    status = libspdm_append_message_b(spdm_context, message, sizeof(message));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_context->transcript.message_a_in_m1m2 = true;
+}
+
+static bool libspdm_test_m1m2_is_null(libspdm_context_t *spdm_context)
+{
+    if (spdm_context->transcript.message_a_in_m1m2) {
+        return false;
+    }
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    return libspdm_get_managed_buffer_size(&spdm_context->transcript.message_b) == 0;
+#else
+    return spdm_context->transcript.digest_context_m1m2 == NULL;
+#endif
+}
+
+/**
+ * Test 86: In SPDM 1.3, the Requester issues VENDOR_DEFINED_REQUEST before CHALLENGE completes.
+ * Expected Behavior: M1/M2 is set to null, as the "Other issued" row of the M1/M2 table covers
+ * every request other than GET_DIGESTS, GET_CERTIFICATE and CHALLENGE.
+ **/
+static void libspdm_test_reset_m1m2_other_request_13_case86(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x56;
+
+    libspdm_test_start_m1m2(spdm_context, SPDM_MESSAGE_VERSION_13,
+                            LIBSPDM_CONNECTION_STATE_AFTER_CERTIFICATE);
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
+                                                  SPDM_VENDOR_DEFINED_REQUEST);
+
+    assert_true(libspdm_test_m1m2_is_null(spdm_context));
+}
+
+/**
+ * Test 87: In SPDM 1.0, the Requester issues VENDOR_DEFINED_REQUEST before CHALLENGE completes.
+ * Expected Behavior: M1/M2 is set to null. Up to SPDM 1.2 the "Other issued" row of the M1/M2
+ * table lists the requests that set it to null, and VENDOR_DEFINED_REQUEST is not one of them,
+ * but libspdm applies the SPDM 1.3 wording, which covers every request other than GET_DIGESTS,
+ * GET_CERTIFICATE and CHALLENGE, to all versions.
+ **/
+static void libspdm_test_reset_m1m2_other_request_10_case87(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x57;
+
+    libspdm_test_start_m1m2(spdm_context, SPDM_MESSAGE_VERSION_10,
+                            LIBSPDM_CONNECTION_STATE_AFTER_CERTIFICATE);
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
+                                                  SPDM_VENDOR_DEFINED_REQUEST);
+
+    assert_true(libspdm_test_m1m2_is_null(spdm_context));
+}
+
+/**
+ * Test 88: In SPDM 1.3, the Requester issues GET_CERTIFICATE before CHALLENGE completes.
+ * Expected Behavior: M1/M2 is kept, as GET_CERTIFICATE is one of the requests that build it.
+ **/
+static void libspdm_test_reset_m1m2_get_certificate_13_case88(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x58;
+
+    libspdm_test_start_m1m2(spdm_context, SPDM_MESSAGE_VERSION_13,
+                            LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS);
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL, SPDM_GET_CERTIFICATE);
+
+    assert_false(libspdm_test_m1m2_is_null(spdm_context));
+}
+
+/**
+ * Test 89: In SPDM 1.3, the Requester issues VENDOR_DEFINED_REQUEST after CHALLENGE completes.
+ * Expected Behavior: M1/M2 is kept, as the "Other issued" row applies only when the Requester
+ * skipped CHALLENGE completion.
+ **/
+static void libspdm_test_reset_m1m2_after_challenge_13_case89(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x59;
+
+    libspdm_test_start_m1m2(spdm_context, SPDM_MESSAGE_VERSION_13,
+                            LIBSPDM_CONNECTION_STATE_AUTHENTICATED);
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
+                                                  SPDM_VENDOR_DEFINED_REQUEST);
+
+    assert_false(libspdm_test_m1m2_is_null(spdm_context));
+}
+
 int libspdm_common_context_data_test_main(void)
 {
     const struct CMUnitTest spdm_common_context_data_tests[] = {
@@ -5394,6 +5514,15 @@ int libspdm_common_context_data_test_main(void)
         cmocka_unit_test(libspdm_test_reset_context_session_id_to_terminate_case84),
         /* with multiple keys a chain is checked with the certificate model of its slot */
         cmocka_unit_test_setup(libspdm_test_verify_peer_cert_chain_buffer_slot_cert_model_case85,
+                               libspdm_unit_test_reset_context),
+        /* M1/M2 and the "Other issued" requests */
+        cmocka_unit_test_setup(libspdm_test_reset_m1m2_other_request_13_case86,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(libspdm_test_reset_m1m2_other_request_10_case87,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(libspdm_test_reset_m1m2_get_certificate_13_case88,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(libspdm_test_reset_m1m2_after_challenge_13_case89,
                                libspdm_unit_test_reset_context),
     };
 

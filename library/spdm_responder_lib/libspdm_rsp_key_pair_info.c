@@ -75,6 +75,7 @@ libspdm_return_t libspdm_get_response_key_pair_info(libspdm_context_t *spdm_cont
     }
 
     session_id = NULL;
+    session_info = NULL;
     if (spdm_context->last_spdm_request_session_id_valid) {
         session_id = &spdm_context->last_spdm_request_session_id;
         session_info = libspdm_get_session_info_via_session_id(
@@ -105,6 +106,9 @@ libspdm_return_t libspdm_get_response_key_pair_info(libspdm_context_t *spdm_cont
     }
 
     key_pair_id = spdm_request->key_pair_id;
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     LIBSPDM_ASSERT(*response_size >= sizeof(spdm_key_pair_info_response_t));
     public_key_info_len = (uint16_t)(*response_size - sizeof(spdm_key_pair_info_response_t));
