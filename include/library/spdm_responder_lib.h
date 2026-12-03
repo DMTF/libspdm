@@ -495,6 +495,41 @@ libspdm_return_t libspdm_get_encap_request_send_event(
 
 #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
 /**
+ * Get the SPDM encapsulated GET_SUPPORTED_EVENT_TYPES request.
+ *
+ * libspdm writes the Requester's SupportedEventGroupsList into supported_event_groups_list, and its
+ * EventGroupCount into event_group_count, so both shall remain valid until the handler is next
+ * called, at which point the size of the list can be read with libspdm_get_encap_payload_size.
+ *
+ * @param  spdm_context                      A pointer to the SPDM context.
+ * @param  session_id                        The session in which the request is sent.
+ * @param  event_group_count                 A pointer to the number of event groups in the list.
+ * @param  supported_event_groups_list_size  The size, in bytes, of supported_event_groups_list.
+ * @param  supported_event_groups_list       A pointer to a buffer that will store the event groups
+ *                                           that the Requester supports.
+ * @param  encap_request_size                On input, the size in bytes of the encapsulated request
+ *                                           buffer. On output, the size in bytes of the
+ *                                           encapsulated request.
+ * @param  encap_request                     A pointer to the encapsulated request data.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS              The encapsulated request is returned.
+ * @retval LIBSPDM_STATUS_INVALID_PARAMETER    event_group_count or supported_event_groups_list is
+ *                                             NULL, or supported_event_groups_list_size is 0.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  session_id does not refer to an existing session, or
+ *                                             the session is not established.
+ * @retval LIBSPDM_STATUS_UNSUPPORTED_CAP      The connection is earlier than SPDM 1.3, or the
+ *                                             Requester does not support EVENT_CAP.
+ **/
+libspdm_return_t libspdm_get_encap_request_get_supported_event_types(
+    void *spdm_context,
+    uint32_t session_id,
+    uint8_t *event_group_count,
+    size_t supported_event_groups_list_size,
+    void *supported_event_groups_list,
+    size_t *encap_request_size,
+    void *encap_request);
+
+/**
  * Get the SPDM encapsulated SUBSCRIBE_EVENT_TYPES request.
  *
  * The Requester replaces the Responder's event subscription in the session with subscribe_list. If

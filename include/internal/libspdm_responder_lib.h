@@ -489,6 +489,22 @@ libspdm_return_t libspdm_process_encap_response_event_ack(
 
 #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
 /**
+ * Process the SPDM encapsulated SUPPORTED_EVENT_TYPES response.
+ *
+ * @param  spdm_context         A pointer to the SPDM context.
+ * @param  encap_response_size  size in bytes of the encapsulated response data.
+ * @param  encap_response       A pointer to the encapsulated response data.
+ * @param  need_continue        Indicate if encapsulated communication need continue.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS           The encapsulated response is processed.
+ * @retval LIBSPDM_STATUS_BUFFER_TOO_SMALL  The buffer is too small to hold the supported event
+ *                                          groups list.
+ **/
+libspdm_return_t libspdm_process_encap_response_supported_event_types(
+    libspdm_context_t *spdm_context, size_t encap_response_size,
+    const void *encap_response, bool *need_continue);
+
+/**
  * Process the SPDM encapsulated SUBSCRIBE_EVENT_TYPES_ACK response.
  *
  * @param  spdm_context         A pointer to the SPDM context.

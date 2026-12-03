@@ -55,10 +55,11 @@ once within a flow, such as retrieving certificate chains from several slots.
 ### Buffer Allocation and Ownership
 
 Some encapsulated requests take a buffer from the Integrator rather than allocating one, and libspdm
-writes the Requester's payload into it. `libspdm_get_encap_request_get_certificate()` and
-`libspdm_get_encap_request_get_endpoint_info()` both do this, and in each case the buffer must
-remain valid after the handler returns. This is why the examples below give these buffers static
-storage duration rather than placing them on the stack.
+writes the Requester's payload into it. `libspdm_get_encap_request_get_certificate()`,
+`libspdm_get_encap_request_get_endpoint_info()` and
+`libspdm_get_encap_request_get_supported_event_types()` all do this, and in each case the buffer
+must remain valid after the handler returns. This is why the examples below give these buffers
+static storage duration rather than placing them on the stack.
 
 The certificate chain is the demanding case. libspdm retains the pointer and copies each
 `CERTIFICATE` response into it as the chain arrives, issuing as many encapsulated `GET_CERTIFICATE`
@@ -367,6 +368,8 @@ session then the following encapsulated requests are legal:
 
 Within a session the above encapsulated requests are all legal, with the addition of the following
 encapsulated requests:
+- `GET_SUPPORTED_EVENT_TYPES`
+    - SPDM 1.3+
 - `SUBSCRIBE_EVENT_TYPES`
     - SPDM 1.3+
 - `SEND_EVENT`

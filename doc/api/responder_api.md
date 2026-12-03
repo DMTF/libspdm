@@ -695,6 +695,54 @@ A pointer to a buffer that will store the encapsulated request.
 
 
 ---
+### libspdm_get_encap_request_get_supported_event_types
+---
+
+### Description
+Populates the buffer with an encapsulated `GET_SUPPORTED_EVENT_TYPES` request.
+
+### Parameters
+
+**spdm_context**<br/>
+The SPDM context.
+
+**session_id**<br/>
+The session in which the request is sent.
+
+**event_group_count**<br/>
+A pointer to the number of event groups in `supported_event_groups_list`.
+
+**supported_event_groups_list_size**<br/>
+The size, in bytes, of `supported_event_groups_list`.
+
+**supported_event_groups_list**<br/>
+A pointer to a buffer that will store the event groups that the Requester supports.
+
+**encap_request_size**<br/>
+On input, indicates the size, in bytes, of the buffer in which the encapsulated request will be
+stored. On output, indicates the size, in bytes, of the encapsulated request.
+
+**encap_request**<br/>
+A pointer to a buffer that will store the encapsulated request.
+
+### Details
+`session_id` is passed by value, so the Integrator dereferences the `session_id` given to
+`libspdm_encap_flow_handler_func`. Returns `LIBSPDM_STATUS_UNSUPPORTED_CAP` if the Requester's
+`EVENT_CAP` is not set.
+<br/><br/>
+libspdm writes the `EventGroupCount` and `SupportedEventGroupsList` of the Requester's
+`SUPPORTED_EVENT_TYPES` response into `event_group_count` and `supported_event_groups_list`, and the
+size of the list is read with `libspdm_get_encap_payload_size`. Both shall therefore remain valid
+until the handler is next called, which is longer than the call itself. Returns
+`LIBSPDM_STATUS_INVALID_PARAMETER` if `event_group_count` or `supported_event_groups_list` is NULL,
+or `supported_event_groups_list_size` is 0.
+<br/><br/>
+If the Requester returns a larger list than `supported_event_groups_list` can hold then the
+response is not accepted and the encapsulated flow is terminated.
+<br/><br/>
+
+
+---
 ### libspdm_get_encap_request_subscribe_event_types
 ---
 
