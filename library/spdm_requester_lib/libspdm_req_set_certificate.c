@@ -92,6 +92,7 @@ static libspdm_return_t libspdm_try_set_certificate(libspdm_context_t *spdm_cont
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
 
+    session_info = NULL;
     if (session_id != NULL) {
         session_info = libspdm_get_session_info_via_session_id(
             spdm_context, *session_id);
@@ -163,6 +164,9 @@ static libspdm_return_t libspdm_try_set_certificate(libspdm_context_t *spdm_cont
     }
     libspdm_release_sender_buffer (spdm_context);
     spdm_request = (void *)spdm_context->last_spdm_request;
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     /* receive */
     status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);

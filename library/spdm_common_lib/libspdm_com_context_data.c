@@ -1526,31 +1526,25 @@ void libspdm_reset_message_buffer_via_request_code(void *context, void *session_
     if (request_code != SPDM_GET_MEASUREMENTS) {
         libspdm_reset_message_m(spdm_context, session_info);
     }
+    if (request_code == SPDM_GET_ENDPOINT_INFO) {
+        libspdm_reset_message_e(spdm_context, session_info);
+        libspdm_reset_message_encap_e(spdm_context, session_info);
+    }
     /**
-     * If the Requester issued GET_MEASUREMENTS or KEY_EXCHANGE or FINISH or PSK_EXCHANGE
-     * or PSK_FINISH or KEY_UPDATE or HEARTBEAT or GET_ENCAPSULATED_REQUEST or DELIVER_ENCAPSULATED_RESPONSE
-     * or END_SESSION request(s) or SPDM_GET_MEASUREMENT_EXTENSION_LOG and skipped CHALLENGE completion, M1 and M2 are reset to null.
+     * If the Requester issued requests other than GET_DIGESTS, GET_CERTIFICATE and CHALLENGE and
+     * skipped CHALLENGE completion, M1 and M2 are reset to null.
      */
     switch (request_code)
     {
-    case SPDM_KEY_EXCHANGE:
-    case SPDM_GET_MEASUREMENTS:
-    case SPDM_FINISH:
-    case SPDM_PSK_EXCHANGE:
-    case SPDM_PSK_FINISH:
-    case SPDM_KEY_UPDATE:
-    case SPDM_HEARTBEAT:
-    case SPDM_GET_ENCAPSULATED_REQUEST:
-    case SPDM_END_SESSION:
-    case SPDM_GET_MEASUREMENT_EXTENSION_LOG:
-        if (spdm_context->connection_info.connection_state <
-            LIBSPDM_CONNECTION_STATE_AUTHENTICATED) {
-            libspdm_reset_message_b(spdm_context);
-            libspdm_reset_message_c(spdm_context);
-            spdm_context->transcript.message_a_in_m1m2 = false;
-            libspdm_reset_message_mut_b(spdm_context);
-            libspdm_reset_message_mut_c(spdm_context);
-        }
+    /* GET_VERSION, GET_CAPABILITIES and NEGOTIATE_ALGORITHMS form message A. */
+    case SPDM_GET_VERSION:
+    case SPDM_GET_CAPABILITIES:
+    case SPDM_NEGOTIATE_ALGORITHMS:
+    case SPDM_GET_CERTIFICATE:
+    case SPDM_CHALLENGE:
+        break;
+    case SPDM_GET_DIGESTS:
+        libspdm_reset_message_b(spdm_context);
         break;
     case SPDM_DELIVER_ENCAPSULATED_RESPONSE:
         if (spdm_context->connection_info.connection_state <
@@ -1560,14 +1554,15 @@ void libspdm_reset_message_buffer_via_request_code(void *context, void *session_
             spdm_context->transcript.message_a_in_m1m2 = false;
         }
         break;
-    case SPDM_GET_DIGESTS:
-        libspdm_reset_message_b(spdm_context);
-        break;
-    case SPDM_GET_ENDPOINT_INFO:
-        libspdm_reset_message_e(spdm_context, session_info);
-        libspdm_reset_message_encap_e(spdm_context, session_info);
-        break;
     default:
+        if (spdm_context->connection_info.connection_state <
+            LIBSPDM_CONNECTION_STATE_AUTHENTICATED) {
+            libspdm_reset_message_b(spdm_context);
+            libspdm_reset_message_c(spdm_context);
+            spdm_context->transcript.message_a_in_m1m2 = false;
+            libspdm_reset_message_mut_b(spdm_context);
+            libspdm_reset_message_mut_c(spdm_context);
+        }
         break;
     }
 }

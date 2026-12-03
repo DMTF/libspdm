@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2024 DMTF. All rights reserved.
+ *  Copyright 2024-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -135,6 +135,9 @@ libspdm_return_t libspdm_get_response_subscribe_event_types_ack(libspdm_context_
                                                SPDM_ERROR_CODE_INVALID_REQUEST, 0,
                                                response_size, response);
     }
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     /* -=[Construct Response Phase]=- */
     LIBSPDM_ASSERT(response_buffer_size >= sizeof(spdm_subscribe_event_types_ack_response_t));
