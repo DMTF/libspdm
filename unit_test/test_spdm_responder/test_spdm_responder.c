@@ -96,6 +96,8 @@ int libspdm_rsp_encap_send_event_test(void);
 int libspdm_rsp_encap_send_event_error_test(void);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
 #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+int libspdm_rsp_encap_get_supported_event_types_test(void);
+int libspdm_rsp_encap_get_supported_event_types_error_test(void);
 int libspdm_rsp_encap_subscribe_event_types_test(void);
 int libspdm_rsp_encap_subscribe_event_types_error_test(void);
 #endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
@@ -302,6 +304,12 @@ int main(void)
     }
     #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
     #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+    if (libspdm_rsp_encap_get_supported_event_types_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_rsp_encap_get_supported_event_types_error_test() != 0) {
+        return_value = 1;
+    }
     if (libspdm_rsp_encap_subscribe_event_types_test() != 0) {
         return_value = 1;
     }
