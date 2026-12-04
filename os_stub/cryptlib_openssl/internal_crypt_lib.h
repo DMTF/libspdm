@@ -35,6 +35,10 @@
 
 #endif
 
+#if OPENSSL_VERSION_NUMBER < 0x40100000L
+#define ASN1_STRING_get_length(x) ((size_t)ASN1_STRING_length(x))
+#endif
+
 #if LIBSPDM_FIPS_MODE
 /* Hash the message of a FIPS signature API, which signs and verifies a message and not a hash.
  * digest shall hold LIBSPDM_SHA512_DIGEST_SIZE bytes. */
