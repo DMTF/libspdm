@@ -2869,8 +2869,13 @@ bool libspdm_gen_x509_csr(
         }
     }
 
-    X509_REQ_add_extensions(x509_req, exts);
+    ret = X509_REQ_add_extensions(x509_req, exts);
     sk_X509_EXTENSION_pop_free(exts, X509_EXTENSION_free);
+    if (ret != 1) {
+        ret = 0;
+        LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,"add extensions error\n"));
+        goto free_all;
+    }
 
     /*sign for x509 req*/
     if (pqc_asym_nid != 0) {
