@@ -2690,6 +2690,41 @@ static void libspdm_test_crypt_responder_certificate_eku(void **state)
 #endif /* LIBSPDM_RSA_SSA_2048_SUPPORT */
 }
 
+static void libspdm_test_crypt_pqc_certificate_eku(void **state)
+{
+#if LIBSPDM_ML_DSA_87_SUPPORT
+    static const struct {
+        const char *file;
+        bool is_requester;
+        bool expected;
+    } cases[] = {
+        { "end_requester_with_spdm_req_rsp_eku.cert.der", true, true },
+        { "end_requester_with_spdm_req_eku.cert.der", true, true },
+        { "end_requester_with_spdm_rsp_eku.cert.der", true, false },
+        { "end_responder_with_spdm_req_rsp_eku.cert.der", false, true },
+        { "end_responder_with_spdm_req_eku.cert.der", false, false },
+        { "end_responder_with_spdm_rsp_eku.cert.der", false, true },
+    };
+    void *cert;
+    size_t cert_size;
+    size_t index;
+
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(cases); index++) {
+        libspdm_test_read_key_file("mldsa87", cases[index].file, &cert, &cert_size);
+        assert_int_equal(libspdm_x509_certificate_check(
+                             SPDM_MESSAGE_VERSION_12, cert, cert_size,
+                             0, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_87,
+                             SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
+                             cases[index].is_requester,
+                             SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT),
+                         cases[index].expected);
+        free(cert);
+    }
+#else
+    skip();
+#endif /* LIBSPDM_ML_DSA_87_SUPPORT */
+}
+
 static void libspdm_test_crypt_is_root_certificate(void **state)
 {
     void *cert;
@@ -3002,6 +3037,7 @@ static int libspdm_crypt_lib_test_main(void)
         cmocka_unit_test(libspdm_test_crypt_x509_certificate_check_all_algos),
         cmocka_unit_test(libspdm_test_crypt_no_certificate),
         cmocka_unit_test(libspdm_test_crypt_responder_certificate_eku),
+        cmocka_unit_test(libspdm_test_crypt_pqc_certificate_eku),
         cmocka_unit_test(libspdm_test_crypt_is_root_certificate),
         cmocka_unit_test(libspdm_test_crypt_spdm_get_dmtf_subject_alt_name_buffer_size),
         cmocka_unit_test(libspdm_test_crypt_spdm_verify_cert_chain_data_malformed),
