@@ -704,7 +704,7 @@ bool libspdm_sm2_dsa_sign(const void *sm2_context, size_t hash_nid,
     }
 
     pkey = ((const libspdm_key_context *)sm2_context)->evp_pkey;
-    if (pkey == NULL || EVP_PKEY_id(pkey) != EVP_PKEY_SM2) {
+    if (pkey == NULL || EVP_PKEY_is_a(pkey, "SM2") != 1) {
         return false;
     }
     half_size = 32;
