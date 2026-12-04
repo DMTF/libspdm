@@ -53,6 +53,14 @@ void libspdm_session_info_init(libspdm_context_t *spdm_context,
     case SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP:
         session_type = LIBSPDM_SESSION_TYPE_MAC_ONLY;
         break;
+    case SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP:
+        /* Setting ENCRYPT_CAP and clearing MAC_CAP is legal according to DSP0274, and is
+         * accepted in CAPABILITIES, but DSP0277 secure messages require MAC_CAP so libspdm
+         * refuses to start a session (see KEY_EXCHANGE and PSK_EXCHANGE). This is still reached
+         * for the unused session slots when the connection is reset (for example by a
+         * GET_VERSION from the peer), so don't assert on the peer's capabilities. */
+        session_type = LIBSPDM_SESSION_TYPE_MAX;
+        break;
     default:
         LIBSPDM_ASSERT(false);
         session_type = LIBSPDM_SESSION_TYPE_MAX;
