@@ -822,8 +822,8 @@ bool libspdm_x509_get_serial_number(const uint8_t *cert, size_t cert_size,
         goto done;
     }
 
-    if (*serial_number_size < (size_t)ASN1_STRING_length(asn1_integer)) {
-        *serial_number_size = (size_t)ASN1_STRING_length(asn1_integer);
+    if (*serial_number_size < ASN1_STRING_get_length(asn1_integer)) {
+        *serial_number_size = ASN1_STRING_get_length(asn1_integer);
         status = false;
         goto done;
     }
@@ -831,10 +831,10 @@ bool libspdm_x509_get_serial_number(const uint8_t *cert, size_t cert_size,
     if (serial_number != NULL) {
         libspdm_copy_mem(serial_number, *serial_number_size,
                          ASN1_STRING_get0_data(asn1_integer),
-                         (size_t)ASN1_STRING_length(asn1_integer));
+                         ASN1_STRING_get_length(asn1_integer));
         status = true;
     }
-    *serial_number_size = (size_t)ASN1_STRING_length(asn1_integer);
+    *serial_number_size = ASN1_STRING_get_length(asn1_integer);
 
 done:
 
@@ -1481,7 +1481,7 @@ bool libspdm_x509_get_extension_data(const uint8_t *cert, size_t cert_size,
         }
 
         obj_length = OBJ_length(asn1_obj);
-        oct_length = ASN1_STRING_length(asn1_oct);
+        oct_length = ASN1_STRING_get_length(asn1_oct);
 
         if ((oid_size == obj_length) &&
             libspdm_consttime_is_mem_equal(OBJ_get0_data(asn1_obj), oid, oid_size)) {
