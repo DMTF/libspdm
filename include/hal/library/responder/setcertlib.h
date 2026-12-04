@@ -55,8 +55,9 @@ extern uint32_t libspdm_get_cert_chain_slot_storage_size(
  * non-volatile memory.
  *
  * If cert_chain and cert_chain_size are NULL then the certificate chain in slot_id is erased, which
- * libspdm requests only for SPDM 1.3 and later. base_hash_algo, base_asym_algo, pqc_asym_algo and
- * hash_size are then 0. libspdm does not read *cert_chain_size back.
+ * libspdm requests only for SPDM 1.3 and later, and only when slot_id holds a certificate chain or
+ * one that awaits a reset. base_hash_algo, base_asym_algo, pqc_asym_algo and hash_size are then 0.
+ * libspdm does not read *cert_chain_size back.
  *
  * If a reset isn't required, then it is the implementations
  * responsibility to allocate memory to store the new certificate
