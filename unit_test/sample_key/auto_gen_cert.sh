@@ -311,19 +311,22 @@ openssl asn1parse -in end_responder_with_spdm_rsp_eku.cert -out end_responder_wi
 popd
 
 #=== sm2 Certificate Chains ===
+# SM2 certificates are signed with the identifier that RFC 8998 requires, which OpenSSL 3 does not
+# use by default.
+SM2_ID_OPTS="-sigopt distid:1234567812345678 -vfyopt distid:1234567812345678"
 
 pushd sm2
 openssl ecparam -genkey -name SM2 -out ca.key
-openssl req -nodes -x509 -days 3650 -key ca.key -out ca.cert -sm3 -subj "/CN=DMTF libspdm SM2 CA" -addext "basicConstraints=critical,CA:TRUE"
+openssl req -nodes -x509 -days 3650 -key ca.key -out ca.cert -sm3 -subj "/CN=DMTF libspdm SM2 CA" -addext "basicConstraints=critical,CA:TRUE" $SM2_ID_OPTS
 openssl ecparam -genkey -name SM2 -out inter.key
 openssl ecparam -genkey -name SM2 -out end_requester.key
 openssl ecparam -genkey -name SM2 -out end_responder.key
-openssl req -new -key inter.key -out inter.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 intermediate cert'
-openssl req -new -key end_requester.key -out end_requester.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 requseter cert'
-openssl req -new -key end_responder.key -out end_responder.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 responder cert'
-openssl x509 -req -days 3650 -in inter.req -CA ca.cert -CAkey ca.key -out inter.cert -set_serial 1 -extensions v3_inter -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester.cert -set_serial 2 -extensions v3_end -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder.cert -set_serial 3 -extensions v3_end -extfile ../openssl.cnf
+openssl req -new -key inter.key -out inter.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 intermediate cert' $SM2_ID_OPTS
+openssl req -new -key end_requester.key -out end_requester.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 requseter cert' $SM2_ID_OPTS
+openssl req -new -key end_responder.key -out end_responder.req -sm3 -batch -subj '/CN=DMTF libspdm SM2 responder cert' $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in inter.req -CA ca.cert -CAkey ca.key -out inter.cert -set_serial 1 -extensions v3_inter -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester.cert -set_serial 2 -extensions v3_end -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder.cert -set_serial 3 -extensions v3_end -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in ca.cert -out ca.cert.der
 openssl asn1parse -in inter.cert -out inter.cert.der
 openssl asn1parse -in end_requester.cert -out end_requester.cert.der
@@ -338,15 +341,15 @@ openssl pkey -in end_requester.key -inform PEM -pubout -outform PEM -out end_req
 openssl pkey -in end_requester.key -inform PEM -pubout -outform DER -out end_requester.key.pub.der
 openssl pkey -in end_responder.key -inform PEM -pubout -outform PEM -out end_responder.key.pub
 openssl pkey -in end_responder.key -inform PEM -pubout -outform DER -out end_responder.key.pub.der
-openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_req_rsp_eku.cert -set_serial 4 -extensions v3_end_with_spdm_req_rsp_eku -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_req_eku.cert -set_serial 5 -extensions v3_end_with_spdm_req_eku -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_rsp_eku.cert -set_serial 6 -extensions v3_end_with_spdm_rsp_eku -extfile ../openssl.cnf
+openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_req_rsp_eku.cert -set_serial 4 -extensions v3_end_with_spdm_req_rsp_eku -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_req_eku.cert -set_serial 5 -extensions v3_end_with_spdm_req_eku -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_requester.req -CA inter.cert -CAkey inter.key -out end_requester_with_spdm_rsp_eku.cert -set_serial 6 -extensions v3_end_with_spdm_rsp_eku -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in end_requester_with_spdm_req_rsp_eku.cert -out end_requester_with_spdm_req_rsp_eku.cert.der
 openssl asn1parse -in end_requester_with_spdm_req_eku.cert -out end_requester_with_spdm_req_eku.cert.der
 openssl asn1parse -in end_requester_with_spdm_rsp_eku.cert -out end_requester_with_spdm_rsp_eku.cert.der
-openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_req_rsp_eku.cert -set_serial 7 -extensions v3_end_with_spdm_req_rsp_eku -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_req_eku.cert -set_serial 8 -extensions v3_end_with_spdm_req_eku -extfile ../openssl.cnf
-openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_rsp_eku.cert -set_serial 9 -extensions v3_end_with_spdm_rsp_eku -extfile ../openssl.cnf
+openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_req_rsp_eku.cert -set_serial 7 -extensions v3_end_with_spdm_req_rsp_eku -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_req_eku.cert -set_serial 8 -extensions v3_end_with_spdm_req_eku -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_responder.req -CA inter.cert -CAkey inter.key -out end_responder_with_spdm_rsp_eku.cert -set_serial 9 -extensions v3_end_with_spdm_rsp_eku -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in end_responder_with_spdm_req_rsp_eku.cert -out end_responder_with_spdm_req_rsp_eku.cert.der
 openssl asn1parse -in end_responder_with_spdm_req_eku.cert -out end_responder_with_spdm_req_eku.cert.der
 openssl asn1parse -in end_responder_with_spdm_rsp_eku.cert -out end_responder_with_spdm_rsp_eku.cert.der
@@ -584,11 +587,11 @@ popd
 #=== sm2 Certificate Chains ===
 pushd sm2
 openssl ecparam -genkey -name SM2 -out ca1.key
-openssl req -nodes -x509 -days 3650 -key ca1.key -out ca1.cert -sm3 -subj "/CN=DMTF libspdm SM2 CA" -addext "basicConstraints=critical,CA:TRUE"
+openssl req -nodes -x509 -days 3650 -key ca1.key -out ca1.cert -sm3 -subj "/CN=DMTF libspdm SM2 CA" -addext "basicConstraints=critical,CA:TRUE" $SM2_ID_OPTS
 openssl pkey -in ca1.key -outform der -out ca1.key.der
-openssl x509 -req -in inter.req -out inter1.cert -CA ca1.cert -CAkey ca1.key -sm3 -days 3650 -set_serial 1 -extensions v3_inter -extfile ../openssl.cnf
-openssl x509 -req -in end_requester.req -out end_requester1.cert -CA inter1.cert -CAkey inter.key -sm3 -days 3650 -set_serial 2 -extensions v3_end -extfile ../openssl.cnf
-openssl x509 -req -in end_responder.req -out end_responder1.cert -CA inter1.cert -CAkey inter.key -sm3 -days 3650 -set_serial 3 -extensions v3_end -extfile ../openssl.cnf
+openssl x509 -req -in inter.req -out inter1.cert -CA ca1.cert -CAkey ca1.key -sm3 -days 3650 -set_serial 1 -extensions v3_inter -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -in end_requester.req -out end_requester1.cert -CA inter1.cert -CAkey inter.key -sm3 -days 3650 -set_serial 2 -extensions v3_end -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl x509 -req -in end_responder.req -out end_responder1.cert -CA inter1.cert -CAkey inter.key -sm3 -days 3650 -set_serial 3 -extensions v3_end -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in ca1.cert -out ca1.cert.der
 openssl asn1parse -in inter1.cert -out inter1.cert.der
 openssl asn1parse -in end_requester1.cert -out end_requester1.cert.der
@@ -747,12 +750,12 @@ popd
 #=== sm2 Certificate Chains ===
 pushd sm2
 openssl ecparam -genkey -name SM2 -out end_responder_alias_partial.key
-openssl req -new -key end_responder_alias_partial.key -out end_responder_alias_partial.req -sm3 -batch -subj "/CN=DMTF libspdm SM2 responder alias end cert"
-openssl x509 -req -days 3650 -in end_responder_alias_partial.req -CA inter.cert -CAkey inter.key -out end_responder_alias_cert_partial_set.cert -set_serial 3 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl req -new -key end_responder_alias_partial.key -out end_responder_alias_partial.req -sm3 -batch -subj "/CN=DMTF libspdm SM2 responder alias end cert" $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_responder_alias_partial.req -CA inter.cert -CAkey inter.key -out end_responder_alias_cert_partial_set.cert -set_serial 3 -extensions v3_end_alias_part -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in end_responder_alias_cert_partial_set.cert -out end_responder_alias_cert_partial_set.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > bundle_responder.certchain_alias_cert_partial_set.der
 
-openssl x509 -req -days 3650 -in end_responder.req -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -out end_responder_alias.cert -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl x509 -req -days 3650 -in end_responder.req -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -out end_responder_alias.cert -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
 popd

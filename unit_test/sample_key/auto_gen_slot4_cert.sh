@@ -24,7 +24,8 @@ CNF=../openssl.cnf
 
 # Generate the slot_4 chain for one directory.
 #   $1 dir, $2 new-leaf-key openssl command (writes end_responder4.key / end_requester4.key),
-#   $3 csr/x509 hash flag (e.g. -sha256, -sm3, or empty for EdDSA/PQC).
+#   $3 csr/x509 hash flag (e.g. -sha256, -sm3, or empty for EdDSA/PQC), and for SM2 the
+#      identifier options.
 gen_slot4 () {
     local dir="$1"
     local newkey_cmd="$2"
@@ -76,7 +77,8 @@ gen_slot4 ed25519 "$OPENSSL genpkey -algorithm ed25519 -out" ""
 gen_slot4 ed448 "$OPENSSL genpkey -algorithm ed448 -out" ""
 
 echo "=== SM2 ==="
-gen_slot4 sm2 "$OPENSSL ecparam -genkey -name SM2 -out" "-sm3"
+gen_slot4 sm2 "$OPENSSL ecparam -genkey -name SM2 -out" \
+    "-sm3 -sigopt distid:1234567812345678 -vfyopt distid:1234567812345678"
 
 echo "=== ML-DSA ==="
 gen_slot4 mldsa44 "$OPENSSL genpkey -algorithm ML-DSA-44 -out" ""
