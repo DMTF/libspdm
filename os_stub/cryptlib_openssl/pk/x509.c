@@ -319,7 +319,7 @@ bool libspdm_x509_get_subject_name(const uint8_t *cert, size_t cert_size,
 {
     bool res;
     X509 *x509_cert;
-    X509_NAME *x509_name;
+    const X509_NAME *x509_name;
     int32_t ret;
     size_t x509_name_size;
 
@@ -404,15 +404,15 @@ done:
  *
  **/
 bool
-libspdm_internal_x509_get_nid_name(X509_NAME *x509_name, const int32_t request_nid,
+libspdm_internal_x509_get_nid_name(const X509_NAME *x509_name, const int32_t request_nid,
                                    char *common_name,
                                    size_t *common_name_size)
 {
     bool status;
     int32_t index;
     int length;
-    X509_NAME_ENTRY *entry;
-    ASN1_STRING *entry_data;
+    const X509_NAME_ENTRY *entry;
+    const ASN1_STRING *entry_data;
     uint8_t *utf8_name;
     size_t common_name_capacity;
 
@@ -521,7 +521,7 @@ libspdm_internal_x509_get_subject_nid_name(const uint8_t *cert, size_t cert_size
 {
     bool status;
     X509 *x509_cert;
-    X509_NAME *x509_name;
+    const X509_NAME *x509_name;
 
     status = false;
     x509_cert = NULL;
@@ -601,7 +601,7 @@ libspdm_internal_x509_get_issuer_nid_name(const uint8_t *cert, size_t cert_size,
 {
     bool status;
     X509 *x509_cert;
-    X509_NAME *x509_name;
+    const X509_NAME *x509_name;
 
     status = false;
     x509_cert = NULL;
@@ -872,7 +872,7 @@ bool libspdm_x509_get_issuer_name(const uint8_t *cert, size_t cert_size,
 {
     bool res;
     X509 *x509_cert;
-    X509_NAME *x509_name;
+    const X509_NAME *x509_name;
     int32_t ret;
     size_t x509_name_size;
 
@@ -1426,8 +1426,8 @@ bool libspdm_x509_get_extension_data(const uint8_t *cert, size_t cert_size,
     int i;
     X509 *x509_cert;
     const STACK_OF(X509_EXTENSION) * extensions;
-    ASN1_OBJECT *asn1_obj;
-    ASN1_OCTET_STRING *asn1_oct;
+    const ASN1_OBJECT *asn1_obj;
+    const ASN1_OCTET_STRING *asn1_oct;
     X509_EXTENSION *ext;
     size_t obj_length;
     size_t oct_length;
@@ -2741,11 +2741,19 @@ bool libspdm_gen_x509_csr(
     }
 
     /*set subject of x509 req*/
-    x509_name = X509_REQ_get_subject_name(x509_req);
-
     if (subject_name != NULL) {
+        x509_name = X509_NAME_new();
+        if (x509_name == NULL) {
+            ret = 0;
+            goto free_all;
+        }
         ret = libspdm_set_subject_name(x509_name, subject_name);
+        if (ret == 1) {
+            ret = X509_REQ_set_subject_name(x509_req, x509_name);
+        }
+        X509_NAME_free(x509_name);
         if (ret != 1) {
+            ret = 0;
             goto free_all;
         }
     }
@@ -2821,7 +2829,12 @@ bool libspdm_gen_x509_csr(
         ret = 0;
         goto free_all;
     }
-    sk_X509_EXTENSION_push(exts, basic_constraints_ext);
+    if (sk_X509_EXTENSION_push(exts, basic_constraints_ext) <= 0) {
+        X509_EXTENSION_free(basic_constraints_ext);
+        sk_X509_EXTENSION_free(exts);
+        ret = 0;
+        goto free_all;
+    }
 
     if (base_cert != NULL) {
         const ASN1_OBJECT *basic_constraints_obj = OBJ_nid2obj(NID_basic_constraints);
@@ -2830,25 +2843,34 @@ bool libspdm_gen_x509_csr(
         num_exts = X509_get_ext_count(base_cert);
 
         for (int i = 0; i < num_exts; i++) {
-            X509_EXTENSION *extension = X509_get_ext(base_cert, i);
-            ASN1_OBJECT *obj = X509_EXTENSION_get_object(extension);
+            X509_EXTENSION *extension = X509_EXTENSION_dup(X509_get_ext(base_cert, i));
+            const ASN1_OBJECT *obj;
 
-            if (OBJ_cmp(basic_constraints_obj, obj) == 0) {
+            if (extension == NULL) {
+                sk_X509_EXTENSION_pop_free(exts, X509_EXTENSION_free);
+                ret = 0;
+                goto free_all;
+            }
+
+            obj = X509_EXTENSION_get_object(extension);
+
+            if ((OBJ_cmp(basic_constraints_obj, obj) == 0) ||
+                (OBJ_cmp(authority_key_identifier_obj, obj) == 0)) {
+                X509_EXTENSION_free(extension);
                 continue;
             }
 
-            if (OBJ_cmp(authority_key_identifier_obj, obj) == 0) {
-                continue;
+            if (sk_X509_EXTENSION_push(exts, extension) <= 0) {
+                X509_EXTENSION_free(extension);
+                sk_X509_EXTENSION_pop_free(exts, X509_EXTENSION_free);
+                ret = 0;
+                goto free_all;
             }
-
-            sk_X509_EXTENSION_push(exts, extension);
         }
     }
 
     X509_REQ_add_extensions(x509_req, exts);
-    /* exts also holds extensions that base_cert owns, so only the one created here is freed. */
-    sk_X509_EXTENSION_free(exts);
-    X509_EXTENSION_free(basic_constraints_ext);
+    sk_X509_EXTENSION_pop_free(exts, X509_EXTENSION_free);
 
     /*sign for x509 req*/
     if (pqc_asym_nid != 0) {
