@@ -147,6 +147,9 @@ The core unit tests also run on the library defaults under ASAN and UBSAN, with 
 implicit integer conversions that truncate a value in libspdm's own code, against each cryptography
 library, and under MSAN with Mbed TLS.
 
+The core unit tests also run against the newest release of each supported OpenSSL release series
+newer than the one the submodule pins, linked through `ENABLE_BINARY_BUILD` as an Integrator would.
+
 All tier 1 tests must pass before a pull request that targets production code or tests is merged
 into `main` or any of the release branches.
 
