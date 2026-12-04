@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2022 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -695,7 +695,7 @@ bool libspdm_sm2_dsa_sign(const void *sm2_context, size_t hash_nid,
     uint8_t der_signature[32 * 2 + 8];
     size_t der_sig_size;
 
-    if (sm2_context == NULL || message == NULL) {
+    if (sm2_context == NULL || message == NULL || (id_a == NULL && id_a_size != 0)) {
         return false;
     }
 
@@ -734,22 +734,17 @@ bool libspdm_sm2_dsa_sign(const void *sm2_context, size_t hash_nid,
         return false;
     }
 
-    if (id_a_size != 0) {
-        result = EVP_PKEY_CTX_set1_id(pkey_ctx, id_a,
-                                      (int)id_a_size);
-        if (result <= 0) {
-            EVP_MD_CTX_free(ctx);
-            EVP_PKEY_CTX_free(pkey_ctx);
-            return false;
-        }
-    }
-
     EVP_MD_CTX_set_pkey_ctx(ctx, pkey_ctx);
 
     {
-        OSSL_PARAM params[2];
+        OSSL_PARAM params[3];
         params[0] = OSSL_PARAM_construct_utf8_string("digest", (char *)"SM3", 0);
-        params[1] = OSSL_PARAM_construct_end();
+        /* An empty ID needs a pointer that is not NULL, since OpenSSL 4 replaces a NULL ID with
+         * its default ID. */
+        params[1] = OSSL_PARAM_construct_octet_string(
+            OSSL_PKEY_PARAM_DIST_ID,
+            (void *)(size_t)((id_a == NULL) ? (const uint8_t *)"" : id_a), id_a_size);
+        params[2] = OSSL_PARAM_construct_end();
         result = EVP_DigestSignInit_ex(ctx, NULL, "SM3", NULL, NULL, pkey, params);
     }
     if (result != 1) {
@@ -812,7 +807,8 @@ bool libspdm_sm2_dsa_verify(const void *sm2_context, size_t hash_nid,
     size_t der_sig_size;
     int32_t nid;
 
-    if (sm2_context == NULL || message == NULL || signature == NULL) {
+    if (sm2_context == NULL || message == NULL || signature == NULL ||
+        (id_a == NULL && id_a_size != 0)) {
         return false;
     }
 
@@ -860,21 +856,17 @@ bool libspdm_sm2_dsa_verify(const void *sm2_context, size_t hash_nid,
         return false;
     }
 
-    if (id_a_size != 0) {
-        result = EVP_PKEY_CTX_set1_id(pkey_ctx, id_a,
-                                      (int)id_a_size);
-        if (result <= 0) {
-            EVP_MD_CTX_free(ctx);
-            EVP_PKEY_CTX_free(pkey_ctx);
-            return false;
-        }
-    }
     EVP_MD_CTX_set_pkey_ctx(ctx, pkey_ctx);
 
     {
-        OSSL_PARAM params[2];
+        OSSL_PARAM params[3];
         params[0] = OSSL_PARAM_construct_utf8_string("digest", (char *)"SM3", 0);
-        params[1] = OSSL_PARAM_construct_end();
+        /* An empty ID needs a pointer that is not NULL, since OpenSSL 4 replaces a NULL ID with
+         * its default ID. */
+        params[1] = OSSL_PARAM_construct_octet_string(
+            OSSL_PKEY_PARAM_DIST_ID,
+            (void *)(size_t)((id_a == NULL) ? (const uint8_t *)"" : id_a), id_a_size);
+        params[2] = OSSL_PARAM_construct_end();
         result = EVP_DigestVerifyInit_ex(ctx, NULL, "SM3", NULL, NULL, pkey, params);
     }
     if (result != 1) {
