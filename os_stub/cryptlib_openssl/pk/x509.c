@@ -1840,6 +1840,28 @@ bool libspdm_sm2_get_public_key_from_x509(const uint8_t *cert, size_t cert_size,
     return true;
 }
 
+/* An SM2 certificate signature is verified with the identifier that RFC 8998 requires, rather than
+ * OpenSSL's default, which differs between OpenSSL 3 and 4. */
+static bool libspdm_x509_set_sm2_id(X509 *cert)
+{
+    static const uint8_t sm2_id[] = "1234567812345678";
+    ASN1_OCTET_STRING *id;
+
+    if (X509_get_signature_nid(cert) != NID_SM2_with_SM3) {
+        return true;
+    }
+    id = ASN1_OCTET_STRING_new();
+    if (id == NULL) {
+        return false;
+    }
+    if (ASN1_OCTET_STRING_set(id, sm2_id, (int)(sizeof(sm2_id) - 1)) != 1) {
+        ASN1_OCTET_STRING_free(id);
+        return false;
+    }
+    X509_set0_distinguishing_id(cert, id);
+    return true;
+}
+
 /**
  * Verify one X509 certificate was issued by the trusted CA.
  *
@@ -1881,7 +1903,7 @@ bool libspdm_x509_verify_cert(const uint8_t *cert, size_t cert_size,
     /* Read DER-encoded certificate to be verified and Construct X509 object.*/
 
     res = libspdm_x509_construct_certificate(cert, cert_size, (uint8_t **)&x509_cert);
-    if ((x509_cert == NULL) || (!res)) {
+    if ((x509_cert == NULL) || (!res) || !libspdm_x509_set_sm2_id(x509_cert)) {
         res = false;
         goto done;
     }
@@ -1891,7 +1913,7 @@ bool libspdm_x509_verify_cert(const uint8_t *cert, size_t cert_size,
 
     res = libspdm_x509_construct_certificate(ca_cert, ca_cert_size,
                                              (uint8_t **)&x509_ca_cert);
-    if ((x509_ca_cert == NULL) || (!res)) {
+    if ((x509_ca_cert == NULL) || (!res) || !libspdm_x509_set_sm2_id(x509_ca_cert)) {
         res = false;
         goto done;
     }
@@ -2077,7 +2099,7 @@ bool libspdm_x509_verify_cert_chain(const uint8_t *root_cert, size_t root_cert_l
 
     p = root_cert;
     root_x509 = d2i_X509(NULL, &p, (long)root_cert_length);
-    if (root_x509 == NULL) {
+    if ((root_x509 == NULL) || !libspdm_x509_set_sm2_id(root_x509)) {
         goto done;
     }
 
@@ -2104,6 +2126,10 @@ bool libspdm_x509_verify_cert_chain(const uint8_t *root_cert, size_t root_cert_l
         const unsigned char *q = cur;
         X509 *c = d2i_X509(NULL, &q, (long)(chain_end - cur));
         if (c == NULL) {
+            goto done;
+        }
+        if (!libspdm_x509_set_sm2_id(c)) {
+            X509_free(c);
             goto done;
         }
         if (leaf_x509 != NULL) {
