@@ -374,6 +374,39 @@ jobs:
             openssl_binary: 'true'
             cmake_extra: -DBUILD_LINUX_SHARED_LIB=ON
 
+          # == Newer OpenSSL releases =========================================
+          # An Integrator can link an OpenSSL newer than the submodule's 3.5
+          # through ENABLE_BINARY_BUILD. Each job is config-binary-build with
+          # the newest release of a supported newer series, built from the
+          # release's source archive and checked against its .tar.gz.sha256.
+          # SM2 signing is off because SM2 certificate verification depends on
+          # OpenSSL's default distinguishing identifier, which OpenSSL 4
+          # changed.
+
+          - name: openssl-4.0-binary-build
+            os: ubuntu-latest
+            arch: x64
+            toolchain: GCC
+            crypto: openssl
+            target: Debug
+            openssl_binary: 'true'
+            openssl: '4.0.4'
+            openssl_sha256: 88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2
+            cflags: -DLIBSPDM_SM2_DSA_P256_SUPPORT=0
+            cmake_extra: -DBUILD_LINUX_SHARED_LIB=ON
+
+          - name: openssl-4.1-binary-build
+            os: ubuntu-latest
+            arch: x64
+            toolchain: GCC
+            crypto: openssl
+            target: Debug
+            openssl_binary: 'true'
+            openssl: '4.1.1'
+            openssl_sha256: cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
+            cflags: -DLIBSPDM_SM2_DSA_P256_SUPPORT=0
+            cmake_extra: -DBUILD_LINUX_SHARED_LIB=ON
+
           # == Fuzzing seed replay ============================================
           # unit_test/fuzzing/run_initial_seed.sh runs the fuzzing harnesses on
           # their seeds. With LIBFUZZER, CMake builds only the harnesses, and
@@ -458,8 +491,9 @@ jobs:
           fi
           # libspdm builds Mbed TLS and OpenSSL from the pinned commits' sources
           # alone, so neither their history nor their own submodules are fetched.
+          # A job that names an OpenSSL release builds that release instead.
           fetch os_stub/mbedtlslib/mbedtls --depth 1
-          if [ "${{ matrix.crypto }}" = "openssl" ]; then
+          if [ "${{ matrix.crypto }}" = "openssl" ] && [ -z "${{ matrix.openssl }}" ]; then
             fetch os_stub/openssllib/openssl --depth 1
           fi
       # OpenSSL is an ExternalProject with its own CFLAGS, so no LIBSPDM_*
@@ -472,7 +506,12 @@ jobs:
         id: ossl
         shell: bash
         run: |
-          echo "sha=$(git -C os_stub/openssllib/openssl rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # A named release is identified by its source archive's digest.
+          if [ -n "${{ matrix.openssl }}" ]; then
+            echo "sha=${{ matrix.openssl_sha256 }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=$(git -C os_stub/openssllib/openssl rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
           echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
       # The OpenSSL revision precedes the runner image in the key so that
@@ -515,9 +554,19 @@ jobs:
           # given to CMake can satisfy the link.
           export OPENSSL_BINARY="$PWD/openssl-binary"
           if [ ! -e "$OPENSSL_BINARY/lib/libcrypto.so" ]; then
+            src=os_stub/openssllib/openssl
+            release=${{ matrix.openssl }}
+            if [ -n "$release" ]; then
+              curl -fsSL --connect-timeout 30 --speed-limit 1000 --speed-time 60 \
+                --retry 3 --retry-all-errors --retry-delay 15 -o "openssl-$release.tar.gz" \
+                "https://github.com/openssl/openssl/releases/download/openssl-$release/openssl-$release.tar.gz"
+              echo "${{ matrix.openssl_sha256 }}  openssl-$release.tar.gz" | sha256sum --check --strict
+              tar -xzf "openssl-$release.tar.gz"
+              src="openssl-$release"
+            fi
             mkdir -p build-openssl-binary
             (cd build-openssl-binary &&
-              ../os_stub/openssllib/openssl/Configure shared no-tests no-docs \
+              "../$src/Configure" shared no-tests no-docs \
                 --prefix="$OPENSSL_BINARY" --libdir=lib &&
               make -j"$(getconf _NPROCESSORS_ONLN)" build_libs &&
               make install_dev)
@@ -849,7 +898,7 @@ jobs:
               if [ -n "$fetch_ref" ]; then echo "$fetch_ref"; fi
               echo "$checkout_ref"
               echo "git submodule update --init --depth 1 unit_test/cmockalib/cmocka os_stub/mbedtlslib/mbedtls"
-              if [ "${{ matrix.crypto }}" = "openssl" ]; then
+              if [ "${{ matrix.crypto }}" = "openssl" ] && [ -z "${{ matrix.openssl }}" ]; then
                 echo "git submodule update --init --depth 1 os_stub/openssllib/openssl"
               fi
               echo "$pins" | sed 's/^/# pinned: /'
@@ -2403,6 +2452,11 @@ jobs:
 #     config-all-off               config-x509-relaxed
 #     config-shared-lib            config-classical-crypto
 #     config-binary-build          config-disable-tests
+#
+#   Newer OpenSSL releases, 2 jobs, otherwise config-binary-build with SM2
+#   signing off:
+#     openssl-4.0-binary-build     OpenSSL 4.0
+#     openssl-4.1-binary-build     OpenSSL 4.1
 #
 #   Extended unit tests run where their requirement is met:
 #     test_spdm_fips -> config-fips, config-fips-openssl.
