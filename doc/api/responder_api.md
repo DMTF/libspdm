@@ -692,3 +692,51 @@ A pointer to a buffer that will store the encapsulated request.
 `session_id` is passed by value, so the Integrator dereferences the `session_id` given to
 `libspdm_encap_flow_handler_func`.
 <br/><br/>
+
+
+---
+### libspdm_get_encap_request_subscribe_event_types
+---
+
+### Description
+Populates the buffer with an encapsulated `SUBSCRIBE_EVENT_TYPES` request.
+
+### Parameters
+
+**spdm_context**<br/>
+The SPDM context.
+
+**session_id**<br/>
+The session in which the request is sent.
+
+**subscribe_event_group_count**<br/>
+The number of event groups in `subscribe_list`.
+
+**subscribe_list_len**<br/>
+The size, in bytes, of `subscribe_list`.
+
+**subscribe_list**<br/>
+The event groups and event types to subscribe to.
+
+**encap_request_size**<br/>
+On input, indicates the size, in bytes, of the buffer in which the encapsulated request will be
+stored. On output, indicates the size, in bytes, of the encapsulated request.
+
+**encap_request**<br/>
+A pointer to a buffer that will store the encapsulated request.
+
+### Details
+`session_id` is passed by value, so the Integrator dereferences the `session_id` given to
+`libspdm_encap_flow_handler_func`. Returns `LIBSPDM_STATUS_UNSUPPORTED_CAP` if the Requester's
+`EVENT_CAP` is not set.
+<br/><br/>
+The Requester replaces the Responder's event subscription in the session with `subscribe_list`. If
+`subscribe_event_group_count` is 0 then the Responder no longer subscribes to any events, and
+`subscribe_list_len` shall be 0 and `subscribe_list` shall be NULL. Otherwise neither shall be 0
+or NULL. If they do not agree with `subscribe_event_group_count` then
+`LIBSPDM_STATUS_INVALID_PARAMETER` is returned.
+<br/><br/>
+`subscribe_list` is copied into the request, so it need not remain valid after this function
+returns. Once the Requester has acknowledged the subscription it can send `SEND_EVENT`, which
+libspdm passes to the function registered with `libspdm_register_event_callback`.
+<br/><br/>

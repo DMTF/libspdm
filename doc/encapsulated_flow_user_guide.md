@@ -367,6 +367,8 @@ session then the following encapsulated requests are legal:
 
 Within a session the above encapsulated requests are all legal, with the addition of the following
 encapsulated requests:
+- `SUBSCRIBE_EVENT_TYPES`
+    - SPDM 1.3+
 - `SEND_EVENT`
     - SPDM 1.3+
 - `KEY_UPDATE`

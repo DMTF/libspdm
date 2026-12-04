@@ -95,6 +95,10 @@ int libspdm_rsp_encap_get_endpoint_info_error_test(void);
 int libspdm_rsp_encap_send_event_test(void);
 int libspdm_rsp_encap_send_event_error_test(void);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+int libspdm_rsp_encap_subscribe_event_types_test(void);
+int libspdm_rsp_encap_subscribe_event_types_error_test(void);
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP*/
 
 int libspdm_rsp_set_certificate_rsp_test(void);
@@ -296,6 +300,14 @@ int main(void)
         return_value = 1;
     }
     #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+    #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+    if (libspdm_rsp_encap_subscribe_event_types_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_rsp_encap_subscribe_event_types_error_test() != 0) {
+        return_value = 1;
+    }
+    #endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
     #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP*/
 
     #if LIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP

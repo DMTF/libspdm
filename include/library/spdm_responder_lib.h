@@ -492,6 +492,45 @@ libspdm_return_t libspdm_get_encap_request_send_event(
     size_t *encap_request_size,
     void *encap_request);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP */
+
+#if LIBSPDM_EVENT_RECIPIENT_SUPPORT
+/**
+ * Get the SPDM encapsulated SUBSCRIBE_EVENT_TYPES request.
+ *
+ * The Requester replaces the Responder's event subscription in the session with subscribe_list. If
+ * subscribe_event_group_count is 0 then the Responder no longer subscribes to any events, and
+ * subscribe_list_len shall be 0 and subscribe_list shall be NULL. subscribe_list is copied into
+ * the request.
+ *
+ * @param  spdm_context                 A pointer to the SPDM context.
+ * @param  session_id                   The session in which the request is sent.
+ * @param  subscribe_event_group_count  The number of event groups in subscribe_list.
+ * @param  subscribe_list_len           The size, in bytes, of subscribe_list.
+ * @param  subscribe_list               The event groups and event types to subscribe to.
+ * @param  encap_request_size           On input, the size in bytes of the encapsulated request
+ *                                      buffer. On output, the size in bytes of the encapsulated
+ *                                      request.
+ * @param  encap_request                A pointer to the encapsulated request data.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS              The encapsulated request is returned.
+ * @retval LIBSPDM_STATUS_INVALID_PARAMETER    subscribe_list_len or subscribe_list does not agree
+ *                                             with subscribe_event_group_count.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  session_id does not refer to an existing session, or
+ *                                             the session is not established.
+ * @retval LIBSPDM_STATUS_UNSUPPORTED_CAP      The connection is earlier than SPDM 1.3, or the
+ *                                             Requester does not support EVENT_CAP.
+ * @retval LIBSPDM_STATUS_BUFFER_TOO_SMALL     The encapsulated request buffer is too small for
+ *                                             subscribe_list.
+ **/
+libspdm_return_t libspdm_get_encap_request_subscribe_event_types(
+    void *spdm_context,
+    uint32_t session_id,
+    uint8_t subscribe_event_group_count,
+    uint32_t subscribe_list_len,
+    const void *subscribe_list,
+    size_t *encap_request_size,
+    void *encap_request);
+#endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
 
 #if LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES
