@@ -112,7 +112,8 @@ static libspdm_return_t receive_message(
 
     spdm_test_context = libspdm_get_test_context();
     switch (spdm_test_context->case_id) {
-    case 1: {
+    case 1:
+    case 2: {
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
         spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
@@ -204,10 +205,47 @@ static void req_get_supported_event_types_case1(void **state)
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 }
 
+/**
+ * Test 2: Successful response to get supported event types when the L1/L2 transcripts of the
+ * session and of the connection are not empty.
+ * Expected Behavior: Returns LIBSPDM_STATUS_SUCCESS and resets the L1/L2 transcript of the
+ * session, but not that of the connection.
+ **/
+static void req_get_supported_event_types_case2(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t event_group_count;
+    uint32_t supported_event_groups_list_len = sizeof(m_supported_event_groups_list);
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 2;
+
+    set_standard_state(spdm_context, &session_id);
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    status = libspdm_get_event_types(spdm_context, session_id, &event_group_count,
+                                     &supported_event_groups_list_len,
+                                     (void *)&m_supported_event_groups_list);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_req_get_supported_event_types_test(void)
 {
     const struct CMUnitTest test_cases[] = {
-        cmocka_unit_test(req_get_supported_event_types_case1)
+        cmocka_unit_test(req_get_supported_event_types_case1),
+        cmocka_unit_test_setup(req_get_supported_event_types_case2,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

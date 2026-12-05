@@ -100,10 +100,54 @@ static void rsp_supported_event_types_case1(void **state)
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 }
 
+/**
+ * Test 2: Successful response to get supported event types when the L1/L2 transcripts of the
+ * session and of the connection are not empty.
+ * Expected Behavior: Returns SUPPORTED_EVENT_TYPES and resets the L1/L2 transcript of the session,
+ * but not that of the connection.
+ **/
+static void rsp_supported_event_types_case2(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_get_supported_event_types_request_t spdm_request;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t response_size = sizeof(response);
+    spdm_supported_event_types_response_t *spdm_response;
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 2;
+
+    set_standard_state(spdm_context);
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_request.header.request_response_code = SPDM_GET_SUPPORTED_EVENT_TYPES;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 = 0;
+
+    status = libspdm_get_response_supported_event_types(spdm_context,
+                                                        sizeof(spdm_request), &spdm_request,
+                                                        &response_size, response);
+    spdm_response = (spdm_supported_event_types_response_t *)response;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_SUPPORTED_EVENT_TYPES);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_supported_event_types_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(rsp_supported_event_types_case1),
+        cmocka_unit_test_setup(rsp_supported_event_types_case2, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

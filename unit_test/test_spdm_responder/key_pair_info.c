@@ -242,6 +242,59 @@ static void rsp_key_pair_info_case5(void **state)
     m_libspdm_get_key_pair_info_request1.header.spdm_version = SPDM_MESSAGE_VERSION_13;
 }
 
+/**
+ * Test 6: Successful response to get key pair info in a session when the L1/L2 transcripts of the
+ * session and of the connection are not empty.
+ * Expected Behavior: get a KEY_PAIR_INFO response, and the L1/L2 transcript of the session is
+ * reset, but not that of the connection.
+ **/
+static void rsp_key_pair_info_case6(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_key_pair_info_response_t *spdm_response;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x6;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_GET_KEY_PAIR_INFO_CAP;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_key_pair_info(
+        spdm_context, m_libspdm_get_key_pair_info_request1_size,
+        &m_libspdm_get_key_pair_info_request1, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_KEY_PAIR_INFO);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_key_pair_info_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -255,6 +308,8 @@ int libspdm_rsp_key_pair_info_test(void)
         cmocka_unit_test(rsp_key_pair_info_case4),
         /* Success Case to get key pair info in SPDM 1.4 (exact PQC tail size)*/
         cmocka_unit_test(rsp_key_pair_info_case5),
+        /* Success Case in a session resets the session's L1/L2 */
+        cmocka_unit_test_setup(rsp_key_pair_info_case6, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
