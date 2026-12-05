@@ -47,6 +47,7 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
     uint8_t *response_ptr = NULL;
     uint32_t response_size = 0;
     bool use_large_payload;
+    libspdm_session_info_t *session_info;
 
     /* -=[Check Parameters Phase]=- */
     if (spdm_context == NULL ||
@@ -62,6 +63,14 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
 
     if (spdm_context->connection_info.connection_state < LIBSPDM_CONNECTION_STATE_NEGOTIATED) {
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
+    }
+
+    session_info = NULL;
+    if (session_id != NULL) {
+        session_info = libspdm_get_session_info_via_session_id(spdm_context, *session_id);
+        if (session_info == NULL) {
+            return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
+        }
     }
 
     transport_header_size = spdm_context->local_context.capability.transport_header_size;
@@ -86,6 +95,9 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
     } else {
         use_large_payload = false;
     }
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  SPDM_VENDOR_DEFINED_REQUEST);
 
     /* -=[Construct Request Phase]=- */
     status = libspdm_acquire_sender_buffer (spdm_context, &message_size, (void **)&message);

@@ -101,6 +101,7 @@ static libspdm_return_t libspdm_try_get_csr(libspdm_context_t *spdm_context,
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
 
+    session_info = NULL;
     if (session_id != NULL) {
         session_info = libspdm_get_session_info_via_session_id(
             spdm_context, *session_id);
@@ -114,6 +115,8 @@ static libspdm_return_t libspdm_try_get_csr(libspdm_context_t *spdm_context,
             return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
         }
     }
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info, SPDM_GET_CSR);
 
     transport_header_size = spdm_context->local_context.capability.transport_header_size;
     status = libspdm_acquire_sender_buffer (spdm_context, &message_size, (void **)&message);

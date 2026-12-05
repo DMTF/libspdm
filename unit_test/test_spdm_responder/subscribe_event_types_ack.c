@@ -147,6 +147,50 @@ static void rsp_subscribe_event_types_ack_case2(void **state)
     assert_true(!g_event_all_subscribe && !g_event_all_unsubscribe);
 }
 
+/**
+ * Test 3: Successful response to subscribe event types that unsubscribes from all events when the
+ * L1/L2 transcripts of the session and of the connection are not empty.
+ * Expected Behavior: Returns SUBSCRIBE_EVENT_TYPES_ACK and resets the L1/L2 transcript of the
+ * session, but not that of the connection.
+ **/
+static void rsp_subscribe_event_types_ack_case3(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_subscribe_event_types_request_t spdm_request;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t response_size = sizeof(response);
+    spdm_subscribe_event_types_ack_response_t *spdm_response;
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 3;
+
+    set_standard_state(spdm_context);
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_request.header.request_response_code = SPDM_SUBSCRIBE_EVENT_TYPES;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 = 0;
+
+    status = libspdm_get_response_subscribe_event_types_ack(spdm_context,
+                                                            sizeof(spdm_message_header_t),
+                                                            &spdm_request,
+                                                            &response_size, response);
+    spdm_response = (spdm_subscribe_event_types_ack_response_t *)response;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_SUBSCRIBE_EVENT_TYPES_ACK);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_subscribe_event_types_ack_test(void)
 {
     libspdm_test_context_t test_context = {
@@ -156,7 +200,9 @@ int libspdm_rsp_subscribe_event_types_ack_test(void)
 
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(rsp_subscribe_event_types_ack_case1),
-        cmocka_unit_test(rsp_subscribe_event_types_ack_case2)
+        cmocka_unit_test(rsp_subscribe_event_types_ack_case2),
+        cmocka_unit_test_setup(rsp_subscribe_event_types_ack_case3,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_setup_test_context(&test_context);

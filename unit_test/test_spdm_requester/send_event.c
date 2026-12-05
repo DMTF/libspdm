@@ -281,11 +281,50 @@ static void req_send_event_case2(void **state)
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 }
 
+/**
+ * Test 3: Successfully send a SEND_EVENT message when the L1/L2 transcripts of the session and of
+ *         the connection are not empty.
+ * Expected behavior: returns with LIBSPDM_STATUS_SUCCESS and resets the L1/L2 transcript of the
+ *                    session, but not that of the connection.
+ **/
+static void req_send_event_case3(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_return_t status;
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x3;
+
+    set_standard_state(spdm_context);
+    session_info = &spdm_context->session_info[0];
+
+    m_test_params.event_count = 1;
+    m_test_params.events_list_size = 16;
+
+    for (int unsigned index = 0; index < m_test_params.events_list_size; index++) {
+        m_test_params.events_list[index] = (uint8_t)index;
+    }
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    status = libspdm_send_event(spdm_context, m_session_id, m_test_params.event_count,
+                                m_test_params.events_list_size, m_test_params.events_list);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_req_send_event_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(req_send_event_case1),
         cmocka_unit_test(req_send_event_case2),
+        cmocka_unit_test_setup(req_send_event_case3, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

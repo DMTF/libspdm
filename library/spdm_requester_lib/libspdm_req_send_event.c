@@ -47,6 +47,8 @@ static libspdm_return_t libspdm_try_send_event(
         return LIBSPDM_STATUS_UNSUPPORTED_CAP;
     }
 
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info, SPDM_SEND_EVENT);
+
     /* -=[Construct Request Phase]=- */
     transport_header_size = spdm_context->local_context.capability.transport_header_size;
     status = libspdm_acquire_sender_buffer (spdm_context, &message_size, (void **)&message);

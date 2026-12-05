@@ -1820,6 +1820,65 @@ static void rsp_csr_case16(void **state)
     free(m_libspdm_get_csr_request);
 }
 
+/**
+ * Test 17: receives a valid GET_CSR request message in a session when the L1/L2 transcripts of
+ * the session and of the connection are not empty.
+ * Expected Behavior: produces a valid CSR response message and resets the L1/L2 transcript of the
+ * session, but not that of the connection.
+ **/
+static void rsp_csr_case17(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_csr_response_t *spdm_response;
+    spdm_get_csr_request_t spdm_request;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x11;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CSR_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    libspdm_zero_mem(&spdm_request, sizeof(spdm_request));
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_GET_CSR;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_csr(spdm_context, sizeof(spdm_request), &spdm_request,
+                                      &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    spdm_response = (void *)response;
+    assert_int_equal(response_size, sizeof(spdm_csr_response_t) + spdm_response->csr_length);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_CSR);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_csr_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1854,6 +1913,8 @@ int libspdm_rsp_csr_test(void)
         /* Failed Case: Responder need reset to gen csr for SPDM1.3, test for unmatched csr_tracking_tag and overwrite*/
         cmocka_unit_test(rsp_csr_case15),
         cmocka_unit_test(rsp_csr_case16),
+        /* Success Case in a session resets the session's L1/L2 */
+        cmocka_unit_test_setup(rsp_csr_case17, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

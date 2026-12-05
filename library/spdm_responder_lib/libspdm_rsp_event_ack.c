@@ -244,6 +244,9 @@ libspdm_return_t libspdm_get_response_event_ack(libspdm_context_t *spdm_context,
         }
     }
 
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
+
     spdm_response = (spdm_event_ack_response_t *)response;
 
     spdm_response->header.spdm_version = libspdm_get_connection_version(spdm_context);

@@ -452,6 +452,72 @@ static void rsp_event_ack_case4(void **state)
     assert_int_equal(m_event_counter, 4);
 }
 
+/**
+ * Test 5: Send exactly one event when the L1/L2 transcripts of the session and of the connection
+ * are not empty.
+ * Expected behavior: Returns EVENT_ACK and resets the L1/L2 transcript of the session, but not
+ * that of the connection.
+ **/
+static void rsp_event_ack_case5(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_send_event_request_t *send_event;
+    size_t request_size;
+    spdm_event_ack_response_t *event_ack;
+    size_t response_size = sizeof(m_spdm_response_buffer);
+    uint8_t event_data_size;
+    spdm_dmtf_event_type_event_lost_t event_lost;
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5;
+
+    set_standard_state(spdm_context);
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    send_event = (spdm_send_event_request_t *)m_spdm_request_buffer;
+
+    send_event->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    send_event->header.request_response_code = SPDM_SEND_EVENT;
+    send_event->header.param1 = 0;
+    send_event->header.param2 = 0;
+    send_event->event_count = 1;
+
+    event_lost.last_acked_event_inst_id = 0xffeeddcc;
+    event_lost.last_lost_event_inst_id = 0x55667788;
+
+    generate_dmtf_event_data(send_event + 1, &event_data_size, 0x11223344,
+                             SPDM_DMTF_EVENT_TYPE_EVENT_LOST, &event_lost);
+
+    m_event_counter = 0;
+    m_expected_event[0].event_instance_id = 0x11223344;
+    m_expected_event[0].svh_id = SPDM_REGISTRY_ID_DMTF;
+    m_expected_event[0].svh_vendor_id_len = 0;
+    m_expected_event[0].event_type_id = SPDM_DMTF_EVENT_TYPE_EVENT_LOST;
+    m_expected_event[0].event_detail_len = SPDM_DMTF_EVENT_TYPE_EVENT_LOST_SIZE;
+    memcpy(m_expected_event[0].event_detail, &event_lost, SPDM_DMTF_EVENT_TYPE_EVENT_LOST_SIZE);
+
+    request_size = sizeof(spdm_send_event_request_t) + event_data_size;
+
+    status = libspdm_get_response_event_ack(
+        spdm_context, request_size, m_spdm_request_buffer,
+        &response_size, m_spdm_response_buffer);
+
+    event_ack = (spdm_event_ack_response_t *)m_spdm_response_buffer;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(event_ack->header.request_response_code, SPDM_EVENT_ACK);
+    assert_int_equal(m_event_counter, 1);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_event_ack_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -459,6 +525,7 @@ int libspdm_rsp_event_ack_test(void)
         cmocka_unit_test(rsp_event_ack_case2),
         cmocka_unit_test(rsp_event_ack_case3),
         cmocka_unit_test(rsp_event_ack_case4),
+        cmocka_unit_test_setup(rsp_event_ack_case5, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

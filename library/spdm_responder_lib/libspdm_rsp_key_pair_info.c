@@ -74,6 +74,7 @@ libspdm_return_t libspdm_get_response_key_pair_info(libspdm_context_t *spdm_cont
             response_size, response);
     }
 
+    session_info = NULL;
     session_id = NULL;
     if (spdm_context->last_spdm_request_session_id_valid) {
         session_id = &spdm_context->last_spdm_request_session_id;
@@ -140,6 +141,9 @@ libspdm_return_t libspdm_get_response_key_pair_info(libspdm_context_t *spdm_cont
                                                SPDM_ERROR_CODE_UNSPECIFIED, 0,
                                                response_size, response);
     }
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     /*If responder doesn't support SET_KEY_PAIR_INFO_CAP, the capabilities should be 0*/
     if (!libspdm_is_capabilities_flag_supported(
