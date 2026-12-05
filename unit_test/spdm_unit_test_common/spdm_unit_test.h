@@ -234,6 +234,14 @@ typedef enum
 void libspdm_force_error (libspdm_error_target_t target);
 void libspdm_release_error (libspdm_error_target_t target);
 
+/* Add a message to the L1/L2 transcript of the session, or of the connection if session_info is
+ * NULL. connection_info.algorithm.base_hash_algo must be set. */
+void libspdm_unit_test_append_message_m(libspdm_context_t *spdm_context, void *session_info);
+
+/* Return true if the L1/L2 transcript of the session, or of the connection if session_info is
+ * NULL, is empty. */
+bool libspdm_unit_test_is_message_m_empty(libspdm_context_t *spdm_context, void *session_info);
+
 void generate_dmtf_event_group(void *buffer, uint8_t *total_bytes, uint32_t attributes,
                                bool inc_event_lost, bool inc_meas_changed,
                                bool inc_meas_pre_update, bool inc_cert_changed);

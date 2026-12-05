@@ -80,6 +80,7 @@ libspdm_return_t libspdm_get_response_set_key_pair_info_ack(libspdm_context_t *s
             response_size, response);
     }
 
+    session_info = NULL;
     session_id = NULL;
     if (spdm_context->last_spdm_request_session_id_valid) {
         session_id = &spdm_context->last_spdm_request_session_id;
@@ -390,6 +391,9 @@ libspdm_return_t libspdm_get_response_set_key_pair_info_ack(libspdm_context_t *s
                                                SPDM_ERROR_CODE_OPERATION_FAILED, 0,
                                                response_size, response);
     }
+
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
+                                                  spdm_request->header.request_response_code);
 
     spdm_response = response;
     *response_size = sizeof(spdm_set_key_pair_info_ack_response_t);

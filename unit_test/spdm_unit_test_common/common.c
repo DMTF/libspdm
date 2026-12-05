@@ -206,3 +206,30 @@ void libspdm_release_error (libspdm_error_target_t target)
         break;
     }
 }
+
+void libspdm_unit_test_append_message_m(libspdm_context_t *spdm_context, void *session_info)
+{
+    const uint8_t message[] = { SPDM_MESSAGE_VERSION_12, SPDM_GET_MEASUREMENTS, 0, 0 };
+
+    assert_int_equal(libspdm_append_message_m(spdm_context, session_info,
+                                              message, sizeof(message)),
+                     LIBSPDM_STATUS_SUCCESS);
+}
+
+bool libspdm_unit_test_is_message_m_empty(libspdm_context_t *spdm_context, void *session_info)
+{
+    libspdm_session_info_t *spdm_session_info;
+
+    spdm_session_info = session_info;
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    if (spdm_session_info == NULL) {
+        return libspdm_get_managed_buffer_size(&spdm_context->transcript.message_m) == 0;
+    }
+    return libspdm_get_managed_buffer_size(&spdm_session_info->session_transcript.message_m) == 0;
+#else
+    if (spdm_session_info == NULL) {
+        return spdm_context->transcript.digest_context_l1l2 == NULL;
+    }
+    return spdm_session_info->session_transcript.digest_context_l1l2 == NULL;
+#endif
+}

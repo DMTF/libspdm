@@ -48,6 +48,7 @@ static libspdm_return_t send_message(
     case 0x4:
         return LIBSPDM_STATUS_SUCCESS;
     case 0x5:
+    case 0xB:
         session_id = NULL;
         session_info = libspdm_get_session_info_via_session_id(spdm_context, 0xFFFFFFFF);
         if (session_info == NULL) {
@@ -192,7 +193,8 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
-    case 0x05: {
+    case 0x05:
+    case 0x0B: {
         spdm_set_certificate_response_t *spdm_response;
         size_t spdm_response_size;
         size_t transport_header_size;
@@ -647,6 +649,65 @@ static void req_set_certificate_case10(void **state)
     free(data);
 }
 
+/**
+ * Test 11: Successful response to set certificate for slot 1 in a secure session when the L1/L2
+ * transcripts of the session and of the connection are not empty.
+ * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, and the L1/L2 transcript of the
+ * session is reset, but not that of the connection.
+ **/
+static void req_set_certificate_case11(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    libspdm_session_info_t *session_info;
+    void *data;
+    size_t data_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xB;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_SET_CERT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+
+    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                         m_libspdm_use_asym_algo, &data,
+                                                         &data_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+
+    session_id = 0xFFFFFFFF;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    status = libspdm_set_certificate(spdm_context, &session_id, 1, data, data_size);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+
+    free(data);
+}
+
 int libspdm_req_set_certificate_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -666,6 +727,8 @@ int libspdm_req_set_certificate_test(void)
         cmocka_unit_test(req_set_certificate_case9),
         /* SetCertModel = GenericCert for slot 0 */
         cmocka_unit_test(req_set_certificate_case10),
+        /* Successful response in a secure session resets the session's L1/L2 */
+        cmocka_unit_test_setup(req_set_certificate_case11, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

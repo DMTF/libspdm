@@ -333,6 +333,41 @@ static void req_subscribe_event_types_case4(void **state)
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 }
 
+/**
+ * Test 5: Successful response to subscribe event types that clears all subscriptions when the
+ *         L1/L2 transcripts of the session and of the connection are not empty.
+ * Expected Behavior: Returns LIBSPDM_STATUS_SUCCESS and resets the L1/L2 transcript of the
+ *                    session, but not that of the connection.
+ **/
+static void req_subscribe_event_types_case5(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    libspdm_session_info_t *session_info;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5;
+
+    set_standard_state(spdm_context, &session_id);
+    session_info = &spdm_context->session_info[0];
+    test_params.subscribe_event_group_count = 0;
+    test_params.subscribe_list_len = 0;
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    status = libspdm_subscribe_event_types(spdm_context, session_id,
+                                           test_params.subscribe_event_group_count,
+                                           test_params.subscribe_list_len, NULL);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_req_subscribe_event_types_test(void)
 {
     libspdm_test_context_t test_context = {
@@ -347,6 +382,7 @@ int libspdm_req_subscribe_event_types_test(void)
         cmocka_unit_test(req_subscribe_event_types_case2),
         cmocka_unit_test(req_subscribe_event_types_case3),
         cmocka_unit_test(req_subscribe_event_types_case4),
+        cmocka_unit_test_setup(req_subscribe_event_types_case5, libspdm_unit_test_reset_context),
     };
 
     libspdm_setup_test_context(&test_context);
