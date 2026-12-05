@@ -221,11 +221,85 @@ static void rsp_vendor_defined_response_case2(void **state)
     assert_int_equal(response.header.param1, SPDM_VENDOR_DEFINED_RESPONSE_LARGE_RESP);
 }
 
+/**
+ * Test 3: Receiving a vendor defined request in a session when the L1/L2 transcripts of the
+ * session and of the connection are not empty.
+ * Expected behavior: the Responder returns VENDOR_DEFINED_RESPONSE and resets the L1/L2 transcript
+ * of the session, but not that of the connection.
+ **/
+static void rsp_vendor_defined_response_case3(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t request_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    uint8_t response_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    libspdm_vendor_request_test request = {0};
+    spdm_vendor_defined_response_msg_t *response;
+    size_t response_len;
+    libspdm_session_info_t *session_info;
+    uint8_t *request_ptr;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x3;
+    spdm_context->connection_info.algorithm.base_hash_algo =
+        SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256;
+    request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_context->connection_info.version = request.header.spdm_version <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+
+    spdm_context->latest_session_id = m_session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = m_session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, m_session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    status = libspdm_register_vendor_callback_func(spdm_context, libspdm_vendor_response_func_test);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    request.header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    libspdm_set_mem(request.vendor_id, sizeof(request.vendor_id), 0xAA);
+
+    libspdm_copy_mem(request_buffer, sizeof(request_buffer), &request,
+                     sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len);
+    request_ptr = request_buffer + sizeof(spdm_vendor_defined_request_msg_t) +
+                  request.vendor_id_len;
+    libspdm_write_uint16(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE);
+    request_ptr += sizeof(uint16_t);
+    libspdm_set_mem(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE, 0xAA);
+
+    response_len = sizeof(response_buffer);
+    status = libspdm_get_vendor_defined_response(
+        spdm_context,
+        sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len + sizeof(uint16_t) +
+        VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE,
+        request_buffer, &response_len, response_buffer);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    response = (void *)response_buffer;
+    assert_int_equal(response->header.request_response_code, SPDM_VENDOR_DEFINED_RESPONSE);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
 int libspdm_rsp_vendor_defined_response_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(rsp_vendor_defined_response_case1),
         cmocka_unit_test(rsp_vendor_defined_response_case2),
+        cmocka_unit_test_setup(rsp_vendor_defined_response_case3,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
