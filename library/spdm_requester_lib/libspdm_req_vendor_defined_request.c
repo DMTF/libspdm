@@ -132,7 +132,8 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
 
     if (use_large_payload) {
         spdm_request->header.param1 |= SPDM_VENDOR_DEFINED_REQUEST_LARGE_REQ;
-        /* skip request_len */
+        /* request_len is reserved */
+        libspdm_zero_mem(vendor_request, sizeof(uint16_t));
         vendor_request += sizeof(uint16_t);
 
         /* Copy large_request_len */
