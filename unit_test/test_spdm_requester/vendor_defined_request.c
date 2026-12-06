@@ -135,6 +135,10 @@ static libspdm_return_t receive_message(
             m_libspdm_local_buffer_size, m_libspdm_local_buffer,
             &transport_message_size, (void **)(&spdm_request));
         assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        /* ReqLength is reserved when LargeReq is set. */
+        assert_int_equal(libspdm_read_uint16((const uint8_t *)spdm_request +
+                                             sizeof(spdm_vendor_defined_request_msg_t) +
+                                             spdm_request->vendor_id_len), 0);
 
         spdm_response_size = sizeof(libspdm_vendor_response_test);
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
@@ -227,8 +231,9 @@ static void req_vendor_defined_request_case1(void **state)
 }
 
 /**
- * Test 2: Sending a vendor defined request with LargeReq supported
- * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS and expected response
+ * Test 2: Sending a vendor defined request with LargeReq supported, built over stale data
+ * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS and expected response, and
+ * the reserved ReqLength field is zero
  **/
 static void req_vendor_defined_request_case2(void **state)
 {
@@ -241,6 +246,8 @@ static void req_vendor_defined_request_case2(void **state)
     uint8_t request_data[VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE];
     uint32_t response_data_len;
     uint8_t response_data[VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE];
+    uint8_t *sender_buffer;
+    size_t sender_buffer_size;
     response.vendor_id_len = sizeof(response.vendor_id);
     response_data_len = sizeof(response_data);
 
@@ -262,6 +269,13 @@ static void req_vendor_defined_request_case2(void **state)
     request.vendor_id[1] = 0xAA;
     request_data_len = sizeof(request_data);
     libspdm_set_mem(request_data, sizeof(request_data), 0xAA);
+
+    /* Leave stale data in the buffer that the request is built in. */
+    assert_int_equal(libspdm_acquire_sender_buffer(spdm_context, &sender_buffer_size,
+                                                   (void **)&sender_buffer),
+                     LIBSPDM_STATUS_SUCCESS);
+    libspdm_set_mem(sender_buffer, sender_buffer_size, 0xA5);
+    libspdm_release_sender_buffer(spdm_context);
 
     status = libspdm_vendor_send_request_receive_response(spdm_context, NULL,
                                                           request.standard_id,
