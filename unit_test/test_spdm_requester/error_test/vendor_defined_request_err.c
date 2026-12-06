@@ -540,6 +540,58 @@ static void req_vendor_defined_request_err_case5(void **state)
     assert_null(spdm_context->sender_buffer);
 }
 
+/**
+ * Test 6: Sending a large vendor defined request whose payload is one byte longer than fits in
+ * max_spdm_msg_size once the 4-byte LargeReqLength field is counted.
+ * Expected behavior: client returns a status of LIBSPDM_STATUS_INVALID_PARAMETER.
+ **/
+static void req_vendor_defined_request_err_case6(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_vendor_request_test request;
+    libspdm_vendor_response_test response = {0};
+    uint32_t request_data_len;
+    uint32_t response_data_len;
+    uint8_t response_data[VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE];
+    response.vendor_id_len = sizeof(response.vendor_id);
+    response_data_len = sizeof(response_data);
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x6;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_LARGE_RESP_CAP;
+    spdm_context->local_context.is_requester = true;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_LARGE_RESP_CAP;
+
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    request.vendor_id[0] = 0xAA;
+    request.vendor_id[1] = 0xAA;
+    request_data_len = (uint32_t)(spdm_context->local_context.capability.max_spdm_msg_size -
+                                  sizeof(spdm_vendor_defined_request_msg_t) -
+                                  request.vendor_id_len - sizeof(uint16_t) -
+                                  sizeof(uint32_t) + 1);
+    libspdm_set_mem(m_large_request_data, request_data_len, 0xAA);
+
+    status = libspdm_vendor_send_request_receive_response(spdm_context, NULL,
+                                                          request.standard_id,
+                                                          request.vendor_id_len,
+                                                          request.vendor_id, request_data_len,
+                                                          m_large_request_data,
+                                                          &response.standard_id,
+                                                          &response.vendor_id_len,
+                                                          response.vendor_id, &response_data_len,
+                                                          response_data);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+}
+
 int libspdm_req_vendor_defined_request_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -548,6 +600,8 @@ int libspdm_req_vendor_defined_request_error_test(void)
         cmocka_unit_test(req_vendor_defined_request_err_case3),
         cmocka_unit_test(req_vendor_defined_request_err_case4),
         cmocka_unit_test_setup(req_vendor_defined_request_err_case5,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(req_vendor_defined_request_err_case6,
                                libspdm_unit_test_reset_context),
     };
 

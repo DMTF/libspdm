@@ -30,7 +30,9 @@ typedef struct {
 #pragma pack()
 
 static size_t m_libspdm_local_buffer_size;
-static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_VCA_BUFFER_SIZE];
+static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
+
+static uint8_t m_large_request_data[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
 static const uint32_t m_session_id = 0xFFFFFFFF;
 static uint8_t m_spdm_request_buffer[0x1000];
@@ -84,7 +86,8 @@ static libspdm_return_t send_message(
         m_libspdm_local_buffer_size += request_size;
     }
         return LIBSPDM_STATUS_SUCCESS;
-    case 0x2: {
+    case 0x2:
+    case 0x4: {
         const uint8_t *ptr = (const uint8_t *)request;
 
         m_libspdm_local_buffer_size = 0;
@@ -159,7 +162,8 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
-    case 0x2: {
+    case 0x2:
+    case 0x4: {
         libspdm_vendor_response_test *spdm_response;
         libspdm_vendor_request_test* spdm_request = NULL;
         uint8_t *response_ptr;
@@ -454,12 +458,65 @@ static void req_vendor_defined_request_case3(void **state)
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
 }
 
+/**
+ * Test 4: Sending a large vendor defined request whose payload fills max_spdm_msg_size once the
+ * 4-byte LargeReqLength field is counted.
+ * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ **/
+static void req_vendor_defined_request_case4(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_vendor_request_test request;
+    libspdm_vendor_response_test response = {0};
+    uint32_t request_data_len;
+    uint32_t response_data_len;
+    uint8_t response_data[VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE];
+    response.vendor_id_len = sizeof(response.vendor_id);
+    response_data_len = sizeof(response_data);
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x4;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_LARGE_RESP_CAP;
+    spdm_context->local_context.is_requester = true;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_LARGE_RESP_CAP;
+
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    request.vendor_id[0] = 0xAA;
+    request.vendor_id[1] = 0xAA;
+    request_data_len = (uint32_t)(spdm_context->local_context.capability.max_spdm_msg_size -
+                                  sizeof(spdm_vendor_defined_request_msg_t) -
+                                  request.vendor_id_len - sizeof(uint16_t) -
+                                  sizeof(uint32_t));
+    libspdm_set_mem(m_large_request_data, request_data_len, 0xAA);
+
+    status = libspdm_vendor_send_request_receive_response(spdm_context, NULL,
+                                                          request.standard_id,
+                                                          request.vendor_id_len,
+                                                          request.vendor_id, request_data_len,
+                                                          m_large_request_data,
+                                                          &response.standard_id,
+                                                          &response.vendor_id_len,
+                                                          response.vendor_id, &response_data_len,
+                                                          response_data);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+}
+
 int libspdm_req_vendor_defined_request_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(req_vendor_defined_request_case1),
         cmocka_unit_test(req_vendor_defined_request_case2),
         cmocka_unit_test_setup(req_vendor_defined_request_case3, libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(req_vendor_defined_request_case4, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
