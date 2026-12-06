@@ -4537,7 +4537,7 @@ static void req_get_certificate_case30(void **state)
 
 /**
  * Test 31: Fail case, input buffer size too small for holding cert chain.
- * Expected Behavior: returns a status of BUFFER_TOO_SMALL.
+ * Expected Behavior: returns BUFFER_TOO_SMALL and sets cert_chain_size to the peer-reported size.
  **/
 static void req_get_certificate_case31(void **state)
 {
@@ -4606,6 +4606,7 @@ static void req_get_certificate_case31(void **state)
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
     status = libspdm_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain);
     assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+    assert_int_equal(cert_chain_size, data_size);
     free(data);
     if (m_libspdm_local_certificate_chain != NULL) {
         free(m_libspdm_local_certificate_chain);
