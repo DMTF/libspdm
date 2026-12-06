@@ -393,6 +393,7 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
                 total_responder_cert_chain_buffer_length = rsp_msg_portion_length +
                                                            rsp_msg_remainder_length;
                 if (total_responder_cert_chain_buffer_length > cert_chain_capacity) {
+                    *cert_chain_size = total_responder_cert_chain_buffer_length;
                     libspdm_release_receiver_buffer (spdm_context);
                     status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
                     goto done;
