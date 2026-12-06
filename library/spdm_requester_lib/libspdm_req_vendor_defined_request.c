@@ -106,6 +106,7 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
 
     /* do not accept requests exceeding maximum allowed payload */
     if ((size_t)req_size > max_payload) {
+        libspdm_release_sender_buffer (spdm_context);
         return LIBSPDM_STATUS_INVALID_PARAMETER;
     }
 

@@ -32,6 +32,8 @@ typedef struct {
 static size_t m_libspdm_local_buffer_size;
 static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_VCA_BUFFER_SIZE];
 
+static uint8_t m_large_request_data[SPDM_MAX_VENDOR_DEFINED_DATA_LEN];
+
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
@@ -492,6 +494,52 @@ static void req_vendor_defined_request_err_case4(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
+/**
+ * Test 5: Sending a vendor defined request whose payload does not fit in the sender buffer.
+ * Expected behavior: client returns a status of LIBSPDM_STATUS_INVALID_PARAMETER and releases
+ * the sender buffer.
+ **/
+static void req_vendor_defined_request_err_case5(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_vendor_request_test request;
+    libspdm_vendor_response_test response = {0};
+    uint32_t response_data_len;
+    uint8_t response_data[VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE];
+    response.vendor_id_len = sizeof(response.vendor_id);
+    response_data_len = sizeof(response_data);
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->local_context.is_requester = true;
+
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    request.vendor_id[0] = 0xAA;
+    request.vendor_id[1] = 0xAA;
+    /* The largest payload that ReqLength can express, which the sender buffer cannot hold. */
+    libspdm_set_mem(m_large_request_data, sizeof(m_large_request_data), 0xAA);
+
+    status = libspdm_vendor_send_request_receive_response(spdm_context, NULL,
+                                                          request.standard_id,
+                                                          request.vendor_id_len,
+                                                          request.vendor_id,
+                                                          sizeof(m_large_request_data),
+                                                          m_large_request_data,
+                                                          &response.standard_id,
+                                                          &response.vendor_id_len,
+                                                          response.vendor_id, &response_data_len,
+                                                          response_data);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_null(spdm_context->sender_buffer);
+}
+
 int libspdm_req_vendor_defined_request_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -499,6 +547,8 @@ int libspdm_req_vendor_defined_request_error_test(void)
         cmocka_unit_test(req_vendor_defined_request_err_case2),
         cmocka_unit_test(req_vendor_defined_request_err_case3),
         cmocka_unit_test(req_vendor_defined_request_err_case4),
+        cmocka_unit_test_setup(req_vendor_defined_request_err_case5,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
