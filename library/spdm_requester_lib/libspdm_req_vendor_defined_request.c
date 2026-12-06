@@ -96,10 +96,14 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
     /* calculate useful payload the sender buffer can hold after
      * removing all protocol, spdm and vendor defined message headers
      * -3 bytes is for the standard_id and vendor_id_len fields in the vendor header
-     * -2 bytes is for the payload length field */
+     * -2 bytes is for the payload length field
+     * -4 more bytes is for the large payload length field, if used */
     max_payload = message_size - transport_header_size -
                   spdm_context->local_context.capability.transport_tail_size
                   - sizeof(spdm_request->header) - 3 - req_vendor_id_len - 2;
+    if (use_large_payload) {
+        max_payload -= sizeof(uint32_t);
+    }
 
     LIBSPDM_ASSERT (message_size >= transport_header_size +
                     spdm_context->local_context.capability.transport_tail_size);
@@ -115,7 +119,8 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
                         spdm_context->local_context.capability.transport_tail_size;
 
     LIBSPDM_ASSERT(spdm_request_size >= sizeof(spdm_vendor_defined_request_msg_t) +
-                   req_vendor_id_len + sizeof(uint16_t) + req_size);
+                   req_vendor_id_len + sizeof(uint16_t) +
+                   (use_large_payload ? sizeof(uint32_t) : 0) + req_size);
     spdm_request->header.spdm_version = libspdm_get_connection_version (spdm_context);
     spdm_request->header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
     spdm_request->header.param1 = 0;
