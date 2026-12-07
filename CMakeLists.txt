@@ -316,10 +316,6 @@ else()
     message("ENABLE_BINARY_BUILD=0; Building ${CRYPTO} library from source.")
 endif()
 
-if(ENABLE_CODEQL STREQUAL "ON")
-    message("Enable CodeQL scan.")
-endif()
-
 # Warning options for libspdm's own targets. libspdm_configure_targets() at the end of this file
 # applies them, so the third-party code that libspdm builds keeps its compiler's default warnings.
 # The toolchain blocks below append toolchain-specific options.
@@ -819,11 +815,25 @@ endif()
 
 list(APPEND LIBSPDM_CONFIG_DEFINITIONS $<$<CONFIG:Release>:LIBSPDM_DEBUG_ENABLE=0>)
 
-if(ENABLE_CODEQL STREQUAL "ON")
+if(CRYPTO STREQUAL "mbedtls")
+    add_subdirectory(os_stub/cryptlib_mbedtls)
+elseif(CRYPTO STREQUAL "openssl")
+    add_subdirectory(os_stub/cryptlib_openssl)
+endif()
+
+if(NOT ENABLE_BINARY_BUILD STREQUAL "1")
+    if(CRYPTO STREQUAL "mbedtls")
+        add_subdirectory(os_stub/mbedtlslib)
+    elseif(CRYPTO STREQUAL "openssl")
+        add_subdirectory(os_stub/openssllib)
+    endif()
+endif()
+
     add_subdirectory(library/spdm_common_lib)
     add_subdirectory(library/spdm_requester_lib)
     add_subdirectory(library/spdm_responder_lib)
     add_subdirectory(library/spdm_crypt_lib)
+    add_subdirectory(os_stub/spdm_crypt_ext_lib)
     add_subdirectory(library/spdm_secured_message_lib)
     add_subdirectory(library/spdm_transport_mctp_lib)
     add_subdirectory(library/spdm_transport_pcidoe_lib)
@@ -839,264 +849,224 @@ if(ENABLE_CODEQL STREQUAL "ON")
     add_subdirectory(os_stub/spdm_device_secret_lib_${DEVICE})
     add_subdirectory(os_stub/spdm_device_secret_lib_null)
     add_subdirectory(os_stub/spdm_cert_verify_callback_sample)
-    add_subdirectory(os_stub/cryptlib_null)
-    add_subdirectory(os_stub/cryptlib_mbedtls)
-    add_subdirectory(os_stub/cryptlib_openssl)
-    add_subdirectory(os_stub/spdm_crypt_ext_lib)
-else()
-    if(CRYPTO STREQUAL "mbedtls")
-        add_subdirectory(os_stub/cryptlib_mbedtls)
-    elseif(CRYPTO STREQUAL "openssl")
-        add_subdirectory(os_stub/cryptlib_openssl)
-    endif()
 
-    if(NOT ENABLE_BINARY_BUILD STREQUAL "1")
-        if(CRYPTO STREQUAL "mbedtls")
-            add_subdirectory(os_stub/mbedtlslib)
-        elseif(CRYPTO STREQUAL "openssl")
-            add_subdirectory(os_stub/openssllib)
-        endif()
-    endif()
+    if(NOT DISABLE_TESTS STREQUAL "1")
+        add_subdirectory(unit_test/spdm_transport_test_lib)
+        add_subdirectory(unit_test/cmockalib)
 
-        add_subdirectory(library/spdm_common_lib)
-        add_subdirectory(library/spdm_requester_lib)
-        add_subdirectory(library/spdm_responder_lib)
-        add_subdirectory(library/spdm_crypt_lib)
-        add_subdirectory(os_stub/spdm_crypt_ext_lib)
-        add_subdirectory(library/spdm_secured_message_lib)
-        add_subdirectory(library/spdm_transport_mctp_lib)
-        add_subdirectory(library/spdm_transport_pcidoe_lib)
-        add_subdirectory(library/spdm_transport_tcp_lib)
-        ADD_SUBDIRECTORY(library/spdm_transport_storage_lib)
-        add_subdirectory(os_stub/memlib)
-        add_subdirectory(os_stub/debuglib)
-        add_subdirectory(os_stub/debuglib_null)
-        add_subdirectory(os_stub/rnglib)
-        add_subdirectory(os_stub/platform_lib)
-        add_subdirectory(os_stub/platform_lib_null)
-        add_subdirectory(os_stub/malloclib)
-        add_subdirectory(os_stub/spdm_device_secret_lib_${DEVICE})
-        add_subdirectory(os_stub/spdm_device_secret_lib_null)
-        add_subdirectory(os_stub/spdm_cert_verify_callback_sample)
-
-        if(NOT DISABLE_TESTS STREQUAL "1")
-            add_subdirectory(unit_test/spdm_transport_test_lib)
-            add_subdirectory(unit_test/cmockalib)
-
-            if(TOOLCHAIN STREQUAL "ARM_DS2022" OR TOOLCHAIN STREQUAL "ARM_GNU" OR TOOLCHAIN STREQUAL "ARM_GNU_BARE_METAL")
-            add_subdirectory(os_stub/armbuild_lib)
-            endif()
-
-            if(NOT TOOLCHAIN STREQUAL "LIBFUZZER")
-            add_subdirectory(unit_test/test_spdm_requester)
-            add_subdirectory(unit_test/test_spdm_responder)
-            add_subdirectory(unit_test/test_crypt)
-            add_subdirectory(unit_test/test_spdm_crypt)
-            add_subdirectory(unit_test/test_spdm_fips)
-            add_subdirectory(unit_test/test_spdm_secured_message)
-            add_subdirectory(unit_test/test_spdm_transport)
-            add_subdirectory(unit_test/test_spdm_sample)
-            if(LIBSPDM_TPM_SUPPORT)
-            add_subdirectory(unit_test/test_spdm_tpm)
-            endif()
-            endif()
-
-            if((NOT TOOLCHAIN STREQUAL "ARM_DS2022") AND (NOT TOOLCHAIN STREQUAL "RISCV_XPACK"))
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_version)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_version)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_capabilities)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_capabilities)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_negotiate_algorithms)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_algorithms)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_digests)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_digests)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_certificate)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_certificate)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_measurements)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_measurements)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_exchange)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_key_exchange)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_finish)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_finish_rsp)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_psk_exchange)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_psk_exchange_rsp)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_heartbeat)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_heartbeat_ack)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_key_update)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_update)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_end_session)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_end_session)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_psk_finish_rsp)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_psk_finish)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_challenge)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_challenge_auth)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_challenge_auth)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_challenge)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_certificate)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_get_certificate)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_digests)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_get_digests)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_key_update)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_key_update)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_request)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_response)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_if_ready)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_mctp_encode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_mctp_decode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_pci_doe_encode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_pci_doe_decode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_tcp_encode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_tcp_decode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_storage_encode_message)
-            add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_storage_decode_message)
-            add_subdirectory(unit_test/fuzzing/test_secured_message/test_spdm_decode_secured_message)
-            add_subdirectory(unit_test/fuzzing/test_secured_message/test_spdm_encode_secured_message)
-            add_subdirectory(unit_test/fuzzing/test_spdm_crypt/test_x509_certificate_check)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_set_certificate)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_set_certificate)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_csr)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_csr)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_chunk_get)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_chunk_get)
-            add_subdirectory(unit_test/fuzzing/test_spdm_common/test_process_opaque_data)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_chunk_send_ack)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_chunk_send)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_supported_event_types)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_event_types)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_vendor_cmds)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_vendor_cmds)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_measurement_extension_log)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_measurement_extension_log)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_key_pair_info)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_pair_info)
-            add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_set_key_pair_info)
-            add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_set_key_pair_info_ack)
-            endif()
-
-            if(NOT TOOLCHAIN STREQUAL "LIBFUZZER")
-            add_subdirectory(unit_test/test_spdm_common)
-            endif()
-
-        if(GCOV STREQUAL "OFF")
-            if((CMAKE_SYSTEM_NAME MATCHES "Windows" AND ARCH STREQUAL "x64" AND TOOLCHAIN STREQUAL "VS") OR
-            (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "x64" AND (TOOLCHAIN STREQUAL "GCC" OR TOOLCHAIN STREQUAL "CLANG")) OR
-            (CMAKE_SYSTEM_NAME MATCHES "Linux"  AND TOOLCHAIN STREQUAL "RISCV_XPACK") OR
-            (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "aarch64") OR
-            (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "loongarch64"))
-                add_subdirectory(os_stub/cryptlib_null)
-                add_subdirectory(unit_test/test_size/cryptstublib_null)
-                add_subdirectory(unit_test/test_size/intrinsiclib)
-                add_subdirectory(unit_test/test_size/malloclib_null)
-                add_subdirectory(unit_test/test_size/malloclib_simple)
-                add_subdirectory(unit_test/test_size/rnglib_null)
-                add_subdirectory(unit_test/test_size/test_size_of_spdm_requester)
-                add_subdirectory(unit_test/test_size/test_size_of_spdm_responder)
-            endif()
-        endif()
-    endif()
-
-    if ((BUILD_LINUX_SHARED_LIB STREQUAL "ON") AND (CMAKE_SYSTEM_NAME MATCHES "Linux"))
-        set(LIB_NAME "spdm")
-        set(CMAKE_PROJECT_NAME "libspdm")
-        set(CMAKE_PROJECT_DESCRIPTION "libspdm shared library")
-
-        if(NOT TOOLCHAIN STREQUAL "NONE")
-            set(CMAKE_SKIP_BUILD_RPATH FALSE)
-            set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
-            set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-            set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+        if(TOOLCHAIN STREQUAL "ARM_DS2022" OR TOOLCHAIN STREQUAL "ARM_GNU" OR TOOLCHAIN STREQUAL "ARM_GNU_BARE_METAL")
+        add_subdirectory(os_stub/armbuild_lib)
         endif()
 
-        add_library(${LIB_NAME} SHARED
-            $<TARGET_OBJECTS:spdm_common_lib>
-            $<TARGET_OBJECTS:spdm_crypt_lib>
-            $<TARGET_OBJECTS:spdm_requester_lib>
-            $<TARGET_OBJECTS:spdm_responder_lib>
-            $<TARGET_OBJECTS:spdm_secured_message_lib>
-            $<TARGET_OBJECTS:spdm_transport_mctp_lib>
-            $<TARGET_OBJECTS:spdm_transport_pcidoe_lib>
-            $<TARGET_OBJECTS:spdm_transport_tcp_lib>
-            $<TARGET_OBJECTS:spdm_transport_storage_lib>
-        )
-
-        add_library(${LIB_NAME}_platform SHARED
-            $<TARGET_OBJECTS:debuglib>
-            $<TARGET_OBJECTS:malloclib>
-            $<TARGET_OBJECTS:platform_lib>
-            $<TARGET_OBJECTS:rnglib>
-            $<TARGET_OBJECTS:memlib>
-        )
-
-        add_library(${LIB_NAME}_crypto SHARED
-            $<TARGET_OBJECTS:spdm_crypt_ext_lib>
-            $<TARGET_OBJECTS:cryptlib_${CRYPTO}>
-        )
-
-	set_target_properties(
-           ${LIB_NAME}
-	   ${LIB_NAME}_platform
-	   ${LIB_NAME}_crypto
-	   PROPERTIES
-	   VERSION ${PROJECT_VERSION}
-	)
-
-        if(CRYPTO STREQUAL "mbedtls")
-            set(CRYPTO_DEPS "-lmbedtls -lmbedx509 -lmbedcrypto")
-            target_link_libraries(${LIB_NAME}_crypto
-                PUBLIC mbedtls
-                PUBLIC mbedx509
-                PUBLIC mbedcrypto
-            )
-        elseif(CRYPTO STREQUAL "openssl")
-            set(CRYPTO_DEPS "-lssl -lcrypto")
-            if(ENABLE_BINARY_BUILD STREQUAL "1")
-                target_link_libraries(${LIB_NAME}_crypto
-                    PUBLIC ${COMPILED_LIBSSL_PATH}
-                    PUBLIC ${COMPILED_LIBCRYPTO_PATH}
-                )
-            elseif((TOOLCHAIN STREQUAL "NONE") AND (ENABLE_BINARY_BUILD STREQUAL "0"))
-                target_link_libraries(${LIB_NAME}_crypto
-                    PUBLIC openssllib
-                    PUBLIC cryptlib_openssl
-                )
-            else()
-                target_link_libraries(${LIB_NAME}_crypto
-                    PUBLIC ssl
-                    PUBLIC crypto
-                )
-            endif()
-        endif()
-
+        if(NOT TOOLCHAIN STREQUAL "LIBFUZZER")
+        add_subdirectory(unit_test/test_spdm_requester)
+        add_subdirectory(unit_test/test_spdm_responder)
+        add_subdirectory(unit_test/test_crypt)
+        add_subdirectory(unit_test/test_spdm_crypt)
+        add_subdirectory(unit_test/test_spdm_fips)
+        add_subdirectory(unit_test/test_spdm_secured_message)
+        add_subdirectory(unit_test/test_spdm_transport)
+        add_subdirectory(unit_test/test_spdm_sample)
         if(LIBSPDM_TPM_SUPPORT)
-            # tss2 is internal (tpm.c only, not in the .pc / no header): PRIVATE since libspdm_crypto.so's DT_NEEDED covers consumers
+        add_subdirectory(unit_test/test_spdm_tpm)
+        endif()
+        endif()
+
+        if((NOT TOOLCHAIN STREQUAL "ARM_DS2022") AND (NOT TOOLCHAIN STREQUAL "RISCV_XPACK"))
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_version)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_version)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_capabilities)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_capabilities)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_negotiate_algorithms)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_algorithms)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_digests)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_digests)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_certificate)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_certificate)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_measurements)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_measurements)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_exchange)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_key_exchange)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_finish)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_finish_rsp)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_psk_exchange)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_psk_exchange_rsp)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_heartbeat)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_heartbeat_ack)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_key_update)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_update)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_end_session)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_end_session)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_psk_finish_rsp)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_psk_finish)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_challenge)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_challenge_auth)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_challenge_auth)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_challenge)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_certificate)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_get_certificate)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_digests)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_get_digests)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_key_update)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_key_update)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_encap_request)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_encap_response)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_if_ready)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_mctp_encode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_mctp_decode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_pci_doe_encode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_pci_doe_decode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_tcp_encode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_tcp_decode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_storage_encode_message)
+        add_subdirectory(unit_test/fuzzing/test_transport/test_spdm_transport_storage_decode_message)
+        add_subdirectory(unit_test/fuzzing/test_secured_message/test_spdm_decode_secured_message)
+        add_subdirectory(unit_test/fuzzing/test_secured_message/test_spdm_encode_secured_message)
+        add_subdirectory(unit_test/fuzzing/test_spdm_crypt/test_x509_certificate_check)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_set_certificate)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_set_certificate)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_csr)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_csr)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_chunk_get)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_chunk_get)
+        add_subdirectory(unit_test/fuzzing/test_spdm_common/test_process_opaque_data)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_chunk_send_ack)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_chunk_send)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_supported_event_types)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_event_types)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_vendor_cmds)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_vendor_cmds)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_measurement_extension_log)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_measurement_extension_log)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_get_key_pair_info)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_key_pair_info)
+        add_subdirectory(unit_test/fuzzing/test_requester/test_spdm_requester_set_key_pair_info)
+        add_subdirectory(unit_test/fuzzing/test_responder/test_spdm_responder_set_key_pair_info_ack)
+        endif()
+
+        if(NOT TOOLCHAIN STREQUAL "LIBFUZZER")
+        add_subdirectory(unit_test/test_spdm_common)
+        endif()
+
+    if(GCOV STREQUAL "OFF")
+        if((CMAKE_SYSTEM_NAME MATCHES "Windows" AND ARCH STREQUAL "x64" AND TOOLCHAIN STREQUAL "VS") OR
+        (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "x64" AND (TOOLCHAIN STREQUAL "GCC" OR TOOLCHAIN STREQUAL "CLANG")) OR
+        (CMAKE_SYSTEM_NAME MATCHES "Linux"  AND TOOLCHAIN STREQUAL "RISCV_XPACK") OR
+        (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "aarch64") OR
+        (CMAKE_SYSTEM_NAME MATCHES "Linux" AND ARCH STREQUAL "loongarch64"))
+            add_subdirectory(os_stub/cryptlib_null)
+            add_subdirectory(unit_test/test_size/cryptstublib_null)
+            add_subdirectory(unit_test/test_size/intrinsiclib)
+            add_subdirectory(unit_test/test_size/malloclib_null)
+            add_subdirectory(unit_test/test_size/malloclib_simple)
+            add_subdirectory(unit_test/test_size/rnglib_null)
+            add_subdirectory(unit_test/test_size/test_size_of_spdm_requester)
+            add_subdirectory(unit_test/test_size/test_size_of_spdm_responder)
+        endif()
+    endif()
+endif()
+
+if ((BUILD_LINUX_SHARED_LIB STREQUAL "ON") AND (CMAKE_SYSTEM_NAME MATCHES "Linux"))
+    set(LIB_NAME "spdm")
+    set(CMAKE_PROJECT_NAME "libspdm")
+    set(CMAKE_PROJECT_DESCRIPTION "libspdm shared library")
+
+    if(NOT TOOLCHAIN STREQUAL "NONE")
+        set(CMAKE_SKIP_BUILD_RPATH FALSE)
+        set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
+        set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+        set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
+
+    add_library(${LIB_NAME} SHARED
+        $<TARGET_OBJECTS:spdm_common_lib>
+        $<TARGET_OBJECTS:spdm_crypt_lib>
+        $<TARGET_OBJECTS:spdm_requester_lib>
+        $<TARGET_OBJECTS:spdm_responder_lib>
+        $<TARGET_OBJECTS:spdm_secured_message_lib>
+        $<TARGET_OBJECTS:spdm_transport_mctp_lib>
+        $<TARGET_OBJECTS:spdm_transport_pcidoe_lib>
+        $<TARGET_OBJECTS:spdm_transport_tcp_lib>
+        $<TARGET_OBJECTS:spdm_transport_storage_lib>
+    )
+
+    add_library(${LIB_NAME}_platform SHARED
+        $<TARGET_OBJECTS:debuglib>
+        $<TARGET_OBJECTS:malloclib>
+        $<TARGET_OBJECTS:platform_lib>
+        $<TARGET_OBJECTS:rnglib>
+        $<TARGET_OBJECTS:memlib>
+    )
+
+    add_library(${LIB_NAME}_crypto SHARED
+        $<TARGET_OBJECTS:spdm_crypt_ext_lib>
+        $<TARGET_OBJECTS:cryptlib_${CRYPTO}>
+    )
+
+    set_target_properties(
+       ${LIB_NAME}
+       ${LIB_NAME}_platform
+       ${LIB_NAME}_crypto
+       PROPERTIES
+       VERSION ${PROJECT_VERSION}
+    )
+
+    if(CRYPTO STREQUAL "mbedtls")
+        set(CRYPTO_DEPS "-lmbedtls -lmbedx509 -lmbedcrypto")
+        target_link_libraries(${LIB_NAME}_crypto
+            PUBLIC mbedtls
+            PUBLIC mbedx509
+            PUBLIC mbedcrypto
+        )
+    elseif(CRYPTO STREQUAL "openssl")
+        set(CRYPTO_DEPS "-lssl -lcrypto")
+        if(ENABLE_BINARY_BUILD STREQUAL "1")
             target_link_libraries(${LIB_NAME}_crypto
-                PRIVATE tss2-esys tss2-sys tss2-mu tss2-tctildr tss2-rc
+                PUBLIC ${COMPILED_LIBSSL_PATH}
+                PUBLIC ${COMPILED_LIBCRYPTO_PATH}
+            )
+        elseif((TOOLCHAIN STREQUAL "NONE") AND (ENABLE_BINARY_BUILD STREQUAL "0"))
+            target_link_libraries(${LIB_NAME}_crypto
+                PUBLIC openssllib
+                PUBLIC cryptlib_openssl
+            )
+        else()
+            target_link_libraries(${LIB_NAME}_crypto
+                PUBLIC ssl
+                PUBLIC crypto
             )
         endif()
-
-        target_link_libraries(${LIB_NAME}
-            PUBLIC ${LIB_NAME}_platform
-            PUBLIC ${LIB_NAME}_crypto
-        )
-
-        install(DIRECTORY include DESTINATION include/libspdm)
-        install(DIRECTORY os_stub/include DESTINATION include/libspdm/os_stub)
-        # Propagate every libspdm configuration macro (-DLIBSPDM_*) from
-        # CMAKE_C_FLAGS, and the Release LIBSPDM_DEBUG_ENABLE=0, to consumers via pkg-config
-        string(REGEX MATCHALL "-DLIBSPDM_[A-Za-z0-9_]+(=[^ \t]+)?" LIBSPDM_CONFIG_FLAGS "${CMAKE_C_FLAGS}")
-        if(CMAKE_BUILD_TYPE STREQUAL "Release")
-            list(APPEND LIBSPDM_CONFIG_FLAGS -DLIBSPDM_DEBUG_ENABLE=0)
-        endif()
-        string(REPLACE ";" " " LIBSPDM_CONFIG_CFLAGS "${LIBSPDM_CONFIG_FLAGS}")
-        configure_file(libspdm.pc.in lib/pkgconfig/libspdm.pc @ONLY)
-        install(FILES ${CMAKE_BINARY_DIR}/lib/pkgconfig/libspdm.pc DESTINATION lib/pkgconfig/)
-        install(TARGETS ${LIB_NAME} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-        install(TARGETS ${LIB_NAME}_platform LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-        install(TARGETS ${LIB_NAME}_crypto LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-        # libspdm.so leaves the device-secret symbols undefined by design; the
-        # .pc file makes consumers link this static library to provide them.
-        install(TARGETS spdm_device_secret_lib_${DEVICE} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
     endif()
+
+    if(LIBSPDM_TPM_SUPPORT)
+        # tss2 is internal (tpm.c only, not in the .pc / no header): PRIVATE since libspdm_crypto.so's DT_NEEDED covers consumers
+        target_link_libraries(${LIB_NAME}_crypto
+            PRIVATE tss2-esys tss2-sys tss2-mu tss2-tctildr tss2-rc
+        )
+    endif()
+
+    target_link_libraries(${LIB_NAME}
+        PUBLIC ${LIB_NAME}_platform
+        PUBLIC ${LIB_NAME}_crypto
+    )
+
+    install(DIRECTORY include DESTINATION include/libspdm)
+    install(DIRECTORY os_stub/include DESTINATION include/libspdm/os_stub)
+    # Propagate every libspdm configuration macro (-DLIBSPDM_*) from
+    # CMAKE_C_FLAGS, and the Release LIBSPDM_DEBUG_ENABLE=0, to consumers via pkg-config
+    string(REGEX MATCHALL "-DLIBSPDM_[A-Za-z0-9_]+(=[^ \t]+)?" LIBSPDM_CONFIG_FLAGS "${CMAKE_C_FLAGS}")
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        list(APPEND LIBSPDM_CONFIG_FLAGS -DLIBSPDM_DEBUG_ENABLE=0)
+    endif()
+    string(REPLACE ";" " " LIBSPDM_CONFIG_CFLAGS "${LIBSPDM_CONFIG_FLAGS}")
+    configure_file(libspdm.pc.in lib/pkgconfig/libspdm.pc @ONLY)
+    install(FILES ${CMAKE_BINARY_DIR}/lib/pkgconfig/libspdm.pc DESTINATION lib/pkgconfig/)
+    install(TARGETS ${LIB_NAME} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(TARGETS ${LIB_NAME}_platform LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(TARGETS ${LIB_NAME}_crypto LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    # libspdm.so leaves the device-secret symbols undefined by design; the
+    # .pc file makes consumers link this static library to provide them.
+    install(TARGETS spdm_device_secret_lib_${DEVICE} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 endif()
 
 # Applies C99, LIBSPDM_WARNING_OPTIONS and LIBSPDM_CONFIG_DEFINITIONS to the targets in a directory

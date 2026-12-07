@@ -38,7 +38,6 @@ libspdm's compile time configuration knobs that can be adjusted within GitHub's 
     - `DEVICE`
     - `DISABLE_TESTS`
     - `ENABLE_BINARY_BUILD`
-    - `ENABLE_CODEQL`
     - `MARCH`
     - `USING_LTO`
 - Code Configuration Macros
