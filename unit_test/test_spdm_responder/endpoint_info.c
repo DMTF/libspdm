@@ -600,6 +600,82 @@ static void rsp_endpoint_info_case5(void **state)
     free(data);
 }
 
+/**
+ * Test 6: Successful response to get session-based endpoint_info without signature
+ * Expected Behavior: the session L1/L2 transcript (message_m) is reset,
+ *                    while the connection L1/L2 transcript is left untouched.
+ **/
+static void rsp_endpoint_info_case6(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_session_info_t* session_info;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_endpoint_info_response_t *spdm_response;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x6;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->local_context.capability.flags = 0;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_EP_INFO_CAP_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    spdm_context->transcript.message_m.buffer_size =
+        spdm_context->transcript.message_m.max_buffer_size;
+    session_info->session_transcript.message_m.buffer_size =
+        session_info->session_transcript.message_m.max_buffer_size;
+#else
+    spdm_context->transcript.digest_context_l1l2 =
+        libspdm_hash_new(spdm_context->connection_info.algorithm.base_hash_algo);
+    assert_non_null(spdm_context->transcript.digest_context_l1l2);
+    session_info->session_transcript.digest_context_l1l2 =
+        libspdm_hash_new(spdm_context->connection_info.algorithm.base_hash_algo);
+    assert_non_null(session_info->session_transcript.digest_context_l1l2);
+#endif
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_endpoint_info(
+        spdm_context, m_libspdm_get_endpoint_info_request4_size,
+        &m_libspdm_get_endpoint_info_request4, &response_size, response);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ENDPOINT_INFO);
+
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(session_info->session_transcript.message_m.buffer_size, 0);
+    assert_int_equal(spdm_context->transcript.message_m.buffer_size,
+                     spdm_context->transcript.message_m.max_buffer_size);
+#else
+    assert_null(session_info->session_transcript.digest_context_l1l2);
+    assert_non_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+
+    libspdm_reset_message_m(spdm_context, NULL);
+    libspdm_reset_message_m(spdm_context, session_info);
+}
+
 int libspdm_rsp_endpoint_info_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -608,6 +684,7 @@ int libspdm_rsp_endpoint_info_test(void)
         cmocka_unit_test(rsp_endpoint_info_case3),
         cmocka_unit_test(rsp_endpoint_info_case4),
         cmocka_unit_test(rsp_endpoint_info_case5),
+        cmocka_unit_test(rsp_endpoint_info_case6),
     };
 
     libspdm_test_context_t test_context = {

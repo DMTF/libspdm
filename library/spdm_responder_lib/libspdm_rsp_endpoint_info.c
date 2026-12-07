@@ -188,7 +188,7 @@ libspdm_return_t libspdm_get_response_endpoint_info(libspdm_context_t *spdm_cont
     sub_code = spdm_request->header.param1;
     spdm_response = response;
 
-    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
                                                   spdm_request->header.request_response_code);
 
     spdm_response->header.spdm_version = spdm_request->header.spdm_version;
