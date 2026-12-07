@@ -10,7 +10,7 @@ cd ../
 
 # Reject first-person plural and second-person pronouns, and "my". For now only .github/, cmake/,
 # doc/, include/, library/ and Markdown files are checked. CONTRIBUTING.md addresses contributors
-# directly and codeql-analysis.yml is GitHub's template, so they are not checked.
+# directly, so it is not checked.
 words="we|our|ours|ourselves|let's|you|your|yours|yourself|yourselves|my|myself"
 word_regex="(^|[^[:alnum:]_])($words)([^[:alnum:]_]|$)"
 us_regex="(^|[^[:alnum:]_])us([^[:alnum:]_]|$)"
@@ -50,8 +50,7 @@ git fetch origin main
 # The diff is stored first so that set -e stops the script if git diff fails.
 changes=$(git diff -U0 --no-color origin/main...HEAD -- \
               .github cmake doc include library '*.md' \
-              ':!CONTRIBUTING.md' \
-              ':!.github/workflows/codeql-analysis.yml')
+              ':!CONTRIBUTING.md')
 
 exit_code=0
 in_header=0

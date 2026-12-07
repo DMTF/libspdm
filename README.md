@@ -129,8 +129,6 @@
 
 Support [Coverity](https://scan.coverity.com/) scan tool.
 
-Support [CodeQL](https://codeql.github.com/) tool.
-
 ## Documents
 
 1) Presentation
