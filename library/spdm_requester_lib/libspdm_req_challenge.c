@@ -399,7 +399,8 @@ static libspdm_return_t libspdm_try_challenge(libspdm_context_t *spdm_context,
         libspdm_release_receiver_buffer (spdm_context);
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "BasicMutAuth :\n"));
-        status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+        status = libspdm_encapsulated_request(
+            spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
                        "libspdm_challenge - libspdm_encapsulated_request - %x\n", status));
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
