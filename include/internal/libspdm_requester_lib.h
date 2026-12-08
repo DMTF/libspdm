@@ -374,12 +374,18 @@ libspdm_return_t libspdm_send_receive_end_session(libspdm_context_t *spdm_contex
  * @param  session_id                    Indicate if the encapsulated request is a secured message.
  *                                     If session_id is NULL, it is a normal message.
  *                                     If session_id is NOT NULL, it is a secured message.
- * @param  mut_auth_requested             Indicate of the mut_auth_requested through KEY_EXCHANGE or CHALLENGE response.
+ * @param  mut_auth_requested             The mutual authentication that the Responder requested:
+ *                                     0 for none, MutAuthRequested from KEY_EXCHANGE_RSP for
+ *                                     session-based mutual authentication, or
+ *                                     SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ
+ *                                     for basic mutual authentication.
  * @param  req_slot_id_param               req_slot_id_param from the RESPONSE_PAYLOAD_TYPE_REQ_SLOT_NUMBER.
  *
  * @retval LIBSPDM_STATUS_SUCCESS       The SPDM Encapsulated requests are sent and the responses are received.
  * @retval LIBSPDM_STATUS_SEND_FAIL     Unable to send the request to the device.
  * @retval LIBSPDM_STATUS_RECEIVE_FAIL  Unable to receive the response from the device.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD  The Responder sent an invalid message, such as an
+ *                                           encapsulated request that the flow does not allow.
  **/
 libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
                                               const uint32_t *session_id,
