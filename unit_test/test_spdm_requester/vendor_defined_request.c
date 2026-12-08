@@ -393,9 +393,14 @@ static void req_vendor_defined_request_case2(void **state)
  * and of the connection are not empty.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS, and the L1/L2 transcript of
  * the session is reset, but not that of the connection.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
+ * uses AES-256-GCM.
  **/
 static void req_vendor_defined_request_case3(void **state)
 {
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -456,6 +461,9 @@ static void req_vendor_defined_request_case3(void **state)
     assert_int_equal(response_data_len, VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE);
     assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+#else
+    skip();
+#endif
 }
 
 /**
