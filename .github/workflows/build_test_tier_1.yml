@@ -379,9 +379,6 @@ jobs:
           # through ENABLE_BINARY_BUILD. Each job is config-binary-build with
           # the newest release of a supported newer series, built from the
           # release's source archive and checked against its .tar.gz.sha256.
-          # SM2 signing is off because SM2 certificate verification depends on
-          # OpenSSL's default distinguishing identifier, which OpenSSL 4
-          # changed.
 
           - name: openssl-4.0-binary-build
             os: ubuntu-latest
@@ -392,7 +389,6 @@ jobs:
             openssl_binary: 'true'
             openssl: '4.0.4'
             openssl_sha256: 88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2
-            cflags: -DLIBSPDM_SM2_DSA_P256_SUPPORT=0
             cmake_extra: -DBUILD_LINUX_SHARED_LIB=ON
 
           - name: openssl-4.1-binary-build
@@ -404,7 +400,6 @@ jobs:
             openssl_binary: 'true'
             openssl: '4.1.1'
             openssl_sha256: cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
-            cflags: -DLIBSPDM_SM2_DSA_P256_SUPPORT=0
             cmake_extra: -DBUILD_LINUX_SHARED_LIB=ON
 
           # == Fuzzing seed replay ============================================
@@ -2453,8 +2448,7 @@ jobs:
 #     config-shared-lib            config-classical-crypto
 #     config-binary-build          config-disable-tests
 #
-#   Newer OpenSSL releases, 2 jobs, otherwise config-binary-build with SM2
-#   signing off:
+#   Newer OpenSSL releases, 2 jobs, otherwise config-binary-build:
 #     openssl-4.0-binary-build     OpenSSL 4.0
 #     openssl-4.1-binary-build     OpenSSL 4.1
 #
