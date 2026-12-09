@@ -206,7 +206,7 @@ libspdm_return_t libspdm_process_encap_response_certificate(
         result = libspdm_verify_peer_cert_chain_buffer_authority(
             spdm_context, cert_chain_buffer, cert_chain_buffer_size, NULL, NULL);
         if (!result) {
-            status = LIBSPDM_STATUS_VERIF_NO_AUTHORITY;
+            return LIBSPDM_STATUS_VERIF_FAIL;
         }
     }
 
@@ -241,11 +241,8 @@ libspdm_return_t libspdm_process_encap_response_certificate(
         return LIBSPDM_STATUS_INVALID_CERT;
     }
 #endif
-    if (status != LIBSPDM_STATUS_VERIF_NO_AUTHORITY) {
-        return LIBSPDM_STATUS_SUCCESS;
-    } else {
-        return LIBSPDM_STATUS_VERIF_NO_AUTHORITY;
-    }
+
+    return LIBSPDM_STATUS_SUCCESS;
 }
 
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (...) */
