@@ -63,7 +63,6 @@ static libspdm_return_t libspdm_try_key_update(libspdm_context_t *spdm_context,
     session_info =
         libspdm_get_session_info_via_session_id(spdm_context, session_id);
     if (session_info == NULL) {
-        LIBSPDM_ASSERT(false);
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
     session_state = libspdm_secured_message_get_session_state(

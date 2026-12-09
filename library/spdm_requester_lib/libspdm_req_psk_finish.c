@@ -139,7 +139,6 @@ static libspdm_return_t libspdm_try_send_receive_psk_finish(
     session_info =
         libspdm_get_session_info_via_session_id(spdm_context, session_id);
     if (session_info == NULL) {
-        LIBSPDM_ASSERT(false);
         status = LIBSPDM_STATUS_INVALID_STATE_LOCAL;
         goto error;
     }

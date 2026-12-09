@@ -160,7 +160,6 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
     if (session_id != NULL) {
         session_info = libspdm_get_session_info_via_session_id(spdm_context, *session_id);
         if (session_info == NULL) {
-            LIBSPDM_ASSERT(false);
             return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
         }
         LIBSPDM_ASSERT((mut_auth_requested == 0) ||
