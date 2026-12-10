@@ -48,6 +48,7 @@ target_link_libraries(test_crypt
         rnglib
         cryptlib_${CRYPTO}
         malloclib
+        cmockalib
         spdm_crypt_lib
         spdm_crypt_ext_lib
     )
