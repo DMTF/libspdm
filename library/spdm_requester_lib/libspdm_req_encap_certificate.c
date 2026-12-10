@@ -28,6 +28,7 @@ libspdm_return_t libspdm_get_encap_response_certificate(void *spdm_context,
     uint32_t rsp_msg_header_size;
     size_t cert_chain_size;
     uint32_t max_cert_chain_block_size;
+    size_t max_response_size;
 
     context = spdm_context;
     spdm_request = request;
@@ -124,7 +125,17 @@ libspdm_return_t libspdm_get_encap_response_certificate(void *spdm_context,
     if (!libspdm_is_capabilities_flag_supported(spdm_context, true,
                                                 SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP,
                                                 SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP)) {
-        max_cert_chain_block_size = (uint32_t) (*response_size - rsp_msg_header_size);
+        /* Without chunking the response is sent in a DELIVER_ENCAPSULATED_RESPONSE that must
+         * fit in the Responder's DataTransferSize and in the Requester's transmit buffer. */
+        max_response_size = LIBSPDM_MIN(
+            *response_size, context->local_context.capability.sender_data_transfer_size -
+            sizeof(spdm_deliver_encapsulated_response_request_t));
+        if (context->connection_info.capability.data_transfer_size != 0) {
+            max_response_size = LIBSPDM_MIN(
+                max_response_size, context->connection_info.capability.data_transfer_size -
+                sizeof(spdm_deliver_encapsulated_response_request_t));
+        }
+        max_cert_chain_block_size = (uint32_t) (max_response_size - rsp_msg_header_size);
         if (!use_large_cert_chain){
             max_cert_chain_block_size = LIBSPDM_MIN(max_cert_chain_block_size, SPDM_MAX_CERTIFICATE_CHAIN_SIZE);
         }
