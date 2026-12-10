@@ -1857,6 +1857,90 @@ static void req_communication_case34(void **state)
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
+/**
+ * Test 35: libspdm_start_session_finish with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_communication_case35(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x23;
+
+    set_connection_state(spdm_context);
+
+    session_id = 0xFFFFFFFF;
+    status = libspdm_start_session_finish(spdm_context, session_id, NULL, 0, NULL, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
+/**
+ * Test 36: libspdm_send_spdm_request with an invalid session ID when HANDSHAKE_IN_THE_CLEAR_CAP is set.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_communication_case36(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    spdm_message_header_t request;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x24;
+
+    set_connection_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP;
+
+    session_id = 0xFFFFFFFF;
+    libspdm_zero_mem(&request, sizeof(request));
+    request.spdm_version = SPDM_MESSAGE_VERSION_12;
+    request.request_response_code = SPDM_GET_VERSION;
+
+    status = libspdm_send_spdm_request(spdm_context, &session_id, sizeof(request), &request);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
+/**
+ * Test 37: libspdm_receive_spdm_response with an invalid session ID when HANDSHAKE_IN_THE_CLEAR_CAP is set.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_communication_case37(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    void *response;
+    size_t response_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x25;
+
+    set_connection_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP;
+
+    session_id = 0xFFFFFFFF;
+    response = NULL;
+    response_size = 0;
+
+    status = libspdm_receive_spdm_response(spdm_context, &session_id, &response_size, &response);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_communication_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1904,6 +1988,9 @@ int libspdm_req_communication_test(void)
         cmocka_unit_test(req_communication_case32),
         cmocka_unit_test(req_communication_case33),
         cmocka_unit_test(req_communication_case34),
+        cmocka_unit_test(req_communication_case35),
+        cmocka_unit_test(req_communication_case36),
+        cmocka_unit_test(req_communication_case37),
     };
 
     libspdm_test_context_t test_context = {

@@ -485,6 +485,35 @@ static void req_send_event_err_case10(void **state)
     #endif /* !(LIBSPDM_RESPOND_IF_READY_SUPPORT) */
 }
 
+/**
+ * Test 11: SEND_EVENT is issued with an invalid session ID.
+ * Expected behavior: returns with LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_send_event_err_case11(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_return_t status;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xB;
+
+    set_standard_state(spdm_context);
+
+    m_test_params.event_count = 3;
+    m_test_params.events_list_size = 100;
+
+    for (size_t index = 0; index < m_test_params.events_list_size; index++) {
+        m_test_params.events_list[index] = (uint8_t)index;
+    }
+
+    status = libspdm_send_event(spdm_context, m_session_id + 1, m_test_params.event_count,
+                                m_test_params.events_list_size, m_test_params.events_list);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_send_event_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -498,6 +527,7 @@ int libspdm_req_send_event_error_test(void)
         cmocka_unit_test(req_send_event_err_case8),
         cmocka_unit_test(req_send_event_err_case9),
         cmocka_unit_test(req_send_event_err_case10),
+        cmocka_unit_test(req_send_event_err_case11),
     };
 
     libspdm_test_context_t test_context = {

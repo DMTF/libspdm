@@ -577,6 +577,31 @@ static void req_get_csr_err_case17(void **state)
     assert_int_equal(csr_len, sizeof(m_csr));
 }
 
+/**
+ * Test 18: GET_CSR is issued with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ **/
+static void req_get_csr_err_case18(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t csr[sizeof(m_csr)];
+    size_t csr_len;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x12;
+
+    set_standard_state(spdm_context);
+
+    session_id = 0xFFFFFFFF;
+    csr_len = sizeof(csr);
+    status = libspdm_get_csr(spdm_context, &session_id, NULL, 0, NULL, 0, csr, &csr_len, 0, 0, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_get_csr_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -597,6 +622,7 @@ int libspdm_req_get_csr_error_test(void)
         cmocka_unit_test(req_get_csr_err_case15),
         cmocka_unit_test(req_get_csr_err_case16),
         cmocka_unit_test(req_get_csr_err_case17),
+        cmocka_unit_test(req_get_csr_err_case18),
     };
 
     libspdm_test_context_t test_context = {

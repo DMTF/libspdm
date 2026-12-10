@@ -621,6 +621,31 @@ static void req_get_supported_event_types_err_case15(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
+/**
+ * Test 16: GET_SUPPORTED_EVENT_TYPES is issued with an invalid session ID.
+ * Expected Behavior: Returns with status LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ **/
+static void req_get_supported_event_types_err_case16(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t event_group_count;
+    uint32_t supported_event_groups_list_len = sizeof(m_supported_event_groups_list);
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 16;
+
+    set_standard_state(spdm_context, &session_id);
+
+    status = libspdm_get_event_types(spdm_context, session_id + 1, &event_group_count,
+                                     &supported_event_groups_list_len,
+                                     (void *)&m_supported_event_groups_list);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_get_supported_event_types_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -638,7 +663,8 @@ int libspdm_req_get_supported_event_types_error_test(void)
         cmocka_unit_test(req_get_supported_event_types_err_case12),
         cmocka_unit_test(req_get_supported_event_types_err_case13),
         cmocka_unit_test(req_get_supported_event_types_err_case14),
-        cmocka_unit_test(req_get_supported_event_types_err_case15)
+        cmocka_unit_test(req_get_supported_event_types_err_case15),
+        cmocka_unit_test(req_get_supported_event_types_err_case16),
     };
 
     libspdm_test_context_t test_context = {

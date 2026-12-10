@@ -932,6 +932,28 @@ static void req_get_encapsulated_request_err_case24(void **state)
     spdm_context->local_context.local_cert_chain_provision_size[1] = 0;
 }
 
+/**
+ * Test 25: ENCAPSULATED_REQUEST is issued with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_get_encapsulated_request_err_case25(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t invalid_session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x19;
+
+    set_standard_state(spdm_context);
+
+    invalid_session_id = 0xFFFFFFFF;
+    status = libspdm_send_receive_encap_request(spdm_context, &invalid_session_id);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_get_encapsulated_request_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -959,6 +981,7 @@ int libspdm_req_get_encapsulated_request_error_test(void)
         cmocka_unit_test(req_get_encapsulated_request_err_case22),
         cmocka_unit_test(req_get_encapsulated_request_err_case23),
         cmocka_unit_test(req_get_encapsulated_request_err_case24),
+        cmocka_unit_test(req_get_encapsulated_request_err_case25),
     };
 
     libspdm_test_context_t test_context = {
