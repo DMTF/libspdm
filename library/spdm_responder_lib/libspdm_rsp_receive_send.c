@@ -859,11 +859,10 @@ response_dispatched:
                                                               sizeof(uint8_t),
                                                               &get_info->chunk_handle,
                                                               &my_response_size, my_response);
-            #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
-
             if (LIBSPDM_STATUS_IS_ERROR(status)) {
                 goto done;
             }
+            #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
         }
     }
 
