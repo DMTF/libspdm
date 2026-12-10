@@ -1624,6 +1624,28 @@ static void req_end_session_case12(void **state)
     free(data);
 }
 
+/**
+ * Test 13: END_SESSION is issued with an invalid session ID.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_end_session_case13(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xD;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+
+    status = libspdm_send_receive_end_session(spdm_context, 0xFFFFFFFF, 0);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_end_session_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1651,6 +1673,8 @@ int libspdm_req_end_session_test(void)
         cmocka_unit_test(req_end_session_case11),
         /* Error response: SPDM_ERROR_CODE_DECRYPT_ERROR*/
         cmocka_unit_test(req_end_session_case12),
+        /* Invalid session ID*/
+        cmocka_unit_test(req_end_session_case13),
     };
 
     libspdm_test_context_t test_context = {

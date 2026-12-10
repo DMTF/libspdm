@@ -788,6 +788,31 @@ static void req_get_certificate_err_case23(void **state)
 #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
 }
 
+/**
+ * Test 24: GET_CERTIFICATE is issued with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ **/
+static void req_get_certificate_err_case24(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t cert_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
+    size_t cert_chain_size;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x18;
+
+    set_standard_state(spdm_context);
+
+    session_id = 0xFFFFFFFF;
+    cert_chain_size = sizeof(cert_chain);
+    status = libspdm_get_certificate(spdm_context, &session_id, 0, &cert_chain_size, cert_chain);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_get_certificate_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -814,6 +839,7 @@ int libspdm_req_get_certificate_error_test(void)
         cmocka_unit_test(req_get_certificate_err_case21),
         cmocka_unit_test(req_get_certificate_err_case22),
         cmocka_unit_test(req_get_certificate_err_case23),
+        cmocka_unit_test(req_get_certificate_err_case24),
     };
 
     libspdm_test_context_t test_context = {

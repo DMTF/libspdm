@@ -590,6 +590,31 @@ static void req_subscribe_event_types_err_case14(void **state)
     #endif /* !(LIBSPDM_RESPOND_IF_READY_SUPPORT) */
 }
 
+/**
+ * Test 15: SUBSCRIBE_EVENT_TYPES is issued with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ **/
+static void req_subscribe_event_types_err_case15(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xF;
+
+    set_standard_state(spdm_context, &session_id);
+    set_standard_subscribe_list();
+
+    status = libspdm_subscribe_event_types(spdm_context, session_id + 1,
+                                           test_params.subscribe_event_group_count,
+                                           test_params.subscribe_list_len,
+                                           test_params.subscribe_list);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_subscribe_event_types_error_test(void)
 {
     libspdm_test_context_t test_context = {
@@ -614,6 +639,7 @@ int libspdm_req_subscribe_event_types_error_test(void)
         cmocka_unit_test(req_subscribe_event_types_err_case12),
         cmocka_unit_test(req_subscribe_event_types_err_case13),
         cmocka_unit_test(req_subscribe_event_types_err_case14),
+        cmocka_unit_test(req_subscribe_event_types_err_case15),
     };
 
     libspdm_setup_test_context(&test_context);

@@ -5450,6 +5450,28 @@ static void req_key_update_case35(void **state)
     assert_int_equal(spdm_context->session_info->session_id, INVALID_SESSION_ID);
 }
 
+/**
+ * Test 36: KEY_UPDATE is issued with an invalid session ID.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_key_update_case36(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x24;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+
+    status = libspdm_key_update(spdm_context, 0xFFFFFFFF, true);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_key_update_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -5522,6 +5544,8 @@ int libspdm_req_key_update_test(void)
         cmocka_unit_test(req_key_update_case34),
         /* Error response: SPDM_ERROR_CODE_DECRYPT_ERROR*/
         cmocka_unit_test(req_key_update_case35),
+        /* Invalid session ID*/
+        cmocka_unit_test(req_key_update_case36),
     };
 
     libspdm_test_context_t test_context = {
