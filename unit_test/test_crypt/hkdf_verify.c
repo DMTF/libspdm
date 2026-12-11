@@ -74,243 +74,136 @@ uint8_t m_libspdm_hkdf_sha384_okm[] = {
     0xce, 0x3a, 0x82, 0xb5
 };
 
-/**
- * Validate Crypto HMAC Key Derivation Function Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_hkdf(void)
+static void libspdm_test_crypt_hkdf_sha256(void **state)
 {
-    #if LIBSPDM_SHA256_SUPPORT || LIBSPDM_SHA3_256_SUPPORT || \
-    LIBSPDM_SM3_256_SUPPORT || LIBSPDM_SHA384_SUPPORT
-
-    #if LIBSPDM_SHA256_SUPPORT || LIBSPDM_SHA3_256_SUPPORT || \
-    LIBSPDM_SM3_256_SUPPORT
+#if LIBSPDM_SHA256_SUPPORT
     uint8_t prk_out[32];
     uint8_t out[42];
-    #endif
 
-    #if LIBSPDM_SHA384_SUPPORT
-    uint8_t prk_out48[48];
-    uint8_t out64[64];
-    #endif
-    bool status;
-
-    libspdm_my_print(" \nCrypto HKDF Engine Testing:\n");
-
-    #if LIBSPDM_SHA256_SUPPORT
-    /* HKDF-SHA-256 digest validation. */
-    libspdm_my_print("- HKDF-SHA256: ");
-
-    libspdm_my_print("extract... ");
     libspdm_zero_mem(prk_out, sizeof(prk_out));
-    status = libspdm_hkdf_sha256_extract (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        prk_out, sizeof(prk_out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Check value... ");
-    if (memcmp(prk_out, m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha256_extract(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    prk_out, sizeof(prk_out)));
+    assert_memory_equal(prk_out, m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("expand... ");
-    status = libspdm_hkdf_sha256_expand (
-        m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Check value... ");
-    if (memcmp(out, m_libspdm_hkdf_sha256_okm, sizeof(m_libspdm_hkdf_sha256_okm)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha256_expand(
+                    m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha256_okm, sizeof(m_libspdm_hkdf_sha256_okm));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("extract_and_expand... ");
-    status = libspdm_hkdf_sha256_extract_and_expand (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha256_extract_and_expand(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha256_okm, sizeof(m_libspdm_hkdf_sha256_okm));
+#else
+    skip();
+#endif /* LIBSPDM_SHA256_SUPPORT */
+}
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(out, m_libspdm_hkdf_sha256_okm, sizeof(m_libspdm_hkdf_sha256_okm)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+static void libspdm_test_crypt_hkdf_sha3_256(void **state)
+{
+#if LIBSPDM_SHA3_256_SUPPORT
+    uint8_t prk_out[32];
+    uint8_t out[42];
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA256_SUPPORT */
-
-    #if LIBSPDM_SHA3_256_SUPPORT
-    /* HKDF-SHA3-256 digest validation. */
-    libspdm_my_print("- HKDF-SHA3_256: ");
-
-    libspdm_my_print("extract... ");
     libspdm_zero_mem(prk_out, sizeof(prk_out));
-    status = libspdm_hkdf_sha3_256_extract (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        prk_out, sizeof(prk_out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]\n");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha3_256_extract(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    prk_out, sizeof(prk_out)));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("expand... ");
-    status = libspdm_hkdf_sha3_256_expand (
-        m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha3_256_expand(
+                    m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("extract_and_expand... ");
-    status = libspdm_hkdf_sha3_256_extract_and_expand (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sha3_256_extract_and_expand(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
+#else
+    skip();
+#endif /* LIBSPDM_SHA3_256_SUPPORT */
+}
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA3_256_SUPPORT */
+static void libspdm_test_crypt_hkdf_sm3_256(void **state)
+{
+#if LIBSPDM_SM3_256_SUPPORT
+    uint8_t prk_out[32];
+    uint8_t out[42];
 
-    #if LIBSPDM_SM3_256_SUPPORT
-    /* HKDF-SM3-256 digest validation. */
-    libspdm_my_print("- HKDF-SM3_256: ");
-
-    libspdm_my_print("extract... ");
     libspdm_zero_mem(prk_out, sizeof(prk_out));
-    status = libspdm_hkdf_sm3_256_extract (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        prk_out, sizeof(prk_out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]\n");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sm3_256_extract(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    prk_out, sizeof(prk_out)));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("expand... ");
-    status = libspdm_hkdf_sm3_256_expand (
-        m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sm3_256_expand(
+                    m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
 
     libspdm_zero_mem(out, sizeof(out));
-    libspdm_my_print("extract_and_expand... ");
-    status = libspdm_hkdf_sm3_256_extract_and_expand (
-        m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
-        m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
-        m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
-        out, sizeof(out)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    assert_true(libspdm_hkdf_sm3_256_extract_and_expand(
+                    m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
+                    m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
+                    m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
+                    out, sizeof(out)));
+#else
+    skip();
+#endif /* LIBSPDM_SM3_256_SUPPORT */
+}
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SM3_256_SUPPORT */
+static void libspdm_test_crypt_hkdf_sha384(void **state)
+{
+#if LIBSPDM_SHA384_SUPPORT
+    uint8_t prk_out[48];
+    uint8_t out[64];
 
-    #if LIBSPDM_SHA384_SUPPORT
-    /* HKDF-SHA-384 digest validation. */
-    libspdm_my_print("- HKDF-SHA384: ");
+    libspdm_zero_mem(prk_out, sizeof(prk_out));
+    assert_true(libspdm_hkdf_sha384_extract(
+                    m_libspdm_hkdf_sha384_ikm, sizeof(m_libspdm_hkdf_sha384_ikm),
+                    m_libspdm_hkdf_sha384_salt, sizeof(m_libspdm_hkdf_sha384_salt),
+                    prk_out, sizeof(prk_out)));
+    assert_memory_equal(prk_out, m_libspdm_hkdf_sha384_prk, sizeof(m_libspdm_hkdf_sha384_prk));
 
-    libspdm_my_print("extract... ");
-    libspdm_zero_mem(prk_out48, sizeof(prk_out48));
-    status = libspdm_hkdf_sha384_extract (
-        m_libspdm_hkdf_sha384_ikm, sizeof(m_libspdm_hkdf_sha384_ikm),
-        m_libspdm_hkdf_sha384_salt, sizeof(m_libspdm_hkdf_sha384_salt),
-        prk_out48, sizeof(prk_out48)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(out, sizeof(out));
+    assert_true(libspdm_hkdf_sha384_expand(
+                    m_libspdm_hkdf_sha384_prk, sizeof(m_libspdm_hkdf_sha384_prk),
+                    m_libspdm_hkdf_sha384_info, sizeof(m_libspdm_hkdf_sha384_info),
+                    out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha384_okm, sizeof(m_libspdm_hkdf_sha384_okm));
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(prk_out48, m_libspdm_hkdf_sha384_prk, sizeof(m_libspdm_hkdf_sha384_prk)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(out, sizeof(out));
+    assert_true(libspdm_hkdf_sha384_extract_and_expand(
+                    m_libspdm_hkdf_sha384_ikm, sizeof(m_libspdm_hkdf_sha384_ikm),
+                    m_libspdm_hkdf_sha384_salt, sizeof(m_libspdm_hkdf_sha384_salt),
+                    m_libspdm_hkdf_sha384_info, sizeof(m_libspdm_hkdf_sha384_info),
+                    out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha384_okm, sizeof(m_libspdm_hkdf_sha384_okm));
+#else
+    skip();
+#endif /* LIBSPDM_SHA384_SUPPORT */
+}
 
-    libspdm_zero_mem(out64, sizeof(out64));
-    libspdm_my_print("expand... ");
-    status = libspdm_hkdf_sha384_expand (
-        m_libspdm_hkdf_sha384_prk, sizeof(m_libspdm_hkdf_sha384_prk),
-        m_libspdm_hkdf_sha384_info, sizeof(m_libspdm_hkdf_sha384_info),
-        out64, sizeof(out64)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+int libspdm_crypt_hkdf_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_hkdf_sha256),
+        cmocka_unit_test(libspdm_test_crypt_hkdf_sha3_256),
+        cmocka_unit_test(libspdm_test_crypt_hkdf_sm3_256),
+        cmocka_unit_test(libspdm_test_crypt_hkdf_sha384),
+    };
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(out64, m_libspdm_hkdf_sha384_okm, sizeof(m_libspdm_hkdf_sha384_okm)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_zero_mem(out64, sizeof(out64));
-    libspdm_my_print("extract_and_expand... ");
-    status = libspdm_hkdf_sha384_extract_and_expand (
-        m_libspdm_hkdf_sha384_ikm, sizeof(m_libspdm_hkdf_sha384_ikm),
-        m_libspdm_hkdf_sha384_salt, sizeof(m_libspdm_hkdf_sha384_salt),
-        m_libspdm_hkdf_sha384_info, sizeof(m_libspdm_hkdf_sha384_info),
-        out64, sizeof(out64)
-        );
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Check value... ");
-    if (memcmp(out64, m_libspdm_hkdf_sha384_okm, sizeof(m_libspdm_hkdf_sha384_okm)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA384_SUPPORT */
-    #endif /* LIBSPDM_SHA256_SUPPORT ||  LIBSPDM_SHA3_256_SUPPORT ... */
-
-    return true;
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
 }

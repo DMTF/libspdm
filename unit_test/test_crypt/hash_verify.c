@@ -6,9 +6,6 @@
 
 #include "test_crypt.h"
 
-/* Max digest size is SHA-512 output. */
-#define LIBSPDM_MAX_DIGEST_SIZE (LIBSPDM_SHA512_DIGEST_SIZE)
-
 /* Message string for digest validation. */
 const char *m_libspdm_hash_data = "abc";
 
@@ -69,364 +66,186 @@ uint8_t m_libspdm_sm3_256_digest[LIBSPDM_SM3_256_DIGEST_SIZE] = {
     0x29, 0x7d, 0xa0, 0x2b, 0x8f, 0x4b, 0xa8, 0xe0
 };
 
-/**
- * Validate Crypto digest Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_digest(void)
+static void libspdm_test_crypt_sha256(void **state)
 {
-    #if (LIBSPDM_SHA256_SUPPORT) || (LIBSPDM_SHA384_SUPPORT) || \
-    (LIBSPDM_SHA512_SUPPORT) || (LIBSPDM_SHA3_256_SUPPORT)|| \
-    (LIBSPDM_SHA3_384_SUPPORT) || (LIBSPDM_SHA3_512_SUPPORT) || \
-    (LIBSPDM_SM3_256_SUPPORT)
+#if LIBSPDM_SHA256_SUPPORT
     void *hash_ctx;
     size_t data_size;
-    uint8_t digest[LIBSPDM_MAX_DIGEST_SIZE];
-    bool status;
+    uint8_t digest[LIBSPDM_SHA256_DIGEST_SIZE];
 
-    libspdm_my_print(" Crypt hash Engine Testing:\n");
     data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    /* SHA-256 digest validation. */
-    #if LIBSPDM_SHA256_SUPPORT
-    libspdm_my_print("- SHA-256: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha256_new();
-    if (hash_ctx == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Init... ");
-    status = libspdm_sha256_init(hash_ctx);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Update... ");
-    status = libspdm_sha256_update(hash_ctx, m_libspdm_hash_data, data_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Finalize... ");
-    status = libspdm_sha256_final(hash_ctx, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(hash_ctx);
-        return false;
-    }
-
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha256_init(hash_ctx));
+    assert_true(libspdm_sha256_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha256_final(hash_ctx, digest));
     libspdm_sha256_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE);
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(digest, m_libspdm_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha256_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE);
+#else
+    skip();
+#endif /* LIBSPDM_SHA256_SUPPORT */
+}
 
-    libspdm_my_print("HashAll... ");
-    libspdm_zero_mem(digest, LIBSPDM_SHA256_DIGEST_SIZE);
-    status = libspdm_sha256_hash_all(m_libspdm_hash_data, data_size, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(digest, m_libspdm_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+static void libspdm_test_crypt_sha384(void **state)
+{
+#if LIBSPDM_SHA384_SUPPORT
+    void *hash_ctx;
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SHA384_DIGEST_SIZE];
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA256_SUPPORT */
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    /* SHA-384 digest validation. */
-    #if LIBSPDM_SHA384_SUPPORT
-    libspdm_my_print("- SHA-384: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha384_new();
-    if (hash_ctx == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Init... ");
-    status = libspdm_sha384_init(hash_ctx);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha384_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Update... ");
-    status = libspdm_sha384_update(hash_ctx, m_libspdm_hash_data, data_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha384_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Finalize... ");
-    status = libspdm_sha384_final(hash_ctx, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha384_free(hash_ctx);
-        return false;
-    }
-
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha384_init(hash_ctx));
+    assert_true(libspdm_sha384_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha384_final(hash_ctx, digest));
     libspdm_sha384_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha384_digest, LIBSPDM_SHA384_DIGEST_SIZE);
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(digest, m_libspdm_sha384_digest, LIBSPDM_SHA384_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha384_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha384_digest, LIBSPDM_SHA384_DIGEST_SIZE);
+#else
+    skip();
+#endif /* LIBSPDM_SHA384_SUPPORT */
+}
 
-    libspdm_my_print("HashAll... ");
-    libspdm_zero_mem(digest, LIBSPDM_SHA384_DIGEST_SIZE);
-    status = libspdm_sha384_hash_all(m_libspdm_hash_data, data_size, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(digest, m_libspdm_sha384_digest, LIBSPDM_SHA384_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+static void libspdm_test_crypt_sha512(void **state)
+{
+#if LIBSPDM_SHA512_SUPPORT
+    void *hash_ctx;
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SHA512_DIGEST_SIZE];
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA384_SUPPORT */
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    #if LIBSPDM_SHA512_SUPPORT
-    /* SHA-512 digest validation. */
-    libspdm_my_print("- SHA-512: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha512_new();
-    if (hash_ctx == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("Init... ");
-    status = libspdm_sha512_init(hash_ctx);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha512_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Update... ");
-    status = libspdm_sha512_update(hash_ctx, m_libspdm_hash_data, data_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha512_free(hash_ctx);
-        return false;
-    }
-
-    libspdm_my_print("Finalize... ");
-    status = libspdm_sha512_final(hash_ctx, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha512_free(hash_ctx);
-        return false;
-    }
-
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha512_init(hash_ctx));
+    assert_true(libspdm_sha512_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha512_final(hash_ctx, digest));
     libspdm_sha512_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha512_digest, LIBSPDM_SHA512_DIGEST_SIZE);
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(digest, m_libspdm_sha512_digest, LIBSPDM_SHA512_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha512_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha512_digest, LIBSPDM_SHA512_DIGEST_SIZE);
+#else
+    skip();
+#endif /* LIBSPDM_SHA512_SUPPORT */
+}
 
-    libspdm_my_print("HashAll... ");
-    libspdm_zero_mem(digest, LIBSPDM_SHA512_DIGEST_SIZE);
-    status = libspdm_sha512_hash_all(m_libspdm_hash_data, data_size, digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(digest, m_libspdm_sha512_digest, LIBSPDM_SHA512_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+static void libspdm_test_crypt_sha3_256(void **state)
+{
+#if LIBSPDM_SHA3_256_SUPPORT
+    void *hash_ctx;
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SHA3_256_DIGEST_SIZE];
 
-    libspdm_my_print("[Pass]\n");
-    #endif
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    #if LIBSPDM_SHA3_256_SUPPORT
-    /* SHA3-256 digest validation. */
-    libspdm_my_print("- SHA3-256: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_256_new();
-    if (hash_ctx != NULL) {
-        libspdm_my_print("Init... ");
-        status = libspdm_sha3_256_init(hash_ctx);
-    }
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha3_256_init(hash_ctx));
+    assert_true(libspdm_sha3_256_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_256_final(hash_ctx, digest));
+    libspdm_sha3_256_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha3_256_digest, LIBSPDM_SHA3_256_DIGEST_SIZE);
 
-    if (status) {
-        libspdm_my_print("Update... ");
-        status = libspdm_sha3_256_update(hash_ctx, m_libspdm_hash_data, data_size);
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha3_256_hash_all(m_libspdm_hash_data, data_size, digest));
+#else
+    skip();
+#endif /* LIBSPDM_SHA3_256_SUPPORT */
+}
 
-    if (status) {
-        libspdm_my_print("Finalize... ");
-        status = libspdm_sha3_256_final(hash_ctx, digest);
-    }
+static void libspdm_test_crypt_sha3_384(void **state)
+{
+#if LIBSPDM_SHA3_384_SUPPORT
+    void *hash_ctx;
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SHA3_384_DIGEST_SIZE];
 
-    if (status) {
-        libspdm_my_print("Check value... ");
-        if (memcmp(digest, m_libspdm_sha3_256_digest, LIBSPDM_SHA3_256_DIGEST_SIZE) == 0) {
-            status = true;
-        } else {
-            status = false;
-        }
-    }
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    if (hash_ctx != NULL) {
-        libspdm_sha3_256_free(hash_ctx);
-    }
-
-    if (status) {
-        libspdm_my_print("HashAll... ");
-        libspdm_zero_mem(digest, LIBSPDM_SHA3_256_DIGEST_SIZE);
-        status = libspdm_sha3_256_hash_all(m_libspdm_hash_data, data_size, digest);
-    }
-    if (status) {
-        libspdm_my_print("[Pass]\n");
-    } else {
-        libspdm_my_print("[Failed]\n");
-        return status;
-    }
-    #endif /* LIBSPDM_SHA3_256_SUPPORT */
-
-    #if LIBSPDM_SHA3_384_SUPPORT
-    /* SHA3-384 digest validation. */
-    libspdm_my_print("- SHA3-384: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_384_new();
-    if (hash_ctx != NULL) {
-        libspdm_my_print("Init... ");
-        status = libspdm_sha3_384_init(hash_ctx);
-    }
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha3_384_init(hash_ctx));
+    assert_true(libspdm_sha3_384_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_384_final(hash_ctx, digest));
+    libspdm_sha3_384_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha3_384_digest, LIBSPDM_SHA3_384_DIGEST_SIZE);
 
-    if (status) {
-        libspdm_my_print("Update... ");
-        status = libspdm_sha3_384_update(hash_ctx, m_libspdm_hash_data, data_size);
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha3_384_hash_all(m_libspdm_hash_data, data_size, digest));
+#else
+    skip();
+#endif /* LIBSPDM_SHA3_384_SUPPORT */
+}
 
-    if (status) {
-        libspdm_my_print("Finalize... ");
-        status = libspdm_sha3_384_final(hash_ctx, digest);
-    }
+static void libspdm_test_crypt_sha3_512(void **state)
+{
+#if LIBSPDM_SHA3_512_SUPPORT
+    void *hash_ctx;
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SHA3_512_DIGEST_SIZE];
 
-    if (status) {
-        libspdm_my_print("Check value... ");
-        if (memcmp(digest, m_libspdm_sha3_384_digest, LIBSPDM_SHA3_384_DIGEST_SIZE) == 0) {
-            status = true;
-        } else {
-            status = false;
-        }
-    }
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    if (hash_ctx != NULL) {
-        libspdm_sha3_384_free(hash_ctx);
-    }
-
-    if (status) {
-        libspdm_my_print("HashAll... ");
-        libspdm_zero_mem(digest, LIBSPDM_SHA3_384_DIGEST_SIZE);
-        status = libspdm_sha3_384_hash_all(m_libspdm_hash_data, data_size, digest);
-    }
-    if (status) {
-        libspdm_my_print("[Pass]\n");
-    } else {
-        libspdm_my_print("[Failed]\n");
-        return status;
-    }
-    #endif /* LIBSPDM_SHA3_384_SUPPORT */
-
-    #if LIBSPDM_SHA3_512_SUPPORT
-    /* SHA3-512 digest validation. */
-    libspdm_my_print("- SHA3-512: ");
-
-    libspdm_zero_mem(digest, LIBSPDM_MAX_DIGEST_SIZE);
+    libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_512_new();
-    if (hash_ctx != NULL) {
-        libspdm_my_print("Init... ");
-        status = libspdm_sha3_512_init(hash_ctx);
-    }
+    assert_non_null(hash_ctx);
+    assert_true(libspdm_sha3_512_init(hash_ctx));
+    assert_true(libspdm_sha3_512_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_512_final(hash_ctx, digest));
+    libspdm_sha3_512_free(hash_ctx);
+    assert_memory_equal(digest, m_libspdm_sha3_512_digest, LIBSPDM_SHA3_512_DIGEST_SIZE);
 
-    if (status) {
-        libspdm_my_print("Update... ");
-        status = libspdm_sha3_512_update(hash_ctx, m_libspdm_hash_data, data_size);
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sha3_512_hash_all(m_libspdm_hash_data, data_size, digest));
+#else
+    skip();
+#endif /* LIBSPDM_SHA3_512_SUPPORT */
+}
 
-    if (status) {
-        libspdm_my_print("Finalize... ");
-        status = libspdm_sha3_512_final(hash_ctx, digest);
-    }
+static void libspdm_test_crypt_sm3_256(void **state)
+{
+#if LIBSPDM_SM3_256_SUPPORT
+    size_t data_size;
+    uint8_t digest[LIBSPDM_SM3_256_DIGEST_SIZE];
 
-    if (status) {
-        libspdm_my_print("Check value... ");
-        if (memcmp(digest, m_libspdm_sha3_512_digest, LIBSPDM_SHA3_512_DIGEST_SIZE) == 0) {
-            status = true;
-        } else {
-            status = false;
-        }
-    }
+    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
 
-    if (hash_ctx != NULL) {
-        libspdm_sha3_512_free(hash_ctx);
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_sm3_256_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sm3_256_digest, LIBSPDM_SM3_256_DIGEST_SIZE);
+#else
+    skip();
+#endif /* LIBSPDM_SM3_256_SUPPORT */
+}
 
-    if (status) {
-        libspdm_my_print("HashAll... ");
-        libspdm_zero_mem(digest, LIBSPDM_SHA3_512_DIGEST_SIZE);
-        status = libspdm_sha3_512_hash_all(m_libspdm_hash_data, data_size, digest);
-    }
-    if (status) {
-        libspdm_my_print("[Pass]\n");
-    } else {
-        libspdm_my_print("[Failed]\n");
-        return status;
-    }
-    #endif /* LIBSPDM_SHA3_512_SUPPORT */
+int libspdm_crypt_hash_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_sha256),
+        cmocka_unit_test(libspdm_test_crypt_sha384),
+        cmocka_unit_test(libspdm_test_crypt_sha512),
+        cmocka_unit_test(libspdm_test_crypt_sha3_256),
+        cmocka_unit_test(libspdm_test_crypt_sha3_384),
+        cmocka_unit_test(libspdm_test_crypt_sha3_512),
+        cmocka_unit_test(libspdm_test_crypt_sm3_256),
+    };
 
-    #if LIBSPDM_SM3_256_SUPPORT
-    /* SM3_256 digest validation. */
-    libspdm_my_print("- SM3_256: ");
-
-    libspdm_my_print("HashAll... ");
-    libspdm_zero_mem(digest, LIBSPDM_SM3_256_DIGEST_SIZE);
-    status = libspdm_sm3_256_hash_all(m_libspdm_hash_data, data_size, digest);
-    if (status) {
-        if (memcmp(digest, m_libspdm_sm3_256_digest, LIBSPDM_SM3_256_DIGEST_SIZE) == 0) {
-            status = true;
-        } else {
-            status = false;
-        }
-    }
-    if (status) {
-        libspdm_my_print("[Pass]\n");
-    } else {
-        libspdm_my_print("[Failed]\n");
-        return status;
-    }
-    #endif /* LIBSPDM_SM3_256_SUPPORT */
-    #endif
-
-    return true;
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
 }

@@ -26,31 +26,6 @@ void libspdm_my_print(const char *message)
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "%s", message));
 }
 
-static void libspdm_test_crypt_digest(void **state)
-{
-    assert_true(libspdm_validate_crypt_digest());
-}
-
-static void libspdm_test_crypt_hmac(void **state)
-{
-    assert_true(libspdm_validate_crypt_hmac());
-}
-
-static void libspdm_test_crypt_hkdf(void **state)
-{
-    assert_true(libspdm_validate_crypt_hkdf());
-}
-
-static void libspdm_test_crypt_aead_cipher(void **state)
-{
-#if (LIBSPDM_AEAD_GCM_SUPPORT) || (LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT) || \
-    (LIBSPDM_AEAD_SM4_SUPPORT)
-    assert_true(libspdm_validate_crypt_aead_cipher());
-#else
-    skip();
-#endif
-}
-
 static void libspdm_test_crypt_rsa(void **state)
 {
 #if (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)
@@ -255,11 +230,6 @@ static void libspdm_test_crypt_sm2_2(void **state)
 #endif /* LIBSPDM_SM2_DSA_SUPPORT */
 }
 
-static void libspdm_test_crypt_prng(void **state)
-{
-    assert_true(libspdm_validate_crypt_prng());
-}
-
 static void libspdm_test_crypt_mlkem(void **state)
 {
 #if LIBSPDM_ML_KEM_SUPPORT
@@ -308,10 +278,6 @@ static void libspdm_test_crypt_slhdsa_2(void **state)
 static int libspdm_crypt_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
-        cmocka_unit_test(libspdm_test_crypt_digest),
-        cmocka_unit_test(libspdm_test_crypt_hmac),
-        cmocka_unit_test(libspdm_test_crypt_hkdf),
-        cmocka_unit_test(libspdm_test_crypt_aead_cipher),
         cmocka_unit_test(libspdm_test_crypt_rsa),
         cmocka_unit_test(libspdm_test_crypt_rsa_2),
         cmocka_unit_test(libspdm_test_crypt_x509_ecp256),
@@ -336,7 +302,6 @@ static int libspdm_crypt_test_main(void)
         cmocka_unit_test(libspdm_test_crypt_ecd_2),
         cmocka_unit_test(libspdm_test_crypt_sm2),
         cmocka_unit_test(libspdm_test_crypt_sm2_2),
-        cmocka_unit_test(libspdm_test_crypt_prng),
         cmocka_unit_test(libspdm_test_crypt_mlkem),
         cmocka_unit_test(libspdm_test_crypt_mldsa),
         cmocka_unit_test(libspdm_test_crypt_mldsa_2),
@@ -351,6 +316,21 @@ int main(void)
 {
     int return_value = 0;
 
+    if (libspdm_crypt_hash_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_hmac_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_hkdf_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_aead_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_rand_test() != 0) {
+        return_value = 1;
+    }
     if (libspdm_crypt_test_main() != 0) {
         return_value = 1;
     }

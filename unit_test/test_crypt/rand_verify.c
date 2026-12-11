@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2022 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -11,39 +11,24 @@
 uint8_t m_libspdm_previous_random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
 uint8_t m_libspdm_random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
 
-/**
- * Validate Crypto pseudorandom number generator interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_prng(void)
+static void libspdm_test_crypt_prng(void **state)
 {
     size_t index;
-    bool status;
-
-    libspdm_my_print(" \nCrypto PRNG Engine Testing:\n");
-
-    libspdm_my_print("- Random Generation...");
 
     for (index = 0; index < 10; index++) {
-        status = libspdm_random_bytes(m_libspdm_random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE);
-        if (!status) {
-            libspdm_my_print("[Fail]");
-            return false;
-        }
-
-        if (memcmp(m_libspdm_previous_random_buffer, m_libspdm_random_buffer,
-                   LIBSPDM_RANDOM_NUMBER_SIZE) == 0) {
-            libspdm_my_print("[Fail]");
-            return false;
-        }
-
+        assert_true(libspdm_random_bytes(m_libspdm_random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE));
+        assert_memory_not_equal(m_libspdm_previous_random_buffer, m_libspdm_random_buffer,
+                                LIBSPDM_RANDOM_NUMBER_SIZE);
         libspdm_copy_mem(m_libspdm_previous_random_buffer, sizeof(m_libspdm_previous_random_buffer),
                          m_libspdm_random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE);
     }
+}
 
-    libspdm_my_print("[Pass]\n");
+int libspdm_crypt_rand_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_prng),
+    };
 
-    return true;
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
 }
