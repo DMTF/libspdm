@@ -524,9 +524,12 @@ static void rsp_vendor_defined_response_err_case7(void **state)
 /**
  * Test 8: Sending a vendor defined request in a session with NOT_STARTED state.
  * Expected behavior: Responder replies with UnexpectedRequest.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_vendor_defined_response_err_case8(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -594,6 +597,9 @@ static void rsp_vendor_defined_response_err_case8(void **state)
     assert_int_equal(response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(response->header.param1, SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
     assert_int_equal(response->header.param2, 0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_vendor_defined_response_error_test(void)

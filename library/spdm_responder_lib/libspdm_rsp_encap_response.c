@@ -273,19 +273,23 @@ static bool libspdm_is_encap_request_legal(libspdm_encap_flow_type_t flow_type,
 
 void libspdm_reset_all_encap_state(libspdm_context_t *spdm_context)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     spdm_context->encap_context.flow_type = LIBSPDM_ENCAP_FLOW_NONE;
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     spdm_context->encap_context.response_not_ready = false;
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++) {
         spdm_context->session_info[index].encap_context.flow_type = LIBSPDM_ENCAP_FLOW_NONE;
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         spdm_context->session_info[index].encap_context.response_not_ready = false;
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #define MAX_ERROR_MSG_SIZE 36

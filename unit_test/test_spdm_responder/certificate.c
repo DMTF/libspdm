@@ -952,9 +952,12 @@ static void rsp_certificate_case13(void **state)
 /**
  * Test 14: request the first LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN bytes of the certificate chain in a session
  * Expected Behavior: generate a correctly formed Certificate message, including its portion_length and remainder_length fields
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_certificate_case14(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1016,6 +1019,9 @@ static void rsp_certificate_case14(void **state)
     assert_int_equal(session_info->session_transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

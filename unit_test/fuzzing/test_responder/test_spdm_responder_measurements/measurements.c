@@ -57,6 +57,7 @@ void libspdm_test_responder_measurements_case1(void **State)
     }
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 void libspdm_test_responder_measurements_case2(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -104,6 +105,7 @@ void libspdm_test_responder_measurements_case2(void **State)
         libspdm_reset_message_m(spdm_context, spdm_context->session_info);
     }
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 void libspdm_test_responder_measurements_case3(void **State)
 {
@@ -157,6 +159,7 @@ void libspdm_test_responder_measurements_case3(void **State)
     }
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 void libspdm_test_responder_measurements_case4(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -221,6 +224,7 @@ void libspdm_test_responder_measurements_case4(void **State)
         libspdm_reset_message_m(spdm_context, spdm_context->session_info);
     }
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 void libspdm_test_responder_measurements_case5(void **State)
 {
@@ -284,21 +288,25 @@ void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
     libspdm_test_responder_measurements_case1(&State);
     libspdm_unit_test_group_teardown(&State);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /*last_spdm_request_session_id_valid: true*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_responder_measurements_case2(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     /*Select version based on GET_VERSION/VERSION support*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_responder_measurements_case3(&State);
     libspdm_unit_test_group_teardown(&State);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /*Select version based on GET_VERSION/VERSION support
      * last_spdm_request_session_id_valid: true*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_responder_measurements_case4(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     /* Successful response V1.2 to get one measurement with signature and without opqaue data*/
     libspdm_unit_test_group_setup(&State);

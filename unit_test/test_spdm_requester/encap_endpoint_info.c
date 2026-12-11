@@ -458,9 +458,12 @@ static void req_encap_endpoint_info_case4(void **state)
  *                    correct transcript.message_encap_e size,
  *                    correct response message size and fields
  *                    correct signature verification
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_encap_endpoint_info_case5(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -582,6 +585,9 @@ static void req_encap_endpoint_info_case5(void **state)
                           spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
     spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key = NULL;
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_req_encap_endpoint_info_test(void)

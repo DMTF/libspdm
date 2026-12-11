@@ -710,9 +710,12 @@ static void rsp_encap_get_endpoint_info_err_case8(void **state)
  * Expected Behavior: get a LIBSPDM_STATUS_INVALID_STATE_LOCAL return code. Nothing is written into
  * the request buffer, its size is unchanged, and GET_ENDPOINT_INFO is not recorded as the session's
  * outstanding encapsulated request.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encap_get_endpoint_info_err_case9(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -767,6 +770,9 @@ static void rsp_encap_get_endpoint_info_err_case9(void **state)
     assert_memory_equal(encap_request, untouched, sizeof(encap_request));
     assert_int_equal(session_info->encap_context.last_encap_request_header.request_response_code,
                      0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 /**
  * Test 10: Error case, the Requester returns more endpoint information than the Integrator's

@@ -416,10 +416,12 @@ static void rsp_encapsulated_response_ack_err_case5(void **state)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static spdm_deliver_encapsulated_response_request_t m_deliver_encapsulated_response_11 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_DELIVER_ENCAPSULATED_RESPONSE, 0, 0}
 };
 static size_t m_deliver_encapsulated_response_11_size = sizeof(m_deliver_encapsulated_response_11);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 static spdm_deliver_encapsulated_response_request_t m_deliver_encapsulated_response_12 = {
@@ -486,9 +488,12 @@ static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_re
  * a Request ID, but the Requester's DELIVER_ENCAPSULATED_RESPONSE carries a Request ID of 1.
  * Expected behavior: only a Request ID of 0 is legal, so the Responder returns
  * ERROR(InvalidRequest) without processing the DIGESTS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -556,6 +561,9 @@ static void rsp_encapsulated_response_ack_err_case6(void **state)
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH);
 
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 

@@ -1334,6 +1334,7 @@ void libspdm_test_process_opaque_data_selection_version_data_case17(void **state
 
 void libspdm_test_secured_message_context_location_selection_case18(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1367,6 +1368,9 @@ void libspdm_test_secured_message_context_location_selection_case18(void **state
     {
         free(secured_message_contexts[index]);
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 static void libspdm_test_export_master_secret_case19(void **state)
@@ -1987,9 +1991,12 @@ static void libspdm_test_aead_limit_invalid_and_default_case25(void **state)
 
 /* DSP0277 1.3 AEAD limit: applying the limit to a session sets the session's max sequence number to
  * min(local cap, peer AEAD limit), and the integrator's smaller pre-set cap is never raised. The
- * local limit's single source of truth is max_spdm_session_sequence_number. */
+ * local limit's single source of truth is max_spdm_session_sequence_number.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled. */
 static void libspdm_test_aead_limit_apply_to_session_case26(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_data_parameter_t parameter;
@@ -2061,6 +2068,9 @@ static void libspdm_test_aead_limit_apply_to_session_case26(void **state)
                          LIBSPDM_STATUS_SUCCESS);
 
     libspdm_free_session_id(spdm_context, session_id);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /* DSP0277 1.3 AEAD limit: the advertised AeadLimitExponent is derived from the single source of
@@ -2238,9 +2248,12 @@ static void libspdm_test_aead_limit_element_order_case28(void **state)
  * cap. With local cap 0xFF00FF:
  *   - peer does not support (absent element -> exponent 64): the session cap stays 0xFF00FF.
  *   - peer supports and advertises a tighter limit: the session cap is reduced to the peer's
- *     (rounded-down) AEAD limit, never raised. */
+ *     (rounded-down) AEAD limit, never raised.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled. */
 static void libspdm_test_aead_limit_peer_support_case29(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_data_parameter_t parameter;
@@ -2324,6 +2337,9 @@ static void libspdm_test_aead_limit_peer_support_case29(void **state)
                      LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(max_seq, 0x7FFFFF);
     libspdm_free_session_id(spdm_context, session_id);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /* DSP0277 1.3 AEAD limit: boundary semantics across exponents. AeadLimit = 2^AeadLimitExponent is
@@ -2335,9 +2351,12 @@ static void libspdm_test_aead_limit_peer_support_case29(void **state)
  *   - exponent 64 -> AeadLimit 2^64  -> max 2^64 - 1     (not representable as AeadLimit; the maximum
  *                                                         allowed value is the all-ones cap, which is
  *                                                         also the spec default).
- * The exponent is also round-tripped through the builder. */
+ * The exponent is also round-tripped through the builder.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled. */
 static void libspdm_test_aead_limit_small_exponent_case30(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2451,6 +2470,9 @@ static void libspdm_test_aead_limit_small_exponent_case30(void **state)
 
         free(opaque_data_ptr);
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2546,9 +2568,12 @@ static void libspdm_test_reset_context_chunk_case32(void **state)
  * Test 83: libspdm_free_session_id ends a chunk transfer that belongs to that session.
  * Expected Behavior: a CHUNK_GET or CHUNK_SEND transfer started by the freed session is ended and
  * its large message is erased. A transfer of another session, or outside a session, is untouched.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_free_session_id_chunk_case83(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     void *scratch_buffer;
@@ -2644,6 +2669,9 @@ static void libspdm_test_free_session_id_chunk_case83(void **state)
             assert_int_equal(large_message[byte_index], 0);
         }
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
@@ -2796,6 +2824,7 @@ static void libspdm_test_init_parameter(libspdm_data_parameter_t *parameter,
     libspdm_write_uint32(parameter->additional_data, additional_data);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static libspdm_session_info_t *libspdm_test_start_session(libspdm_context_t *spdm_context,
                                                           bool use_psk)
 {
@@ -2806,6 +2835,7 @@ static libspdm_session_info_t *libspdm_test_start_session(libspdm_context_t *spd
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, use_psk);
     return session_info;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /* Calls libspdm_set_data for each item, with additional_data holding any slot ID or session ID,
  * and checks that it returns the expected status. */
@@ -2878,7 +2908,8 @@ static void libspdm_test_get_item(libspdm_context_t *spdm_context, libspdm_data_
     assert_memory_equal(&data, field, field_size);
 }
 
-#if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
+#if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 /* Checks that hash_context holds the digest of data, without finalizing hash_context. */
 static void libspdm_test_assert_digest(uint32_t base_hash_algo, const void *hash_context,
                                        const uint8_t *data, size_t data_size)
@@ -2896,7 +2927,7 @@ static void libspdm_test_assert_digest(uint32_t base_hash_algo, const void *hash
     assert_true(libspdm_hash_all(base_hash_algo, data, data_size, expected));
     assert_memory_equal(actual, expected, libspdm_get_hash_size(base_hash_algo));
 }
-#endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
+#endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) && (...) */
 
 /* Items that libspdm_get_data returns at the location libspdm_set_data stores them. */
 static const libspdm_test_data_item_t m_libspdm_test_round_trip_items[] = {
@@ -2948,10 +2979,12 @@ static const libspdm_test_data_item_t m_libspdm_test_round_trip_items[] = {
     { LIBSPDM_DATA_APP_CONTEXT_DATA, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(void *), 0x1000 },
     { LIBSPDM_DATA_HANDLE_ERROR_RETURN_POLICY, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint8_t),
       LIBSPDM_DATA_HANDLE_ERROR_RETURN_POLICY_DROP_ON_DECRYPT_ERROR },
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /* The two maximums cannot sum to more than LIBSPDM_MAX_SESSION_COUNT, which can be 1. */
     { LIBSPDM_DATA_MAX_DHE_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 1 },
     { LIBSPDM_DATA_MAX_PSK_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t),
       LIBSPDM_MAX_SESSION_COUNT - 1 },
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     { LIBSPDM_DATA_MAX_SPDM_SESSION_SEQUENCE_NUMBER, LIBSPDM_DATA_LOCATION_LOCAL,
       sizeof(uint64_t), 0xFFFF },
     { LIBSPDM_DATA_SPDM_VERSION_10_11_VERIFY_SIGNATURE_ENDIAN, LIBSPDM_DATA_LOCATION_LOCAL,
@@ -2998,8 +3031,10 @@ static const libspdm_test_data_item_t m_libspdm_test_wrong_size_items[] = {
     { LIBSPDM_DATA_IS_REQUESTER, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint16_t), 0 },
     { LIBSPDM_DATA_REQUEST_RETRY_TIMES, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint16_t), 0 },
     { LIBSPDM_DATA_REQUEST_RETRY_DELAY_TIME, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 0 },
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     { LIBSPDM_DATA_MAX_DHE_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint16_t), 0 },
     { LIBSPDM_DATA_MAX_PSK_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint16_t), 0 },
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     { LIBSPDM_DATA_MAX_SPDM_SESSION_SEQUENCE_NUMBER, LIBSPDM_DATA_LOCATION_LOCAL,
       sizeof(uint32_t), 0 },
     { LIBSPDM_DATA_SPDM_VERSION_10_11_VERIFY_SIGNATURE_ENDIAN, LIBSPDM_DATA_LOCATION_LOCAL,
@@ -3091,8 +3126,14 @@ static const libspdm_test_data_item_t m_libspdm_test_read_only_items[] = {
     { LIBSPDM_DATA_PEER_KEY_USAGE_BIT_MASK, LIBSPDM_DATA_LOCATION_CONNECTION,
       sizeof(spdm_key_usage_bit_mask_t), 0 },
     { LIBSPDM_DATA_REQUEST_AND_SIZE, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint8_t), 0 },
+#if !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    /* Without sessions there are no session limits to set. */
+    { LIBSPDM_DATA_MAX_DHE_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 0 },
+    { LIBSPDM_DATA_MAX_PSK_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 0 },
+#endif /* !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) */
 };
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Session items that libspdm_get_data returns but libspdm_set_data does not store. */
 static const libspdm_test_data_item_t m_libspdm_test_read_only_session_items[] = {
     { LIBSPDM_DATA_SESSION_SECURED_MESSAGE_VERSION, LIBSPDM_DATA_LOCATION_SESSION,
@@ -3109,6 +3150,7 @@ static const libspdm_test_data_item_t m_libspdm_test_read_only_session_items[] =
     { LIBSPDM_DATA_SESSION_SEQUENCE_NUMBER_ENDIAN, LIBSPDM_DATA_LOCATION_SESSION,
       sizeof(uint8_t), 0 },
 };
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /* Items that libspdm_get_data returns at some locations, each with a location that it rejects. */
 static const libspdm_test_data_item_t m_libspdm_test_get_wrong_location_items[] = {
@@ -3431,7 +3473,9 @@ static void libspdm_test_set_data_invalid_value_case41(void **state)
     libspdm_data_parameter_t parameter;
     uint32_t response_state;
     void *app_context_data;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     uint32_t session_count;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     uint8_t data8;
 
     spdm_test_context = *state;
@@ -3457,6 +3501,7 @@ static void libspdm_test_set_data_invalid_value_case41(void **state)
                                       &app_context_data, sizeof(app_context_data)),
                      LIBSPDM_STATUS_INVALID_PARAMETER);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     session_count = LIBSPDM_MAX_SESSION_COUNT + 1;
     assert_int_equal(libspdm_set_data(spdm_context, LIBSPDM_DATA_MAX_DHE_SESSION_COUNT,
                                       &parameter, &session_count, sizeof(session_count)),
@@ -3467,6 +3512,7 @@ static void libspdm_test_set_data_invalid_value_case41(void **state)
     assert_int_equal(libspdm_set_data(spdm_context, LIBSPDM_DATA_MAX_PSK_SESSION_COUNT,
                                       &parameter, &session_count, sizeof(session_count)),
                      LIBSPDM_STATUS_INVALID_PARAMETER);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     data8 = LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_BIG_OR_LITTLE + 1;
     assert_int_equal(libspdm_set_data(spdm_context,
@@ -3486,7 +3532,8 @@ static void libspdm_test_set_data_invalid_value_case41(void **state)
  * Test 42: libspdm_set_data is given an item that libspdm_get_data returns but that the
  * Integrator cannot set.
  * Expected Behavior: libspdm_set_data returns LIBSPDM_STATUS_UNSUPPORTED_CAP for each item,
- * including the session items of a session that exists.
+ * including the session items of a session that exists when KEY_EX_CAP or PSK_CAP support is
+ * compiled in.
  **/
 static void libspdm_test_set_data_read_only_case42(void **state)
 {
@@ -3501,10 +3548,12 @@ static void libspdm_test_set_data_read_only_case42(void **state)
                                 LIBSPDM_ARRAY_SIZE(m_libspdm_test_read_only_items), 0,
                                 LIBSPDM_STATUS_UNSUPPORTED_CAP);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_start_session(spdm_context, false);
     libspdm_test_set_data_items(spdm_context, m_libspdm_test_read_only_session_items,
                                 LIBSPDM_ARRAY_SIZE(m_libspdm_test_read_only_session_items),
                                 LIBSPDM_TEST_SESSION_ID, LIBSPDM_STATUS_UNSUPPORTED_CAP);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -3670,9 +3719,12 @@ static void libspdm_test_get_data_read_only_case46(void **state)
 /**
  * Test 47: libspdm_get_data is given each session item for a session that exists.
  * Expected Behavior: libspdm_get_data returns the session's value for each item.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_get_data_session_items_case47(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_session_info_t *session_info;
@@ -3724,6 +3776,9 @@ static void libspdm_test_get_data_session_items_case47(void **state)
     libspdm_test_get_item(spdm_context, LIBSPDM_DATA_SESSION_SEQUENCE_NUMBER_ENDIAN,
                           LIBSPDM_DATA_LOCATION_SESSION, LIBSPDM_TEST_SESSION_ID,
                           &secured_context->sequence_number_endian, sizeof(uint8_t));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4153,9 +4208,12 @@ static void libspdm_test_check_context_cert_chain_size_case61(void **state)
 /**
  * Test 62: libspdm_init_context_with_secured_context is given a NULL secured message context.
  * Expected Behavior: it returns LIBSPDM_STATUS_INVALID_PARAMETER.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_init_context_null_secured_context_case62(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     void *spdm_context;
     void *secured_contexts[LIBSPDM_MAX_SESSION_COUNT];
@@ -4182,6 +4240,9 @@ static void libspdm_test_init_context_null_secured_context_case62(void **state)
 
     free(secured_context_buffer);
     free(spdm_context);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4221,9 +4282,12 @@ static void libspdm_test_reset_message_c_case63(void **state)
  * L1/L2 hash covers the VCA followed by the request. Skipped if
  * LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript is then recorded rather
  * than hashed.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_m_session_case64(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4255,6 +4319,9 @@ static void libspdm_test_append_message_m_session_case64(void **state)
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4264,9 +4331,12 @@ static void libspdm_test_append_message_m_session_case64(void **state)
  * Responder's certificate chain, and the request. Skipped if
  * LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript is then recorded rather
  * than hashed.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_k_multi_key_case65(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4317,6 +4387,9 @@ static void libspdm_test_append_message_k_multi_key_case65(void **state)
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4326,9 +4399,12 @@ static void libspdm_test_append_message_k_multi_key_case65(void **state)
  * chain, the encapsulated DIGESTS, the hash of the Requester's certificate chain, and the request.
  * Skipped if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript is then
  * recorded rather than hashed.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_f_multi_key_case66(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4389,6 +4465,9 @@ static void libspdm_test_append_message_f_multi_key_case66(void **state)
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4397,9 +4476,12 @@ static void libspdm_test_append_message_f_multi_key_case66(void **state)
  * Expected Behavior: libspdm_append_message_k returns LIBSPDM_STATUS_INVALID_STATE_PEER. Skipped
  * if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript then does not contain
  * the public key.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_k_no_peer_public_key_case67(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4420,6 +4502,9 @@ static void libspdm_test_append_message_k_no_peer_public_key_case67(void **state
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4428,9 +4513,12 @@ static void libspdm_test_append_message_k_no_peer_public_key_case67(void **state
  * Expected Behavior: libspdm_append_message_k returns LIBSPDM_STATUS_INVALID_STATE_LOCAL. Skipped
  * if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript then does not contain
  * the public key.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_k_no_local_public_key_case68(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4451,6 +4539,9 @@ static void libspdm_test_append_message_k_no_local_public_key_case68(void **stat
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4460,9 +4551,12 @@ static void libspdm_test_append_message_k_no_local_public_key_case68(void **stat
  * Expected Behavior: libspdm_append_message_f returns the LIBSPDM_STATUS_INVALID_STATE_PEER of the
  * KEY_EXCHANGE part of the transcript. Skipped if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is
  * enabled, as the transcript then does not contain the public key.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_f_no_peer_public_key_case69(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4483,6 +4577,9 @@ static void libspdm_test_append_message_f_no_peer_public_key_case69(void **state
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4492,9 +4589,12 @@ static void libspdm_test_append_message_f_no_peer_public_key_case69(void **state
  * Expected Behavior: libspdm_append_message_f returns LIBSPDM_STATUS_INVALID_STATE_LOCAL. Skipped
  * if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript then does not contain
  * the public key.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_f_no_local_public_key_case70(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4519,6 +4619,9 @@ static void libspdm_test_append_message_f_no_local_public_key_case70(void **stat
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4528,9 +4631,12 @@ static void libspdm_test_append_message_f_no_local_public_key_case70(void **stat
  * Expected Behavior: libspdm_append_message_f returns LIBSPDM_STATUS_INVALID_STATE_PEER. Skipped
  * if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is enabled, as the transcript then does not contain
  * the public key.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_f_mut_auth_no_peer_public_key_case71(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4556,15 +4662,21 @@ static void libspdm_test_append_message_f_mut_auth_no_peer_public_key_case71(voi
 #else
     skip();
 #endif
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 72: Two encapsulated DIGESTS responses are added to a session transcript.
  * Expected Behavior: only the first DIGESTS is part of the transcript, so the second call succeeds
  * without adding to it.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_append_message_encap_d_second_case72(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_session_info_t *session_info;
@@ -4590,6 +4702,9 @@ static void libspdm_test_append_message_encap_d_second_case72(void **state)
     assert_memory_equal(libspdm_get_managed_buffer(
                             &session_info->session_transcript.message_encap_d),
                         first_digests, sizeof(first_digests));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -4922,9 +5037,12 @@ static void libspdm_test_get_scratch_buffer_oversized_case77(void **state)
  * Test 78: Get the secured message context of a session through its session info.
  * Expected Behavior: libspdm_get_secured_message_context_via_session_info returns the secured
  * message context of the session.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void libspdm_test_get_secured_message_context_via_session_info_case78(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_session_info_t *session_info;
@@ -4938,6 +5056,9 @@ static void libspdm_test_get_secured_message_context_via_session_info_case78(voi
     assert_non_null(session_info->secured_message_context);
     assert_ptr_equal(libspdm_get_secured_message_context_via_session_info(session_info),
                      session_info->secured_message_context);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

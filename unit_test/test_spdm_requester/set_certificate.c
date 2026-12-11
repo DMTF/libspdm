@@ -410,9 +410,12 @@ static void req_set_certificate_case3(void **state)
 /**
  * Test 5: Successful response to set certificate for slot 1 in secure session
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_set_certificate_case5(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -460,6 +463,9 @@ static void req_set_certificate_case5(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

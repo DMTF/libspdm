@@ -222,9 +222,12 @@ static void rsp_encap_get_digests_case5(void **state)
 /**
  * Test 6: a response message is successfully sent , Set multi_key_conn_req to check if it responds correctly
  * Expected Behavior: requester returns the status LIBSPDM_STATUS_SUCCESS
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encap_get_digests_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -315,15 +318,21 @@ static void rsp_encap_get_digests_case6(void **state)
                                                    spdm_response, &need_continue);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(session_info->session_transcript.message_encap_d.buffer_size, 0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 7: a response message is successfully sent ,
  * Check KeyPairID CertificateInfo and KeyUsageMask
  * Expected Behavior: requester returns the status LIBSPDM_STATUS_SUCCESS
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encap_get_digests_case7(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -450,6 +459,9 @@ static void rsp_encap_get_digests_case7(void **state)
                             (void *)&spdm_context->connection_info.peer_key_usage_bit_mask[index],
                             sizeof(spdm_key_usage_bit_mask_t));
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_encap_get_digests_test(void)

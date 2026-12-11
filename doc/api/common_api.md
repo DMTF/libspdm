@@ -263,6 +263,8 @@ Enumeration value used for the `libspdm_set_data` and/or `libspdm_get_data` func
     - Specifies the maximum number of secure sessions spawned through asymmetric key exchange.
 - `LIBSPDM_DATA_MAX_PSK_SESSION_COUNT`
     - Specifies the maximum number of secure sessions spawned through symmetric key exchange.
+    - `libspdm_set_data` returns `LIBSPDM_STATUS_UNSUPPORTED_CAP` for these two if neither
+      `LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP` nor `LIBSPDM_ENABLE_CAPABILITY_PSK_CAP` is enabled.
 - `LIBSPDM_DATA_HANDLE_ERROR_RETURN_POLICY`
     - Specifies how some errors are handled. It is a bitmask whose fields are defined by the
       `LIBSPDM_DATA_HANDLE_ERROR_RETURN_POLICY_*` macros.

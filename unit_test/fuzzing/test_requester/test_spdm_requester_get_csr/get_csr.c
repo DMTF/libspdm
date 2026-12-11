@@ -173,6 +173,7 @@ void libspdm_test_requester_get_csr_case1(void **State)
                     &csr_len, 0, 0, NULL);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 void libspdm_test_requester_get_csr_case2(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -223,6 +224,7 @@ void libspdm_test_requester_get_csr_case2(void **State)
     libspdm_get_csr(spdm_context, &session_id, NULL, 0, NULL, 0, (void *)&csr_form_get,
                     &csr_len, 0, 0, NULL);
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 libspdm_test_context_t m_libspdm_requester_get_csr_test_context = {
     LIBSPDM_TEST_CONTEXT_VERSION,
@@ -246,10 +248,12 @@ void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
     libspdm_test_requester_get_csr_case1(&State);
     libspdm_unit_test_group_teardown(&State);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /* Successful response to git csr , Secured message*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_requester_get_csr_case2(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #else
 size_t libspdm_get_max_buffer_size(void)
