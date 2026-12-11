@@ -34,8 +34,6 @@
 
 bool libspdm_read_input_file(const char *file_name, void **file_data, size_t *file_size);
 
-size_t libspdm_ascii_str_len(const char *string);
-
 int libspdm_crypt_hash_test(void);
 int libspdm_crypt_hmac_test(void);
 int libspdm_crypt_hkdf_test(void);

@@ -8,19 +8,18 @@
 
 #define LIBSPDM_RANDOM_NUMBER_SIZE 256
 
-uint8_t m_libspdm_previous_random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
-uint8_t m_libspdm_random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
-
 static void libspdm_test_crypt_prng(void **state)
 {
+    uint8_t previous_random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
+    uint8_t random_buffer[LIBSPDM_RANDOM_NUMBER_SIZE] = { 0x0 };
     size_t index;
 
     for (index = 0; index < 10; index++) {
-        assert_true(libspdm_random_bytes(m_libspdm_random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE));
-        assert_memory_not_equal(m_libspdm_previous_random_buffer, m_libspdm_random_buffer,
+        assert_true(libspdm_random_bytes(random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE));
+        assert_memory_not_equal(previous_random_buffer, random_buffer,
                                 LIBSPDM_RANDOM_NUMBER_SIZE);
-        libspdm_copy_mem(m_libspdm_previous_random_buffer, sizeof(m_libspdm_previous_random_buffer),
-                         m_libspdm_random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE);
+        libspdm_copy_mem(previous_random_buffer, sizeof(previous_random_buffer),
+                         random_buffer, LIBSPDM_RANDOM_NUMBER_SIZE);
     }
 }
 
