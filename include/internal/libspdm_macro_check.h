@@ -106,6 +106,22 @@
     #error If endpoint is an event recipient then ENCAP_CAP must also be enabled.
 #endif
 
+/* HEARTBEAT and the event messages are only allowed in a session. */
+#if (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If HBEAT_CAP is enabled then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
+#if (LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If EVENT_CAP is enabled then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
+#if (LIBSPDM_EVENT_RECIPIENT_SUPPORT) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If endpoint is an event recipient then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
 #if (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && !(LIBSPDM_CERT_PARSE_SUPPORT)
     #error If SEND_GET_CERTIFICATE_SUPPORT is enabled then CERT_PARSE_SUPPORT must also be enabled.
 #endif

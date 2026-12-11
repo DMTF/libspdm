@@ -87,7 +87,9 @@ int libspdm_rsp_encap_challenge_test(void);
 int libspdm_rsp_encapsulated_request_test(void);
 int libspdm_rsp_encapsulated_response_ack_test(void);
 int libspdm_rsp_encapsulated_response_ack_error_test(void);
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 int libspdm_rsp_encap_key_update_test(void);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
 int libspdm_rsp_encap_get_endpoint_info_test(void);
 int libspdm_rsp_encap_get_endpoint_info_error_test(void);
@@ -288,9 +290,11 @@ int main(void)
     if (libspdm_rsp_encapsulated_response_ack_error_test() != 0) {
         return_value = 1;
     }
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     if (libspdm_rsp_encap_key_update_test() != 0) {
         return_value = 1;
     }
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     #if (LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT) && (LIBSPDM_ENABLE_CAPABILITY_ENDPOINT_INFO_CAP)
     if (libspdm_rsp_encap_get_endpoint_info_test() != 0) {
         return_value = 1;

@@ -588,8 +588,17 @@ static void rsp_encapsulated_response_ack_case2(void **state)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+/**
+ * Test 3 (DELIVER_ENCAPSULATED_RESPONSE) delivering the KEY_UPDATE_ACK for an encapsulated
+ * KEY_UPDATE with the VerifyNewKey operation, in a session.
+ * Expected behavior: Responder passes the completed KEY_UPDATE to the Integrator's handler, which
+ *                    ends the flow.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
 static void rsp_encapsulated_response_ack_case3(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -673,6 +682,9 @@ static void rsp_encapsulated_response_ack_case3(void **state)
                                                             response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 static void rsp_encapsulated_response_ack_case4(void **state)
@@ -1676,9 +1688,12 @@ static void rsp_encapsulated_response_ack_case10(void **state)
  * KEY_UPDATE with the UpdateKey operation.
  * Expected behavior: Responder issues KEY_UPDATE with the VerifyNewKey operation without
  * consulting the Integrator's handler.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_case11(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1773,6 +1788,9 @@ static void rsp_encapsulated_response_ack_case11(void **state)
 
     /* The flow continues; it is not torn down. */
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_GENERAL);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT

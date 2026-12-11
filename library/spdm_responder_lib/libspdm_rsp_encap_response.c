@@ -57,9 +57,11 @@ static libspdm_return_t libspdm_dispatch_process_encap_response(
         return libspdm_process_encap_response_challenge_auth(
             spdm_context, encap_response_size, encap_response, need_continue);
 #endif
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case SPDM_KEY_UPDATE:
         return libspdm_process_encap_response_key_update(
             spdm_context, encap_response_size, encap_response, need_continue);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
     case SPDM_GET_ENDPOINT_INFO:
         return libspdm_process_encap_response_endpoint_info(
@@ -202,10 +204,12 @@ static libspdm_return_t libspdm_dispatch_encap_need_continue(
             encap_request_size, encap_request);
     }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case SPDM_KEY_UPDATE:
         return libspdm_get_encap_request_key_update(
             spdm_context, *session_id, SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY,
             encap_request_size, encap_request);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     default:
         LIBSPDM_ASSERT(false);
         return LIBSPDM_STATUS_INVALID_PARAMETER;
