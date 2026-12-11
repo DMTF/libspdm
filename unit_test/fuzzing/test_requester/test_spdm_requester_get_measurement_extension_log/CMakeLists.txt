@@ -28,7 +28,6 @@ target_link_libraries(test_spdm_requester_get_measurement_extension_log
         cryptlib_${CRYPTO}
         malloclib
         spdm_crypt_lib
-        spdm_crypt_ext_lib
         spdm_secured_message_lib
         spdm_transport_test_lib
         spdm_device_secret_lib_null

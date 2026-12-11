@@ -23,8 +23,6 @@ target_link_libraries(test_spdm_secured_message
     PRIVATE
         memlib
         debuglib
-        spdm_responder_lib
-        spdm_requester_lib
         spdm_common_lib
         ${CRYPTO_LIB_PATHS}
         rnglib
@@ -36,7 +34,6 @@ target_link_libraries(test_spdm_secured_message
         spdm_device_secret_lib_${DEVICE}
         spdm_transport_test_lib
         cmockalib
-        platform_lib_null
 )
 
 if(TOOLCHAIN STREQUAL "ARM_DS2022")

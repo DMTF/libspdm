@@ -42,7 +42,6 @@ target_link_libraries(test_crypt
         malloclib
         cmockalib
         spdm_crypt_lib
-        spdm_crypt_ext_lib
     )
 
 # Windows DLL path fix for OpenSSL shared library

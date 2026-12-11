@@ -24,7 +24,6 @@ target_link_libraries(test_spdm_requester_encap_challenge_auth
         spdm_common_lib
         ${CRYPTO_LIB_PATHS}
         rnglib
-        platform_lib_null
         cryptlib_${CRYPTO}
         malloclib
         spdm_crypt_lib
@@ -32,5 +31,4 @@ target_link_libraries(test_spdm_requester_encap_challenge_auth
         spdm_secured_message_lib
         spdm_transport_test_lib
         spdm_device_secret_lib_${DEVICE}
-        cmockalib
 )

@@ -23,11 +23,9 @@ target_link_libraries(test_spdm_fips
         memlib
         debuglib
         spdm_crypt_lib
-        spdm_crypt_ext_lib
         ${CRYPTO_LIB_PATHS}
         cryptlib_${CRYPTO}
         rnglib
         malloclib
         cmockalib
-        spdm_device_secret_lib_${DEVICE}
 )

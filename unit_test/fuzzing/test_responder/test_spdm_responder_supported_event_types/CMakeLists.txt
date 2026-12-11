@@ -31,6 +31,5 @@ target_link_libraries(test_spdm_responder_supported_event_types
         spdm_secured_message_lib
         spdm_transport_test_lib
         spdm_device_secret_lib_${DEVICE}
-        cmockalib
         platform_lib_null
 )

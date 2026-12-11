@@ -32,5 +32,4 @@ target_link_libraries(test_spdm_requester_get_csr
         spdm_secured_message_lib
         spdm_transport_test_lib
         spdm_device_secret_lib_${DEVICE}
-        cmockalib
 )
