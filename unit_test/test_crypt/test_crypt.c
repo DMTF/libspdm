@@ -149,60 +149,6 @@ static void libspdm_test_crypt_x509_slh_dsa_sha2_128s(void **state)
 #endif /* LIBSPDM_SLH_DSA_SUPPORT */
 }
 
-static void libspdm_test_crypt_ec(void **state)
-{
-#if (LIBSPDM_ECDHE_SUPPORT) && (LIBSPDM_ECDSA_SUPPORT)
-    assert_true(libspdm_validate_crypt_ec());
-#else
-    skip();
-#endif /* (LIBSPDM_ECDHE_SUPPORT) && (LIBSPDM_ECDSA_SUPPORT) */
-}
-
-static void libspdm_test_crypt_ec_2(void **state)
-{
-#if (LIBSPDM_ECDHE_SUPPORT) && (LIBSPDM_ECDSA_SUPPORT)
-    assert_true(libspdm_validate_crypt_ec_2());
-#else
-    skip();
-#endif /* (LIBSPDM_ECDHE_SUPPORT) && (LIBSPDM_ECDSA_SUPPORT) */
-}
-
-static void libspdm_test_crypt_ecd(void **state)
-{
-#if (LIBSPDM_EDDSA_ED25519_SUPPORT) || (LIBSPDM_EDDSA_ED448_SUPPORT)
-    assert_true(libspdm_validate_crypt_ecd());
-#else
-    skip();
-#endif /* (LIBSPDM_EDDSA_ED25519_SUPPORT) || (LIBSPDM_EDDSA_ED448_SUPPORT) */
-}
-
-static void libspdm_test_crypt_ecd_2(void **state)
-{
-#if (LIBSPDM_EDDSA_ED25519_SUPPORT) || (LIBSPDM_EDDSA_ED448_SUPPORT)
-    assert_true(libspdm_validate_crypt_ecd_2());
-#else
-    skip();
-#endif /* (LIBSPDM_EDDSA_ED25519_SUPPORT) || (LIBSPDM_EDDSA_ED448_SUPPORT) */
-}
-
-static void libspdm_test_crypt_sm2(void **state)
-{
-#if (LIBSPDM_SM2_DSA_SUPPORT) || (LIBSPDM_SM2_KEY_EXCHANGE_SUPPORT)
-    assert_true(libspdm_validate_crypt_sm2());
-#else
-    skip();
-#endif /* (LIBSPDM_SM2_DSA_SUPPORT) || (LIBSPDM_SM2_KEY_EXCHANGE_SUPPORT) */
-}
-
-static void libspdm_test_crypt_sm2_2(void **state)
-{
-#if LIBSPDM_SM2_DSA_SUPPORT
-    assert_true(libspdm_validate_crypt_sm2_2());
-#else
-    skip();
-#endif /* LIBSPDM_SM2_DSA_SUPPORT */
-}
-
 static void libspdm_test_crypt_mlkem(void **state)
 {
 #if LIBSPDM_ML_KEM_SUPPORT
@@ -266,12 +212,6 @@ static int libspdm_crypt_test_main(void)
         cmocka_unit_test(libspdm_test_crypt_x509_mldsa65),
         cmocka_unit_test(libspdm_test_crypt_x509_mldsa87),
         cmocka_unit_test(libspdm_test_crypt_x509_slh_dsa_sha2_128s),
-        cmocka_unit_test(libspdm_test_crypt_ec),
-        cmocka_unit_test(libspdm_test_crypt_ec_2),
-        cmocka_unit_test(libspdm_test_crypt_ecd),
-        cmocka_unit_test(libspdm_test_crypt_ecd_2),
-        cmocka_unit_test(libspdm_test_crypt_sm2),
-        cmocka_unit_test(libspdm_test_crypt_sm2_2),
         cmocka_unit_test(libspdm_test_crypt_mlkem),
         cmocka_unit_test(libspdm_test_crypt_mldsa),
         cmocka_unit_test(libspdm_test_crypt_mldsa_2),
@@ -308,6 +248,24 @@ int main(void)
         return_value = 1;
     }
     if (libspdm_crypt_dh_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_ec_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_ec_2_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_ecd_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_ecd_2_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_sm2_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_sm2_2_test() != 0) {
         return_value = 1;
     }
     if (libspdm_crypt_test_main() != 0) {
