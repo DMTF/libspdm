@@ -567,6 +567,27 @@ static void libspdm_test_crypt_x509_slh_dsa_sha2_128s(void **state)
 #endif /* LIBSPDM_SLH_DSA_SUPPORT */
 }
 
+static void libspdm_test_crypt_x509_signature_algorithm_oid(void **state)
+{
+#if LIBSPDM_ECDSA_P256_SUPPORT
+    void *cert;
+    size_t cert_size;
+    size_t oid_size;
+    bool status;
+
+    assert_true(libspdm_read_input_file("ecp256/end_requester.cert.der", &cert, &cert_size));
+    /* This certificate has an 8-byte ECDSA-with-SHA256 OID and a 1-byte serial number. */
+    oid_size = 0;
+    status = libspdm_x509_get_signature_algorithm(cert, cert_size, NULL, &oid_size);
+    free(cert);
+
+    assert_false(status);
+    assert_int_equal(oid_size, 8);
+#else
+    skip();
+#endif /* LIBSPDM_ECDSA_P256_SUPPORT */
+}
+
 /* Security regression test for cert-chain validation.
  *
  * Chain: root (CA:TRUE, pathlen:0) -> inter (CA:TRUE) -> leaf (CA:FALSE).
@@ -960,6 +981,7 @@ int libspdm_crypt_x509_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(libspdm_test_crypt_x509_ecp256),
+        cmocka_unit_test(libspdm_test_crypt_x509_signature_algorithm_oid),
         cmocka_unit_test(libspdm_test_crypt_x509_pathlen_constraints),
         cmocka_unit_test(libspdm_test_crypt_x509_name_constraints),
         cmocka_unit_test(libspdm_test_crypt_x509_construct_certificate_stack),
