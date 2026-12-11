@@ -16,33 +16,33 @@
 #define TEST_LIBSPDM_DEBUG_PRINT(...)
 #endif
 
-spdm_get_certificate_request_t m_libspdm_get_certificate_request1 = {
+static spdm_get_certificate_request_t m_libspdm_get_certificate_request1 = {
     { SPDM_MESSAGE_VERSION_10, SPDM_GET_CERTIFICATE, 0, 0 },
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_libspdm_get_certificate_request1_size = sizeof(m_libspdm_get_certificate_request1);
+static size_t m_libspdm_get_certificate_request1_size = sizeof(m_libspdm_get_certificate_request1);
 
-spdm_get_certificate_request_t m_libspdm_get_certificate_request3 = {
+static spdm_get_certificate_request_t m_libspdm_get_certificate_request3 = {
     { SPDM_MESSAGE_VERSION_10, SPDM_GET_CERTIFICATE, 0, 0 },
     0,
     0
 };
-size_t m_libspdm_get_certificate_request3_size = sizeof(m_libspdm_get_certificate_request3);
+static size_t m_libspdm_get_certificate_request3_size = sizeof(m_libspdm_get_certificate_request3);
 
-spdm_get_certificate_request_t m_libspdm_get_certificate_request4 = {
+static spdm_get_certificate_request_t m_libspdm_get_certificate_request4 = {
     { SPDM_MESSAGE_VERSION_10, SPDM_GET_CERTIFICATE, 9, 0 },
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_libspdm_get_certificate_request4_size = sizeof(m_libspdm_get_certificate_request4);
+static size_t m_libspdm_get_certificate_request4_size = sizeof(m_libspdm_get_certificate_request4);
 
-spdm_get_certificate_request_t m_libspdm_get_certificate_request5 = {
+static spdm_get_certificate_request_t m_libspdm_get_certificate_request5 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_CERTIFICATE, 0, 0 },
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_libspdm_get_certificate_request5_size = sizeof(m_libspdm_get_certificate_request5);
+static size_t m_libspdm_get_certificate_request5_size = sizeof(m_libspdm_get_certificate_request5);
 /**
  * Test 1: request the first LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN bytes of the certificate chain
  * Expected Behavior: generate a correctly formed Certificate message, including its portion_length and remainder_length fields

@@ -11,15 +11,15 @@
 #if (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && \
     ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 
-spdm_heartbeat_request_t m_libspdm_heartbeat_request1 = {
+static spdm_heartbeat_request_t m_libspdm_heartbeat_request1 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_HEARTBEAT, 0, 0 }
 };
-size_t m_libspdm_heartbeat_request1_size = sizeof(m_libspdm_heartbeat_request1);
+static size_t m_libspdm_heartbeat_request1_size = sizeof(m_libspdm_heartbeat_request1);
 
-spdm_heartbeat_request_t m_libspdm_heartbeat_request2 = {
+static spdm_heartbeat_request_t m_libspdm_heartbeat_request2 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_HEARTBEAT, 0, 0 }
 };
-size_t m_libspdm_heartbeat_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+static size_t m_libspdm_heartbeat_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
 
 static void rsp_heartbeat_ack_case1(void **state)

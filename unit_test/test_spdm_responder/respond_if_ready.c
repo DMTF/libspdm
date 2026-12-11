@@ -24,7 +24,8 @@ static libspdm_th_managed_buffer_t m_th_curr;
 
 extern size_t libspdm_secret_lib_challenge_opaque_data_size;
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request1 = {
+#if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request1 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -32,9 +33,9 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request1 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request1_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request1_size = sizeof(spdm_message_header_t);
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request2 = {
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request2 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -42,9 +43,11 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request2 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request2_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request2_size = sizeof(spdm_message_header_t);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CERT_CAP */
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request3 = {
+#if LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request3 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -52,9 +55,11 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request3 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request3_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request3_size = sizeof(spdm_message_header_t);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP */
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request4 = {
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request4 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -62,9 +67,11 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request4 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request4_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request4_size = sizeof(spdm_message_header_t);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request5 = {
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request5 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -72,9 +79,9 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request5 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request5_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request5_size = sizeof(spdm_message_header_t);
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request6 = {
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request6 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -82,9 +89,11 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request6 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request6_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request6_size = sizeof(spdm_message_header_t);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request7 = {
+#if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request7 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -92,9 +101,9 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request7 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request7_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request7_size = sizeof(spdm_message_header_t);
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request8 = {
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request8 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -102,9 +111,11 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request8 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request8_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request8_size = sizeof(spdm_message_header_t);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_PSK_CAP */
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request10 = {
+#if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request10 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -112,9 +123,9 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request10 = {
         LIBSPDM_MY_WRONG_TEST_TOKEN /*wrong token*/
     },
 };
-size_t m_libspdm_respond_if_ready_request10_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request10_size = sizeof(spdm_message_header_t);
 
-spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request11 = {
+static spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request11 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_RESPOND_IF_READY,
@@ -122,10 +133,9 @@ spdm_response_if_ready_request_t m_libspdm_respond_if_ready_request11 = {
         LIBSPDM_MY_TEST_TOKEN
     },
 };
-size_t m_libspdm_respond_if_ready_request11_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_respond_if_ready_request11_size = sizeof(spdm_message_header_t);
 
-#if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
-spdm_get_digest_request_t m_libspdm_get_digest_request = {
+static spdm_get_digest_request_t m_libspdm_get_digest_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_DIGESTS,
@@ -133,9 +143,9 @@ spdm_get_digest_request_t m_libspdm_get_digest_request = {
         0
     },
 };
-size_t m_libspdm_get_digest_request_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_get_digest_request_size = sizeof(spdm_message_header_t);
 
-spdm_get_certificate_request_t m_libspdm_get_certificate_request = {
+static spdm_get_certificate_request_t m_libspdm_get_certificate_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CERTIFICATE,
@@ -145,13 +155,13 @@ spdm_get_certificate_request_t m_libspdm_get_certificate_request = {
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_libspdm_get_certificate_request_size = sizeof(m_libspdm_get_certificate_request);
+static size_t m_libspdm_get_certificate_request_size = sizeof(m_libspdm_get_certificate_request);
 
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CERT_CAP*/
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP
 
-spdm_challenge_request_t m_libspdm_challenge_request = {
+static spdm_challenge_request_t m_libspdm_challenge_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_CHALLENGE,
@@ -159,12 +169,12 @@ spdm_challenge_request_t m_libspdm_challenge_request = {
         SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH
     },
 };
-size_t m_libspdm_challenge_request_size = sizeof(m_libspdm_challenge_request);
+static size_t m_libspdm_challenge_request_size = sizeof(m_libspdm_challenge_request);
 
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP*/
 
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
-spdm_get_measurements_request_t m_libspdm_get_measurements_request = {
+static spdm_get_measurements_request_t m_libspdm_get_measurements_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_MEASUREMENTS,
@@ -172,7 +182,7 @@ spdm_get_measurements_request_t m_libspdm_get_measurements_request = {
         SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_TOTAL_NUMBER_OF_MEASUREMENTS
     },
 };
-size_t m_libspdm_get_measurements_request_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_get_measurements_request_size = sizeof(spdm_message_header_t);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/
 
 #pragma pack(1)
@@ -214,7 +224,8 @@ typedef struct {
 
 #pragma pack()
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request = {
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_KEY_EXCHANGE,
@@ -222,9 +233,9 @@ libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request = {
         0
     },
 };
-size_t m_libspdm_key_exchange_request_size = sizeof(m_libspdm_key_exchange_request);
+static size_t m_libspdm_key_exchange_request_size = sizeof(m_libspdm_key_exchange_request);
 
-libspdm_finish_request_mine_t m_libspdm_finish_request = {
+static libspdm_finish_request_mine_t m_libspdm_finish_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_FINISH,
@@ -232,10 +243,11 @@ libspdm_finish_request_mine_t m_libspdm_finish_request = {
         0
     },
 };
-size_t m_libspdm_finish_request_size = sizeof(m_libspdm_finish_request);
+static size_t m_libspdm_finish_request_size = sizeof(m_libspdm_finish_request);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
 #if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
-libspdm_psk_exchange_request_mine_t m_libspdm_psk_exchange_request = {
+static libspdm_psk_exchange_request_mine_t m_libspdm_psk_exchange_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_PSK_EXCHANGE,
@@ -244,7 +256,7 @@ libspdm_psk_exchange_request_mine_t m_libspdm_psk_exchange_request = {
     },
 };
 
-libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request = {
+static libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_PSK_FINISH,
@@ -252,18 +264,9 @@ libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request = {
         0
     },
 };
-size_t m_libspdm_psk_finish_request_size = sizeof(m_libspdm_psk_finish_request);
+static size_t m_libspdm_psk_finish_request_size = sizeof(m_libspdm_psk_finish_request);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_PSK_CAP */
 
-spdm_end_session_request_t m_libspdm_end_session_request = {
-    {
-        SPDM_MESSAGE_VERSION_11,
-        SPDM_END_SESSION,
-        0,
-        0
-    }
-};
-size_t m_libspdm_end_session_request_size = sizeof(m_libspdm_end_session_request);
 #if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
 static uint8_t m_libspdm_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 #endif

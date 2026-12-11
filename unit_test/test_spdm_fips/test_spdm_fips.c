@@ -10,7 +10,7 @@
 #include "internal/libspdm_fips_lib.h"
 
 #if LIBSPDM_FIPS_MODE
-uint8_t m_selftest_buffer[0x2000];
+static uint8_t m_selftest_buffer[0x2000];
 #endif
 
 /**

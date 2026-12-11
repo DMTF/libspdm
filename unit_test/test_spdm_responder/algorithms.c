@@ -101,22 +101,22 @@ typedef struct {
 #define LIBSPDM_TEST_KEM_ALGO_1 SPDM_ALGORITHMS_KEM_ALG_ML_KEM_1024
 #endif
 
-spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request1 = {
+static spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request1 = {
     { SPDM_MESSAGE_VERSION_10, SPDM_NEGOTIATE_ALGORITHMS, 0, 0 },
     sizeof(spdm_negotiate_algorithms_request_t),
     SPDM_MEASUREMENT_SPECIFICATION_DMTF,
 };
-size_t m_libspdm_negotiate_algorithms_request1_size =
+static size_t m_libspdm_negotiate_algorithms_request1_size =
     sizeof(m_libspdm_negotiate_algorithms_request1);
 
-spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request2 = {
+static spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request2 = {
     { SPDM_MESSAGE_VERSION_10, SPDM_NEGOTIATE_ALGORITHMS, 0, 0 },
     sizeof(spdm_negotiate_algorithms_request_t),
     SPDM_MEASUREMENT_SPECIFICATION_DMTF,
 };
-size_t m_libspdm_negotiate_algorithms_request2_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_negotiate_algorithms_request2_size = sizeof(spdm_message_header_t);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request3 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request3 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -150,9 +150,11 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request3_size = sizeof(m_libspdm_negotiate_algorithm_request3);
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static size_t m_libspdm_negotiate_algorithm_request3_size = sizeof(m_libspdm_negotiate_algorithm_request3);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request4 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request4 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -186,9 +188,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request4_size = sizeof(m_libspdm_negotiate_algorithm_request4);
+static size_t m_libspdm_negotiate_algorithm_request4_size = sizeof(m_libspdm_negotiate_algorithm_request4);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request5 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request5 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -222,9 +224,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request5_size = sizeof(m_libspdm_negotiate_algorithm_request5);
+static size_t m_libspdm_negotiate_algorithm_request5_size = sizeof(m_libspdm_negotiate_algorithm_request5);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request6 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request6 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -258,9 +260,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request6_size = sizeof(m_libspdm_negotiate_algorithm_request6);
+static size_t m_libspdm_negotiate_algorithm_request6_size = sizeof(m_libspdm_negotiate_algorithm_request6);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request7 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request7 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -294,9 +296,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request7_size = sizeof(m_libspdm_negotiate_algorithm_request7);
+static size_t m_libspdm_negotiate_algorithm_request7_size = sizeof(m_libspdm_negotiate_algorithm_request7);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request8 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request8 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -330,9 +332,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request8_size = sizeof(m_libspdm_negotiate_algorithm_request8);
+static size_t m_libspdm_negotiate_algorithm_request8_size = sizeof(m_libspdm_negotiate_algorithm_request8);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request9 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request9 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -366,9 +368,9 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request9_size = sizeof(m_libspdm_negotiate_algorithm_request9);
+static size_t m_libspdm_negotiate_algorithm_request9_size = sizeof(m_libspdm_negotiate_algorithm_request9);
 
-spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithm_request10 = {
+static spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithm_request10 = {
     {
         SPDM_MESSAGE_VERSION_10,
         SPDM_NEGOTIATE_ALGORITHMS,
@@ -378,9 +380,9 @@ spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithm_request10 = {
     0x44,
     SPDM_MEASUREMENT_SPECIFICATION_DMTF,
 };
-size_t m_libspdm_negotiate_algorithm_request10_size = 0x44;
+static size_t m_libspdm_negotiate_algorithm_request10_size = 0x44;
 
-libspdm_negotiate_algorithms_request_spdm11_oversized_t m_libspdm_negotiate_algorithm_request11 = {
+static libspdm_negotiate_algorithms_request_spdm11_oversized_t m_libspdm_negotiate_algorithm_request11 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -415,10 +417,10 @@ libspdm_negotiate_algorithms_request_spdm11_oversized_t m_libspdm_negotiate_algo
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request11_size =
+static size_t m_libspdm_negotiate_algorithm_request11_size =
     sizeof(m_libspdm_negotiate_algorithm_request11);
 
-libspdm_negotiate_algorithms_request_spdm11_multiple_tables_t
+static libspdm_negotiate_algorithms_request_spdm11_multiple_tables_t
     m_libspdm_negotiate_algorithm_request12 = {
     {
         {
@@ -493,10 +495,10 @@ libspdm_negotiate_algorithms_request_spdm11_multiple_tables_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request12_size =
+static size_t m_libspdm_negotiate_algorithm_request12_size =
     sizeof(m_libspdm_negotiate_algorithm_request12);
 
-libspdm_negotiate_algorithms_request_spdm11_t
+static libspdm_negotiate_algorithms_request_spdm11_t
     m_libspdm_negotiate_algorithm_request13 = {
     {
         {
@@ -532,11 +534,11 @@ libspdm_negotiate_algorithms_request_spdm11_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request13_size =
+static size_t m_libspdm_negotiate_algorithm_request13_size =
     sizeof(m_libspdm_negotiate_algorithm_request13)-
     sizeof( spdm_negotiate_algorithms_common_struct_table_t);
 
-libspdm_negotiate_algorithms_request_spdm11_more_algo_t
+static libspdm_negotiate_algorithms_request_spdm11_more_algo_t
     m_libspdm_negotiate_algorithm_request14 = {
     {
         {
@@ -576,10 +578,10 @@ libspdm_negotiate_algorithms_request_spdm11_more_algo_t
         },
     }
 };
-size_t m_libspdm_negotiate_algorithm_request14_size =
+static size_t m_libspdm_negotiate_algorithm_request14_size =
     sizeof(m_libspdm_negotiate_algorithm_request14);
 
-libspdm_negotiate_algorithms_request_spdm11_t
+static libspdm_negotiate_algorithms_request_spdm11_t
     m_libspdm_negotiate_algorithm_request15 = {
     {
         {
@@ -614,10 +616,10 @@ libspdm_negotiate_algorithms_request_spdm11_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request15_size =
+static size_t m_libspdm_negotiate_algorithm_request15_size =
     sizeof(m_libspdm_negotiate_algorithm_request15);
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request16 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request16 = {
     {
         {
             SPDM_MESSAGE_VERSION_11,
@@ -652,10 +654,13 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request16_size =
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_SHA512_SUPPORT) && \
+    (LIBSPDM_ECDSA_P521_SUPPORT) && (LIBSPDM_ECDHE_P384_SUPPORT)
+static size_t m_libspdm_negotiate_algorithm_request16_size =
     sizeof(m_libspdm_negotiate_algorithm_request16);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (..) */
 
-libspdm_negotiate_algorithms_request_spdm12_t
+static libspdm_negotiate_algorithms_request_spdm12_t
     m_libspdm_negotiate_algorithm_request17 = {
     {
         {
@@ -691,10 +696,12 @@ libspdm_negotiate_algorithms_request_spdm12_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request17_size =
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static size_t m_libspdm_negotiate_algorithm_request17_size =
     sizeof(m_libspdm_negotiate_algorithm_request17);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-libspdm_negotiate_algorithms_request_spdm12_t
+static libspdm_negotiate_algorithms_request_spdm12_t
     m_libspdm_negotiate_algorithm_request18 = {
     {
         {
@@ -731,10 +738,12 @@ libspdm_negotiate_algorithms_request_spdm12_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request18_size =
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static size_t m_libspdm_negotiate_algorithm_request18_size =
     sizeof(m_libspdm_negotiate_algorithm_request18);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request24 = {
+static libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_request24 = {
     {
         {
             SPDM_MESSAGE_VERSION_12,
@@ -771,10 +780,12 @@ libspdm_negotiate_algorithms_request_spdm11_t m_libspdm_negotiate_algorithm_requ
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request24_size =
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static size_t m_libspdm_negotiate_algorithm_request24_size =
     sizeof(m_libspdm_negotiate_algorithm_request24);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-libspdm_negotiate_algorithms_request_spdm12_t
+static libspdm_negotiate_algorithms_request_spdm12_t
     m_libspdm_negotiate_algorithm_request25 = {
     {
         {
@@ -812,10 +823,10 @@ libspdm_negotiate_algorithms_request_spdm12_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request25_size =
+static size_t m_libspdm_negotiate_algorithm_request25_size =
     sizeof(m_libspdm_negotiate_algorithm_request25);
 
-libspdm_negotiate_algorithms_request_spdm12_t
+static libspdm_negotiate_algorithms_request_spdm12_t
     m_libspdm_negotiate_algorithm_request26 = {
     {
         {
@@ -853,10 +864,10 @@ libspdm_negotiate_algorithms_request_spdm12_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request26_size =
+static size_t m_libspdm_negotiate_algorithm_request26_size =
     sizeof(m_libspdm_negotiate_algorithm_request26);
 
-libspdm_negotiate_algorithms_request_spdm12_more_algo_t
+static libspdm_negotiate_algorithms_request_spdm12_more_algo_t
     m_libspdm_negotiate_algorithm_request27 = {
     {
         {
@@ -899,10 +910,10 @@ libspdm_negotiate_algorithms_request_spdm12_more_algo_t
         },
     }
 };
-size_t m_libspdm_negotiate_algorithm_request27_size =
+static size_t m_libspdm_negotiate_algorithm_request27_size =
     sizeof(m_libspdm_negotiate_algorithm_request27);
 
-libspdm_negotiate_algorithms_request_spdm12_more_algo_t
+static libspdm_negotiate_algorithms_request_spdm12_more_algo_t
     m_libspdm_negotiate_algorithm_request28 = {
     {
         {
@@ -945,10 +956,10 @@ libspdm_negotiate_algorithms_request_spdm12_more_algo_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request28_size =
+static size_t m_libspdm_negotiate_algorithm_request28_size =
     sizeof(m_libspdm_negotiate_algorithm_request28);
 
-libspdm_negotiate_algorithms_request_spdm12_t
+static libspdm_negotiate_algorithms_request_spdm12_t
     m_libspdm_negotiate_algorithm_request29 = {
     {
         {
@@ -987,16 +998,16 @@ libspdm_negotiate_algorithms_request_spdm12_t
         }
     }
 };
-size_t m_libspdm_negotiate_algorithm_request29_size =
+static size_t m_libspdm_negotiate_algorithm_request29_size =
     sizeof(m_libspdm_negotiate_algorithm_request29);
 
-spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request30 = {
+static spdm_negotiate_algorithms_request_t m_libspdm_negotiate_algorithms_request30 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_NEGOTIATE_ALGORITHMS, 0, 0 },
     sizeof(spdm_negotiate_algorithms_request_t),
     SPDM_MEASUREMENT_SPECIFICATION_DMTF,
     SPDM_ALGORITHMS_MULTI_KEY_CONN,
 };
-size_t m_libspdm_negotiate_algorithms_request30_size =
+static size_t m_libspdm_negotiate_algorithms_request30_size =
     sizeof(m_libspdm_negotiate_algorithms_request30);
 
 static void rsp_algorithms_case1(void **state)
@@ -2866,7 +2877,6 @@ static void rsp_algorithms_case30(void **state)
     assert_int_equal(spdm_context->connection_info.multi_key_conn_rsp, true);
     assert_int_equal(spdm_context->connection_info.multi_key_conn_req, true);
 }
-
 
 /**
  * Test 31: NEGOTIATE_ALGORITHMS message received with MEL correct

@@ -23,79 +23,79 @@ typedef struct {
 #pragma pack()
 
 /* request signature, correct */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err1 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err1 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err1_size =
+static size_t m_libspdm_get_endpoint_info_request_err1_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, but version 12 */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err2 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err2 = {
     { SPDM_MESSAGE_VERSION_12, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err2_size =
+static size_t m_libspdm_get_endpoint_info_request_err2_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, but no nonce */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err3 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err3 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* no nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err3_size = sizeof(spdm_get_endpoint_info_request_t);
+static size_t m_libspdm_get_endpoint_info_request_err3_size = sizeof(spdm_get_endpoint_info_request_t);
 
 /* request signature, but invalid slot_id */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err4 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err4 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0xA},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err4_size =
+static size_t m_libspdm_get_endpoint_info_request_err4_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, correct, with slot_id == 0xF */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err5 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err5 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0xF},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err5_size =
+static size_t m_libspdm_get_endpoint_info_request_err5_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, correct, with slot_id == 0x1 */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err6 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err6 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 1},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err6_size =
+static size_t m_libspdm_get_endpoint_info_request_err6_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, but sub_code invalid */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err7 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request_err7 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       2, 0},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request_err7_size =
+static size_t m_libspdm_get_endpoint_info_request_err7_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /**

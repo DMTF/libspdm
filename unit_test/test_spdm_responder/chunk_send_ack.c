@@ -25,7 +25,7 @@ typedef struct {
     spdm_negotiate_algorithms_common_struct_table_t struct_table[4];
 } libspdm_negotiate_algorithms_request_spdm_tables_t;
 
-libspdm_negotiate_algorithms_request_spdm_tables_t
+static libspdm_negotiate_algorithms_request_spdm_tables_t
     m_libspdm_chunk_send_negotiate_algorithm_request1 = {
     {
         {
@@ -62,10 +62,8 @@ libspdm_negotiate_algorithms_request_spdm_tables_t
     }
 };
 
-size_t m_libspdm_chunk_send_negotiate_algorithm_request1_size =
-    sizeof(m_libspdm_chunk_send_negotiate_algorithm_request1);
-
-libspdm_negotiate_algorithms_request_spdm_tables_t
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static libspdm_negotiate_algorithms_request_spdm_tables_t
     m_libspdm_chunk_send_negotiate_algorithm_request22 = {
     {
         {
@@ -101,6 +99,7 @@ libspdm_negotiate_algorithms_request_spdm_tables_t
         }
     }
 };
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
 void libspdm_test_responder_chunk_send_ack_setup_algo_state(libspdm_context_t* spdm_context)
 {
@@ -527,7 +526,6 @@ static void rsp_chunk_send_ack_case3(void **state)
     assert_int_equal(error_response->header.param1, SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
     assert_int_equal(error_response->header.param2, 0);
 }
-
 
 /**
  * Test 4: Responder receives a CHUNK_SEND request with bad size.
@@ -1941,7 +1939,6 @@ static void rsp_chunk_send_ack_case21(void **state)
     chunk_send_request->header.param2 = (uint8_t) spdm_test_context->case_id; /* chunk_handle */
     chunk_send_request->chunk_seq_no = 0;
 
-
     *((uint32_t*) (chunk_send_request + 1)) = 0x1000000; /* a size exceed max chunk seq */
     chunk_send_request->chunk_size =
         spdm_context->local_context.capability.data_transfer_size
@@ -1978,7 +1975,6 @@ static void rsp_chunk_send_ack_case21(void **state)
 
     libspdm_test_responder_chunk_send_ack_reset_send_state(spdm_context);
 }
-
 
 /**
  * Test 22: as test 0, in SPDM 1.4.

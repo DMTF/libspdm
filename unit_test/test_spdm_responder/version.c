@@ -18,29 +18,21 @@ typedef struct {
 } libspdm_version_response_mine_t;
 #pragma pack()
 
-spdm_get_version_request_t m_libspdm_get_version_request1 = {
+static spdm_get_version_request_t m_libspdm_get_version_request1 = {
     {
         SPDM_MESSAGE_VERSION_10,
         SPDM_GET_VERSION,
     },
 };
-size_t m_libspdm_get_version_request1_size = sizeof(m_libspdm_get_version_request1);
+static size_t m_libspdm_get_version_request1_size = sizeof(m_libspdm_get_version_request1);
 
-spdm_get_version_request_t m_libspdm_get_version_request3 = {
+static spdm_get_version_request_t m_libspdm_get_version_request3 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_VERSION,
     },
 };
-size_t m_libspdm_get_version_request3_size = sizeof(m_libspdm_get_version_request3);
-
-spdm_get_version_request_t m_libspdm_get_version_request4 = {
-    {
-        SPDM_MESSAGE_VERSION_10,
-        SPDM_VERSION,
-    },
-};
-size_t m_libspdm_get_version_request4_size = sizeof(m_libspdm_get_version_request4);
+static size_t m_libspdm_get_version_request3_size = sizeof(m_libspdm_get_version_request3);
 
 /**
  * Test 1: receiving a correct GET_VERSION from the requester.

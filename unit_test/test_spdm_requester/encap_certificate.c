@@ -16,24 +16,24 @@
 #define TEST_DEBUG_PRINT(...)
 #endif
 
-spdm_get_certificate_request_t m_spdm_get_certificate_request1 = {
+static spdm_get_certificate_request_t m_spdm_get_certificate_request1 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_GET_CERTIFICATE, 0, 0},
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_spdm_get_certificate_request1_size = sizeof(m_spdm_get_certificate_request1);
+static size_t m_spdm_get_certificate_request1_size = sizeof(m_spdm_get_certificate_request1);
 
-spdm_get_certificate_request_t m_spdm_get_certificate_request3 = {
+static spdm_get_certificate_request_t m_spdm_get_certificate_request3 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_GET_CERTIFICATE, 0, 0}, 0, 0
 };
-size_t m_spdm_get_certificate_request3_size = sizeof(m_spdm_get_certificate_request3);
+static size_t m_spdm_get_certificate_request3_size = sizeof(m_spdm_get_certificate_request3);
 
-spdm_get_certificate_request_t m_spdm_get_certificate_request4 = {
+static spdm_get_certificate_request_t m_spdm_get_certificate_request4 = {
     {SPDM_MESSAGE_VERSION_13, SPDM_GET_CERTIFICATE, 0, 0},
     0,
     LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN
 };
-size_t m_spdm_get_certificate_request4_size = sizeof(m_spdm_get_certificate_request4);
+static size_t m_spdm_get_certificate_request4_size = sizeof(m_spdm_get_certificate_request4);
 
 /**
  * Test 1: request the first LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN bytes of the

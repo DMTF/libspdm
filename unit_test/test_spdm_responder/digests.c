@@ -9,21 +9,21 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
 
-spdm_get_digest_request_t m_libspdm_get_digests_request1 = {
+static spdm_get_digest_request_t m_libspdm_get_digests_request1 = {
     {
         SPDM_MESSAGE_VERSION_10,
         SPDM_GET_DIGESTS,
     },
 };
-size_t m_libspdm_get_digests_request1_size = sizeof(m_libspdm_get_digests_request1);
+static size_t m_libspdm_get_digests_request1_size = sizeof(m_libspdm_get_digests_request1);
 
-spdm_get_digest_request_t m_libspdm_get_digests_request2 = {
+static spdm_get_digest_request_t m_libspdm_get_digests_request2 = {
     {
         SPDM_MESSAGE_VERSION_13,
         SPDM_GET_DIGESTS,
     },
 };
-size_t m_libspdm_get_digests_request2_size = sizeof(m_libspdm_get_digests_request2);
+static size_t m_libspdm_get_digests_request2_size = sizeof(m_libspdm_get_digests_request2);
 
 static uint8_t m_libspdm_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 

@@ -23,46 +23,46 @@ typedef struct {
 #pragma pack()
 
 /* request signature, correct */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request1 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request1 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request1_size =
+static size_t m_libspdm_get_endpoint_info_request1_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, correct, with slot_id == 0xF */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request2 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request2 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0xF},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request2_size =
+static size_t m_libspdm_get_endpoint_info_request2_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* request signature, correct, with slot_id == 0x1 */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request3 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request3 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 1},
     SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
     {0, 0, 0},
     /* nonce */
 };
-size_t m_libspdm_get_endpoint_info_request3_size =
+static size_t m_libspdm_get_endpoint_info_request3_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
 /* not request signature, correct */
-spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request4 = {
+static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request4 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_ENDPOINT_INFO,
       SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER, 0},
     0,
     {0, 0, 0},
 };
-size_t m_libspdm_get_endpoint_info_request4_size = sizeof(spdm_get_endpoint_info_request_t);
+static size_t m_libspdm_get_endpoint_info_request4_size = sizeof(spdm_get_endpoint_info_request_t);
 
 /**
  * Test 1: Successful response to get endpoint_info with signature

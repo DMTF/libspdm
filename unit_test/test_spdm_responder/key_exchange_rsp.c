@@ -23,70 +23,69 @@ typedef struct {
 } libspdm_key_exchange_request_mine_t;
 #pragma pack()
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request1 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request1 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request1_size = sizeof(m_libspdm_key_exchange_request1);
+static size_t m_libspdm_key_exchange_request1_size = sizeof(m_libspdm_key_exchange_request1);
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request2 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request2 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request2_size = sizeof(spdm_key_exchange_request_t);
+static size_t m_libspdm_key_exchange_request2_size = sizeof(spdm_key_exchange_request_t);
 
 /* Request TCB measurement hash */
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request3 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request3 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_TCB_COMPONENT_MEASUREMENT_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request3_size = sizeof(m_libspdm_key_exchange_request3);
+static size_t m_libspdm_key_exchange_request3_size = sizeof(m_libspdm_key_exchange_request3);
 
 /* Request all measurement hash */
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request4 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request4 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_ALL_MEASUREMENTS_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request4_size = sizeof(m_libspdm_key_exchange_request4);
+static size_t m_libspdm_key_exchange_request4_size = sizeof(m_libspdm_key_exchange_request4);
 
 /* Uses a reserved value in measurement hash */
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request5 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request5 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       0x50, 0 },
 };
-size_t m_libspdm_key_exchange_request5_size = sizeof(m_libspdm_key_exchange_request5);
+static size_t m_libspdm_key_exchange_request5_size = sizeof(m_libspdm_key_exchange_request5);
 
 /* Asks for certificate in slot 1 */
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request6 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request6 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 1 },
 };
-size_t m_libspdm_key_exchange_request6_size = sizeof(m_libspdm_key_exchange_request6);
 
 /* Asks for previously provisioned raw public key */
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request7 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request7 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0xFF },
 };
-size_t m_libspdm_key_exchange_request7_size = sizeof(m_libspdm_key_exchange_request7);
+static size_t m_libspdm_key_exchange_request7_size = sizeof(m_libspdm_key_exchange_request7);
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request8 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request8 = {
     { SPDM_MESSAGE_VERSION_12, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request8_size = sizeof(m_libspdm_key_exchange_request8);
+static size_t m_libspdm_key_exchange_request8_size = sizeof(m_libspdm_key_exchange_request8);
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request9 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request9 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 9 },
 };
-size_t m_libspdm_key_exchange_request9_size = sizeof(m_libspdm_key_exchange_request9);
+static size_t m_libspdm_key_exchange_request9_size = sizeof(m_libspdm_key_exchange_request9);
 
-libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request10 = {
+static libspdm_key_exchange_request_mine_t m_libspdm_key_exchange_request10 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_KEY_EXCHANGE,
       SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0 },
 };
-size_t m_libspdm_key_exchange_request10_size = sizeof(m_libspdm_key_exchange_request10);
+static size_t m_libspdm_key_exchange_request10_size = sizeof(m_libspdm_key_exchange_request10);
 
 extern uint8_t g_key_exchange_start_mut_auth;
 extern uint8_t g_key_exchange_req_slot_id;
@@ -2069,7 +2068,6 @@ static void rsp_key_exchange_rsp_case23(void **state)
 
     free(data1);
 }
-
 
 static void rsp_key_exchange_rsp_case24(void **state)
 {
