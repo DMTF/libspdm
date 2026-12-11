@@ -154,10 +154,8 @@ add_library(spdm_device_secret_lib_tpm STATIC "")
 target_include_directories(spdm_device_secret_lib_tpm
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}
-        ${LIBSPDM_DIR}/os_stub/spdm_device_secret_lib_tpm
         ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
-        ${LIBSPDM_DIR}/os_stub
 )
 
 target_sources(spdm_device_secret_lib_tpm

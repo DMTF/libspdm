@@ -4,8 +4,6 @@ add_library(spdm_transport_test_lib STATIC "")
 
 target_include_directories(spdm_transport_test_lib
     PRIVATE
-        ${LIBSPDM_DIR}/unit_test/spdm_transport_test_lib
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
 )
 

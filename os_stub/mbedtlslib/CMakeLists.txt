@@ -35,7 +35,6 @@ endif()
 target_include_directories(mbedtls PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/include/mbedtls
     ${CMAKE_CURRENT_LIST_DIR}/mbedtls/include
-    ${CMAKE_CURRENT_LIST_DIR}/mbedtls/library
 )
 target_compile_options(mbedtls PRIVATE ${MBEDTLS_FLAGS})
 
@@ -47,7 +46,6 @@ endif()
 target_include_directories(mbedx509 PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/include/mbedtls
     ${CMAKE_CURRENT_LIST_DIR}/mbedtls/include
-    ${CMAKE_CURRENT_LIST_DIR}/mbedtls/library
 )
 target_compile_options(mbedx509 PRIVATE ${MBEDTLS_FLAGS})
 
@@ -59,7 +57,6 @@ endif()
 target_include_directories(mbedcrypto PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/include/mbedtls
     ${CMAKE_CURRENT_LIST_DIR}/mbedtls/include
-    ${CMAKE_CURRENT_LIST_DIR}/mbedtls/library
 )
 target_compile_options(mbedcrypto PRIVATE ${MBEDTLS_FLAGS})
 

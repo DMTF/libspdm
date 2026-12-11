@@ -4,14 +4,9 @@ add_executable(test_spdm_tpm)
 
 target_include_directories(test_spdm_tpm
     PRIVATE
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
-        ${LIBSPDM_DIR}/os_stub/spdm_device_secret_lib_tpm
         ${CMAKE_BINARY_DIR}/os_stub/spdm_device_secret_lib_tpm
-        ${LIBSPDM_DIR}/os_stub/spdm_cert_verify_callback_sample
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common
-        ${LIBSPDM_DIR}/os_stub/include
-        ${LIBSPDM_DIR}/os_stub
 )
 
 target_sources(test_spdm_tpm

@@ -4,7 +4,6 @@ add_library(debuglib_null STATIC "")
 
 target_include_directories(debuglib_null
     PRIVATE
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
 )
 

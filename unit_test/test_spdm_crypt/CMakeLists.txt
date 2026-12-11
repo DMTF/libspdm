@@ -4,12 +4,8 @@ add_executable(test_spdm_crypt)
 
 target_include_directories(test_spdm_crypt
     PRIVATE
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
-        ${LIBSPDM_DIR}/os_stub/spdm_device_secret_lib_${DEVICE}
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common
-        ${LIBSPDM_DIR}/os_stub/include
-        ${LIBSPDM_DIR}/os_stub
 )
 
 target_sources(test_spdm_crypt

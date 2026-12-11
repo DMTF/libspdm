@@ -4,7 +4,6 @@ add_library(malloclib STATIC "")
 
 target_include_directories(malloclib
     PRIVATE
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
 )
 

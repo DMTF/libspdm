@@ -4,12 +4,9 @@ add_executable(test_spdm_transport_tcp_decode_message)
 
 target_include_directories(test_spdm_transport_tcp_decode_message
     PRIVATE
-        ${LIBSPDM_DIR}/unit_test/fuzzing/test_transport/test_spdm_transport_tcp_decode_message
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/library
         ${LIBSPDM_DIR}/unit_test/include
         ${LIBSPDM_DIR}/unit_test/fuzzing/spdm_unit_fuzzing_common
-        ${LIBSPDM_DIR}/os_stub/include
 )
 
 target_sources(test_spdm_transport_tcp_decode_message
