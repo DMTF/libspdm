@@ -24,6 +24,14 @@ static uint8_t m_msg_log_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE * 2];
 /* Number of CHALLENGE_AUTH responses sent in cases 0x1D to 0x1F. */
 static size_t m_libspdm_challenge_auth_count;
 
+/* In cases 0x20 and 0x21, the last request that the Responder received, the number of
+ * DELIVER_ENCAPSULATED_RESPONSE requests, and the RequestResponseCode and Param1 of the
+ * encapsulated responses that the first of them delivered. */
+static uint8_t m_basic_mut_auth_last_request_code;
+static size_t m_basic_mut_auth_deliver_count;
+static uint8_t m_basic_mut_auth_delivered_code[4];
+static uint8_t m_basic_mut_auth_delivered_param1[4];
+
 /* Whether the Responder's M1 starts with VCA in cases 0x1D to 0x1F. In SPDM 1.0 and 1.1, VCA is
  * part of M1/M2 only if it was sent after M1/M2 was last set to null, which completion of
  * CHALLENGE and GET_MEASUREMENTS do. In SPDM 1.2 and later, VCA is always part of M1/M2. */
@@ -178,9 +186,176 @@ static libspdm_return_t send_message(
         m_libspdm_local_buffer_size += (request_size - 1);
     }
         return LIBSPDM_STATUS_SUCCESS;
+    case 0x20:
+    case 0x21: {
+        const spdm_message_header_t *spdm_request;
+        const spdm_message_header_t *encapsulated_response;
+
+        spdm_request = (const void *)&ptr[1];
+        m_basic_mut_auth_last_request_code = spdm_request->request_response_code;
+        if (spdm_request->request_response_code == SPDM_CHALLENGE) {
+            m_libspdm_local_buffer_size = 0;
+            libspdm_copy_mem(m_libspdm_local_buffer, sizeof(m_libspdm_local_buffer), &ptr[1],
+                             request_size - 1);
+            m_libspdm_local_buffer_size += (request_size - 1);
+        } else if (spdm_request->request_response_code == SPDM_DELIVER_ENCAPSULATED_RESPONSE) {
+            encapsulated_response = (const void *)(
+                (const uint8_t *)spdm_request +
+                sizeof(spdm_deliver_encapsulated_response_request_t));
+            if (m_basic_mut_auth_deliver_count <
+                LIBSPDM_ARRAY_SIZE(m_basic_mut_auth_delivered_code)) {
+                m_basic_mut_auth_delivered_code[m_basic_mut_auth_deliver_count] =
+                    encapsulated_response->request_response_code;
+                m_basic_mut_auth_delivered_param1[m_basic_mut_auth_deliver_count] =
+                    encapsulated_response->param1;
+            }
+            m_basic_mut_auth_deliver_count++;
+        }
+    }
+        return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
     }
+}
+
+/* Writes the Responder's answer to the last request in cases 0x20 and 0x21. CHALLENGE_AUTH
+ * requests basic mutual authentication. In case 0x20 the Responder then sends GET_DIGESTS,
+ * GET_CERTIFICATE twice and CHALLENGE, which the flow allows. In case 0x21 it sends
+ * GET_ENDPOINT_INFO. */
+static libspdm_return_t receive_basic_mut_auth_message(void *spdm_context, size_t *response_size,
+                                                       void **response)
+{
+    libspdm_test_context_t *spdm_test_context;
+    uint8_t *spdm_response;
+    size_t spdm_response_size;
+    uint8_t *ptr;
+    spdm_challenge_auth_response_t *spdm_challenge_auth;
+    spdm_encapsulated_request_response_t *spdm_encapsulated_request;
+    spdm_encapsulated_response_ack_response_t *spdm_encapsulated_response_ack;
+    spdm_get_digest_request_t *get_digests;
+    spdm_get_certificate_request_t *get_certificate;
+    spdm_challenge_request_t *challenge;
+    spdm_get_endpoint_info_request_t *get_endpoint_info;
+    void *data;
+    size_t data_size;
+    size_t sig_size;
+
+    spdm_test_context = libspdm_get_test_context();
+    spdm_response = (uint8_t *)*response + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+
+    switch (m_basic_mut_auth_last_request_code) {
+    case SPDM_CHALLENGE:
+        if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                             m_libspdm_use_asym_algo, &data,
+                                                             &data_size, NULL, NULL)) {
+            assert_true(false);
+            return LIBSPDM_STATUS_RECEIVE_FAIL;
+        }
+        spdm_challenge_auth = (void *)spdm_response;
+        spdm_challenge_auth->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+        spdm_challenge_auth->header.request_response_code = SPDM_CHALLENGE_AUTH;
+        spdm_challenge_auth->header.param1 =
+            SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ;
+        spdm_challenge_auth->header.param2 = (1 << 0);
+        ptr = (void *)(spdm_challenge_auth + 1);
+        libspdm_hash_all(m_libspdm_use_hash_algo, data, data_size, ptr);
+        free(data);
+        ptr += libspdm_get_hash_size(m_libspdm_use_hash_algo);
+        libspdm_get_random_number(SPDM_NONCE_SIZE, ptr);
+        ptr += SPDM_NONCE_SIZE;
+        libspdm_write_uint16(ptr, 0);
+        ptr += sizeof(uint16_t);
+        libspdm_copy_mem(ptr, SPDM_REQ_CONTEXT_SIZE, m_requester_context, SPDM_REQ_CONTEXT_SIZE);
+        ptr += SPDM_REQ_CONTEXT_SIZE;
+        libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
+                         sizeof(m_libspdm_local_buffer) - m_libspdm_local_buffer_size,
+                         spdm_challenge_auth, (size_t)ptr - (size_t)spdm_challenge_auth);
+        m_libspdm_local_buffer_size += ((size_t)ptr - (size_t)spdm_challenge_auth);
+        sig_size = libspdm_get_asym_signature_size(m_libspdm_use_asym_algo);
+        libspdm_responder_data_sign(
+            spdm_context, SPDM_MESSAGE_VERSION_13 << SPDM_VERSION_NUMBER_SHIFT_BIT,
+                0, SPDM_CHALLENGE_AUTH,
+                m_libspdm_use_asym_algo, m_libspdm_use_pqc_asym_algo, m_libspdm_use_hash_algo,
+                false, m_libspdm_local_buffer, m_libspdm_local_buffer_size, ptr, &sig_size);
+        ptr += sig_size;
+        break;
+    case SPDM_GET_ENCAPSULATED_REQUEST:
+        spdm_encapsulated_request = (void *)spdm_response;
+        spdm_encapsulated_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+        spdm_encapsulated_request->header.request_response_code = SPDM_ENCAPSULATED_REQUEST;
+        spdm_encapsulated_request->header.param1 = 1;
+        spdm_encapsulated_request->header.param2 = 0;
+        ptr = (void *)(spdm_encapsulated_request + 1);
+        if (spdm_test_context->case_id == 0x20) {
+            get_digests = (void *)ptr;
+            get_digests->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+            get_digests->header.request_response_code = SPDM_GET_DIGESTS;
+            get_digests->header.param1 = 0;
+            get_digests->header.param2 = 0;
+            ptr += sizeof(spdm_get_digest_request_t);
+        } else {
+            /* {ERROR} Basic mutual authentication does not allow GET_ENDPOINT_INFO. */
+            get_endpoint_info = (void *)ptr;
+            get_endpoint_info->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+            get_endpoint_info->header.request_response_code = SPDM_GET_ENDPOINT_INFO;
+            get_endpoint_info->header.param1 =
+                SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER;
+            get_endpoint_info->header.param2 = 0;
+            get_endpoint_info->request_attributes = 0;
+            libspdm_zero_mem(get_endpoint_info->reserved, sizeof(get_endpoint_info->reserved));
+            ptr += sizeof(spdm_get_endpoint_info_request_t);
+        }
+        break;
+    default:
+        assert_int_equal(m_basic_mut_auth_last_request_code, SPDM_DELIVER_ENCAPSULATED_RESPONSE);
+
+        /* The request ID of the nth encapsulated request is n. */
+        spdm_encapsulated_response_ack = (void *)spdm_response;
+        spdm_encapsulated_response_ack->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+        spdm_encapsulated_response_ack->header.request_response_code =
+            SPDM_ENCAPSULATED_RESPONSE_ACK;
+        spdm_encapsulated_response_ack->header.param1 = 0;
+        spdm_encapsulated_response_ack->header.param2 =
+            SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_ABSENT;
+        spdm_encapsulated_response_ack->ack_request_id = (uint8_t)m_basic_mut_auth_deliver_count;
+        libspdm_zero_mem(spdm_encapsulated_response_ack->reserved,
+                         sizeof(spdm_encapsulated_response_ack->reserved));
+        ptr = (void *)(spdm_encapsulated_response_ack + 1);
+        if ((spdm_test_context->case_id == 0x20) && (m_basic_mut_auth_deliver_count < 4)) {
+            spdm_encapsulated_response_ack->header.param1 =
+                (uint8_t)(m_basic_mut_auth_deliver_count + 1);
+            spdm_encapsulated_response_ack->header.param2 =
+                SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_PRESENT;
+            if (m_basic_mut_auth_deliver_count < 3) {
+                /* The certificate chain in two portions of 8 bytes. */
+                get_certificate = (void *)ptr;
+                get_certificate->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+                get_certificate->header.request_response_code = SPDM_GET_CERTIFICATE;
+                get_certificate->header.param1 = 0;
+                get_certificate->header.param2 = 0;
+                get_certificate->offset = (uint16_t)((m_basic_mut_auth_deliver_count - 1) * 8);
+                get_certificate->length = 8;
+                ptr += sizeof(spdm_get_certificate_request_t);
+            } else {
+                challenge = (void *)ptr;
+                challenge->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+                challenge->header.request_response_code = SPDM_CHALLENGE;
+                challenge->header.param1 = 0;
+                challenge->header.param2 = SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH;
+                libspdm_get_random_number(SPDM_NONCE_SIZE, challenge->nonce);
+                ptr += sizeof(spdm_challenge_request_t);
+                libspdm_set_mem(ptr, SPDM_REQ_CONTEXT_SIZE, 0x5A);
+                ptr += SPDM_REQ_CONTEXT_SIZE;
+            }
+        }
+        break;
+    }
+
+    spdm_response_size = (size_t)(ptr - spdm_response);
+    libspdm_transport_test_encode_message(spdm_context, NULL, false, false, spdm_response_size,
+                                          spdm_response, response_size, response);
+
+    return LIBSPDM_STATUS_SUCCESS;
 }
 
 static libspdm_return_t receive_message(
@@ -2084,6 +2259,9 @@ static libspdm_return_t receive_message(
                                               response);
     }
         return LIBSPDM_STATUS_SUCCESS;
+    case 0x20:
+    case 0x21:
+        return receive_basic_mut_auth_message(spdm_context, response_size, response);
     default:
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
@@ -4102,6 +4280,164 @@ static void req_challenge_case31(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
+/* The Requester's certificate chain in slot 0 in cases 0x20 and 0x21. Its content does not matter,
+ * as the Responder does not verify the Requester's responses. */
+static uint8_t m_basic_mut_auth_cert_chain[16];
+
+/* Prepares cases 0x20 and 0x21: an SPDM 1.3 connection in which both endpoints support mutual
+ * authentication and encapsulated requests, and the Requester can answer GET_DIGESTS,
+ * GET_CERTIFICATE and CHALLENGE for slot 0. */
+static void setup_basic_mut_auth(libspdm_context_t *spdm_context)
+{
+    void *data;
+    size_t data_size;
+    uint8_t slot_id;
+
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.capability.flags =
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
+    spdm_context->local_context.capability.flags =
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+
+    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                         m_libspdm_use_asym_algo, &data,
+                                                         &data_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
+    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+                     data, data_size);
+#else
+    libspdm_hash_all(spdm_context->connection_info.algorithm.base_hash_algo, data, data_size,
+                     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash);
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
+        libspdm_get_hash_size(spdm_context->connection_info.algorithm.base_hash_algo);
+    libspdm_free_peer_leaf_cert_public_key(spdm_context, 0);
+    libspdm_get_leaf_cert_public_key_from_cert_chain(
+        spdm_context->connection_info.algorithm.base_hash_algo,
+        spdm_context->connection_info.algorithm.base_asym_algo,
+        data, data_size,
+        &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
+#endif
+    free(data);
+
+    /* The Requester has a certificate chain in slot 0 only. */
+    for (slot_id = 0; slot_id < SPDM_MAX_SLOT_COUNT; slot_id++) {
+        spdm_context->local_context.local_cert_chain_provision[slot_id] = NULL;
+        spdm_context->local_context.local_cert_chain_provision_size[slot_id] = 0;
+    }
+    spdm_context->local_context.local_cert_chain_provision[0] = m_basic_mut_auth_cert_chain;
+    spdm_context->local_context.local_cert_chain_provision_size[0] =
+        sizeof(m_basic_mut_auth_cert_chain);
+
+    libspdm_reset_message_a(spdm_context);
+    libspdm_reset_message_b(spdm_context);
+    libspdm_reset_message_c(spdm_context);
+    libspdm_set_mem(m_requester_context, SPDM_REQ_CONTEXT_SIZE, 0xAA);
+    m_basic_mut_auth_deliver_count = 0;
+}
+
+static void clear_basic_mut_auth(libspdm_context_t *spdm_context)
+{
+    spdm_context->local_context.local_cert_chain_provision[0] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
+    spdm_context->local_context.capability.flags = 0;
+}
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
+
+/**
+ * Test 32: with SPDM 1.3, CHALLENGE_AUTH requests basic mutual authentication, and the Responder
+ * then sends GET_DIGESTS, GET_CERTIFICATE twice and CHALLENGE, which the flow allows, before it
+ * ends the flow.
+ * Expected behavior: the Requester answers each request, and CHALLENGE returns
+ * LIBSPDM_STATUS_SUCCESS.
+ * Skipped when MUT_AUTH_CAP, ENCAP_CAP, CERT_CAP or CHAL_CAP support is compiled out.
+ **/
+static void req_challenge_case32(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
+    (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x20;
+    setup_basic_mut_auth(spdm_context);
+
+    libspdm_zero_mem(measurement_hash, sizeof(measurement_hash));
+    status = libspdm_challenge_ex2(
+        spdm_context, NULL, 0, m_requester_context,
+        SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH,
+        measurement_hash, NULL, NULL, NULL, NULL, NULL, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_basic_mut_auth_deliver_count, 4);
+    assert_int_equal(m_basic_mut_auth_delivered_code[0], SPDM_DIGESTS);
+    assert_int_equal(m_basic_mut_auth_delivered_code[1], SPDM_CERTIFICATE);
+    assert_int_equal(m_basic_mut_auth_delivered_code[2], SPDM_CERTIFICATE);
+    assert_int_equal(m_basic_mut_auth_delivered_code[3], SPDM_CHALLENGE_AUTH);
+
+    clear_basic_mut_auth(spdm_context);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (..) */
+}
+
+/**
+ * Test 33: with SPDM 1.3, CHALLENGE_AUTH requests basic mutual authentication, and the Responder
+ * then sends GET_ENDPOINT_INFO, which the flow does not allow.
+ * Expected behavior: the Requester answers GET_ENDPOINT_INFO with ERROR(UnexpectedRequest), and
+ * CHALLENGE returns LIBSPDM_STATUS_INVALID_MSG_FIELD.
+ * Skipped when MUT_AUTH_CAP or ENCAP_CAP support is compiled out.
+ **/
+static void req_challenge_case33(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x21;
+    setup_basic_mut_auth(spdm_context);
+    /* Outside basic mutual authentication the Requester would answer GET_ENDPOINT_INFO. */
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_NO_SIG;
+
+    libspdm_zero_mem(measurement_hash, sizeof(measurement_hash));
+    status = libspdm_challenge_ex2(
+        spdm_context, NULL, 0, m_requester_context,
+        SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH,
+        measurement_hash, NULL, NULL, NULL, NULL, NULL, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_int_equal(m_basic_mut_auth_deliver_count, 1);
+    assert_int_equal(m_basic_mut_auth_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_basic_mut_auth_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+
+    clear_basic_mut_auth(spdm_context);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
+}
+
 int libspdm_req_challenge_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -4162,6 +4498,10 @@ int libspdm_req_challenge_test(void)
         cmocka_unit_test(req_challenge_case30),
         /* SPDM 1.1: CHALLENGE after GET_MEASUREMENTS is signed without VCA*/
         cmocka_unit_test(req_challenge_case31),
+        /* Basic mutual authentication with the requests that the flow allows */
+        cmocka_unit_test(req_challenge_case32),
+        /* Basic mutual authentication with GET_ENDPOINT_INFO */
+        cmocka_unit_test(req_challenge_case33),
     };
 
     libspdm_test_context_t test_context = {

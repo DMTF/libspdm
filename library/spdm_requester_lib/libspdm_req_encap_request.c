@@ -120,6 +120,33 @@ static libspdm_return_t libspdm_process_encapsulated_request(libspdm_context_t *
     }
 }
 
+/**
+ * Determine whether the Responder can send an encapsulated request at this point of basic mutual
+ * authentication. The flow allows only GET_DIGESTS, GET_CERTIFICATE and CHALLENGE, in that order,
+ * and ends with CHALLENGE. Either of the first two can be omitted, and GET_CERTIFICATE can be
+ * repeated to retrieve a certificate chain in portions.
+ *
+ * @param  last_request_code  The previous encapsulated request of the flow, or 0 if there is none.
+ * @param  request_code       The encapsulated request.
+ *
+ * @retval true   The request is legal.
+ * @retval false  The request is not legal.
+ **/
+static bool libspdm_is_basic_mut_auth_request_legal(uint8_t last_request_code,
+                                                    uint8_t request_code)
+{
+    switch (request_code) {
+    case SPDM_GET_DIGESTS:
+        return last_request_code == 0;
+    case SPDM_GET_CERTIFICATE:
+    case SPDM_CHALLENGE:
+        return (last_request_code == 0) || (last_request_code == SPDM_GET_DIGESTS) ||
+               (last_request_code == SPDM_GET_CERTIFICATE);
+    default:
+        return false;
+    }
+}
+
 libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
                                               const uint32_t *session_id,
                                               uint8_t mut_auth_requested,
@@ -144,6 +171,10 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
     void *encapsulated_response;
     size_t encapsulated_response_size;
     size_t ack_header_size;
+    uint8_t request_code;
+    uint8_t last_request_code;
+    bool terminate_flow;
+    bool encap_error_delivered;
 
     uint8_t *message;
     size_t message_size;
@@ -170,9 +201,13 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
                         SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_GET_DIGESTS));
     } else {
         session_info = NULL;
-        LIBSPDM_ASSERT(mut_auth_requested == 0);
+        LIBSPDM_ASSERT((mut_auth_requested == 0) ||
+                       (mut_auth_requested ==
+                        SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ));
     }
 
+    last_request_code = 0;
+    encap_error_delivered = false;
 
     /* Cache */
     libspdm_reset_message_mut_b(spdm_context);
@@ -339,14 +374,38 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
         encapsulated_response_size =
             spdm_request_size - sizeof(spdm_deliver_encapsulated_response_request_t);
 
-        status = libspdm_process_encapsulated_request(
-            spdm_context, session_info, encapsulated_request_size,
-            encapsulated_request, &encapsulated_response_size,
-            encapsulated_response);
+        terminate_flow = false;
+        if (mut_auth_requested == SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ) {
+            request_code = 0;
+            if (encapsulated_request_size >= sizeof(spdm_message_header_t)) {
+                request_code =
+                    ((spdm_message_header_t *)encapsulated_request)->request_response_code;
+            }
+            /* A request that the flow does not allow is answered with UnexpectedRequest, and the
+             * flow then ends. */
+            terminate_flow = !libspdm_is_basic_mut_auth_request_legal(last_request_code,
+                                                                      request_code);
+            last_request_code = request_code;
+        }
+
+        if (terminate_flow) {
+            status = libspdm_generate_encap_error_response(
+                spdm_context, SPDM_ERROR_CODE_UNEXPECTED_REQUEST, 0,
+                &encapsulated_response_size, encapsulated_response);
+        } else {
+            status = libspdm_process_encapsulated_request(
+                spdm_context, session_info, encapsulated_request_size,
+                encapsulated_request, &encapsulated_response_size,
+                encapsulated_response);
+        }
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             libspdm_release_sender_buffer (spdm_context);
             return status;
         }
+        encap_error_delivered =
+            (encapsulated_response_size >= sizeof(spdm_message_header_t)) &&
+            (((spdm_message_header_t *)encapsulated_response)->request_response_code ==
+             SPDM_ERROR);
 
         spdm_request_size =
             sizeof(spdm_deliver_encapsulated_response_request_t) + encapsulated_response_size;
@@ -376,6 +435,11 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             libspdm_release_receiver_buffer (spdm_context);
             return status;
+        }
+        if (terminate_flow) {
+            /* The flow has ended, whatever the Responder sent. */
+            libspdm_release_receiver_buffer (spdm_context);
+            return LIBSPDM_STATUS_INVALID_MSG_FIELD;
         }
         if (spdm_response_size < sizeof(spdm_message_header_t)) {
             libspdm_release_receiver_buffer (spdm_context);
@@ -425,10 +489,21 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
         switch (spdm_encapsulated_response_ack_response->header.param2) {
         case SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_ABSENT:
             libspdm_release_receiver_buffer (spdm_context);
+            /* Basic mutual authentication ends with CHALLENGE. Before then the Responder can only
+             * end the flow in response to an ERROR from the Requester. */
+            if ((mut_auth_requested == SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ) &&
+                (last_request_code != SPDM_CHALLENGE) && !encap_error_delivered) {
+                return LIBSPDM_STATUS_INVALID_MSG_FIELD;
+            }
             return LIBSPDM_STATUS_SUCCESS;
         case SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_PRESENT:
             break;
         case SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_REQ_SLOT_NUMBER:
+            /* Only session-based mutual authentication designates the Requester's slot. */
+            if (mut_auth_requested == SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ) {
+                libspdm_release_receiver_buffer (spdm_context);
+                return LIBSPDM_STATUS_INVALID_MSG_FIELD;
+            }
             if (spdm_response_size >= ack_header_size + sizeof(uint8_t)) {
                 if ((req_slot_id_param != NULL) && (*req_slot_id_param == 0)) {
                     *req_slot_id_param =
