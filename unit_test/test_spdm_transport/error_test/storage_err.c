@@ -985,6 +985,49 @@ static void libspdm_test_transport_storage_err_case28(void **state)
                      LIBSPDM_STATUS_BUFFER_TOO_SMALL);
 }
 
+/**
+ * Test 29: Decode an SPDM Storage request that is not larger than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_storage_err_case29(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    uint8_t transport_message[sizeof(libspdm_storage_transport_virtual_header_t)];
+    uint32_t *session_id;
+    bool is_app_message;
+    size_t message_size;
+    uint8_t *message;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0x1D;
+
+    /* {ERROR} The transport message has no payload. */
+    libspdm_zero_mem(transport_message, sizeof(transport_message));
+
+    status = decode_message(spdm_test_context->spdm_context, &session_id, &is_app_message, true,
+                            sizeof(transport_message), transport_message, &message_size, &message);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
+/**
+ * Test 30: Decode a management command that is smaller than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_storage_err_case30(void **state)
+{
+    uint8_t transport_message[sizeof(libspdm_storage_transport_virtual_header_t) - 1];
+    uint8_t transport_command;
+
+    /* {ERROR} The transport message is smaller than the header. */
+    libspdm_zero_mem(transport_message, sizeof(transport_message));
+
+    assert_int_equal(libspdm_transport_storage_decode_management_cmd(
+                         sizeof(transport_message), transport_message, &transport_command),
+                     LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
 int libspdm_transport_storage_error_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1033,6 +1076,9 @@ int libspdm_transport_storage_error_test_main(void)
         cmocka_unit_test(libspdm_test_transport_storage_err_case26),
         cmocka_unit_test(libspdm_test_transport_storage_err_case27),
         cmocka_unit_test(libspdm_test_transport_storage_err_case28),
+        cmocka_unit_test_setup(libspdm_test_transport_storage_err_case29,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test(libspdm_test_transport_storage_err_case30),
     };
 
     libspdm_test_context_t test_context = {
