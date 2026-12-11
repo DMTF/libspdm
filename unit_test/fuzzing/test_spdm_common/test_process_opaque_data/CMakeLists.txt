@@ -29,5 +29,4 @@ target_link_libraries(test_process_opaque_data_check
         spdm_secured_message_lib
         spdm_transport_test_lib
         spdm_device_secret_lib_null
-        platform_lib_null
 )

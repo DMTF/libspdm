@@ -21,20 +21,12 @@ target_link_libraries(test_spdm_tpm
         memlib
         debuglib
         spdm_crypt_lib
-        ${CRYPTO_LIB_PATHS}
         cryptlib_${CRYPTO}
-        rnglib
         malloclib
         cmockalib
         spdm_device_secret_lib_tpm
-        spdm_cert_verify_callback_sample
         spdm_crypt_ext_lib
         spdm_common_lib
         spdm_secured_message_lib
-        tss2-esys
-        tss2-sys
-        tss2-mu
-        tss2-tctildr
-        tss2-rc
 )
 

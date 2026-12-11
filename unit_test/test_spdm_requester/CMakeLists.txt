@@ -77,7 +77,6 @@ target_sources(test_spdm_requester
 )
 
 if(TOOLCHAIN STREQUAL "ARM_DS2022")
-    set(test_spdm_requester_LIBRARY ${test_spdm_requester_LIBRARY} armbuild_lib)
     target_link_libraries(test_spdm_requester PRIVATE armbuild_lib)
 endif()
 

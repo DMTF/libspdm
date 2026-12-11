@@ -213,10 +213,4 @@ set_target_properties(openssllib PROPERTIES
     OPENSSL_INSTALL_DIR "${OPENSSL_INSTALL_DIR}"
 )
 
-# Link Windows Socket library for MinGW
-# OpenSSL's BIO socket functions (bio_sock.c, etc.) require WinSock API
-if(CMAKE_SYSTEM_NAME MATCHES "Windows" AND TOOLCHAIN STREQUAL "GCC")
-    target_link_libraries(openssllib INTERFACE ws2_32)
-endif()
-
 set(OPENSSL_INSTALL_DIR ${OPENSSL_INSTALL_DIR} PARENT_SCOPE)

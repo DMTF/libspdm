@@ -1014,7 +1014,6 @@ if ((BUILD_LINUX_SHARED_LIB STREQUAL "ON") AND (CMAKE_SYSTEM_NAME MATCHES "Linux
     if(CRYPTO STREQUAL "mbedtls")
         set(CRYPTO_DEPS "-lmbedtls -lmbedx509 -lmbedcrypto")
         target_link_libraries(${LIB_NAME}_crypto
-            PUBLIC mbedtls
             PUBLIC mbedx509
             PUBLIC mbedcrypto
         )
@@ -1028,7 +1027,6 @@ if ((BUILD_LINUX_SHARED_LIB STREQUAL "ON") AND (CMAKE_SYSTEM_NAME MATCHES "Linux
         elseif((TOOLCHAIN STREQUAL "NONE") AND (ENABLE_BINARY_BUILD STREQUAL "0"))
             target_link_libraries(${LIB_NAME}_crypto
                 PUBLIC openssllib
-                PUBLIC cryptlib_openssl
             )
         else()
             target_link_libraries(${LIB_NAME}_crypto

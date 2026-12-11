@@ -35,7 +35,6 @@ target_link_libraries(test_spdm_common
         spdm_device_secret_lib_${DEVICE}
         spdm_transport_test_lib
         cmockalib
-        platform_lib_null
 )
 
 if(TOOLCHAIN STREQUAL "ARM_DS2022")
