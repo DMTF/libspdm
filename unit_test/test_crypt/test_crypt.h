@@ -38,41 +38,11 @@ size_t libspdm_ascii_str_len(const char *string);
 
 void libspdm_my_print(const char *message);
 
-/**
- * Validate Crypto digest Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_digest(void);
-
-/**
- * Validate Crypto message Authentication Codes Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_hmac(void);
-
-/**
- * Validate Crypto HMAC Key Derivation Function Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_hkdf(void);
-
-/**
- * Validate Crypto AEAD Ciphers Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_aead_cipher(void);
+int libspdm_crypt_hash_test(void);
+int libspdm_crypt_hmac_test(void);
+int libspdm_crypt_hkdf_test(void);
+int libspdm_crypt_aead_test(void);
+int libspdm_crypt_rand_test(void);
 
 /**
  * Validate Crypto RSA Interfaces.
@@ -194,15 +164,6 @@ bool libspdm_validate_crypt_sm2(void);
  *
  **/
 bool libspdm_validate_crypt_sm2_2(void);
-
-/**
- * Validate Crypto pseudorandom number generator interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_prng(void);
 
 /**
  * Validate Crypto MLKEM Interfaces.

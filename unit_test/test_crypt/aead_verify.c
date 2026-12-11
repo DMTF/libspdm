@@ -1,13 +1,10 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2022 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
 #include "test_crypt.h"
-
-#if (LIBSPDM_AEAD_GCM_SUPPORT) || (LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT) || \
-    (LIBSPDM_AEAD_SM4_SUPPORT)
 
 /* AES-GCM test data from NIST public test vectors. */
 uint8_t m_libspdm_gcm_key[] = {
@@ -124,184 +121,151 @@ uint8_t m_libspdm_sm4_gcm_tag[] = {
     0x77, 0xE0, 0x65, 0xA9, 0xBF, 0x7B, 0x62, 0xEC,
 };
 
-/**
- * Validate Crypto AEAD Ciphers Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_aead_cipher(void)
+static void libspdm_test_crypt_aes_gcm_encrypt(void **state)
 {
-    bool status;
-    uint8_t OutBuffer[1024];
-    size_t OutBufferSize;
-    uint8_t OutTag[1024];
-    size_t OutTagSize;
+#if LIBSPDM_AEAD_GCM_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+    uint8_t out_tag[1024];
 
-    libspdm_my_print("\nCrypto AEAD Testing: ");
-
-    #if LIBSPDM_AEAD_GCM_SUPPORT
-    libspdm_my_print("\n- AES-GCM Encryption: ");
-
-    OutBufferSize = sizeof(OutBuffer);
-    OutTagSize = sizeof(m_libspdm_gcm_tag);
-    status = libspdm_aead_aes_gcm_encrypt(m_libspdm_gcm_key, sizeof(m_libspdm_gcm_key),
-                                          m_libspdm_gcm_iv,
-                                          sizeof(m_libspdm_gcm_iv), m_libspdm_gcm_aad,
-                                          sizeof(m_libspdm_gcm_aad), m_libspdm_gcm_pt,
-                                          sizeof(m_libspdm_gcm_pt), OutTag, OutTagSize,
-                                          OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_gcm_ct)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_gcm_ct, sizeof(m_libspdm_gcm_ct)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutTag, m_libspdm_gcm_tag, sizeof(m_libspdm_gcm_tag)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    libspdm_my_print("[Pass]");
-
-    libspdm_my_print("\n- AES-GCM Decryption: ");
-    status = libspdm_aead_aes_gcm_decrypt(
-        m_libspdm_gcm_key, sizeof(m_libspdm_gcm_key), m_libspdm_gcm_iv, sizeof(m_libspdm_gcm_iv),
-        m_libspdm_gcm_aad, sizeof(m_libspdm_gcm_aad), m_libspdm_gcm_ct, sizeof(m_libspdm_gcm_ct),
-        m_libspdm_gcm_tag, sizeof(m_libspdm_gcm_tag), OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_gcm_pt)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_gcm_pt, sizeof(m_libspdm_gcm_pt)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]");
-    #endif /* LIBSPDM_AEAD_GCM_SUPPORT */
-
-    #if LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT
-    libspdm_my_print("\n- ChaCha20Poly1305 Encryption: ");
-
-    OutBufferSize = sizeof(OutBuffer);
-    OutTagSize = sizeof(m_libspdm_chacha20_poly1305_tag);
-    status = libspdm_aead_chacha20_poly1305_encrypt(
-        m_libspdm_chacha20_poly1305_key, sizeof(m_libspdm_chacha20_poly1305_key),
-        m_libspdm_chacha20_poly1305_iv, sizeof(m_libspdm_chacha20_poly1305_iv),
-        m_libspdm_chacha20_poly1305_aad, sizeof(m_libspdm_chacha20_poly1305_aad),
-        m_libspdm_chacha20_poly1305_pt, sizeof(m_libspdm_chacha20_poly1305_pt), OutTag,
-        OutTagSize, OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_chacha20_poly1305_ct)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_chacha20_poly1305_ct,
-               sizeof(m_libspdm_chacha20_poly1305_ct)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutTag, m_libspdm_chacha20_poly1305_tag,
-               sizeof(m_libspdm_chacha20_poly1305_tag)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    libspdm_my_print("[Pass]");
-
-    libspdm_my_print("\n- ChaCha20Poly1305 Decryption: ");
-    status = libspdm_aead_chacha20_poly1305_decrypt(
-        m_libspdm_chacha20_poly1305_key, sizeof(m_libspdm_chacha20_poly1305_key),
-        m_libspdm_chacha20_poly1305_iv, sizeof(m_libspdm_chacha20_poly1305_iv),
-        m_libspdm_chacha20_poly1305_aad, sizeof(m_libspdm_chacha20_poly1305_aad),
-        m_libspdm_chacha20_poly1305_ct, sizeof(m_libspdm_chacha20_poly1305_ct),
-        m_libspdm_chacha20_poly1305_tag, sizeof(m_libspdm_chacha20_poly1305_tag),
-        OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_chacha20_poly1305_pt)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_chacha20_poly1305_pt,
-               sizeof(m_libspdm_chacha20_poly1305_pt)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]");
-    #endif /* LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT */
-
-    #if LIBSPDM_AEAD_SM4_SUPPORT
-    libspdm_my_print("\n- SM4-GCM Encryption: ");
-
-    OutBufferSize = sizeof(OutBuffer);
-    OutTagSize = sizeof(m_libspdm_sm4_gcm_tag);
-    status =
-        libspdm_aead_sm4_gcm_encrypt(m_libspdm_sm4_gcm_key, sizeof(m_libspdm_sm4_gcm_key),
-                                     m_libspdm_sm4_gcm_iv, sizeof(m_libspdm_sm4_gcm_iv),
-                                     m_libspdm_sm4_gcm_aad, sizeof(m_libspdm_sm4_gcm_aad),
-                                     m_libspdm_sm4_gcm_pt, sizeof(m_libspdm_sm4_gcm_pt), OutTag,
-                                     OutTagSize, OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_sm4_gcm_ct)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_sm4_gcm_ct, sizeof(m_libspdm_sm4_gcm_ct)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutTag, m_libspdm_sm4_gcm_tag, sizeof(m_libspdm_sm4_gcm_tag)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    libspdm_my_print("[Pass]");
-
-    libspdm_my_print("\n- SM4-GCM Decryption: ");
-    status = libspdm_aead_sm4_gcm_decrypt(m_libspdm_sm4_gcm_key, sizeof(m_libspdm_sm4_gcm_key),
-                                          m_libspdm_sm4_gcm_iv, sizeof(m_libspdm_sm4_gcm_iv),
-                                          m_libspdm_sm4_gcm_aad, sizeof(m_libspdm_sm4_gcm_aad),
-                                          m_libspdm_sm4_gcm_ct, sizeof(m_libspdm_sm4_gcm_ct),
-                                          m_libspdm_sm4_gcm_tag, sizeof(m_libspdm_sm4_gcm_tag),
-                                          OutBuffer, &OutBufferSize);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (OutBufferSize != sizeof(m_libspdm_sm4_gcm_pt)) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-    if (memcmp(OutBuffer, m_libspdm_sm4_gcm_pt, sizeof(m_libspdm_sm4_gcm_pt)) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]");
-    #endif /* LIBSPDM_AEAD_SM4_SUPPORT */
-
-    libspdm_my_print("\n");
-
-    return true;
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_aes_gcm_encrypt(
+                    m_libspdm_gcm_key, sizeof(m_libspdm_gcm_key),
+                    m_libspdm_gcm_iv, sizeof(m_libspdm_gcm_iv),
+                    m_libspdm_gcm_aad, sizeof(m_libspdm_gcm_aad),
+                    m_libspdm_gcm_pt, sizeof(m_libspdm_gcm_pt),
+                    out_tag, sizeof(m_libspdm_gcm_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_gcm_ct));
+    assert_memory_equal(out_buffer, m_libspdm_gcm_ct, sizeof(m_libspdm_gcm_ct));
+    assert_memory_equal(out_tag, m_libspdm_gcm_tag, sizeof(m_libspdm_gcm_tag));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_GCM_SUPPORT */
 }
 
-#endif
+static void libspdm_test_crypt_aes_gcm_decrypt(void **state)
+{
+#if LIBSPDM_AEAD_GCM_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_aes_gcm_decrypt(
+                    m_libspdm_gcm_key, sizeof(m_libspdm_gcm_key),
+                    m_libspdm_gcm_iv, sizeof(m_libspdm_gcm_iv),
+                    m_libspdm_gcm_aad, sizeof(m_libspdm_gcm_aad),
+                    m_libspdm_gcm_ct, sizeof(m_libspdm_gcm_ct),
+                    m_libspdm_gcm_tag, sizeof(m_libspdm_gcm_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_gcm_pt));
+    assert_memory_equal(out_buffer, m_libspdm_gcm_pt, sizeof(m_libspdm_gcm_pt));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_GCM_SUPPORT */
+}
+
+static void libspdm_test_crypt_chacha20_poly1305_encrypt(void **state)
+{
+#if LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+    uint8_t out_tag[1024];
+
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_chacha20_poly1305_encrypt(
+                    m_libspdm_chacha20_poly1305_key, sizeof(m_libspdm_chacha20_poly1305_key),
+                    m_libspdm_chacha20_poly1305_iv, sizeof(m_libspdm_chacha20_poly1305_iv),
+                    m_libspdm_chacha20_poly1305_aad, sizeof(m_libspdm_chacha20_poly1305_aad),
+                    m_libspdm_chacha20_poly1305_pt, sizeof(m_libspdm_chacha20_poly1305_pt),
+                    out_tag, sizeof(m_libspdm_chacha20_poly1305_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_chacha20_poly1305_ct));
+    assert_memory_equal(out_buffer, m_libspdm_chacha20_poly1305_ct,
+                        sizeof(m_libspdm_chacha20_poly1305_ct));
+    assert_memory_equal(out_tag, m_libspdm_chacha20_poly1305_tag,
+                        sizeof(m_libspdm_chacha20_poly1305_tag));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT */
+}
+
+static void libspdm_test_crypt_chacha20_poly1305_decrypt(void **state)
+{
+#if LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_chacha20_poly1305_decrypt(
+                    m_libspdm_chacha20_poly1305_key, sizeof(m_libspdm_chacha20_poly1305_key),
+                    m_libspdm_chacha20_poly1305_iv, sizeof(m_libspdm_chacha20_poly1305_iv),
+                    m_libspdm_chacha20_poly1305_aad, sizeof(m_libspdm_chacha20_poly1305_aad),
+                    m_libspdm_chacha20_poly1305_ct, sizeof(m_libspdm_chacha20_poly1305_ct),
+                    m_libspdm_chacha20_poly1305_tag, sizeof(m_libspdm_chacha20_poly1305_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_chacha20_poly1305_pt));
+    assert_memory_equal(out_buffer, m_libspdm_chacha20_poly1305_pt,
+                        sizeof(m_libspdm_chacha20_poly1305_pt));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_CHACHA20_POLY1305_SUPPORT */
+}
+
+static void libspdm_test_crypt_sm4_gcm_encrypt(void **state)
+{
+#if LIBSPDM_AEAD_SM4_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+    uint8_t out_tag[1024];
+
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_sm4_gcm_encrypt(
+                    m_libspdm_sm4_gcm_key, sizeof(m_libspdm_sm4_gcm_key),
+                    m_libspdm_sm4_gcm_iv, sizeof(m_libspdm_sm4_gcm_iv),
+                    m_libspdm_sm4_gcm_aad, sizeof(m_libspdm_sm4_gcm_aad),
+                    m_libspdm_sm4_gcm_pt, sizeof(m_libspdm_sm4_gcm_pt),
+                    out_tag, sizeof(m_libspdm_sm4_gcm_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_sm4_gcm_ct));
+    assert_memory_equal(out_buffer, m_libspdm_sm4_gcm_ct, sizeof(m_libspdm_sm4_gcm_ct));
+    assert_memory_equal(out_tag, m_libspdm_sm4_gcm_tag, sizeof(m_libspdm_sm4_gcm_tag));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_SM4_SUPPORT */
+}
+
+static void libspdm_test_crypt_sm4_gcm_decrypt(void **state)
+{
+#if LIBSPDM_AEAD_SM4_SUPPORT
+    uint8_t out_buffer[1024];
+    size_t out_buffer_size;
+
+    out_buffer_size = sizeof(out_buffer);
+    assert_true(libspdm_aead_sm4_gcm_decrypt(
+                    m_libspdm_sm4_gcm_key, sizeof(m_libspdm_sm4_gcm_key),
+                    m_libspdm_sm4_gcm_iv, sizeof(m_libspdm_sm4_gcm_iv),
+                    m_libspdm_sm4_gcm_aad, sizeof(m_libspdm_sm4_gcm_aad),
+                    m_libspdm_sm4_gcm_ct, sizeof(m_libspdm_sm4_gcm_ct),
+                    m_libspdm_sm4_gcm_tag, sizeof(m_libspdm_sm4_gcm_tag),
+                    out_buffer, &out_buffer_size));
+    assert_int_equal(out_buffer_size, sizeof(m_libspdm_sm4_gcm_pt));
+    assert_memory_equal(out_buffer, m_libspdm_sm4_gcm_pt, sizeof(m_libspdm_sm4_gcm_pt));
+#else
+    skip();
+#endif /* LIBSPDM_AEAD_SM4_SUPPORT */
+}
+
+int libspdm_crypt_aead_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_aes_gcm_encrypt),
+        cmocka_unit_test(libspdm_test_crypt_aes_gcm_decrypt),
+        cmocka_unit_test(libspdm_test_crypt_chacha20_poly1305_encrypt),
+        cmocka_unit_test(libspdm_test_crypt_chacha20_poly1305_decrypt),
+        cmocka_unit_test(libspdm_test_crypt_sm4_gcm_encrypt),
+        cmocka_unit_test(libspdm_test_crypt_sm4_gcm_decrypt),
+    };
+
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
+}

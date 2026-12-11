@@ -6,9 +6,6 @@
 
 #include "test_crypt.h"
 
-/* Max known digest size is SHA-512 output (64 bytes). */
-#define MAX_DIGEST_SIZE (LIBSPDM_SHA512_DIGEST_SIZE)
-
 /* Data string for HMAC validation. */
 const char *m_libspdm_hmac_data = "Hi There";
 
@@ -25,72 +22,53 @@ uint8_t m_libspdm_hmac_sha256_digest[] = {
     0x3d, 0xa7, 0x26, 0xe9, 0x37, 0x6c, 0x2e, 0x32, 0xcf, 0xf7
 };
 
-/**
- * Validate message authentication code interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_hmac(void)
+static void libspdm_test_crypt_hmac_sha256(void **state)
 {
-    #if (LIBSPDM_SHA256_SUPPORT) || (LIBSPDM_SHA3_256_SUPPORT) || \
-    (LIBSPDM_SM3_256_SUPPORT)
-    uint8_t digest[MAX_DIGEST_SIZE];
-    bool status;
+#if LIBSPDM_SHA256_SUPPORT
+    uint8_t digest[LIBSPDM_SHA256_DIGEST_SIZE];
 
-    libspdm_my_print(" \nCrypto HMAC Engine Testing:\n");
-    #endif /* (LIBSPDM_SHA256_SUPPORT) || (LIBSPDM_SHA3_256_SUPPORT) || (LIBSPDM_SM3_256_SUPPORT) */
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_hmac_sha256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
+                                        digest));
+    assert_memory_equal(digest, m_libspdm_hmac_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE);
+#else
+    skip();
+#endif /* LIBSPDM_SHA256_SUPPORT */
+}
 
-    #if LIBSPDM_SHA256_SUPPORT
-    /* HMAC-SHA-256 validation. */
-    libspdm_my_print("- HMAC-SHA-256: ");
+static void libspdm_test_crypt_hmac_sha3_256(void **state)
+{
+#if LIBSPDM_SHA3_256_SUPPORT
+    uint8_t digest[LIBSPDM_SHA3_256_DIGEST_SIZE];
 
-    libspdm_zero_mem(digest, MAX_DIGEST_SIZE);
-    status = libspdm_hmac_sha256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
-                                     digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_hmac_sha3_256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
+                                          digest));
+#else
+    skip();
+#endif /* LIBSPDM_SHA3_256_SUPPORT */
+}
 
-    libspdm_my_print("Check value... ");
-    if (memcmp(digest, m_libspdm_hmac_sha256_digest, LIBSPDM_SHA256_DIGEST_SIZE) != 0) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
+static void libspdm_test_crypt_hmac_sm3_256(void **state)
+{
+#if LIBSPDM_SM3_256_SUPPORT
+    uint8_t digest[LIBSPDM_SM3_256_DIGEST_SIZE];
 
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA256_SUPPORT */
+    libspdm_zero_mem(digest, sizeof(digest));
+    assert_true(libspdm_hmac_sm3_256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
+                                         digest));
+#else
+    skip();
+#endif /* LIBSPDM_SM3_256_SUPPORT */
+}
 
-    #if LIBSPDM_SHA3_256_SUPPORT
-    /* HMAC-SHA3-256 digest Validation*/
-    libspdm_my_print("- HMAC-SHA3-256: ");
+int libspdm_crypt_hmac_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_hmac_sha256),
+        cmocka_unit_test(libspdm_test_crypt_hmac_sha3_256),
+        cmocka_unit_test(libspdm_test_crypt_hmac_sm3_256),
+    };
 
-    libspdm_zero_mem(digest, MAX_DIGEST_SIZE);
-    status = libspdm_hmac_sha3_256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
-                                       digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SHA3_256_SUPPORT */
-
-    #if LIBSPDM_SM3_256_SUPPORT
-    /* HMAC-SM3-256 digest Validation*/
-    libspdm_my_print("- HMAC-SM3-256: ");
-
-    libspdm_zero_mem(digest, MAX_DIGEST_SIZE);
-    status = libspdm_hmac_sm3_256_all(m_libspdm_hmac_data, 8, m_libspdm_hmac_sha256_key, 20,
-                                      digest);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    libspdm_my_print("[Pass]\n");
-    #endif /* LIBSPDM_SM3_256_SUPPORT */
-
-    return true;
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
 }
