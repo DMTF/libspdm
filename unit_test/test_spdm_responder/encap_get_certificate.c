@@ -1043,6 +1043,86 @@ static void rsp_encap_get_certificate_case11(void **state)
 #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
 }
 
+/**
+ * Test 12: without chunking, the Responder's DataTransferSize is smaller than its
+ * max_spdm_msg_size.
+ * Expected Behavior: the encapsulated GET_CERTIFICATE asks for no more of the certificate chain
+ *                    than a DELIVER_ENCAPSULATED_RESPONSE to the Responder can carry, and a
+ *                    CERTIFICATE response with a longer portion is rejected.
+ **/
+static void rsp_encap_get_certificate_case12(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    bool need_continue;
+    uint8_t temp_buf[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t encap_request_size;
+    spdm_get_certificate_large_request_t *spdm_request;
+    spdm_certificate_large_response_t *spdm_response;
+    static uint8_t cert_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
+    uint32_t data_transfer_size;
+    uint32_t length;
+    const uint32_t transfer_size = 0x200;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xC;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.capability.flags =
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_LARGE_RESP_CAP;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    data_transfer_size = spdm_context->local_context.capability.data_transfer_size;
+    spdm_context->local_context.capability.data_transfer_size = transfer_size;
+    assert_true(spdm_context->local_context.capability.max_spdm_msg_size > transfer_size);
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.multi_key_conn_req = false;
+    spdm_context->connection_info.peer_cert_info[0] = SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE;
+    spdm_context->last_spdm_request_session_id_valid = false;
+    libspdm_reset_message_mut_b(spdm_context);
+
+    encap_request_size = sizeof(temp_buf);
+    status = libspdm_get_encap_request_get_certificate(spdm_context, NULL, 0, sizeof(cert_chain),
+                                                       cert_chain, &encap_request_size, temp_buf);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_request = (void *)temp_buf;
+    length = transfer_size - sizeof(spdm_deliver_encapsulated_response_request_t) -
+             sizeof(spdm_certificate_large_response_t);
+    assert_int_equal(spdm_request->header.param1 & SPDM_GET_CERTIFICATE_REQUEST_LARGE_CERT_CHAIN,
+                     SPDM_GET_CERTIFICATE_REQUEST_LARGE_CERT_CHAIN);
+    assert_int_equal(spdm_request->large_length, length);
+
+    /* The portion may not be longer than the Length asked for. */
+    spdm_response = (void *)temp_buf;
+    libspdm_zero_mem(temp_buf, sizeof(temp_buf));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_14;
+    spdm_response->header.request_response_code = SPDM_CERTIFICATE;
+    spdm_response->header.param1 = SPDM_CERTIFICATE_RESPONSE_LARGE_CERT_CHAIN;
+    spdm_response->header.param2 = SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE;
+    spdm_response->large_portion_length = length + 1;
+    spdm_response->large_remainder_length = length;
+    status = libspdm_process_encap_response_certificate(
+        spdm_context, sizeof(spdm_certificate_large_response_t) + length + 1, spdm_response,
+        &need_continue);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+
+    spdm_response->large_portion_length = length;
+    status = libspdm_process_encap_response_certificate(
+        spdm_context, sizeof(spdm_certificate_large_response_t) + length, spdm_response,
+        &need_continue);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(need_continue);
+
+    spdm_context->local_context.capability.data_transfer_size = data_transfer_size;
+    spdm_context->encap_context.use_large_cert_chain = false;
+    spdm_context->encap_context.payload_buffer = NULL;
+    spdm_context->encap_context.payload_buffer_max_size = 0;
+    spdm_context->encap_context.payload_buffer_size = 0;
+}
+
 int libspdm_rsp_encap_get_certificate_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1071,6 +1151,8 @@ int libspdm_rsp_encap_get_certificate_test(void)
         cmocka_unit_test(rsp_encap_get_certificate_case10),
         /* The certificate chain is larger than LIBSPDM_MAX_CERT_CHAIN_SIZE */
         cmocka_unit_test(rsp_encap_get_certificate_case11),
+        /* Without chunking, no request for more than fits in the DataTransferSize */
+        cmocka_unit_test(rsp_encap_get_certificate_case12),
     };
 
     libspdm_test_context_t test_context = {

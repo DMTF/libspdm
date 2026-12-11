@@ -18,6 +18,7 @@ libspdm_return_t libspdm_get_response_measurement_extension_log(libspdm_context_
     uint32_t offset;
     uint32_t length;
     uint32_t max_mel_block_length;
+    uint32_t max_response_size;
     size_t remainder_length;
     size_t response_capacity;
     libspdm_session_info_t *session_info;
@@ -105,8 +106,15 @@ libspdm_return_t libspdm_get_response_measurement_extension_log(libspdm_context_
     if (!libspdm_is_capabilities_flag_supported(spdm_context, false,
                                                 SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP,
                                                 SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP)) {
+        /* Without chunking the response must not be a large SPDM message: it must fit in the
+         * Requester's DataTransferSize and in the Responder's transmit buffer. */
+        max_response_size = spdm_context->local_context.capability.sender_data_transfer_size;
+        if (spdm_context->connection_info.capability.data_transfer_size != 0) {
+            max_response_size = LIBSPDM_MIN(
+                max_response_size, spdm_context->connection_info.capability.data_transfer_size);
+        }
         max_mel_block_length = LIBSPDM_MIN(SPDM_MAX_MEASUREMENT_EXTENSION_LOG_SIZE,
-                                           spdm_context->local_context.capability.sender_data_transfer_size -
+                                           max_response_size -
                                            sizeof(spdm_measurement_extension_log_response_t));
         if (length > max_mel_block_length) {
             length = max_mel_block_length;

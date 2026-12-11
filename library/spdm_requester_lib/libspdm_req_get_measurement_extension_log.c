@@ -87,6 +87,14 @@ static libspdm_return_t libspdm_try_get_measurement_extension_log(libspdm_contex
     length = LIBSPDM_MIN(SPDM_MAX_MEASUREMENT_EXTENSION_LOG_SIZE,
                          spdm_context->local_context.capability.max_spdm_msg_size -
                          sizeof(spdm_measurement_extension_log_response_t));
+    /* Without chunking the response must fit in the Requester's DataTransferSize. */
+    if (!libspdm_is_capabilities_flag_supported(spdm_context, true,
+                                                SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP,
+                                                SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP)) {
+        length = LIBSPDM_MIN(length,
+                             spdm_context->local_context.capability.data_transfer_size -
+                             sizeof(spdm_measurement_extension_log_response_t));
+    }
 
     transport_header_size = spdm_context->local_context.capability.transport_header_size;
 

@@ -644,6 +644,145 @@ static void req_encap_certificate_case8(void **state)
     free(data);
 }
 
+/**
+ * Test 9: without chunking, the Responder asks for more of the certificate chain than the Requester
+ * can send in one DELIVER_ENCAPSULATED_RESPONSE.
+ * Expected Behavior: the portion is cut so that DELIVER_ENCAPSULATED_RESPONSE, with the CERTIFICATE
+ *                    response in it, fits in the Requester's sender data transfer size.
+ **/
+static void req_encap_certificate_case9(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_get_certificate_request_t spdm_request;
+    spdm_certificate_response_t *spdm_response;
+    void *data;
+    size_t data_size;
+    uint32_t sender_data_transfer_size;
+    const uint32_t transfer_size = 0x200;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x9;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12
+                                            << SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->connection_info.capability.data_transfer_size = LIBSPDM_DATA_TRANSFER_SIZE;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
+    sender_data_transfer_size = spdm_context->local_context.capability.sender_data_transfer_size;
+    spdm_context->local_context.capability.sender_data_transfer_size = transfer_size;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                         m_libspdm_use_asym_algo,
+                                                         &data, &data_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+    spdm_context->local_context.local_cert_chain_provision[0] = data;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
+    assert_true(data_size > transfer_size);
+
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 = 0;
+    spdm_request.offset = 0;
+    spdm_request.length = 0xFFFF;
+
+    response_size = sizeof(response);
+    status = libspdm_get_encap_response_certificate(
+        spdm_context, sizeof(spdm_request), &spdm_request, &response_size, response);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size,
+                     transfer_size - sizeof(spdm_deliver_encapsulated_response_request_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_CERTIFICATE);
+    assert_int_equal(spdm_response->portion_length,
+                     response_size - sizeof(spdm_certificate_response_t));
+    assert_int_equal(spdm_response->remainder_length,
+                     data_size - (response_size - sizeof(spdm_certificate_response_t)));
+
+    spdm_context->local_context.capability.sender_data_transfer_size = sender_data_transfer_size;
+    spdm_context->local_context.local_cert_chain_provision[0] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
+    free(data);
+}
+
+/**
+ * Test 10: as test 9, where the Responder's DataTransferSize is smaller than the Requester's sender
+ * data transfer size.
+ * Expected Behavior: the portion is cut so that DELIVER_ENCAPSULATED_RESPONSE, with the CERTIFICATE
+ *                    response in it, fits in the Responder's DataTransferSize.
+ **/
+static void req_encap_certificate_case10(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_get_certificate_request_t spdm_request;
+    spdm_certificate_response_t *spdm_response;
+    void *data;
+    size_t data_size;
+    uint32_t sender_data_transfer_size;
+    const uint32_t transfer_size = 0x200;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xA;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12
+                                            << SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->connection_info.capability.data_transfer_size = transfer_size;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
+    sender_data_transfer_size = spdm_context->local_context.capability.sender_data_transfer_size;
+    spdm_context->local_context.capability.sender_data_transfer_size =
+        LIBSPDM_SENDER_DATA_TRANSFER_SIZE;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
+                                                         m_libspdm_use_asym_algo,
+                                                         &data, &data_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+    spdm_context->local_context.local_cert_chain_provision[0] = data;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
+    assert_true(data_size > transfer_size);
+
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 = 0;
+    spdm_request.offset = 0;
+    spdm_request.length = 0xFFFF;
+
+    response_size = sizeof(response);
+    status = libspdm_get_encap_response_certificate(
+        spdm_context, sizeof(spdm_request), &spdm_request, &response_size, response);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size,
+                     transfer_size - sizeof(spdm_deliver_encapsulated_response_request_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_CERTIFICATE);
+    assert_int_equal(spdm_response->portion_length,
+                     response_size - sizeof(spdm_certificate_response_t));
+    assert_int_equal(spdm_response->remainder_length,
+                     data_size - (response_size - sizeof(spdm_certificate_response_t)));
+
+    spdm_context->local_context.capability.sender_data_transfer_size = sender_data_transfer_size;
+    spdm_context->local_context.local_cert_chain_provision[0] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
+    free(data);
+}
+
 int libspdm_req_encap_certificate_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -662,6 +801,10 @@ int libspdm_req_encap_certificate_test(void)
         cmocka_unit_test(req_encap_certificate_case7),
         /* CertificateInfo in a multi-key connection*/
         cmocka_unit_test(req_encap_certificate_case8),
+        /* Without chunking, a portion that fits in the sender data transfer size */
+        cmocka_unit_test(req_encap_certificate_case9),
+        /* Without chunking, a portion that fits in the Responder's DataTransferSize */
+        cmocka_unit_test(req_encap_certificate_case10),
     };
 
     libspdm_test_context_t test_context = {
