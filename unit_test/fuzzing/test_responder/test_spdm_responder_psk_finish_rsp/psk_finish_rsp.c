@@ -11,7 +11,7 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
 
-static libspdm_th_managed_buffer_t th_curr;
+static libspdm_th_managed_buffer_t m_th_curr;
 
 size_t libspdm_get_max_buffer_size(void)
 {
@@ -174,13 +174,13 @@ void libspdm_test_responder_psk_finish_rsp_case2(void **State)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = spdm_test_psk_finish_request->verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
 
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)spdm_test_psk_finish_request,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)spdm_test_psk_finish_request,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     spdm_test_psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -268,13 +268,13 @@ void libspdm_test_responder_psk_finish_rsp_case3(void **State)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = spdm_test_psk_finish_request->verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
 
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)spdm_test_psk_finish_request,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)spdm_test_psk_finish_request,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     spdm_test_psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + hmac_size;

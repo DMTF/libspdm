@@ -16,7 +16,7 @@ static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_TH_BUFFER_SIZE];
 static uint8_t m_libspdm_placeholder_buffer[LIBSPDM_MAX_HASH_SIZE];
 static const uint8_t m_libspdm_zero_buffer[LIBSPDM_MAX_HASH_SIZE] = {0};
 
-static libspdm_th_managed_buffer_t th_curr;
+static libspdm_th_managed_buffer_t m_th_curr;
 
 static void libspdm_secured_message_set_response_finished_key(
     void *spdm_secured_message_context, const void *key, size_t key_size)
@@ -241,18 +241,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -311,18 +311,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -445,19 +445,19 @@ static libspdm_return_t receive_message(
                 assert_true(false);
                 return LIBSPDM_STATUS_RECEIVE_FAIL;
             }
-            libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+            libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
             cert_buffer = (uint8_t *)data;
             cert_buffer_size = data_size;
             libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer,
                              cert_buffer_size, cert_buffer_hash);
             /* transcript.message_a size is 0*/
-            libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+            libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
             /* session_transcript.message_k is 0*/
-            libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+            libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                           m_libspdm_local_buffer_size);
             libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-            libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                             libspdm_get_managed_buffer_size(&th_curr), hash_data);
+            libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                             libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
             libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                              response_finished_key, hash_size, ptr);
             ptr += hmac_size;
@@ -589,19 +589,19 @@ static libspdm_return_t receive_message(
                 assert_true(false);
                 return LIBSPDM_STATUS_RECEIVE_FAIL;
             }
-            libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+            libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
             cert_buffer = (uint8_t *)data;
             cert_buffer_size = data_size;
             libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer,
                              cert_buffer_size, cert_buffer_hash);
             /* transcript.message_a size is 0*/
-            libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+            libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
             /* session_transcript.message_k is 0*/
-            libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+            libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                           m_libspdm_local_buffer_size);
             libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-            libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                             libspdm_get_managed_buffer_size(&th_curr), hash_data);
+            libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                             libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
             libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                              response_finished_key, hash_size, ptr);
             ptr += hmac_size;
@@ -699,18 +699,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -769,18 +769,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -839,18 +839,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -910,18 +910,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -980,18 +980,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -1053,7 +1053,7 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
@@ -1069,14 +1069,14 @@ static libspdm_return_t receive_message(
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size,
                          req_cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, req_cert_buffer_hash, hash_size);
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, req_cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;
@@ -1224,7 +1224,7 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
@@ -1240,14 +1240,14 @@ static libspdm_return_t receive_message(
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size,
                          req_cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, req_cert_buffer_hash, hash_size);
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, req_cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size/2; /* half HMAC size*/
@@ -1329,7 +1329,7 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
@@ -1345,14 +1345,14 @@ static libspdm_return_t receive_message(
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size,
                          req_cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, req_cert_buffer_hash, hash_size);
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, req_cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
@@ -1412,18 +1412,18 @@ static libspdm_return_t receive_message(
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
-        libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+        libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
         cert_buffer = (uint8_t *)data;
         cert_buffer_size = data_size;
         libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
         /* transcript.message_a size is 0*/
-        libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+        libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
         /* session_transcript.message_k is 0*/
-        libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer,
+        libspdm_append_managed_buffer(&m_th_curr, m_libspdm_local_buffer,
                                       m_libspdm_local_buffer_size);
         libspdm_set_mem(response_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                         libspdm_get_managed_buffer_size(&th_curr), hash_data);
+        libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                         libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
         libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                          response_finished_key, hash_size, ptr);
         ptr += hmac_size;

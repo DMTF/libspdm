@@ -15,24 +15,24 @@
 /*refer to https://github.com/Mbed-TLS/mbedtls/blob/3048c8c90654eb116a6b17c0d2d27c3ccbe6782c/programs/x509/cert_req.c#L119-L129*/
 #define LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE 4096
 
-uint8_t csr_pointer[LIBSPDM_MAX_CSR_SIZE] = {0};
-uint8_t *csr_data_pointer = csr_pointer;
-size_t global_csr_len;
+uint8_t m_csr_pointer[LIBSPDM_MAX_CSR_SIZE] = {0};
+uint8_t *m_csr_data_pointer = m_csr_pointer;
+size_t m_csr_len;
 
 uint8_t m_csr_opaque_data[8] = "libspdm";
 uint16_t m_csr_opaque_data_size = sizeof(m_csr_opaque_data);
 
 /*ECC 256 req_info(include right req_info attribute)*/
-uint8_t req_info_sequence[] = {0x30, 0x81, 0xBF,};
-uint8_t req_info_version[] = {0x02, 0x01, 0x00,};
-uint8_t req_info_subject[] = {
+uint8_t m_req_info_sequence[] = {0x30, 0x81, 0xBF,};
+uint8_t m_req_info_version[] = {0x02, 0x01, 0x00,};
+uint8_t m_req_info_subject[] = {
     0x30, 0x45, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x41, 0x55, 0x31,
     0x13, 0x30, 0x11, 0x06, 0x03, 0x55, 0x04, 0x08, 0x0C, 0x0A, 0x53, 0x6F, 0x6D, 0x65, 0x2D, 0x53,
     0x74, 0x61, 0x74, 0x65, 0x31, 0x21, 0x30, 0x1F, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x0C, 0x18, 0x49,
     0x6E, 0x74, 0x65, 0x72, 0x6E, 0x65, 0x74, 0x20, 0x57, 0x69, 0x64, 0x67, 0x69, 0x74, 0x73, 0x20,
     0x50, 0x74, 0x79, 0x20, 0x4C, 0x74, 0x64,
 };
-uint8_t req_info_right_attributes[] = {
+uint8_t m_req_info_right_attributes[] = {
     /*[0]: attributes*/
     0xA0, 0x18, 0x30, 0x16,
     /*OID*/
@@ -41,22 +41,22 @@ uint8_t req_info_right_attributes[] = {
     0x31, 0x09, 0x0C, 0x07, 0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33
 };
 
-/*the unique attribute from right_req_info*/
-char right_req_info_string[] = {0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33};
+/*the unique attribute from m_right_req_info*/
+char m_right_req_info_string[] = {0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33};
 
-static uint8_t right_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
-static uint16_t right_req_info_size;
+static uint8_t m_right_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
+static uint16_t m_right_req_info_size;
 
-/*gen right_req_info*/
+/*gen m_right_req_info*/
 static void libspdm_gen_req_info() {
     uint8_t *req_info_p;
     void *req_info_pkinfo;
     size_t req_info_pkinfo_len;
 
-    libspdm_zero_mem(right_req_info, sizeof(right_req_info));
+    libspdm_zero_mem(m_right_req_info, sizeof(m_right_req_info));
 
-    req_info_p = right_req_info;
-    right_req_info_size = sizeof(right_req_info);
+    req_info_p = m_right_req_info;
+    m_right_req_info_size = sizeof(m_right_req_info);
 
     if (!libspdm_read_responder_public_key(g_libspdm_use_asym_algo,
                                            &req_info_pkinfo, &req_info_pkinfo_len)) {
@@ -64,29 +64,29 @@ static void libspdm_gen_req_info() {
         return;
     }
 
-    /*concat right_req_info*/
-    libspdm_copy_mem(req_info_p, right_req_info_size, req_info_sequence, sizeof(req_info_sequence));
-    req_info_p += sizeof(req_info_sequence);
-    right_req_info_size -= sizeof(req_info_sequence);
+    /*concat m_right_req_info*/
+    libspdm_copy_mem(req_info_p, m_right_req_info_size, m_req_info_sequence, sizeof(m_req_info_sequence));
+    req_info_p += sizeof(m_req_info_sequence);
+    m_right_req_info_size -= sizeof(m_req_info_sequence);
 
-    libspdm_copy_mem(req_info_p, right_req_info_size, req_info_version, sizeof(req_info_version));
-    req_info_p += sizeof(req_info_version);
-    right_req_info_size -= sizeof(req_info_version);
+    libspdm_copy_mem(req_info_p, m_right_req_info_size, m_req_info_version, sizeof(m_req_info_version));
+    req_info_p += sizeof(m_req_info_version);
+    m_right_req_info_size -= sizeof(m_req_info_version);
 
-    libspdm_copy_mem(req_info_p, right_req_info_size, req_info_subject, sizeof(req_info_subject));
-    req_info_p += sizeof(req_info_subject);
-    right_req_info_size -= sizeof(req_info_subject);
+    libspdm_copy_mem(req_info_p, m_right_req_info_size, m_req_info_subject, sizeof(m_req_info_subject));
+    req_info_p += sizeof(m_req_info_subject);
+    m_right_req_info_size -= sizeof(m_req_info_subject);
 
-    libspdm_copy_mem(req_info_p, right_req_info_size, req_info_pkinfo, req_info_pkinfo_len);
+    libspdm_copy_mem(req_info_p, m_right_req_info_size, req_info_pkinfo, req_info_pkinfo_len);
     req_info_p += req_info_pkinfo_len;
-    right_req_info_size = (uint16_t)(right_req_info_size - req_info_pkinfo_len);
+    m_right_req_info_size = (uint16_t)(m_right_req_info_size - req_info_pkinfo_len);
 
-    libspdm_copy_mem(req_info_p, right_req_info_size,
-                     req_info_right_attributes, sizeof(req_info_right_attributes));
-    req_info_p += sizeof(req_info_right_attributes);
-    right_req_info_size -= sizeof(req_info_right_attributes);
+    libspdm_copy_mem(req_info_p, m_right_req_info_size,
+                     m_req_info_right_attributes, sizeof(m_req_info_right_attributes));
+    req_info_p += sizeof(m_req_info_right_attributes);
+    m_right_req_info_size -= sizeof(m_req_info_right_attributes);
 
-    right_req_info_size = sizeof(right_req_info) - right_req_info_size;
+    m_right_req_info_size = sizeof(m_right_req_info) - m_right_req_info_size;
 
     free(req_info_pkinfo);
 }
@@ -159,7 +159,7 @@ static libspdm_return_t send_message(
         opaque_data_length = spdm_request->opaque_data_length;
 
         requester_info = (void*)((size_t)(spdm_request + 1));
-        assert_memory_equal(requester_info, right_req_info, requester_info_length);
+        assert_memory_equal(requester_info, m_right_req_info, requester_info_length);
         opaque_data = (void *)(requester_info + requester_info_length);
         assert_memory_equal(opaque_data, m_csr_opaque_data, opaque_data_length);
         return LIBSPDM_STATUS_SUCCESS;
@@ -180,8 +180,8 @@ static libspdm_return_t send_message(
 
         /* The opaque data is dropped since no opaque data format was negotiated. */
         assert_int_equal(spdm_request->opaque_data_length, 0);
-        assert_int_equal(spdm_request->requester_info_length, right_req_info_size);
-        assert_memory_equal(spdm_request + 1, right_req_info, right_req_info_size);
+        assert_int_equal(spdm_request->requester_info_length, m_right_req_info_size);
+        assert_memory_equal(spdm_request + 1, m_right_req_info, m_right_req_info_size);
         return LIBSPDM_STATUS_SUCCESS;
     }
     case 0x9: {
@@ -239,9 +239,9 @@ static libspdm_return_t receive_message(
         size_t spdm_response_size;
         size_t transport_header_size;
 
-        libspdm_read_requester_gen_csr(csr_data_pointer, &global_csr_len);
+        libspdm_read_requester_gen_csr(m_csr_data_pointer, &m_csr_len);
 
-        spdm_response_size = sizeof(spdm_csr_response_t) + global_csr_len;
+        spdm_response_size = sizeof(spdm_csr_response_t) + m_csr_len;
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
         spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
@@ -249,10 +249,10 @@ static libspdm_return_t receive_message(
         spdm_response->header.request_response_code = SPDM_CSR;
         spdm_response->header.param1 = 0;
         spdm_response->header.param2 = 0;
-        spdm_response->csr_length = (uint16_t)global_csr_len;
+        spdm_response->csr_length = (uint16_t)m_csr_len;
         spdm_response->reserved = 0;
 
-        libspdm_copy_mem(spdm_response + 1, global_csr_len, csr_data_pointer, global_csr_len);
+        libspdm_copy_mem(spdm_response + 1, m_csr_len, m_csr_data_pointer, m_csr_len);
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
                                               false, spdm_response_size,
@@ -266,15 +266,15 @@ static libspdm_return_t receive_message(
         size_t spdm_response_size;
         size_t transport_header_size;
 
-        libspdm_read_requester_gen_csr(csr_data_pointer, &global_csr_len);
+        libspdm_read_requester_gen_csr(m_csr_data_pointer, &m_csr_len);
 
-        spdm_response_size = sizeof(spdm_csr_response_t) + global_csr_len;
+        spdm_response_size = sizeof(spdm_csr_response_t) + m_csr_len;
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
         spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
         spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
         spdm_response->header.param2 = 0;
-        spdm_response->csr_length = (uint16_t)global_csr_len;
+        spdm_response->csr_length = (uint16_t)m_csr_len;
         spdm_response->reserved = 0;
 
         context = spdm_context;
@@ -287,7 +287,7 @@ static libspdm_return_t receive_message(
             spdm_response->header.request_response_code = SPDM_CSR;
             spdm_response->header.param1 = 0;
 
-            libspdm_copy_mem(spdm_response + 1, global_csr_len, csr_data_pointer, global_csr_len);
+            libspdm_copy_mem(spdm_response + 1, m_csr_len, m_csr_data_pointer, m_csr_len);
         }
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
@@ -302,8 +302,8 @@ static libspdm_return_t receive_message(
         size_t spdm_response_size;
         size_t transport_header_size;
 
-        libspdm_read_requester_gen_csr(csr_data_pointer, &global_csr_len);
-        spdm_response_size = sizeof(spdm_csr_response_t) + global_csr_len;
+        libspdm_read_requester_gen_csr(m_csr_data_pointer, &m_csr_len);
+        spdm_response_size = sizeof(spdm_csr_response_t) + m_csr_len;
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
         spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
@@ -311,9 +311,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.request_response_code = SPDM_CSR;
         spdm_response->header.param1 = 0;
         spdm_response->header.param2 = 0;
-        spdm_response->csr_length = (uint16_t)global_csr_len;
+        spdm_response->csr_length = (uint16_t)m_csr_len;
         spdm_response->reserved = 0;
-        libspdm_copy_mem(spdm_response + 1, global_csr_len, csr_data_pointer, global_csr_len);
+        libspdm_copy_mem(spdm_response + 1, m_csr_len, m_csr_data_pointer, m_csr_len);
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
                                               false, spdm_response_size,
@@ -326,9 +326,9 @@ static libspdm_return_t receive_message(
         size_t spdm_response_size;
         size_t transport_header_size;
 
-        libspdm_read_requester_gen_csr(csr_data_pointer, &global_csr_len);
+        libspdm_read_requester_gen_csr(m_csr_data_pointer, &m_csr_len);
 
-        spdm_response_size = sizeof(spdm_csr_response_t) + global_csr_len;
+        spdm_response_size = sizeof(spdm_csr_response_t) + m_csr_len;
         transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
         spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
@@ -336,7 +336,7 @@ static libspdm_return_t receive_message(
         spdm_response->header.request_response_code = SPDM_ERROR;
         spdm_response->header.param1 = SPDM_ERROR_CODE_RESET_REQUIRED;
         spdm_response->header.param2 = 1;
-        spdm_response->csr_length = (uint16_t)global_csr_len;
+        spdm_response->csr_length = (uint16_t)m_csr_len;
         spdm_response->reserved = 0;
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
@@ -487,8 +487,8 @@ static void req_get_csr_case2(void **state)
                              0, 0, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_int_equal(csr_len, global_csr_len);
-    assert_memory_equal(csr_form_get, csr_data_pointer, global_csr_len);
+    assert_int_equal(csr_len, m_csr_len);
+    assert_memory_equal(csr_form_get, m_csr_data_pointer, m_csr_len);
     #if LIBSPDM_ENABLE_MSG_LOG
     /* The request is logged when it is sent and the response when it is validated, so the
      * SPDM_CSR response begins where the GET_CSR request ends. The response is located from the
@@ -543,8 +543,8 @@ static void req_get_csr_case3(void **state)
                              0, 0, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_int_equal(csr_len, global_csr_len);
-    assert_memory_equal(csr_form_get, csr_data_pointer, global_csr_len);
+    assert_int_equal(csr_len, m_csr_len);
+    assert_memory_equal(csr_form_get, m_csr_data_pointer, m_csr_len);
 }
 
 /**
@@ -579,14 +579,14 @@ static void req_get_csr_case4(void **state)
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_0;
 
     status = libspdm_get_csr(spdm_context, NULL,
-                             right_req_info, right_req_info_size,
+                             m_right_req_info, m_right_req_info_size,
                              m_csr_opaque_data, m_csr_opaque_data_size,
                              (void *)&csr_form_get, &csr_len,
                              0, 0, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_int_equal(csr_len, global_csr_len);
-    assert_memory_equal(csr_form_get, csr_data_pointer, global_csr_len);
+    assert_int_equal(csr_len, m_csr_len);
+    assert_memory_equal(csr_form_get, m_csr_data_pointer, m_csr_len);
 }
 
 /**
@@ -657,7 +657,7 @@ static void req_get_csr_case6(void **state)
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_0;
 
     status = libspdm_get_csr(spdm_context, NULL,
-                             right_req_info, right_req_info_size,
+                             m_right_req_info, m_right_req_info_size,
                              m_csr_opaque_data, m_csr_opaque_data_size,
                              (void *)&csr_form_get, &csr_len,
                              0, 0, NULL);
@@ -737,14 +737,14 @@ static void req_get_csr_case8(void **state)
     spdm_context->connection_info.algorithm.other_params_support = 0;
 
     status = libspdm_get_csr(spdm_context, NULL,
-                             right_req_info, right_req_info_size,
+                             m_right_req_info, m_right_req_info_size,
                              m_csr_opaque_data, m_csr_opaque_data_size,
                              (void *)&csr_form_get, &csr_len,
                              0, 0, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_OVERRIDDEN_PARAMETER);
-    assert_int_equal(csr_len, global_csr_len);
-    assert_memory_equal(csr_form_get, csr_data_pointer, global_csr_len);
+    assert_int_equal(csr_len, m_csr_len);
+    assert_memory_equal(csr_form_get, m_csr_data_pointer, m_csr_len);
 }
 
 /**

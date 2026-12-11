@@ -24,7 +24,7 @@ typedef struct {
 } libspdm_psk_finish_request_mine_14_t;
 #pragma pack()
 
-static libspdm_th_managed_buffer_t th_curr;
+static libspdm_th_managed_buffer_t m_th_curr;
 
 libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request1 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_PSK_FINISH, 0, 0 },
@@ -130,14 +130,14 @@ static void rsp_psk_finish_rsp_case1(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -222,14 +222,14 @@ static void rsp_psk_finish_rsp_case2(void **state)
 
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request2.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request2,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request2,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     response_size = sizeof(response);
@@ -319,14 +319,14 @@ static void rsp_psk_finish_rsp_case3(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -418,14 +418,14 @@ static void rsp_psk_finish_rsp_case4(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -519,14 +519,14 @@ static void rsp_psk_finish_rsp_case5(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -625,14 +625,14 @@ static void rsp_psk_finish_rsp_case6(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -716,10 +716,10 @@ static void rsp_psk_finish_rsp_case7(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
 
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
@@ -736,8 +736,8 @@ static void rsp_psk_finish_rsp_case7(void **state)
 #endif
 
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -834,14 +834,14 @@ static void rsp_psk_finish_rsp_case8(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -932,14 +932,14 @@ static void rsp_psk_finish_rsp_case9(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -1209,14 +1209,14 @@ static void rsp_psk_finish_rsp_case12(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     /* The request is the header and the MAC, followed by the MAC again. verify_data holds only
@@ -1311,14 +1311,14 @@ static void rsp_psk_finish_rsp_case13(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     libspdm_set_mem(ptr + hmac_size/2, hmac_size/2, (uint8_t) 0x00); /* half HMAC size*/
@@ -1406,14 +1406,14 @@ static void rsp_psk_finish_rsp_case14(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -1509,15 +1509,15 @@ static void rsp_psk_finish_rsp_case15(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request3.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request3,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request3,
                                   sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t) +
                                   m_libspdm_psk_finish_request3.opaque_data_size);
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request3_size = sizeof(spdm_psk_finish_request_t) + hmac_size +
@@ -1616,15 +1616,15 @@ static void rsp_psk_finish_rsp_case16(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request3.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request3,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request3,
                                   sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t) +
                                   m_libspdm_psk_finish_request3.opaque_data_size);
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request3_size = sizeof(spdm_psk_finish_request_t) + hmac_size +
@@ -1805,14 +1805,14 @@ static void rsp_psk_finish_rsp_case18(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;
@@ -1914,14 +1914,14 @@ static void rsp_psk_finish_rsp_case19(void **state)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request1.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* transcript.message_a size is 0
      * session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
+    libspdm_append_managed_buffer(&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request1,
                                   sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request1_size = sizeof(spdm_psk_finish_request_t) + hmac_size;

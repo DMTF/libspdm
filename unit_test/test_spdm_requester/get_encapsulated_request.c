@@ -10,8 +10,8 @@
 #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
 
 static uint8_t m_libspdm_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
-static uint8_t temp_buf[LIBSPDM_RECEIVER_BUFFER_SIZE];
-static uint8_t temp_buff[LIBSPDM_MAX_SPDM_MSG_SIZE];
+static uint8_t m_temp_buf[LIBSPDM_RECEIVER_BUFFER_SIZE];
+static uint8_t m_temp_buff[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
 /* The code of the last request, the request that the Responder is not ready to answer, and the
  * token of the ERROR(ResponseNotReady) response. */
@@ -142,8 +142,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -169,8 +169,8 @@ static libspdm_return_t receive_message(
             /* When the version is SPDM_MESSAGE_VERSION_12, use the following code. */
             spdm_message_header_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_message_header_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->request_response_code =
@@ -198,8 +198,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *) temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -225,8 +225,8 @@ static libspdm_return_t receive_message(
             /* When the version is SPDM_MESSAGE_VERSION_12, use the following code. */
             spdm_encapsulated_response_ack_response_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_encapsulated_response_ack_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *) temp_buf_ptr;
             spdm_encapsulated_response_ack_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->header.request_response_code =
@@ -251,8 +251,8 @@ static libspdm_return_t receive_message(
         ((libspdm_context_t *)spdm_context)->connection_info.algorithm.base_hash_algo =
             g_libspdm_use_hash_algo;
         temp_buf_size = sizeof(spdm_encapsulated_request_response_t);
-        libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-        temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+        libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+        temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
         spdm_response = (void *) temp_buf_ptr;
         spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
         spdm_response->header.request_response_code = SPDM_ENCAPSULATED_REQUEST;
@@ -274,8 +274,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -306,8 +306,8 @@ static libspdm_return_t receive_message(
             uint8_t *temp_buff_ptr;
 
             temp_buff_size = sizeof(spdm_message_header_t);
-            libspdm_zero_mem(temp_buff, LIBSPDM_MAX_SPDM_MSG_SIZE);
-            temp_buff_ptr = temp_buff + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buff, LIBSPDM_MAX_SPDM_MSG_SIZE);
+            temp_buff_ptr = m_temp_buff + sizeof(libspdm_test_message_header_t);
 
             sub_index = 0;
             libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
@@ -326,8 +326,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
 
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
@@ -353,8 +353,8 @@ static libspdm_return_t receive_message(
         } else if (sub_index == 1) {
             spdm_encapsulated_response_ack_response_t* spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_encapsulated_response_ack_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->header.request_response_code =
@@ -381,8 +381,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -407,8 +407,8 @@ static libspdm_return_t receive_message(
         } else if (sub_index == 1) {
             spdm_encapsulated_response_ack_response_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_encapsulated_response_ack_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *) temp_buf_ptr;
             spdm_encapsulated_response_ack_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->header.request_response_code =
@@ -435,8 +435,8 @@ static libspdm_return_t receive_message(
         if (sub_index == 0) {
             temp_buf_size = sizeof(spdm_get_certificate_request_t) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -456,8 +456,8 @@ static libspdm_return_t receive_message(
             /* When the version is SPDM_MESSAGE_VERSION_12, use the following code. */
             spdm_message_header_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_message_header_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->request_response_code =
@@ -485,8 +485,8 @@ static libspdm_return_t receive_message(
         if (sub_index == 0) {
             temp_buf_size = sizeof(spdm_key_update_request_t) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -505,8 +505,8 @@ static libspdm_return_t receive_message(
             /* When the version is SPDM_MESSAGE_VERSION_12, use the following code. */
             spdm_message_header_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_message_header_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->request_response_code =
@@ -532,8 +532,8 @@ static libspdm_return_t receive_message(
         if (sub_index == 0) {
             temp_buf_size = sizeof(spdm_encapsulated_request_response_t) +
                             sizeof(spdm_get_encapsulated_request_request_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
 
             /* The following is ENCAPSULATED_REQUEST response message */
             libspdm_encapsulated_request_response = (void *) temp_buf_ptr;
@@ -557,8 +557,8 @@ static libspdm_return_t receive_message(
         } else if (sub_index == 1) {
             spdm_message_header_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_message_header_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->spdm_version = SPDM_MESSAGE_VERSION_11;
             spdm_encapsulated_response_ack_response->request_response_code =
@@ -582,8 +582,8 @@ static libspdm_return_t receive_message(
         spdm_error_response_t *spdm_response;
 
         temp_buf_size = sizeof(spdm_error_response_t);
-        libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-        temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+        libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+        temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
         spdm_response = (void *) temp_buf_ptr;
         spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
         spdm_response->header.request_response_code = SPDM_ERROR;
@@ -601,8 +601,8 @@ static libspdm_return_t receive_message(
         spdm_error_response_t *spdm_response;
 
         temp_buf_size = sizeof(spdm_error_response_t);
-        libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-        temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+        libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+        temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
         spdm_response = (void *) temp_buf_ptr;
         spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
         spdm_response->header.request_response_code = SPDM_ERROR;
@@ -625,8 +625,8 @@ static libspdm_return_t receive_message(
         if (sub_index == 0) {
             temp_buf_size = sizeof(spdm_encapsulated_request_response_t) +
                             sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -650,8 +650,8 @@ static libspdm_return_t receive_message(
         } else if (sub_index == 1) {
             spdm_encapsulated_response_ack_response_t *spdm_encapsulated_response_ack_response;
             temp_buf_size = sizeof(spdm_encapsulated_response_ack_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_encapsulated_response_ack_response = (void *)temp_buf_ptr;
             spdm_encapsulated_response_ack_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
             spdm_encapsulated_response_ack_response->header.request_response_code =
@@ -677,8 +677,8 @@ static libspdm_return_t receive_message(
         spdm_error_response_t *spdm_response;
 
         temp_buf_size = sizeof(spdm_error_response_t);
-        libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-        temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+        libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+        temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
         spdm_response = (void *) temp_buf_ptr;
         spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
         spdm_response->header.request_response_code = SPDM_ERROR;
@@ -699,8 +699,8 @@ static libspdm_return_t receive_message(
             temp_buf_size = sizeof(spdm_digest_response_t) +
                             libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                             sizeof(spdm_encapsulated_request_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             libspdm_encapsulated_request_response = (void *)temp_buf_ptr;
             libspdm_encapsulated_request_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
             libspdm_encapsulated_request_response->header.request_response_code =
@@ -724,8 +724,8 @@ static libspdm_return_t receive_message(
             sub_index++;
         } else if (sub_index == 1) {
             temp_buf_size = sizeof(spdm_error_response_t);
-            libspdm_zero_mem(temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
-            temp_buf_ptr = temp_buf + sizeof(libspdm_test_message_header_t);
+            libspdm_zero_mem(m_temp_buf, LIBSPDM_RECEIVER_BUFFER_SIZE);
+            temp_buf_ptr = m_temp_buf + sizeof(libspdm_test_message_header_t);
             spdm_response = (void *) temp_buf_ptr;
             spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
             spdm_response->header.request_response_code = SPDM_ERROR;

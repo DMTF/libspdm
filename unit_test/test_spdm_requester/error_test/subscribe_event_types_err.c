@@ -17,11 +17,11 @@ static uint8_t m_spdm_request_buffer[0x1000];
 /* Larger than the SPDM message that the sender buffer can hold. */
 static uint8_t m_oversized_subscribe_list[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
 
-static struct test_params {
+static struct m_test_params {
     uint8_t subscribe_event_group_count;
     uint32_t subscribe_list_len;
     uint8_t subscribe_list[0x1000];
-} test_params;
+} m_test_params;
 
 static void set_standard_state(libspdm_context_t *spdm_context, uint32_t *session_id)
 {
@@ -61,10 +61,10 @@ static void set_standard_subscribe_list(void)
 {
     uint8_t event_group_size;
 
-    generate_dmtf_event_group(test_params.subscribe_list, &event_group_size, 0,
+    generate_dmtf_event_group(m_test_params.subscribe_list, &event_group_size, 0,
                               true, true, false, false);
-    test_params.subscribe_event_group_count = 1;
-    test_params.subscribe_list_len = event_group_size;
+    m_test_params.subscribe_event_group_count = 1;
+    m_test_params.subscribe_list_len = event_group_size;
 }
 
 static libspdm_return_t send_message(
@@ -106,18 +106,18 @@ static libspdm_return_t send_message(
                                                    &spdm_request_size, &spdm_request_buffer);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_int_equal(sizeof(spdm_subscribe_event_types_request_t) + test_params.subscribe_list_len,
+    assert_int_equal(sizeof(spdm_subscribe_event_types_request_t) + m_test_params.subscribe_list_len,
                      spdm_request_size);
 
     spdm_message = spdm_request_buffer;
 
     assert_int_equal(spdm_message->header.spdm_version, SPDM_MESSAGE_VERSION_13);
     assert_int_equal(spdm_message->header.request_response_code, SPDM_SUBSCRIBE_EVENT_TYPES);
-    assert_int_equal(spdm_message->header.param1, test_params.subscribe_event_group_count);
+    assert_int_equal(spdm_message->header.param1, m_test_params.subscribe_event_group_count);
     assert_int_equal(spdm_message->header.param2, 0);
-    assert_int_equal(spdm_message->subscribe_list_len, test_params.subscribe_list_len);
+    assert_int_equal(spdm_message->subscribe_list_len, m_test_params.subscribe_list_len);
 
-    assert_memory_equal(spdm_message + 1, test_params.subscribe_list,
+    assert_memory_equal(spdm_message + 1, m_test_params.subscribe_list,
                         spdm_message->subscribe_list_len);
 
     return LIBSPDM_STATUS_SUCCESS;
@@ -316,9 +316,9 @@ static void req_subscribe_event_types_err_case4(void **state)
         LIBSPDM_SESSION_STATE_HANDSHAKING);
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 }
 
@@ -343,9 +343,9 @@ static void req_subscribe_event_types_err_case5(void **state)
     /* {ERROR} Acquiring the sender buffer fails. */
     libspdm_force_error(LIBSPDM_ERR_ACQUIRE_SENDER_BUFFER);
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     libspdm_release_error(LIBSPDM_ERR_ACQUIRE_SENDER_BUFFER);
 
     assert_int_equal(status, LIBSPDM_STATUS_ACQUIRE_FAIL);
@@ -394,9 +394,9 @@ static void req_subscribe_event_types_err_case7(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_SEND_FAIL);
 }
 
@@ -421,9 +421,9 @@ static void req_subscribe_event_types_err_case8(void **state)
     /* {ERROR} Acquiring the receiver buffer fails. */
     libspdm_force_error(LIBSPDM_ERR_ACQUIRE_RECEIVER_BUFFER);
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     libspdm_release_error(LIBSPDM_ERR_ACQUIRE_RECEIVER_BUFFER);
 
     assert_int_equal(status, LIBSPDM_STATUS_ACQUIRE_FAIL);
@@ -448,9 +448,9 @@ static void req_subscribe_event_types_err_case9(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_RECEIVE_FAIL);
 }
 
@@ -473,9 +473,9 @@ static void req_subscribe_event_types_err_case10(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
@@ -500,9 +500,9 @@ static void req_subscribe_event_types_err_case11(void **state)
     spdm_context->retry_times = 1;
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER);
 
     spdm_context->retry_times = 0;
@@ -527,9 +527,9 @@ static void req_subscribe_event_types_err_case12(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
@@ -552,9 +552,9 @@ static void req_subscribe_event_types_err_case13(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
@@ -581,9 +581,9 @@ static void req_subscribe_event_types_err_case14(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_NOT_READY_PEER);
     #else
     skip();
