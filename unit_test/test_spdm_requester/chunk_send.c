@@ -567,7 +567,7 @@ static libspdm_return_t receive_message(
 }
 
 static libspdm_return_t libspdm_test_requester_chunk_send_generic_test_case(
-    void** state, uint32_t case_id)
+    void **state, uint32_t case_id)
 {
     /* Copied from Neg. Algorithms test case 2 */
     libspdm_return_t status;
@@ -636,7 +636,7 @@ static libspdm_return_t libspdm_test_requester_chunk_send_generic_test_case(
 
 #if LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES
 static libspdm_return_t libspdm_test_requester_chunk_send_vendor_specific_test_case(
-    void** state, uint32_t case_id)
+    void **state, uint32_t case_id)
 {
     /* Use vendor specific request to generate a large request. */
     libspdm_return_t status;
@@ -680,7 +680,7 @@ static libspdm_return_t libspdm_test_requester_chunk_send_vendor_specific_test_c
 }
 #endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES */
 
-static void req_chunk_send_case1(void** state)
+static void req_chunk_send_case1(void **state)
 {
     libspdm_return_t status;
 
@@ -688,21 +688,21 @@ static void req_chunk_send_case1(void** state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
-static void req_chunk_send_case2(void** state)
+static void req_chunk_send_case2(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 2);
     assert_int_equal(status, LIBSPDM_STATUS_SEND_FAIL);
 }
 
-static void req_chunk_send_case3(void** state)
+static void req_chunk_send_case3(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 3);
     assert_int_equal(status, LIBSPDM_STATUS_RECEIVE_FAIL);
 }
 
-static void req_chunk_send_case4(void** state)
+static void req_chunk_send_case4(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -732,35 +732,35 @@ static void req_chunk_send_case4(void** state)
     }
 }
 
-static void req_chunk_send_case5(void** state)
+static void req_chunk_send_case5(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 5);
     assert_int_equal(status, LIBSPDM_STATUS_ERROR_PEER);
 }
 
-static void req_chunk_send_case6(void** state)
+static void req_chunk_send_case6(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 6);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
-static void req_chunk_send_case7(void** state)
+static void req_chunk_send_case7(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 7);
     assert_int_equal(status, LIBSPDM_STATUS_ERROR_PEER);
 }
 
-static void req_chunk_send_case8(void** state)
+static void req_chunk_send_case8(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 8);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
-static void req_chunk_send_case9(void** state)
+static void req_chunk_send_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -790,14 +790,14 @@ static void req_chunk_send_case9(void** state)
     }
 }
 
-static void req_chunk_send_case10(void** state)
+static void req_chunk_send_case10(void **state)
 {
     libspdm_return_t status;
     status = libspdm_test_requester_chunk_send_generic_test_case(state, 10);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
-static void req_chunk_send_case11(void** state)
+static void req_chunk_send_case11(void **state)
 {
     libspdm_return_t status;
 
@@ -810,7 +810,7 @@ static void req_chunk_send_case11(void** state)
  * Expected behavior: returns a status of LIBSPDM_STATUS_ERROR_PEER,
  * Received an unexpected error message.
  **/
-static void req_chunk_send_case12(void** state)
+static void req_chunk_send_case12(void **state)
 {
     libspdm_return_t status;
 
@@ -823,7 +823,7 @@ static void req_chunk_send_case12(void** state)
  * Test 13: Request size shall not exceed max supported transfer size.
  * Expected behavior: returns a status of LIBSPDM_STATUS_SEND_FAIL,
  **/
-static void req_chunk_send_case13(void** state)
+static void req_chunk_send_case13(void **state)
 {
     libspdm_return_t status;
 
@@ -838,7 +838,7 @@ static void req_chunk_send_case13(void** state)
  * Expected behavior: client returns a Status of RETURN_DEVICE_ERROR, and the
  * communication is reset to expect a new GET_VERSION message.
  **/
-static void req_chunk_send_case14(void** state)
+static void req_chunk_send_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -853,7 +853,7 @@ static void req_chunk_send_case14(void** state)
                      LIBSPDM_CONNECTION_STATE_NOT_STARTED);
 }
 
-static void req_chunk_send_case15(void** state)
+static void req_chunk_send_case15(void **state)
 {
     libspdm_return_t status;
 
@@ -861,7 +861,7 @@ static void req_chunk_send_case15(void** state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
-static void req_chunk_send_case16(void** state)
+static void req_chunk_send_case16(void **state)
 {
     libspdm_return_t status;
 
@@ -875,7 +875,7 @@ static void req_chunk_send_case16(void** state)
  * Expected behavior: the Requester sends the request in two CHUNK_SEND messages, and returns the
  * response that comes with the last CHUNK_SEND_ACK.
  **/
-static void req_chunk_send_case17(void** state)
+static void req_chunk_send_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;

@@ -53,7 +53,7 @@ libspdm_return_t my_test_get_response_func2(
  * Test 1: Test Responder Receive Send flow triggers chunk get mode
  * if response buffer is larger than requester data_transfer_size.
  **/
-static void rsp_receive_send_case1(void** state)
+static void rsp_receive_send_case1(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     /* This test case is partially copied from test_requester_get_measurement_case4 */
@@ -174,7 +174,7 @@ static void rsp_receive_send_case1(void** state)
  * Test 2: Test Responder Receive Send flow triggers chunk get mode
  * if response message size is larger than responder sending transmit buffer size.
  **/
-static void rsp_receive_send_case2(void** state)
+static void rsp_receive_send_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -254,7 +254,7 @@ static void rsp_receive_send_case2(void** state)
  * Test 3: Test Responder Receive Send flow triggers chunk get mode
  * if response message size is larger than responder sending transmit buffer size.
  **/
-static void rsp_receive_send_case3(void** state)
+static void rsp_receive_send_case3(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -334,7 +334,7 @@ static void rsp_receive_send_case3(void** state)
  * if response buffer is larger than requester max_spdm_msg_size.
  * expect: SPDM_ERROR_CODE_RESPONSE_TOO_LARGE
  **/
-static void rsp_receive_send_case4(void** state)
+static void rsp_receive_send_case4(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     /* This test case is partially copied from test_requester_get_measurement_case4 */
@@ -453,7 +453,7 @@ static void rsp_receive_send_case4(void** state)
  * request should be rejected with UnexpectedRequest error, and
  * the chunk transfer sequence should NOT be terminated.
  **/
-static void rsp_receive_send_case5(void** state)
+static void rsp_receive_send_case5(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -534,7 +534,7 @@ static void rsp_receive_send_case5(void** state)
  * should be allowed to interrupt: the chunk transfer should be
  * terminated and GET_VERSION processed normally.
  **/
-static void rsp_receive_send_case6(void** state)
+static void rsp_receive_send_case6(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -627,7 +627,7 @@ static void rsp_receive_send_case6(void** state)
  * request should be rejected with UnexpectedRequest error, and
  * the chunk transfer sequence should NOT be terminated.
  **/
-static void rsp_receive_send_case7(void** state)
+static void rsp_receive_send_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -705,7 +705,7 @@ static void rsp_receive_send_case7(void** state)
  * should be allowed to interrupt: the chunk send transfer should be
  * terminated and GET_VERSION processed normally.
  **/
-static void rsp_receive_send_case8(void** state)
+static void rsp_receive_send_case8(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -800,7 +800,7 @@ static void rsp_receive_send_case8(void** state)
  * Expected behavior: the Responder returns ERROR(VersionMismatch) and the chunk transfer sequence
  * is not terminated.
  **/
-static void rsp_receive_send_case24(void** state)
+static void rsp_receive_send_case24(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1762,7 +1762,7 @@ static void rsp_receive_send_case16(void **state)
  * Test 17: libspdm_process_request() returns INVALID_PARAMETER when request is NULL
  * or request_size is 0.
  **/
-static void rsp_receive_send_case17(void** state)
+static void rsp_receive_send_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1787,7 +1787,7 @@ static void rsp_receive_send_case17(void** state)
  * Test 18: libspdm_process_request() successfully decodes a normal (non-session)
  * GET_VERSION message via the test transport layer.
  **/
-static void rsp_receive_send_case18(void** state)
+static void rsp_receive_send_case18(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1883,7 +1883,7 @@ static void libspdm_test_key_update_callback(
     m_key_update_callback_count++;
 }
 
-static void rsp_receive_send_case19(void** state)
+static void rsp_receive_send_case19(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1970,7 +1970,7 @@ static void rsp_receive_send_case19(void** state)
  * falls back on context->get_response_func (which is NULL by default), then converts the
  * resulting LIBSPDM_STATUS_UNSUPPORTED_CAP into an UNSUPPORTED_REQUEST error response.
  **/
-static void rsp_receive_send_case20(void** state)
+static void rsp_receive_send_case20(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2028,7 +2028,7 @@ static void rsp_receive_send_case20(void** state)
  * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
  * uses AES-256-GCM.
  **/
-static void rsp_receive_send_case21(void** state)
+static void rsp_receive_send_case21(void **state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
     (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
@@ -2151,7 +2151,7 @@ static void rsp_receive_send_case21(void** state)
  * those checks safely, a valid session is set up so my_response is instead derived from the
  * internal scratch buffer, leaving *response and *response_size unread until the checks.
  **/
-static void rsp_receive_send_case22(void** state)
+static void rsp_receive_send_case22(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2214,7 +2214,7 @@ static void rsp_receive_send_case22(void** state)
  * Expected behavior: libspdm_process_request() rejects the message as InvalidSession, the same
  * as for any other session ID that does not belong to a session.
  **/
-static void rsp_receive_send_case25(void** state)
+static void rsp_receive_send_case25(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2319,7 +2319,7 @@ static void rsp_receive_send_case26(void **state)
  *                    is rejected from any other session, or outside a session, and accepted from
  *                    the session of the request.
  **/
-static void rsp_receive_send_case27(void** state)
+static void rsp_receive_send_case27(void **state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
     (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)

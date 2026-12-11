@@ -414,7 +414,7 @@ static void set_standard_state(libspdm_context_t *spdm_context)
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
-static void rsp_encapsulated_response_ack_case1(void **State)
+static void rsp_encapsulated_response_ack_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -430,7 +430,7 @@ static void rsp_encapsulated_response_ack_case1(void **State)
     uint8_t *digest;
     void *data;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x81;
     m_case_id = spdm_test_context->case_id;
@@ -494,7 +494,7 @@ static void rsp_encapsulated_response_ack_case1(void **State)
     free(data);
 }
 
-static void rsp_encapsulated_response_ack_case2(void **State)
+static void rsp_encapsulated_response_ack_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -514,7 +514,7 @@ static void rsp_encapsulated_response_ack_case2(void **State)
     static void *libspdm_local_certificate_chain;
     static size_t libspdm_local_certificate_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x82;
     m_case_id = spdm_test_context->case_id;
@@ -588,7 +588,7 @@ static void rsp_encapsulated_response_ack_case2(void **State)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
-static void rsp_encapsulated_response_ack_case3(void **State)
+static void rsp_encapsulated_response_ack_case3(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -604,7 +604,7 @@ static void rsp_encapsulated_response_ack_case3(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x83;
     m_case_id = spdm_test_context->case_id;
@@ -675,14 +675,14 @@ static void rsp_encapsulated_response_ack_case3(void **State)
     free(data);
 }
 
-static void rsp_encapsulated_response_ack_case4(void **State)
+static void rsp_encapsulated_response_ack_case4(void **state)
 {
     libspdm_return_t status;
     spdm_encapsulated_request_response_t *spdm_response_requester;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     size_t response_size;
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
@@ -712,7 +712,7 @@ static void rsp_encapsulated_response_ack_case4(void **State)
     assert_int_equal(spdm_response_requester->header.param2, 0);
 }
 
-static void rsp_encapsulated_response_ack_case5(void **State)
+static void rsp_encapsulated_response_ack_case5(void **state)
 {
     libspdm_return_t status;
     spdm_encapsulated_request_response_t *spdm_response_requester;
@@ -720,7 +720,7 @@ static void rsp_encapsulated_response_ack_case5(void **State)
     libspdm_context_t *spdm_context;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
 
     spdm_test_context->case_id = 0x85;
@@ -747,7 +747,7 @@ static void rsp_encapsulated_response_ack_case5(void **State)
     assert_int_equal(spdm_response_requester->header.param2, 0);
 }
 
-static void rsp_encapsulated_response_ack_case6(void **State)
+static void rsp_encapsulated_response_ack_case6(void **state)
 {
     libspdm_return_t status;
     spdm_encapsulated_request_response_t *spdm_response_requester;
@@ -758,7 +758,7 @@ static void rsp_encapsulated_response_ack_case6(void **State)
     size_t data_size;
     void *data;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x86;
     m_case_id = spdm_test_context->case_id;
@@ -794,7 +794,7 @@ static void rsp_encapsulated_response_ack_case6(void **State)
 }
 
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
-static void rsp_encapsulated_response_ack_case7(void **State)
+static void rsp_encapsulated_response_ack_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -814,7 +814,7 @@ static void rsp_encapsulated_response_ack_case7(void **State)
     static void *libspdm_local_certificate_chain;
     static size_t libspdm_local_certificate_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x87;
     m_case_id = spdm_test_context->case_id;
@@ -903,7 +903,7 @@ static void rsp_encapsulated_response_ack_case7(void **State)
  * Expected behavior: the Requester has not been authenticated, so the flow fails. libspdm responds
  * with ERROR(Unspecified) and ends the flow.
  **/
-static void rsp_encapsulated_response_ack_case8(void **State)
+static void rsp_encapsulated_response_ack_case8(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -920,7 +920,7 @@ static void rsp_encapsulated_response_ack_case8(void **State)
     uint8_t *digest;
     void *data;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x88;
     m_case_id = spdm_test_context->case_id;
@@ -1011,7 +1011,7 @@ static void rsp_encapsulated_response_ack_case8(void **State)
  * Expected behavior: the Responder shall not encapsulate another request by setting Param2 in ENCAPSULATED_RESPONSE_ACK
  * to a value of zero.
  **/
-static void rsp_encapsulated_response_ack_case9(void **State)
+static void rsp_encapsulated_response_ack_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1025,7 +1025,7 @@ static void rsp_encapsulated_response_ack_case9(void **State)
     size_t EncapsulatedResponse_size;
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x89;
     m_case_id = spdm_test_context->case_id;
@@ -1118,7 +1118,7 @@ static void rsp_encapsulated_response_ack_case9(void **State)
  * encapsulated flow by clearing ENCAPSULATED_RESPONSE_ACK.Param2. No RESPOND_IF_READY state is
  * retained, since there is no outstanding request to reissue.
  **/
-static void rsp_encapsulated_response_ack_case17(void **State)
+static void rsp_encapsulated_response_ack_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1131,7 +1131,7 @@ static void rsp_encapsulated_response_ack_case17(void **State)
     size_t spdm_request_size;
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x94;
     m_case_id = spdm_test_context->case_id;
@@ -1256,7 +1256,7 @@ static libspdm_return_t deliver_response_to_get_digests(libspdm_context_t *spdm_
  * retain the deferred request.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case35(void **State)
+static void rsp_encapsulated_response_ack_case35(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -1267,7 +1267,7 @@ static void rsp_encapsulated_response_ack_case35(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9E;
     m_case_id = spdm_test_context->case_id;
@@ -1314,7 +1314,7 @@ static void rsp_encapsulated_response_ack_case35(void **State)
  * error again ends the flow with ERROR(Unspecified).
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case55(void **State)
+static void rsp_encapsulated_response_ack_case55(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -1326,7 +1326,7 @@ static void rsp_encapsulated_response_ack_case55(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9E;
     m_case_id = spdm_test_context->case_id;
@@ -1372,7 +1372,7 @@ static void rsp_encapsulated_response_ack_case55(void **State)
  * set to LIBSPDM_STATUS_BUSY_PEER, and libspdm terminates the flow in ENCAPSULATED_RESPONSE_ACK.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case36(void **State)
+static void rsp_encapsulated_response_ack_case36(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -1383,7 +1383,7 @@ static void rsp_encapsulated_response_ack_case36(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -1421,7 +1421,7 @@ static void rsp_encapsulated_response_ack_case36(void **State)
  * LIBSPDM_STATUS_INVALID_MSG_FIELD and error_code set to 0.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case37(void **State)
+static void rsp_encapsulated_response_ack_case37(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -1432,7 +1432,7 @@ static void rsp_encapsulated_response_ack_case37(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -1471,7 +1471,7 @@ static void rsp_encapsulated_response_ack_case37(void **State)
  * asked for more time.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case38(void **State)
+static void rsp_encapsulated_response_ack_case38(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -1482,7 +1482,7 @@ static void rsp_encapsulated_response_ack_case38(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -1530,7 +1530,7 @@ static void rsp_encapsulated_response_ack_case38(void **State)
  * ignored: ENCAPSULATED_RESPONSE_ACK.Param2 is cleared and the flow is torn down. The certificate
  * chain that the flow recorded is kept.
  **/
-static void rsp_encapsulated_response_ack_case10(void **State)
+static void rsp_encapsulated_response_ack_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1548,7 +1548,7 @@ static void rsp_encapsulated_response_ack_case10(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8A;
     m_case_id = spdm_test_context->case_id;
@@ -1677,7 +1677,7 @@ static void rsp_encapsulated_response_ack_case10(void **State)
  * Expected behavior: Responder issues KEY_UPDATE with the VerifyNewKey operation without
  * consulting the Integrator's handler.
  **/
-static void rsp_encapsulated_response_ack_case11(void **State)
+static void rsp_encapsulated_response_ack_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1693,7 +1693,7 @@ static void rsp_encapsulated_response_ack_case11(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     /* No handler case is defined for this case_id. If libspdm consults the Integrator's handler
      * then its default branch fails the test. */
@@ -1782,7 +1782,7 @@ static void rsp_encapsulated_response_ack_case11(void **State)
  * ENCAPSULATED_RESPONSE_ACK that carries another encapsulated request increments it. The ACK that
  * terminates the flow reports 0.
  **/
-static void rsp_encapsulated_response_ack_case12(void **State)
+static void rsp_encapsulated_response_ack_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1801,7 +1801,7 @@ static void rsp_encapsulated_response_ack_case12(void **State)
     size_t data_size;
     uint8_t round;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x91;
     m_case_id = spdm_test_context->case_id;
@@ -1897,7 +1897,7 @@ static void rsp_encapsulated_response_ack_case12(void **State)
  * Expected behavior: DELIVER_ENCAPSULATED_RESPONSE.Param1 of 0 is accepted, the DIGESTS is
  * processed, and the flow ends by designating the Requester's certificate slot.
  **/
-static void rsp_encapsulated_response_ack_case13(void **State)
+static void rsp_encapsulated_response_ack_case13(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1915,7 +1915,7 @@ static void rsp_encapsulated_response_ack_case13(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x92;
     m_case_id = spdm_test_context->case_id;
@@ -2000,7 +2000,7 @@ static void rsp_encapsulated_response_ack_case13(void **State)
  * connection is SPDM 1.2, so the slot byte follows the full 8-byte ACK header. Mutual
  * authentication has succeeded, so the session is not marked to be terminated.
  **/
-static void rsp_encapsulated_response_ack_case14(void **State)
+static void rsp_encapsulated_response_ack_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2018,7 +2018,7 @@ static void rsp_encapsulated_response_ack_case14(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x93;
     m_case_id = spdm_test_context->case_id;
@@ -2106,7 +2106,7 @@ static void rsp_encapsulated_response_ack_case14(void **State)
  * Expected behavior: the Responder propagates that ERROR verbatim, rather than replacing it with
  * ERROR(Unspecified) from the request-legality check, and ends the flow.
  **/
-static void rsp_encapsulated_response_ack_case15(void **State)
+static void rsp_encapsulated_response_ack_case15(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2123,7 +2123,7 @@ static void rsp_encapsulated_response_ack_case15(void **State)
     size_t data_size;
     uint8_t attempt;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
 
     if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
@@ -2207,7 +2207,7 @@ static void rsp_encapsulated_response_ack_case15(void **State)
  * the handler is told that GET_DIGESTS has been answered, and the flow continues with the handler's
  * next request under the next Request ID.
  **/
-static void rsp_encapsulated_response_ack_case16(void **State)
+static void rsp_encapsulated_response_ack_case16(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2224,7 +2224,7 @@ static void rsp_encapsulated_response_ack_case16(void **State)
     size_t deliver_size;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x97;
     m_case_id = spdm_test_context->case_id;
@@ -2382,7 +2382,7 @@ static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_re
  * processing function.
  * Expected behavior: the handler learns the ErrorCode and the flow is torn down.
  **/
-static void rsp_encapsulated_response_ack_case18(void **State)
+static void rsp_encapsulated_response_ack_case18(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2390,7 +2390,7 @@ static void rsp_encapsulated_response_ack_case18(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA0;
     m_case_id = spdm_test_context->case_id;
@@ -2421,7 +2421,7 @@ static void rsp_encapsulated_response_ack_case18(void **State)
  * an ERROR, so the response is routed to the event acknowledgement processing function.
  * Expected behavior: the handler learns the ErrorCode and the flow is torn down.
  **/
-static void rsp_encapsulated_response_ack_case19(void **State)
+static void rsp_encapsulated_response_ack_case19(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2429,7 +2429,7 @@ static void rsp_encapsulated_response_ack_case19(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA1;
     m_case_id = spdm_test_context->case_id;
@@ -2451,7 +2451,7 @@ static void rsp_encapsulated_response_ack_case19(void **State)
  * Test 22 (DELIVER_ENCAPSULATED_RESPONSE) the Integrator's handler fails.
  * Expected behavior: Responder returns ERROR(Unspecified) and tears the flow down.
  **/
-static void rsp_encapsulated_response_ack_case22(void **State)
+static void rsp_encapsulated_response_ack_case22(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2459,7 +2459,7 @@ static void rsp_encapsulated_response_ack_case22(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9E;
     m_case_id = spdm_test_context->case_id;
@@ -2483,7 +2483,7 @@ static void rsp_encapsulated_response_ack_case22(void **State)
  * legal for the flow in progress.
  * Expected behavior: Responder does not send it and returns ERROR(Unspecified).
  **/
-static void rsp_encapsulated_response_ack_case23(void **State)
+static void rsp_encapsulated_response_ack_case23(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2491,7 +2491,7 @@ static void rsp_encapsulated_response_ack_case23(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9B;
     m_case_id = spdm_test_context->case_id;
@@ -2516,7 +2516,7 @@ static void rsp_encapsulated_response_ack_case23(void **State)
  * Expected behavior: the Request ID wraps to 1 rather than to 0, since Param1 of 0 is reserved for
  * an ENCAPSULATED_RESPONSE_ACK that carries no request.
  **/
-static void rsp_encapsulated_response_ack_case25(void **State)
+static void rsp_encapsulated_response_ack_case25(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2524,7 +2524,7 @@ static void rsp_encapsulated_response_ack_case25(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9B;
     m_case_id = spdm_test_context->case_id;
@@ -2683,7 +2683,7 @@ static void deliver_requester_cert_chain(libspdm_context_t *spdm_context, const 
  * last portion arrives the handler is told that GET_CERTIFICATE has been answered, and the whole
  * chain is in the Integrator's buffer.
  **/
-static void rsp_encapsulated_response_ack_case31(void **State)
+static void rsp_encapsulated_response_ack_case31(void **state)
 {
     libspdm_return_t status;
     bool result;
@@ -2702,7 +2702,7 @@ static void rsp_encapsulated_response_ack_case31(void **State)
     uint8_t request_id;
     uint16_t expected_length;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -2822,7 +2822,7 @@ static void rsp_encapsulated_response_ack_case31(void **State)
  * in the large form, and the whole chain is in the Integrator's buffer once the last portion
  * arrives.
  **/
-static void rsp_encapsulated_response_ack_case32(void **State)
+static void rsp_encapsulated_response_ack_case32(void **state)
 {
     libspdm_return_t status;
     bool result;
@@ -2842,7 +2842,7 @@ static void rsp_encapsulated_response_ack_case32(void **State)
     uint8_t request_id;
     uint32_t expected_length;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA4;
     m_case_id = spdm_test_context->case_id;
@@ -2957,7 +2957,7 @@ static void rsp_encapsulated_response_ack_case32(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case49(void **State)
+static void rsp_encapsulated_response_ack_case49(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -2968,7 +2968,7 @@ static void rsp_encapsulated_response_ack_case49(void **State)
     void *cert_chain;
     size_t cert_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -3027,7 +3027,7 @@ static void rsp_encapsulated_response_ack_case49(void **State)
  * LIBSPDM_STATUS_VERIF_NO_AUTHORITY. The handler then decides whether to accept the chain.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case39(void **State)
+static void rsp_encapsulated_response_ack_case39(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     bool result;
@@ -3042,7 +3042,7 @@ static void rsp_encapsulated_response_ack_case39(void **State)
      * once its hash does not match the chain's RootHash, so it need not be a valid certificate. */
     static const uint8_t untrusted_root[] = { 0x30, 0x03, 0x02, 0x01, 0x00 };
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -3101,7 +3101,7 @@ static void rsp_encapsulated_response_ack_case39(void **State)
  * set to LIBSPDM_STATUS_VERIF_FAIL.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case40(void **State)
+static void rsp_encapsulated_response_ack_case40(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     bool result;
@@ -3113,7 +3113,7 @@ static void rsp_encapsulated_response_ack_case40(void **State)
     void *cert_chain;
     size_t cert_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -3170,7 +3170,7 @@ static void rsp_encapsulated_response_ack_case40(void **State)
  * LIBSPDM_STATUS_VERIF_NO_AUTHORITY. The handler then decides whether to accept the chain.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case48(void **State)
+static void rsp_encapsulated_response_ack_case48(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     bool result;
@@ -3182,7 +3182,7 @@ static void rsp_encapsulated_response_ack_case48(void **State)
     void *cert_chain;
     size_t cert_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -3275,7 +3275,7 @@ static void end_session_mut_auth(libspdm_context_t *spdm_context, uint32_t sessi
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case41(void **State)
+static void rsp_encapsulated_response_ack_case41(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -3289,7 +3289,7 @@ static void rsp_encapsulated_response_ack_case41(void **State)
     size_t cert_chain_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC2;
     m_case_id = spdm_test_context->case_id;
@@ -3345,7 +3345,7 @@ static void rsp_encapsulated_response_ack_case41(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case56(void **State)
+static void rsp_encapsulated_response_ack_case56(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -3357,7 +3357,7 @@ static void rsp_encapsulated_response_ack_case56(void **State)
     void *cert_chain;
     size_t cert_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -3407,7 +3407,7 @@ static void rsp_encapsulated_response_ack_case56(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case42(void **State)
+static void rsp_encapsulated_response_ack_case42(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -3426,7 +3426,7 @@ static void rsp_encapsulated_response_ack_case42(void **State)
     size_t cert_chain_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC4;
     m_case_id = spdm_test_context->case_id;
@@ -3503,7 +3503,7 @@ static void rsp_encapsulated_response_ack_case42(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case57(void **State)
+static void rsp_encapsulated_response_ack_case57(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -3517,7 +3517,7 @@ static void rsp_encapsulated_response_ack_case57(void **State)
     size_t cert_chain_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -3572,7 +3572,7 @@ static void rsp_encapsulated_response_ack_case57(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case58(void **State)
+static void rsp_encapsulated_response_ack_case58(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -3591,7 +3591,7 @@ static void rsp_encapsulated_response_ack_case58(void **State)
     size_t cert_chain_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC4;
     m_case_id = spdm_test_context->case_id;
@@ -3663,7 +3663,7 @@ static void rsp_encapsulated_response_ack_case58(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case43(void **State)
+static void rsp_encapsulated_response_ack_case43(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -3677,7 +3677,7 @@ static void rsp_encapsulated_response_ack_case43(void **State)
     size_t cert_chain_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC1;
     m_case_id = spdm_test_context->case_id;
@@ -3734,7 +3734,7 @@ static void rsp_encapsulated_response_ack_case43(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case50(void **State)
+static void rsp_encapsulated_response_ack_case50(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     bool result;
@@ -3746,7 +3746,7 @@ static void rsp_encapsulated_response_ack_case50(void **State)
     void *cert_chain;
     size_t cert_chain_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC5;
     m_case_id = spdm_test_context->case_id;
@@ -3801,7 +3801,7 @@ static void rsp_encapsulated_response_ack_case50(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case44(void **State)
+static void rsp_encapsulated_response_ack_case44(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -3816,7 +3816,7 @@ static void rsp_encapsulated_response_ack_case44(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -3875,7 +3875,7 @@ static void rsp_encapsulated_response_ack_case44(void **State)
  * session, so none is terminated.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case45(void **State)
+static void rsp_encapsulated_response_ack_case45(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_return_t status;
@@ -3886,7 +3886,7 @@ static void rsp_encapsulated_response_ack_case45(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -3944,7 +3944,7 @@ static void rsp_encapsulated_response_ack_case45(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case46(void **State)
+static void rsp_encapsulated_response_ack_case46(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -3959,7 +3959,7 @@ static void rsp_encapsulated_response_ack_case46(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -4056,7 +4056,7 @@ static void rsp_encapsulated_response_ack_case46(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case47(void **State)
+static void rsp_encapsulated_response_ack_case47(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -4071,7 +4071,7 @@ static void rsp_encapsulated_response_ack_case47(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC0;
     m_case_id = spdm_test_context->case_id;
@@ -4167,7 +4167,7 @@ static void rsp_encapsulated_response_ack_case47(void **State)
  * Skipped unless LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT and LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
  * are enabled.
  **/
-static void rsp_encapsulated_response_ack_case33(void **State)
+static void rsp_encapsulated_response_ack_case33(void **state)
 {
 #if (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
     libspdm_return_t status;
@@ -4187,7 +4187,7 @@ static void rsp_encapsulated_response_ack_case33(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x92;
     m_case_id = spdm_test_context->case_id;
@@ -4279,7 +4279,7 @@ static void rsp_encapsulated_response_ack_case33(void **State)
  * Skipped unless LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT and LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
  * are enabled.
  **/
-static void rsp_encapsulated_response_ack_case34(void **State)
+static void rsp_encapsulated_response_ack_case34(void **state)
 {
 #if (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
     libspdm_return_t status;
@@ -4294,7 +4294,7 @@ static void rsp_encapsulated_response_ack_case34(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x92;
     m_case_id = spdm_test_context->case_id;
@@ -4538,7 +4538,7 @@ static libspdm_session_info_t *start_other_session(libspdm_context_t *spdm_conte
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case51(void **State)
+static void rsp_encapsulated_response_ack_case51(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4546,7 +4546,7 @@ static void rsp_encapsulated_response_ack_case51(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -4582,7 +4582,7 @@ static void rsp_encapsulated_response_ack_case51(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case52(void **State)
+static void rsp_encapsulated_response_ack_case52(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4590,7 +4590,7 @@ static void rsp_encapsulated_response_ack_case52(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA5;
     m_case_id = spdm_test_context->case_id;
@@ -4630,7 +4630,7 @@ static void rsp_encapsulated_response_ack_case52(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case53(void **State)
+static void rsp_encapsulated_response_ack_case53(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4638,7 +4638,7 @@ static void rsp_encapsulated_response_ack_case53(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA5;
     m_case_id = spdm_test_context->case_id;
@@ -4672,7 +4672,7 @@ static void rsp_encapsulated_response_ack_case53(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT or
  * LIBSPDM_RESPOND_IF_READY_SUPPORT is not set.
  **/
-static void rsp_encapsulated_response_ack_case54(void **State)
+static void rsp_encapsulated_response_ack_case54(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
     (LIBSPDM_RESPOND_IF_READY_SUPPORT)
@@ -4681,7 +4681,7 @@ static void rsp_encapsulated_response_ack_case54(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA5;
     m_case_id = spdm_test_context->case_id;
@@ -4716,7 +4716,7 @@ static void rsp_encapsulated_response_ack_case54(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case59(void **State)
+static void rsp_encapsulated_response_ack_case59(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4724,7 +4724,7 @@ static void rsp_encapsulated_response_ack_case59(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -4756,7 +4756,7 @@ static void rsp_encapsulated_response_ack_case59(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set, or if LIBSPDM_MAX_SESSION_COUNT is less than 2, as the case opens two sessions.
  **/
-static void rsp_encapsulated_response_ack_case60(void **State)
+static void rsp_encapsulated_response_ack_case60(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
     (LIBSPDM_MAX_SESSION_COUNT) >= 2
@@ -4766,7 +4766,7 @@ static void rsp_encapsulated_response_ack_case60(void **State)
     uint32_t session_id;
     uint32_t other_session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -4802,7 +4802,7 @@ static void rsp_encapsulated_response_ack_case60(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set, or if LIBSPDM_MAX_SESSION_COUNT is less than 2, as the case opens two sessions.
  **/
-static void rsp_encapsulated_response_ack_case61(void **State)
+static void rsp_encapsulated_response_ack_case61(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
     (LIBSPDM_MAX_SESSION_COUNT) >= 2
@@ -4812,7 +4812,7 @@ static void rsp_encapsulated_response_ack_case61(void **State)
     uint32_t session_id;
     uint32_t other_session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -4850,7 +4850,7 @@ static void rsp_encapsulated_response_ack_case61(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case62(void **State)
+static void rsp_encapsulated_response_ack_case62(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4858,7 +4858,7 @@ static void rsp_encapsulated_response_ack_case62(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -4894,7 +4894,7 @@ static void rsp_encapsulated_response_ack_case62(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case63(void **State)
+static void rsp_encapsulated_response_ack_case63(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4902,7 +4902,7 @@ static void rsp_encapsulated_response_ack_case63(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC6;
     m_case_id = spdm_test_context->case_id;
@@ -4937,7 +4937,7 @@ static void rsp_encapsulated_response_ack_case63(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case64(void **State)
+static void rsp_encapsulated_response_ack_case64(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4945,7 +4945,7 @@ static void rsp_encapsulated_response_ack_case64(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -4979,7 +4979,7 @@ static void rsp_encapsulated_response_ack_case64(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_response_ack_case65(void **State)
+static void rsp_encapsulated_response_ack_case65(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_test_context_t *spdm_test_context;
@@ -4987,7 +4987,7 @@ static void rsp_encapsulated_response_ack_case65(void **State)
     libspdm_session_info_t *session_info;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA3;
     m_case_id = spdm_test_context->case_id;
@@ -5010,12 +5010,12 @@ static void rsp_encapsulated_response_ack_case65(void **State)
 /* Discard the certificate chain that a test recorded in slot 0, and the root certificate that it
  * provisioned, even when the test fails. The leaf public key must be freed while the algorithms
  * it was created with still apply, as later tests change them. */
-static int discard_slot0_teardown(void **State)
+static int discard_slot0_teardown(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = 0;

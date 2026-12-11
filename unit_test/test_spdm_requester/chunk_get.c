@@ -900,7 +900,7 @@ static libspdm_return_t receive_message(
 
 }
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
-static void req_chunk_get_case1(void** state)
+static void req_chunk_get_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -980,7 +980,7 @@ static void req_chunk_get_case1(void** state)
 }
 #endif
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
-static void req_chunk_get_case2(void** state)
+static void req_chunk_get_case2(void **state)
 {
     /* Copied from Get Measurements Test Case 0x20 */
     libspdm_return_t status;
@@ -1062,7 +1062,7 @@ static void req_chunk_get_case2(void** state)
 #endif
 
 #if LIBSPDM_SEND_CHALLENGE_SUPPORT
-static void req_chunk_get_case3(void** state)
+static void req_chunk_get_case3(void **state)
 {
     /* Copied from Challenge Test Case 2*/
     libspdm_return_t status;
@@ -1139,7 +1139,7 @@ static void req_chunk_get_case3(void** state)
 #endif /* LIBSPDM_SEND_CHALLENGE_SUPPORT */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
-static void req_chunk_get_case4(void** state)
+static void req_chunk_get_case4(void **state)
 {
     /* Copied from Get Digests Test Case 2*/
     libspdm_return_t status;
@@ -1369,7 +1369,7 @@ static void req_chunk_get_case7(void **state)
 #endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
-static void req_chunk_get_case8(void** state)
+static void req_chunk_get_case8(void **state)
 {
     /* Copied from Chunk Send Test Case 4, use spdm 1.4*/
     libspdm_return_t status;
@@ -1446,7 +1446,7 @@ static void req_chunk_get_case8(void** state)
 #endif
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
-static void req_chunk_get_case9(void** state)
+static void req_chunk_get_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1484,7 +1484,7 @@ static void req_chunk_get_case9(void** state)
                      ->request_response_code, SPDM_CHUNK_GET);
 }
 
-static void req_chunk_get_case10(void** state)
+static void req_chunk_get_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1522,7 +1522,7 @@ static void req_chunk_get_case10(void** state)
                      ->request_response_code, SPDM_CHUNK_GET);
 }
 
-static void req_chunk_get_case12(void** state)
+static void req_chunk_get_case12(void **state)
 {
     /* A CHUNK_RESPONSE that declares a chunk_size larger than the bytes actually
      * present must be rejected during reassembly, not read past the response. */

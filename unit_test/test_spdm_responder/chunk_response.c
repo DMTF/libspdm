@@ -27,7 +27,7 @@ static uint8_t m_libspdm_chunk_response_large_buffer[
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_UNEXPECTED_REQUEST error code.
  **/
-static void rsp_chunk_response_case1(void** state)
+static void rsp_chunk_response_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -76,7 +76,7 @@ static void rsp_chunk_response_case1(void** state)
  * Test 2: Responder receives a CHUNK_GET request with bad response state.
  * Expected Behavior: Returns ERROR response message with an error code.
  **/
-static void rsp_chunk_response_case2(void** state)
+static void rsp_chunk_response_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -132,7 +132,7 @@ static void rsp_chunk_response_case2(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_UNEXPECTED_REQUEST error code.
  **/
-static void rsp_chunk_response_case3(void** state)
+static void rsp_chunk_response_case3(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -187,7 +187,7 @@ static void rsp_chunk_response_case3(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_INVALID_REQUEST error code.
  **/
-static void rsp_chunk_response_case4(void** state)
+static void rsp_chunk_response_case4(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -240,7 +240,7 @@ static void rsp_chunk_response_case4(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_VERSION_MISMATCH error code.
  **/
-static void rsp_chunk_response_case5(void** state)
+static void rsp_chunk_response_case5(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -290,7 +290,7 @@ static void rsp_chunk_response_case5(void** state)
 /**
  * Test 6: Responder has no chunk saved to get.
  **/
-static void rsp_chunk_response_case6(void** state)
+static void rsp_chunk_response_case6(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -343,7 +343,7 @@ static void rsp_chunk_response_case6(void** state)
 /**
  * Test 7: Responder has handle that does not match request.
  **/
-static void rsp_chunk_response_case7(void** state)
+static void rsp_chunk_response_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -412,7 +412,7 @@ static void rsp_chunk_response_case7(void** state)
 /**
  * Test 8: Responder has earlier sequence number than request .
  **/
-static void rsp_chunk_response_case8(void** state)
+static void rsp_chunk_response_case8(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -480,7 +480,7 @@ static void rsp_chunk_response_case8(void** state)
 /**
  * Test 9: Responder has later sequence number than request.
  **/
-static void rsp_chunk_response_case9(void** state)
+static void rsp_chunk_response_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -549,7 +549,7 @@ static void rsp_chunk_response_case9(void** state)
 /**
  * Test 10: Successful request of first chunk.
  **/
-static void rsp_chunk_response_case10(void** state)
+static void rsp_chunk_response_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -651,7 +651,7 @@ static void rsp_chunk_response_case10(void** state)
 /**
  * Test 11: Successful request of middle chunk.
  **/
-static void rsp_chunk_response_case11(void** state)
+static void rsp_chunk_response_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -751,7 +751,7 @@ static void rsp_chunk_response_case11(void** state)
 /**
  * Test 12: Successful request of last chunk where size is exactly max chunk size
  **/
-static void rsp_chunk_response_case12(void** state)
+static void rsp_chunk_response_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -864,7 +864,7 @@ static void rsp_chunk_response_case12(void** state)
 /**
  * Test 13: Successful request of last chunk where size is exactly 1.
  **/
-static void rsp_chunk_response_case13(void** state)
+static void rsp_chunk_response_case13(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -974,7 +974,7 @@ static void rsp_chunk_response_case13(void** state)
 /**
  * Test 14: Responder has response exceed chunk seq no
  **/
-static void rsp_chunk_response_case14(void** state)
+static void rsp_chunk_response_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1058,7 +1058,7 @@ static void rsp_chunk_response_case14(void** state)
 /**
  * Test 15: Successful request of first chunk, spdm 1.4.
  **/
-static void rsp_chunk_response_case15(void** state)
+static void rsp_chunk_response_case15(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1160,7 +1160,7 @@ static void rsp_chunk_response_case15(void** state)
 /**
  * Test 16: Successful request of middle chunk, spdm 1.4.
  **/
-static void rsp_chunk_response_case16(void** state)
+static void rsp_chunk_response_case16(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1260,7 +1260,7 @@ static void rsp_chunk_response_case16(void** state)
 /**
  * Test 17: Successful request of last chunk where size is exactly max chunk size
  **/
-static void rsp_chunk_response_case17(void** state)
+static void rsp_chunk_response_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1360,7 +1360,7 @@ static void rsp_chunk_response_case17(void** state)
 /**
  * Test 18: Successful request of last chunk where size is exactly 1.
  **/
-static void rsp_chunk_response_case18(void** state)
+static void rsp_chunk_response_case18(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1471,7 +1471,7 @@ static void rsp_chunk_response_case18(void** state)
  * Expected Behavior: the request is rejected with UNEXPECTED_REQUEST and the transfer is intact.
  *                    The same session then retrieves the chunk.
  **/
-static void rsp_chunk_response_case19(void** state)
+static void rsp_chunk_response_case19(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1568,7 +1568,7 @@ static void rsp_chunk_response_case19(void** state)
  * Responder's transmit size is 65549.
  * Expected Behavior: the Responder returns the response in two CHUNK_RESPONSE messages.
  **/
-static void rsp_chunk_response_case20(void** state)
+static void rsp_chunk_response_case20(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;

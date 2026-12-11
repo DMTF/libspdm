@@ -1700,7 +1700,7 @@ static void rsp_measurements_case28(void **state)
  *
  * Expected Behavior: Failing signature verification
  **/
-static void rsp_measurements_case29(void** state)
+static void rsp_measurements_case29(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1821,7 +1821,7 @@ static void rsp_measurements_case29(void** state)
  *
  * Expected Behavior: Failing signature verification
  **/
-static void rsp_measurements_case30(void** state)
+static void rsp_measurements_case30(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1945,7 +1945,7 @@ static void rsp_measurements_case30(void** state)
  *
  * Expected Behavior: Passing signature verification
  **/
-static void rsp_measurements_case31(void** state)
+static void rsp_measurements_case31(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -2069,7 +2069,7 @@ static void rsp_measurements_case31(void** state)
  *
  * Expected Behavior: Failing signature verification
  **/
-static void rsp_measurements_case32(void** state)
+static void rsp_measurements_case32(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -2198,7 +2198,7 @@ static void rsp_measurements_case32(void** state)
  *
  * Expected Behavior: Failing signature verification
  **/
-static void rsp_measurements_case33(void** state)
+static void rsp_measurements_case33(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -2328,7 +2328,7 @@ static void rsp_measurements_case33(void** state)
  *
  * Expected Behavior: Passing signature verification
  **/
-static void rsp_measurements_case34(void** state)
+static void rsp_measurements_case34(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;

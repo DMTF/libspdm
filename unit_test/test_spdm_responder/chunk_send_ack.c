@@ -159,7 +159,7 @@ void libspdm_test_responder_chunk_send_ack_setup_algo_state(libspdm_context_t* s
  * state and scratch buffer are cleared.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is disabled, as it negotiates a DHE group.
  **/
-static void rsp_chunk_send_ack_case0(void** state)
+static void rsp_chunk_send_ack_case0(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
     libspdm_return_t status;
@@ -300,7 +300,7 @@ static void rsp_chunk_send_ack_case0(void** state)
  * Test 1: Responder receives a CHUNK_SEND request without chunk capabilities.
  * Expected Behavior: Returns ERROR response message with an error code.
  **/
-static void rsp_chunk_send_ack_case1(void** state)
+static void rsp_chunk_send_ack_case1(void **state)
 {
     libspdm_return_t status;
 
@@ -378,7 +378,7 @@ static void rsp_chunk_send_ack_case1(void** state)
  * Expected Behavior: Returns ERROR response message
  * with request_response_code as error code.
  **/
-static void rsp_chunk_send_ack_case2(void** state)
+static void rsp_chunk_send_ack_case2(void **state)
 {
     libspdm_return_t status;
 
@@ -455,7 +455,7 @@ static void rsp_chunk_send_ack_case2(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_UNEXPECTED_REQUEST error code.
  **/
-static void rsp_chunk_send_ack_case3(void** state)
+static void rsp_chunk_send_ack_case3(void **state)
 {
     libspdm_return_t status;
 
@@ -534,7 +534,7 @@ static void rsp_chunk_send_ack_case3(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_INVALID_REQUEST error code.
  **/
-static void rsp_chunk_send_ack_case4(void** state)
+static void rsp_chunk_send_ack_case4(void **state)
 {
     libspdm_return_t status;
 
@@ -609,7 +609,7 @@ static void rsp_chunk_send_ack_case4(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_UNSUPPORTED_REQUEST error code.
  **/
-static void rsp_chunk_send_ack_case5(void** state)
+static void rsp_chunk_send_ack_case5(void **state)
 {
     libspdm_return_t status;
 
@@ -683,7 +683,7 @@ static void rsp_chunk_send_ack_case5(void** state)
  * Expected Behavior: Returns ERROR response message
  * with SPDM_ERROR_CODE_VERSION_MISMATCH error code.
  **/
-static void rsp_chunk_send_ack_case6(void** state)
+static void rsp_chunk_send_ack_case6(void **state)
 {
     libspdm_return_t status;
 
@@ -756,7 +756,7 @@ static void rsp_chunk_send_ack_case6(void** state)
 /**
  * Test 7: Responder gets chunk send when chunk get already in use.
  **/
-static void rsp_chunk_send_ack_case7(void** state)
+static void rsp_chunk_send_ack_case7(void **state)
 {
     libspdm_return_t status;
 
@@ -832,7 +832,7 @@ static void rsp_chunk_send_ack_case7(void** state)
 /**
  * Test 8: First request has bad sequence number.
  **/
-static void rsp_chunk_send_ack_case8(void** state)
+static void rsp_chunk_send_ack_case8(void **state)
 {
     libspdm_return_t status;
 
@@ -909,7 +909,7 @@ static void rsp_chunk_send_ack_case8(void** state)
 /**
  * Test 9: First request has chunk size too large.
  **/
-static void rsp_chunk_send_ack_case9(void** state)
+static void rsp_chunk_send_ack_case9(void **state)
 {
     libspdm_return_t status;
 
@@ -988,7 +988,7 @@ static void rsp_chunk_send_ack_case9(void** state)
 /**
  * Test 10: First request has size larger than data transfer size.
  **/
-static void rsp_chunk_send_ack_case10(void** state)
+static void rsp_chunk_send_ack_case10(void **state)
 {
     libspdm_return_t status;
 
@@ -1066,7 +1066,7 @@ static void rsp_chunk_send_ack_case10(void** state)
 /**
  * Test 11: First request has LAST CHUNK bit set.
  **/
-static void rsp_chunk_send_ack_case11(void** state)
+static void rsp_chunk_send_ack_case11(void **state)
 {
     libspdm_return_t status;
 
@@ -1142,7 +1142,7 @@ static void rsp_chunk_send_ack_case11(void** state)
 /**
  * Test 12: First request has LAST CHUNK bit set.
  **/
-static void rsp_chunk_send_ack_case12(void** state)
+static void rsp_chunk_send_ack_case12(void **state)
 {
     libspdm_return_t status;
 
@@ -1234,7 +1234,7 @@ void libspdm_test_responder_chunk_send_ack_reset_send_state(libspdm_context_t* s
 /**
  * Test 13: Request has bad sequence number.
  **/
-static void rsp_chunk_send_ack_case13(void** state)
+static void rsp_chunk_send_ack_case13(void **state)
 {
     libspdm_return_t status;
 
@@ -1336,7 +1336,7 @@ static void rsp_chunk_send_ack_case13(void** state)
 /**
  * Test 14: Request has bad chunk handle.
  **/
-static void rsp_chunk_send_ack_case14(void** state)
+static void rsp_chunk_send_ack_case14(void **state)
 {
     libspdm_return_t status;
 
@@ -1413,7 +1413,7 @@ static void rsp_chunk_send_ack_case14(void** state)
 /**
  * Test 15: Request has size larger than data transfer size.
  **/
-static void rsp_chunk_send_ack_case15(void** state)
+static void rsp_chunk_send_ack_case15(void **state)
 {
     libspdm_return_t status;
 
@@ -1492,7 +1492,7 @@ static void rsp_chunk_send_ack_case15(void** state)
 /**
  * Test 16: Request has chunk size + transferred size > large message size
  **/
-static void rsp_chunk_send_ack_case16(void** state)
+static void rsp_chunk_send_ack_case16(void **state)
 {
     libspdm_return_t status;
 
@@ -1569,7 +1569,7 @@ static void rsp_chunk_send_ack_case16(void** state)
 /**
  * Test 17: Request has LAST_CHUNK indicated before all bytes transferred.
  **/
-static void rsp_chunk_send_ack_case17(void** state)
+static void rsp_chunk_send_ack_case17(void **state)
 {
     libspdm_return_t status;
 
@@ -1648,7 +1648,7 @@ static void rsp_chunk_send_ack_case17(void** state)
  * Expected Behavior: the Responder rejects the chunk with EarlyErrorDetected and
  * ERROR(InvalidRequest), and ends the transfer.
  **/
-static void rsp_chunk_send_ack_case18(void** state)
+static void rsp_chunk_send_ack_case18(void **state)
 {
     libspdm_return_t status;
 
@@ -1743,7 +1743,7 @@ static void rsp_chunk_send_ack_case18(void** state)
 /**
  *  Test 19: Request missing LAST_CHUNK when request size != data transfer size.
  **/
-static void rsp_chunk_send_ack_case19(void** state)
+static void rsp_chunk_send_ack_case19(void **state)
 {
     libspdm_return_t status;
 
@@ -1823,7 +1823,7 @@ static void rsp_chunk_send_ack_case19(void** state)
 /**
  *  Test 20: Request chunk seq wrapped.
  **/
-static void rsp_chunk_send_ack_case20(void** state)
+static void rsp_chunk_send_ack_case20(void **state)
 {
     libspdm_return_t status;
 
@@ -1904,7 +1904,7 @@ static void rsp_chunk_send_ack_case20(void** state)
 /**
  *  Test 21: Request size exceed max chunk seq no.
  **/
-static void rsp_chunk_send_ack_case21(void** state)
+static void rsp_chunk_send_ack_case21(void **state)
 {
     libspdm_return_t status;
 
@@ -1986,7 +1986,7 @@ static void rsp_chunk_send_ack_case21(void** state)
  * state and scratch buffer are cleared.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is disabled, as it negotiates a DHE group.
  **/
-static void rsp_chunk_send_ack_case22(void** state)
+static void rsp_chunk_send_ack_case22(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
     libspdm_return_t status;
@@ -2137,7 +2137,7 @@ static void rsp_chunk_send_ack_case22(void** state)
  * Expected Behavior: the CHUNK_SEND_ACK carries ERROR(RequestInFlight) rather than the response
  * to the assembled NEGOTIATE_ALGORITHMS.
  **/
-static void rsp_chunk_send_ack_case23(void** state)
+static void rsp_chunk_send_ack_case23(void **state)
 {
     libspdm_return_t status;
 
@@ -2255,7 +2255,7 @@ static void rsp_chunk_send_ack_case23(void** state)
  * Expected Behavior: the request is rejected with UNEXPECTED_REQUEST, and the transfer and the
  *                    chunks received so far are left intact.
  **/
-static void rsp_chunk_send_ack_case24(void** state)
+static void rsp_chunk_send_ack_case24(void **state)
 {
     libspdm_return_t status;
 
@@ -2349,7 +2349,7 @@ static void rsp_chunk_send_ack_case24(void** state)
  * 65549.
  * Expected Behavior: the Responder accepts the chunk and returns CHUNK_SEND_ACK.
  **/
-static void rsp_chunk_send_ack_case25(void** state)
+static void rsp_chunk_send_ack_case25(void **state)
 {
     libspdm_return_t status;
 
@@ -2425,7 +2425,7 @@ static void rsp_chunk_send_ack_case25(void** state)
  * Expected Behavior: the Responder rejects the chunk with EarlyErrorDetected and
  * ERROR(InvalidRequest), and does not process the request.
  **/
-static void rsp_chunk_send_ack_case26(void** state)
+static void rsp_chunk_send_ack_case26(void **state)
 {
     libspdm_return_t status;
 
@@ -2506,7 +2506,7 @@ static void rsp_chunk_send_ack_case26(void** state)
 
 /* Sends a CHUNK_SEND with ChunkSize 0 and the given attributes partway through a large message,
  * and checks that the Responder rejects it and ends the transfer. */
-static void rsp_chunk_send_ack_empty_chunk(void** state, uint32_t case_id, uint8_t attributes)
+static void rsp_chunk_send_ack_empty_chunk(void **state, uint32_t case_id, uint8_t attributes)
 {
     libspdm_return_t status;
 
@@ -2588,7 +2588,7 @@ static void rsp_chunk_send_ack_empty_chunk(void** state, uint32_t case_id, uint8
  * Expected Behavior: the Responder rejects the chunk with EarlyErrorDetected and
  * ERROR(InvalidRequest), and ends the transfer.
  **/
-static void rsp_chunk_send_ack_case27(void** state)
+static void rsp_chunk_send_ack_case27(void **state)
 {
     rsp_chunk_send_ack_empty_chunk(state, 27, 0);
 }
@@ -2598,7 +2598,7 @@ static void rsp_chunk_send_ack_case27(void** state)
  * Expected Behavior: the Responder rejects the chunk with EarlyErrorDetected and
  * ERROR(InvalidRequest), and ends the transfer.
  **/
-static void rsp_chunk_send_ack_case28(void** state)
+static void rsp_chunk_send_ack_case28(void **state)
 {
     rsp_chunk_send_ack_empty_chunk(state, 28, SPDM_CHUNK_SEND_REQUEST_ATTRIBUTE_LAST_CHUNK);
 }
