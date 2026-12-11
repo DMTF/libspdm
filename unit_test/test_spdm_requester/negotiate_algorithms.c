@@ -2875,7 +2875,7 @@ static void req_negotiate_algorithms_case34(void **state)
  * | 10b           | 1                        | true               |
  *  ----------------------------------------------------------------
  **/
-static void req_negotiate_algorithms_case35_multi_key_conn(void **state)
+static void req_negotiate_algorithms_case35(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -3007,7 +3007,7 @@ static void req_negotiate_algorithms_case35_multi_key_conn(void **state)
  *  ----------------------------------------------------------------------------------------------------------
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is disabled, as the response selects a DHE group.
  **/
-static void req_negotiate_algorithms_case36_mel_matrix(void **state)
+static void req_negotiate_algorithms_case36(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
     libspdm_return_t status;
@@ -3325,8 +3325,8 @@ int libspdm_req_negotiate_algorithms_test(void)
         cmocka_unit_test(req_negotiate_algorithms_case32),
         cmocka_unit_test(req_negotiate_algorithms_case33),
         cmocka_unit_test(req_negotiate_algorithms_case34),
-        cmocka_unit_test(req_negotiate_algorithms_case35_multi_key_conn),
-        cmocka_unit_test(req_negotiate_algorithms_case36_mel_matrix),
+        cmocka_unit_test(req_negotiate_algorithms_case35),
+        cmocka_unit_test(req_negotiate_algorithms_case36),
         cmocka_unit_test(req_negotiate_algorithms_case37),
         cmocka_unit_test(req_negotiate_algorithms_case38),
         cmocka_unit_test(req_negotiate_algorithms_case39),

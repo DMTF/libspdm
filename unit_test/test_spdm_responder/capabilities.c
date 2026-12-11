@@ -1766,7 +1766,7 @@ static void rsp_capabilities_case39(void **state)
  * Test 40: receiving a valid SPDM 1.4 request for SupportedAlgorithms including PQC/KEM data.
  * Expected behavior: the responder returns CAPABILITIES with the extended algorithm block.
  **/
-static void rsp_capabilities_case40_supported_algorithms(void **state)
+static void rsp_capabilities_case40(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2020,7 +2020,7 @@ int libspdm_rsp_capabilities_test(void)
         cmocka_unit_test(rsp_capabilities_case38),
         cmocka_unit_test(rsp_capabilities_case39),
         /* SPDM 1.4 SupportedAlgorithms response includes the advertised algorithm block */
-        cmocka_unit_test(rsp_capabilities_case40_supported_algorithms),
+        cmocka_unit_test(rsp_capabilities_case40),
         cmocka_unit_test(rsp_capabilities_case41),
         cmocka_unit_test(rsp_capabilities_case42),
         cmocka_unit_test(rsp_capabilities_case43),
