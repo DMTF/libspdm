@@ -43,24 +43,9 @@ int libspdm_crypt_hmac_test(void);
 int libspdm_crypt_hkdf_test(void);
 int libspdm_crypt_aead_test(void);
 int libspdm_crypt_rand_test(void);
-
-/**
- * Validate Crypto RSA Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_rsa(void);
-
-/**
- * Validate Crypto RSA key Retrieving (from PEM & X509) & signature Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_rsa_2(void);
+int libspdm_crypt_rsa_test(void);
+int libspdm_crypt_rsa_2_test(void);
+int libspdm_crypt_dh_test(void);
 
 /**
  * Validate Crypto X509 certificate Verify
@@ -101,15 +86,6 @@ bool libspdm_validate_crypt_x509_verify_cert_chain_name_constraints(void);
  *
  **/
 bool libspdm_validate_crypt_x509_construct_certificate_stack(void);
-
-/**
- * Validate Crypto DH Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_dh(void);
 
 /**
  * Validate Crypto EC Interfaces.

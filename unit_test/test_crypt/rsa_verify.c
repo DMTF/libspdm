@@ -6,8 +6,6 @@
 
 #include "test_crypt.h"
 
-#if (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)
-
 #define LIBSPDM_RSA_MODULUS_LENGTH 512
 
 /* RSA2048 PKCS#1 Validation data */
@@ -114,527 +112,229 @@ uint8_t * m_libspdm_test_rsa_public_exponent[] = {
     m_libspdm_test_rsa_public_exponent3
 };
 
-/**
- * Validate Crypto RSA Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_rsa(void)
+#if ((LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)) && (LIBSPDM_SHA256_SUPPORT)
+static void libspdm_test_crypt_rsa_hash_message(uint8_t *hash_value)
 {
-    void *rsa;
-    #if LIBSPDM_SHA256_SUPPORT
-    uint8_t hash_value[LIBSPDM_SHA256_DIGEST_SIZE];
-    size_t hash_size;
     void *sha256_ctx;
-    uint8_t *signature;
-    size_t sig_size;
-    #endif
-    bool status;
-    size_t key_size;
-    uint8_t *KeyBuffer;
-    uint8_t index;
 
-    libspdm_my_print("\nCrypto RSA Engine Testing: ");
-
-    /* Generate & Initialize RSA context*/
-    rsa = libspdm_rsa_new();
-    libspdm_my_print("\n- Generate RSA context ... ");
-    if (rsa == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    /* Set/Get RSA key Components*/
-    libspdm_my_print("Set/Get RSA key Components ... ");
-
-    /* Set/Get RSA key N*/
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n, sizeof(m_libspdm_rsa_n));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = 0;
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, NULL, &key_size);
-    if (status || key_size != sizeof(m_libspdm_rsa_n)) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    KeyBuffer = allocate_pool(key_size);
-    if (KeyBuffer == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, KeyBuffer, &key_size);
-    if (!status || key_size != sizeof(m_libspdm_rsa_n)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (memcmp(KeyBuffer, m_libspdm_rsa_n, key_size) != 0) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    free_pool(KeyBuffer);
-
-    /* Set/Get RSA key E*/
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e, sizeof(m_libspdm_rsa_e));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = 0;
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, NULL, &key_size);
-    if (status || key_size != sizeof(m_libspdm_rsa_e)) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    KeyBuffer = allocate_pool(key_size);
-    if (KeyBuffer == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, KeyBuffer, &key_size);
-    if (!status || key_size != sizeof(m_libspdm_rsa_e)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (memcmp(KeyBuffer, m_libspdm_rsa_e, key_size) != 0) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    free_pool(KeyBuffer);
-
-    /* Clear/Get RSA key Components*/
-    libspdm_my_print("Clear/Get RSA key Components ... ");
-
-    /* Clear/Get RSA key N*/
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, NULL, 0);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = 1;
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, NULL, &key_size);
-    if (!status || key_size != 0) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    /* Clear/Get RSA key E*/
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, NULL, 0);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = 1;
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, NULL, &key_size);
-    if (!status || key_size != 0) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    /* Generate RSA key Components without default RSA public exponent*/
-    libspdm_my_print("Generate RSA key Components without default RSA public exponent... ");
-
-    for (index = 0; index < 3; index++) {
-        libspdm_rsa_free(rsa);
-        rsa = libspdm_rsa_new();
-        status = libspdm_rsa_generate_key(rsa, LIBSPDM_RSA_MODULUS_LENGTH,
-                                          m_libspdm_test_rsa_public_exponent[index],
-                                          (index + 1));
-        if (!status) {
-            libspdm_my_print("[Fail]");
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-
-        key_size = LIBSPDM_RSA_MODULUS_LENGTH / 8;
-        KeyBuffer = allocate_pool(key_size);
-        if (KeyBuffer == NULL) {
-            libspdm_my_print("[Fail]");
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-        status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, KeyBuffer, &key_size);
-        if (!status) {
-            libspdm_my_print("[Fail]");
-            free_pool(KeyBuffer);
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-
-        if ((key_size != (size_t)(index + 1)) ||
-            memcmp(KeyBuffer, m_libspdm_test_rsa_public_exponent[index], (index + 1)) != 0) {
-            libspdm_my_print("[Fail]");
-            free_pool(KeyBuffer);
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-
-        key_size = LIBSPDM_RSA_MODULUS_LENGTH / 8;
-        status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, KeyBuffer, &key_size);
-        if (!status) {
-            libspdm_my_print("[Fail]");
-            free_pool(KeyBuffer);
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-
-        if (key_size != LIBSPDM_RSA_MODULUS_LENGTH / 8) {
-            libspdm_my_print("[Fail]");
-            free_pool(KeyBuffer);
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-
-        if (!libspdm_rsa_check_key(rsa)) {
-            libspdm_my_print("[Fail]");
-            free_pool(KeyBuffer);
-            libspdm_rsa_free(rsa);
-            return false;
-        }
-        free_pool(KeyBuffer);
-    }
-    libspdm_rsa_free(rsa);
-
-    /* Generate RSA key Components with default RSA public exponent*/
-    libspdm_my_print("Generate RSA key Components with default RSA public exponent... ");
-
-    rsa = libspdm_rsa_new();
-    if (rsa == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    status = libspdm_rsa_generate_key(rsa, LIBSPDM_RSA_MODULUS_LENGTH, NULL, 0);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = LIBSPDM_RSA_MODULUS_LENGTH / 8;
-    KeyBuffer = allocate_pool(key_size);
-    if (KeyBuffer == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, KeyBuffer, &key_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (key_size != 3 || memcmp(KeyBuffer, m_libspdm_default_public_key, 3) != 0) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    key_size = LIBSPDM_RSA_MODULUS_LENGTH / 8;
-    status = libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, KeyBuffer, &key_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (key_size != LIBSPDM_RSA_MODULUS_LENGTH / 8) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (!libspdm_rsa_check_key(rsa)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    /* Check invalid RSA key components*/
-    libspdm_my_print("Check Invalid RSA key Components ... ");
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n, sizeof(m_libspdm_rsa_n));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (libspdm_rsa_check_key(rsa)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, KeyBuffer, key_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (!libspdm_rsa_check_key(rsa)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e, sizeof(m_libspdm_rsa_e));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (!libspdm_rsa_check_key(rsa)) {
-        libspdm_my_print("[Fail]");
-        free_pool(KeyBuffer);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    free_pool(KeyBuffer);
-
-    #if LIBSPDM_SHA256_SUPPORT
-    /* SHA-256 digest message for PKCS#1 signature*/
-    libspdm_my_print("hash Original message ... ");
-    hash_size = LIBSPDM_SHA256_DIGEST_SIZE;
-    libspdm_zero_mem(hash_value, hash_size);
+    libspdm_zero_mem(hash_value, LIBSPDM_SHA256_DIGEST_SIZE);
     sha256_ctx = libspdm_sha256_new();
-    if (sha256_ctx == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_sha256_init(sha256_ctx);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(sha256_ctx);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_sha256_update(sha256_ctx, m_libspdm_rsa_sign_data,
-                                   libspdm_ascii_str_len(m_libspdm_rsa_sign_data));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(sha256_ctx);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_sha256_final(sha256_ctx, hash_value);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_sha256_free(sha256_ctx);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
+    assert_non_null(sha256_ctx);
+    assert_true(libspdm_sha256_init(sha256_ctx));
+    assert_true(libspdm_sha256_update(sha256_ctx, m_libspdm_rsa_sign_data,
+                                      libspdm_ascii_str_len(m_libspdm_rsa_sign_data)));
+    assert_true(libspdm_sha256_final(sha256_ctx, hash_value));
     libspdm_sha256_free(sha256_ctx);
-
-    #if LIBSPDM_RSA_SSA_SUPPORT
-    /* Sign RSA PKCS#1-encoded signature*/
-    libspdm_my_print("PKCS#1 signature ... ");
-
-    libspdm_rsa_free(rsa);
-
-    rsa = libspdm_rsa_new();
-    if (rsa == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n, sizeof(m_libspdm_rsa_n));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e, sizeof(m_libspdm_rsa_e));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_D, m_libspdm_rsa_d, sizeof(m_libspdm_rsa_d));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    sig_size = 0;
-    status = libspdm_rsa_pkcs1_sign_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
-                                             hash_size, NULL, &sig_size);
-    if (status || sig_size == 0) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    signature = allocate_pool(sig_size);
-    if (signature == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-    status = libspdm_rsa_pkcs1_sign_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
-                                             hash_size, signature, &sig_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(signature);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    if (sig_size != sizeof(m_libspdm_rsa_pkcs1_signature) ||
-        memcmp(m_libspdm_rsa_pkcs1_signature, signature, sig_size)) {
-        libspdm_my_print("[Fail]");
-        free_pool(signature);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    /* Verify RSA PKCS#1-encoded signature*/
-    libspdm_my_print("PKCS#1 signature Verification ... ");
-
-    status = libspdm_rsa_pkcs1_verify_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
-                                               hash_size, signature, sig_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        free_pool(signature);
-        return false;
-    }
-
-    free_pool(signature);
-    #endif /* LIBSPDM_RSA_SSA_SUPPORT */
-
-    #if LIBSPDM_RSA_PSS_SUPPORT
-    /* Sign RSA PSS-encoded signature*/
-    libspdm_my_print("PSS signature ... ");
-
-    libspdm_rsa_free(rsa);
-
-    rsa = libspdm_rsa_new();
-    if (rsa == NULL) {
-        libspdm_my_print("[Fail]");
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n, sizeof(m_libspdm_rsa_n));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e, sizeof(m_libspdm_rsa_e));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    status = libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_D, m_libspdm_rsa_d, sizeof(m_libspdm_rsa_d));
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    sig_size = 0;
-    status = libspdm_rsa_pss_sign(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value, hash_size,
-                                  NULL, &sig_size);
-    if (status || sig_size == 0) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    signature = allocate_pool(sig_size);
-    if (signature == NULL) {
-        libspdm_my_print("[Fail]");
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-    status = libspdm_rsa_pss_sign(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value, hash_size,
-                                  signature, &sig_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(signature);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    /* Verify RSA PSS-encoded signature*/
-    libspdm_my_print("PSS signature Verification ... ");
-
-    status = libspdm_rsa_pss_verify(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value, hash_size,
-                                    signature, sig_size);
-    if (!status) {
-        libspdm_my_print("[Fail]");
-        free_pool(signature);
-        libspdm_rsa_free(rsa);
-        return false;
-    }
-
-    free_pool(signature);
-    #endif /* LIBSPDM_RSA_PSS_SUPPORT */
-    #endif /* LIBSPDM_SHA256_SUPPORT */
-
-    /* Release Resources*/
-    libspdm_rsa_free(rsa);
-    libspdm_my_print("Release RSA context ... [Pass]");
-
-    libspdm_my_print("\n");
-
-    return true;
 }
 
+static void *libspdm_test_crypt_rsa_new_private_key(void)
+{
+    void *rsa;
+
+    rsa = libspdm_rsa_new();
+    assert_non_null(rsa);
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n,
+                                    sizeof(m_libspdm_rsa_n)));
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e,
+                                    sizeof(m_libspdm_rsa_e)));
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_D, m_libspdm_rsa_d,
+                                    sizeof(m_libspdm_rsa_d)));
+
+    return rsa;
+}
+#endif /* ((LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)) && (LIBSPDM_SHA256_SUPPORT) */
+
+static void libspdm_test_crypt_rsa_set_get_key(void **state)
+{
+#if (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)
+    void *rsa;
+    size_t key_size;
+    uint8_t *key_buffer;
+
+    rsa = libspdm_rsa_new();
+    assert_non_null(rsa);
+
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n,
+                                    sizeof(m_libspdm_rsa_n)));
+    key_size = 0;
+    assert_false(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, NULL, &key_size));
+    assert_int_equal(key_size, sizeof(m_libspdm_rsa_n));
+    key_buffer = allocate_pool(key_size);
+    assert_non_null(key_buffer);
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, key_buffer, &key_size));
+    assert_int_equal(key_size, sizeof(m_libspdm_rsa_n));
+    assert_memory_equal(key_buffer, m_libspdm_rsa_n, key_size);
+    free_pool(key_buffer);
+
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e,
+                                    sizeof(m_libspdm_rsa_e)));
+    key_size = 0;
+    assert_false(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, NULL, &key_size));
+    assert_int_equal(key_size, sizeof(m_libspdm_rsa_e));
+    key_buffer = allocate_pool(key_size);
+    assert_non_null(key_buffer);
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, key_buffer, &key_size));
+    assert_int_equal(key_size, sizeof(m_libspdm_rsa_e));
+    assert_memory_equal(key_buffer, m_libspdm_rsa_e, key_size);
+    free_pool(key_buffer);
+
+    /* Clearing a component leaves it empty. */
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, NULL, 0));
+    key_size = 1;
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, NULL, &key_size));
+    assert_int_equal(key_size, 0);
+
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, NULL, 0));
+    key_size = 1;
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, NULL, &key_size));
+    assert_int_equal(key_size, 0);
+
+    libspdm_rsa_free(rsa);
+#else
+    skip();
 #endif /* (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT) */
+}
+
+static void libspdm_test_crypt_rsa_generate_key(void **state)
+{
+#if (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)
+    void *rsa;
+    size_t key_size;
+    uint8_t key_buffer[LIBSPDM_RSA_MODULUS_LENGTH / 8];
+    uint8_t index;
+
+    for (index = 0; index < 3; index++) {
+        rsa = libspdm_rsa_new();
+        assert_non_null(rsa);
+        assert_true(libspdm_rsa_generate_key(rsa, LIBSPDM_RSA_MODULUS_LENGTH,
+                                             m_libspdm_test_rsa_public_exponent[index],
+                                             index + 1));
+
+        key_size = sizeof(key_buffer);
+        assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, key_buffer, &key_size));
+        assert_int_equal(key_size, index + 1);
+        assert_memory_equal(key_buffer, m_libspdm_test_rsa_public_exponent[index], index + 1);
+
+        key_size = sizeof(key_buffer);
+        assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, key_buffer, &key_size));
+        assert_int_equal(key_size, LIBSPDM_RSA_MODULUS_LENGTH / 8);
+        assert_true(libspdm_rsa_check_key(rsa));
+
+        libspdm_rsa_free(rsa);
+    }
+#else
+    skip();
+#endif /* (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT) */
+}
+
+static void libspdm_test_crypt_rsa_generate_key_default_exponent(void **state)
+{
+#if (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT)
+    void *rsa;
+    size_t key_size;
+    uint8_t key_buffer[LIBSPDM_RSA_MODULUS_LENGTH / 8];
+
+    rsa = libspdm_rsa_new();
+    assert_non_null(rsa);
+    assert_true(libspdm_rsa_generate_key(rsa, LIBSPDM_RSA_MODULUS_LENGTH, NULL, 0));
+
+    key_size = sizeof(key_buffer);
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_E, key_buffer, &key_size));
+    assert_int_equal(key_size, 3);
+    assert_memory_equal(key_buffer, m_libspdm_default_public_key, 3);
+
+    key_size = sizeof(key_buffer);
+    assert_true(libspdm_rsa_get_key(rsa, LIBSPDM_RSA_KEY_N, key_buffer, &key_size));
+    assert_int_equal(key_size, LIBSPDM_RSA_MODULUS_LENGTH / 8);
+    assert_true(libspdm_rsa_check_key(rsa));
+
+    /* The modulus of another key makes the key invalid, and restoring its own makes it valid. */
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, m_libspdm_rsa_n,
+                                    sizeof(m_libspdm_rsa_n)));
+    assert_false(libspdm_rsa_check_key(rsa));
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_N, key_buffer, key_size));
+    assert_true(libspdm_rsa_check_key(rsa));
+    assert_true(libspdm_rsa_set_key(rsa, LIBSPDM_RSA_KEY_E, m_libspdm_rsa_e,
+                                    sizeof(m_libspdm_rsa_e)));
+    assert_true(libspdm_rsa_check_key(rsa));
+
+    libspdm_rsa_free(rsa);
+#else
+    skip();
+#endif /* (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_RSA_PSS_SUPPORT) */
+}
+
+static void libspdm_test_crypt_rsa_pkcs1_sign_verify(void **state)
+{
+#if (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+    void *rsa;
+    uint8_t hash_value[LIBSPDM_SHA256_DIGEST_SIZE];
+    uint8_t *signature;
+    size_t sig_size;
+
+    libspdm_test_crypt_rsa_hash_message(hash_value);
+    rsa = libspdm_test_crypt_rsa_new_private_key();
+
+    sig_size = 0;
+    assert_false(libspdm_rsa_pkcs1_sign_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                                 sizeof(hash_value), NULL, &sig_size));
+    assert_int_not_equal(sig_size, 0);
+    signature = allocate_pool(sig_size);
+    assert_non_null(signature);
+    assert_true(libspdm_rsa_pkcs1_sign_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                                sizeof(hash_value), signature, &sig_size));
+    assert_int_equal(sig_size, sizeof(m_libspdm_rsa_pkcs1_signature));
+    assert_memory_equal(signature, m_libspdm_rsa_pkcs1_signature, sig_size);
+
+    assert_true(libspdm_rsa_pkcs1_verify_with_nid(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                                  sizeof(hash_value), signature, sig_size));
+
+    free_pool(signature);
+    libspdm_rsa_free(rsa);
+#else
+    skip();
+#endif /* (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+}
+
+static void libspdm_test_crypt_rsa_pss_sign_verify(void **state)
+{
+#if (LIBSPDM_RSA_PSS_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+    void *rsa;
+    uint8_t hash_value[LIBSPDM_SHA256_DIGEST_SIZE];
+    uint8_t *signature;
+    size_t sig_size;
+
+    libspdm_test_crypt_rsa_hash_message(hash_value);
+    rsa = libspdm_test_crypt_rsa_new_private_key();
+
+    sig_size = 0;
+    assert_false(libspdm_rsa_pss_sign(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                      sizeof(hash_value), NULL, &sig_size));
+    assert_int_not_equal(sig_size, 0);
+    signature = allocate_pool(sig_size);
+    assert_non_null(signature);
+    assert_true(libspdm_rsa_pss_sign(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                     sizeof(hash_value), signature, &sig_size));
+
+    assert_true(libspdm_rsa_pss_verify(rsa, LIBSPDM_CRYPTO_NID_SHA256, hash_value,
+                                       sizeof(hash_value), signature, sig_size));
+
+    free_pool(signature);
+    libspdm_rsa_free(rsa);
+#else
+    skip();
+#endif /* (LIBSPDM_RSA_PSS_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+}
+
+int libspdm_crypt_rsa_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(libspdm_test_crypt_rsa_set_get_key),
+        cmocka_unit_test(libspdm_test_crypt_rsa_generate_key),
+        cmocka_unit_test(libspdm_test_crypt_rsa_generate_key_default_exponent),
+        cmocka_unit_test(libspdm_test_crypt_rsa_pkcs1_sign_verify),
+        cmocka_unit_test(libspdm_test_crypt_rsa_pss_sign_verify),
+    };
+
+    return cmocka_run_group_tests(test_cases, NULL, NULL);
+}
