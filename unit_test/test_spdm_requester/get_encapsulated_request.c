@@ -815,7 +815,7 @@ static libspdm_return_t receive_message(
 }
 
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
-static void req_get_encapsulated_request_case1(void **State)
+static void req_get_encapsulated_request_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -825,7 +825,7 @@ static void req_get_encapsulated_request_case1(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x1;
 
@@ -870,7 +870,7 @@ static void req_get_encapsulated_request_case1(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case2(void **State)
+static void req_get_encapsulated_request_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -880,7 +880,7 @@ static void req_get_encapsulated_request_case2(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x2;
 
@@ -925,11 +925,11 @@ static void req_get_encapsulated_request_case2(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case3(void **State)
+static void req_get_encapsulated_request_case3(void **state)
 {
 }
 
-static void req_get_encapsulated_request_case4(void **State)
+static void req_get_encapsulated_request_case4(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -939,7 +939,7 @@ static void req_get_encapsulated_request_case4(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x4;
 
@@ -983,7 +983,7 @@ static void req_get_encapsulated_request_case4(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case5(void **State)
+static void req_get_encapsulated_request_case5(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -993,7 +993,7 @@ static void req_get_encapsulated_request_case5(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x5;
 
@@ -1037,11 +1037,11 @@ static void req_get_encapsulated_request_case5(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case6(void **State)
+static void req_get_encapsulated_request_case6(void **state)
 {
 }
 
-static void req_get_encapsulated_request_case7(void **State)
+static void req_get_encapsulated_request_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1051,7 +1051,7 @@ static void req_get_encapsulated_request_case7(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x7;
 
@@ -1095,7 +1095,7 @@ static void req_get_encapsulated_request_case7(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case8(void **State)
+static void req_get_encapsulated_request_case8(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1105,7 +1105,7 @@ static void req_get_encapsulated_request_case8(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8;
 
@@ -1154,7 +1154,7 @@ static void req_get_encapsulated_request_case8(void **State)
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) */
 
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
-static void req_get_encapsulated_request_case9(void **State)
+static void req_get_encapsulated_request_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1164,7 +1164,7 @@ static void req_get_encapsulated_request_case9(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9;
 
@@ -1219,13 +1219,13 @@ static void req_get_encapsulated_request_case9(void **State)
  *          response message.
  * Expected Behavior: the Requester should respond with ErrorCode=UnexpectedRequest.
  **/
-static void req_get_encapsulated_request_case10(void **State)
+static void req_get_encapsulated_request_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA;
 
@@ -1247,13 +1247,13 @@ static void req_get_encapsulated_request_case10(void **State)
  * Expected Behavior: return LIBSPDM_STATUS_SUCCESS as Responder did not have a pending request for
  *                    the Requester.
  **/
-static void req_get_encapsulated_request_case11(void **State)
+static void req_get_encapsulated_request_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xB;
 
@@ -1275,13 +1275,13 @@ static void req_get_encapsulated_request_case11(void **State)
  * Expected Behavior: return LIBSPDM_STATUS_SUCCESS as Responder did not have a pending request for
  *                    the Requester.
  **/
-static void req_get_encapsulated_request_case12(void **State)
+static void req_get_encapsulated_request_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC;
 
@@ -1298,7 +1298,7 @@ static void req_get_encapsulated_request_case12(void **State)
 }
 
 #if LIBSPDM_ENABLE_CAPABILITY_ENDPOINT_INFO_CAP
-static void req_get_encapsulated_request_case13(void **State)
+static void req_get_encapsulated_request_case13(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1308,7 +1308,7 @@ static void req_get_encapsulated_request_case13(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xD;
 
@@ -1356,7 +1356,7 @@ static void req_get_encapsulated_request_case13(void **State)
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENDPOINT_INFO_CAP */
 
 #if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
-static void req_get_encapsulated_request_case14(void **State)
+static void req_get_encapsulated_request_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1366,7 +1366,7 @@ static void req_get_encapsulated_request_case14(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xE;
 
@@ -1415,7 +1415,7 @@ static void req_get_encapsulated_request_case14(void **State)
     free(data);
 }
 
-static void req_get_encapsulated_request_case15(void **State)
+static void req_get_encapsulated_request_case15(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1425,7 +1425,7 @@ static void req_get_encapsulated_request_case15(void **State)
     void *hash;
     size_t hash_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xF;
 

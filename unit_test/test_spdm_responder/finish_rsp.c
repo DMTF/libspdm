@@ -2549,7 +2549,7 @@ static void rsp_finish_rsp_case22(void **state)
  * Big-Endian Sign. Little-Endian Verify.
  * Expecting signature to fail.
  **/
-static void rsp_finish_rsp_case23(void** state)
+static void rsp_finish_rsp_case23(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -2710,7 +2710,7 @@ static void rsp_finish_rsp_case23(void** state)
  * Big-Endian Sign. Big-Endian Verify.
  * Expecting signature to PASS.
  **/
-static void rsp_finish_rsp_case24(void** state)
+static void rsp_finish_rsp_case24(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
     libspdm_return_t status;
@@ -2873,7 +2873,7 @@ static void rsp_finish_rsp_case24(void** state)
  * Big Endian Sign. Big or Little Endian Verify.
  * Expecting signature to PASS.
  **/
-static void rsp_finish_rsp_case25(void** state)
+static void rsp_finish_rsp_case25(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
     libspdm_return_t status;
@@ -3034,7 +3034,7 @@ static void rsp_finish_rsp_case25(void** state)
  * Sign as Little Endian, Verify as Little.
  * Expecting signature to PASS.
  **/
-static void rsp_finish_rsp_case26(void** state)
+static void rsp_finish_rsp_case26(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
     libspdm_return_t status;
@@ -3201,7 +3201,7 @@ static void rsp_finish_rsp_case26(void** state)
  * Sign as Little Endian, Verify as Big.
  * Expecting signature to FAIL.
  **/
-static void rsp_finish_rsp_case27(void** state)
+static void rsp_finish_rsp_case27(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -3366,7 +3366,7 @@ static void rsp_finish_rsp_case27(void** state)
  * Sign as Little Endian, Verify as Big Or Little.
  * Expecting signature to PASS.
  **/
-static void rsp_finish_rsp_case28(void** state)
+static void rsp_finish_rsp_case28(void **state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
     libspdm_return_t status;

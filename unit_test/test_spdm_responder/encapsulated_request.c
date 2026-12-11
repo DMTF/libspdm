@@ -359,7 +359,7 @@ static void set_standard_state(libspdm_context_t *spdm_context)
  * Test 1 (GET_ENCAPSULATED_REQUEST)
  * Expected behavior: Responder generates encapsulated GET_DIGESTS request.
  **/
-static void rsp_encapsulated_request_case1(void **State)
+static void rsp_encapsulated_request_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -371,7 +371,7 @@ static void rsp_encapsulated_request_case1(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x1;
     m_case_id = spdm_test_context->case_id;
@@ -434,7 +434,7 @@ static void rsp_encapsulated_request_case1(void **State)
  * Test 2 (GET_ENCAPSULATED_REQUEST)
  * Expected behavior: Responder generates encapsulated GET_CERTIFICATE request.
  **/
-static void rsp_encapsulated_request_case2(void **State)
+static void rsp_encapsulated_request_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -446,7 +446,7 @@ static void rsp_encapsulated_request_case2(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x2;
     m_case_id = spdm_test_context->case_id;
@@ -517,7 +517,7 @@ static void rsp_encapsulated_request_case2(void **State)
  *        encapsulated flow.
  * Expected behavior: Responder generates SPDM_ERROR_CODE_UNEXPECTED_REQUEST.
  **/
-static void rsp_encapsulated_request_case3(void **State)
+static void rsp_encapsulated_request_case3(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -527,7 +527,7 @@ static void rsp_encapsulated_request_case3(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     uint8_t m_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x3;
     m_case_id = spdm_test_context->case_id;
@@ -568,7 +568,7 @@ static void rsp_encapsulated_request_case3(void **State)
  * Test 4 (GET_ENCAPSULATED_REQUEST) response_state is need_resync.
  * Expected behavior: Responder generates SPDM_ERROR_CODE_REQUEST_RESYNCH.
  **/
-static void rsp_encapsulated_request_case4(void **State)
+static void rsp_encapsulated_request_case4(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -578,7 +578,7 @@ static void rsp_encapsulated_request_case4(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     uint8_t m_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x4;
     m_case_id = spdm_test_context->case_id;
@@ -618,7 +618,7 @@ static void rsp_encapsulated_request_case4(void **State)
  * Test 5 (GET_ENCAPSULATED_REQUEST)
  * Expected behavior: Responder generates encapsulated CHALLENGE request.
  **/
-static void rsp_encapsulated_request_case5(void **State)
+static void rsp_encapsulated_request_case5(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -630,7 +630,7 @@ static void rsp_encapsulated_request_case5(void **State)
     void *data;
     size_t data_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x5;
     m_case_id = spdm_test_context->case_id;
@@ -691,7 +691,7 @@ static void rsp_encapsulated_request_case5(void **State)
  * Test 6 (GET_ENCAPSULATED_REQUEST) inside a session.
  * Expected behavior: Responder generates encapsulated KEY_UPDATE request with UpdateKey set.
  **/
-static void rsp_encapsulated_request_case6(void **State)
+static void rsp_encapsulated_request_case6(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -705,7 +705,7 @@ static void rsp_encapsulated_request_case6(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x6;
     m_case_id = spdm_test_context->case_id;
@@ -782,7 +782,7 @@ static void rsp_encapsulated_request_case6(void **State)
  *        encapsulated flow.
  * Expected behavior: Responder generates SPDM_ERROR_CODE_NO_PENDING_REQUESTS.
  **/
-static void rsp_encapsulated_request_case7(void **State)
+static void rsp_encapsulated_request_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -792,7 +792,7 @@ static void rsp_encapsulated_request_case7(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     uint8_t m_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x7;
     m_case_id = spdm_test_context->case_id;
@@ -838,7 +838,7 @@ static void rsp_encapsulated_request_case7(void **State)
  * Test 8 (GET_ENCAPSULATED_REQUEST) within a session.
  * Expected behavior: Responder generates GET_ENDPOINT_INFO.
  **/
-static void rsp_encapsulated_request_case8(void **State)
+static void rsp_encapsulated_request_case8(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -851,7 +851,7 @@ static void rsp_encapsulated_request_case8(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8;
     m_case_id = spdm_test_context->case_id;
@@ -939,7 +939,7 @@ static void rsp_encapsulated_request_case8(void **State)
  * the basic mutual authentication flow.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
  **/
-static void rsp_encapsulated_request_case9(void **State)
+static void rsp_encapsulated_request_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -948,7 +948,7 @@ static void rsp_encapsulated_request_case9(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8B;
     m_case_id = spdm_test_context->case_id;
@@ -992,7 +992,7 @@ static void rsp_encapsulated_request_case9(void **State)
  * Test 10 (GET_ENCAPSULATED_REQUEST) where the Integrator's handler returns an error.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
  **/
-static void rsp_encapsulated_request_case10(void **State)
+static void rsp_encapsulated_request_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1001,7 +1001,7 @@ static void rsp_encapsulated_request_case10(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8C;
     m_case_id = spdm_test_context->case_id;
@@ -1042,7 +1042,7 @@ static void rsp_encapsulated_request_case10(void **State)
  * does not refer to an existing session.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
  **/
-static void rsp_encapsulated_request_case11(void **State)
+static void rsp_encapsulated_request_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1051,7 +1051,7 @@ static void rsp_encapsulated_request_case11(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8D;
     m_case_id = spdm_test_context->case_id;
@@ -1093,7 +1093,7 @@ static void rsp_encapsulated_request_case11(void **State)
  * the UpdateAllKeys operation.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
  **/
-static void rsp_encapsulated_request_case12(void **State)
+static void rsp_encapsulated_request_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1104,7 +1104,7 @@ static void rsp_encapsulated_request_case12(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x8E;
     m_case_id = spdm_test_context->case_id;
@@ -1158,7 +1158,7 @@ static void rsp_encapsulated_request_case12(void **State)
  * started in another session, and each session tracks its own flow.
  * Skipped if LIBSPDM_MAX_SESSION_COUNT is less than 2, as the case opens two sessions.
  **/
-static void rsp_encapsulated_request_case13(void **State)
+static void rsp_encapsulated_request_case13(void **state)
 {
 #if (LIBSPDM_MAX_SESSION_COUNT) >= 2
     libspdm_return_t status;
@@ -1173,7 +1173,7 @@ static void rsp_encapsulated_request_case13(void **State)
     libspdm_session_info_t *session_info_2;
     size_t index;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x90;
     m_case_id = spdm_test_context->case_id;
@@ -1265,7 +1265,7 @@ static void rsp_encapsulated_request_case13(void **State)
  * encapsulated context, and the handler is told which session the flow belongs to. Without
  * HANDSHAKE_IN_THE_CLEAR_CAP the same request uses the non-session context instead.
  **/
-static void rsp_encapsulated_request_case14(void **State)
+static void rsp_encapsulated_request_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1277,7 +1277,7 @@ static void rsp_encapsulated_request_case14(void **State)
     uint32_t session_id;
     libspdm_session_info_t *session_info;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x98;
     m_case_id = spdm_test_context->case_id;
@@ -1360,7 +1360,7 @@ static void rsp_encapsulated_request_case14(void **State)
  * Expected behavior: a session that is running some other encapsulated flow, or none at all, is
  * rejected with LIBSPDM_STATUS_INVALID_STATE_LOCAL.
  **/
-static void rsp_encapsulated_request_case15(void **State)
+static void rsp_encapsulated_request_case15(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1369,7 +1369,7 @@ static void rsp_encapsulated_request_case15(void **State)
     uint32_t session_id;
     uint8_t slot_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9A;
     m_case_id = spdm_test_context->case_id;
@@ -1418,7 +1418,7 @@ static void rsp_encapsulated_request_case15(void **State)
  * Expected behavior: a legal request is returned in ENCAPSULATED_REQUEST; an illegal one is
  * rejected with ERROR(Unspecified) and the flow is torn down.
  **/
-static void rsp_encapsulated_request_case16(void **State)
+static void rsp_encapsulated_request_case16(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1463,7 +1463,7 @@ static void rsp_encapsulated_request_case16(void **State)
         { LIBSPDM_ENCAP_FLOW_GENERAL, false, SPDM_END_SESSION, false },
     };
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9B;
     m_case_id = spdm_test_context->case_id;
@@ -1524,7 +1524,7 @@ static void rsp_encapsulated_request_case16(void **State)
  * with NoPendingRequests.
  * Expected behavior: Responder generates ERROR(Unspecified) and tears the flow down.
  **/
-static void rsp_encapsulated_request_case17(void **State)
+static void rsp_encapsulated_request_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1533,7 +1533,7 @@ static void rsp_encapsulated_request_case17(void **State)
     size_t response_size;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9C;
     m_case_id = spdm_test_context->case_id;
@@ -1574,7 +1574,7 @@ static void rsp_encapsulated_request_case17(void **State)
  * terminate the flow, so the Responder has nothing to encapsulate.
  * Expected behavior: the flow is torn down and ENCAPSULATED_REQUEST carries no request.
  **/
-static void rsp_encapsulated_request_case18(void **State)
+static void rsp_encapsulated_request_case18(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1583,7 +1583,7 @@ static void rsp_encapsulated_request_case18(void **State)
     size_t response_size;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9D;
     m_case_id = spdm_test_context->case_id;
@@ -1622,7 +1622,7 @@ static void rsp_encapsulated_request_case18(void **State)
  * ResponseNotReady, but no outstanding request was retained.
  * Expected behavior: Responder returns ERROR(Unspecified) and tears the flow down.
  **/
-static void rsp_encapsulated_request_case19(void **State)
+static void rsp_encapsulated_request_case19(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1631,7 +1631,7 @@ static void rsp_encapsulated_request_case19(void **State)
     size_t response_size;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xA4;
     m_case_id = spdm_test_context->case_id;
@@ -1672,7 +1672,7 @@ static void rsp_encapsulated_request_case19(void **State)
  * Expected behavior: Responder does not propagate the truncated message and returns
  * ERROR(Unspecified).
  **/
-static void rsp_encapsulated_request_case20(void **State)
+static void rsp_encapsulated_request_case20(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1681,7 +1681,7 @@ static void rsp_encapsulated_request_case20(void **State)
     size_t response_size;
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9F;
     m_case_id = spdm_test_context->case_id;
@@ -1724,7 +1724,7 @@ static void rsp_encapsulated_request_case20(void **State)
  * SEND_EVENT that is not recorded would present the EVENT_ACK as last_request_code 0, which is how
  * a new flow is signalled.
  **/
-static void rsp_encapsulated_request_case21(void **State)
+static void rsp_encapsulated_request_case21(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1739,7 +1739,7 @@ static void rsp_encapsulated_request_case21(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xB0;
     m_case_id = spdm_test_context->case_id;
@@ -1828,7 +1828,7 @@ static void rsp_encapsulated_request_case21(void **State)
  * SUPPORTED_EVENT_TYPES is validated and reported to the handler as the response to it, with the
  * Requester's event groups in the Integrator's buffers. The handler then ends the flow.
  **/
-static void rsp_encapsulated_request_case27(void **State)
+static void rsp_encapsulated_request_case27(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1845,7 +1845,7 @@ static void rsp_encapsulated_request_case27(void **State)
     uint8_t event_group_total_bytes;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xB3;
     m_case_id = spdm_test_context->case_id;
@@ -1943,7 +1943,7 @@ static void rsp_encapsulated_request_case27(void **State)
  * subscription, and the encapsulated SUBSCRIBE_EVENT_TYPES_ACK is validated and reported to the
  * handler as the response to it. The handler then ends the flow.
  **/
-static void rsp_encapsulated_request_case28(void **State)
+static void rsp_encapsulated_request_case28(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1959,7 +1959,7 @@ static void rsp_encapsulated_request_case28(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xB4;
     m_case_id = spdm_test_context->case_id;
@@ -2090,7 +2090,7 @@ static void end_session_mut_auth(libspdm_context_t *spdm_context, uint32_t sessi
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_request_case26(void **State)
+static void rsp_encapsulated_request_case26(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -2102,7 +2102,7 @@ static void rsp_encapsulated_request_case26(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC7;
     m_case_id = spdm_test_context->case_id;
@@ -2140,7 +2140,7 @@ static void rsp_encapsulated_request_case26(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_request_case24(void **State)
+static void rsp_encapsulated_request_case24(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -2152,7 +2152,7 @@ static void rsp_encapsulated_request_case24(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC3;
     m_case_id = spdm_test_context->case_id;
@@ -2191,7 +2191,7 @@ static void rsp_encapsulated_request_case24(void **State)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
  **/
-static void rsp_encapsulated_request_case25(void **State)
+static void rsp_encapsulated_request_case25(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
@@ -2203,7 +2203,7 @@ static void rsp_encapsulated_request_case25(void **State)
     size_t response_size;
     uint32_t session_id;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x9D;
     m_case_id = spdm_test_context->case_id;
@@ -2239,7 +2239,7 @@ static void rsp_encapsulated_request_case25(void **State)
  * Expected behavior: both requests are refused with ERROR(Unspecified). libspdm must not call
  * through the unregistered handler, which an assertion alone does not prevent in a release build.
  **/
-static void rsp_encapsulated_request_case22(void **State)
+static void rsp_encapsulated_request_case22(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2250,7 +2250,7 @@ static void rsp_encapsulated_request_case22(void **State)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     size_t response_size;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     /* No handler case is defined for this case_id, so the test fails if the handler is consulted. */
     spdm_test_context->case_id = 0xB2;
@@ -2313,7 +2313,7 @@ static void rsp_encapsulated_request_case22(void **State)
  * the Requester records. DSP0274 places the encapsulated DIGESTS in the "Transcript for FINISH
  * signature, mutual authentication", so the two sides disagreeing would fail FINISH verification.
  **/
-static void rsp_encapsulated_request_case23(void **State)
+static void rsp_encapsulated_request_case23(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2325,7 +2325,7 @@ static void rsp_encapsulated_request_case23(void **State)
     size_t data_size;
     void *data;
 
-    spdm_test_context = *State;
+    spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
 

@@ -2944,7 +2944,7 @@ static void req_negotiate_algorithms_err_case38(void **state)
  * Test 39: AlgType shall monotonically increase for subsequent entries. Redundant alg_type value.
  * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
  **/
-static void req_negotiate_algorithms_err_case39(void** state)
+static void req_negotiate_algorithms_err_case39(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -2994,7 +2994,7 @@ static void req_negotiate_algorithms_err_case39(void** state)
  * Test 40: AlgType shall monotonically increase for subsequent entries. Decreasing alg_type value.
  * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
  **/
-static void req_negotiate_algorithms_err_case40(void** state)
+static void req_negotiate_algorithms_err_case40(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -3071,7 +3071,7 @@ static void req_negotiate_algorithms_err_case41(void **state)
  * Test 42: AlgType shall between DHE and KEY_SCHEDULE. Use value smaller than DHE.
  * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
  **/
-static void req_negotiate_algorithms_err_case42(void** state)
+static void req_negotiate_algorithms_err_case42(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -3121,7 +3121,7 @@ static void req_negotiate_algorithms_err_case42(void** state)
  * Test 43: AlgType shall between DHE and KEY_SCHEDULE. Use value bigger than KEY_SCHEDULE.
  * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_FIELD.
  **/
-static void req_negotiate_algorithms_err_case43(void** state)
+static void req_negotiate_algorithms_err_case43(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
