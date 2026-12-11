@@ -3105,7 +3105,7 @@ static void rsp_algorithms_case34(void **state)
  * Expected behavior: each malformed request returns SPDM_ERROR_CODE_INVALID_REQUEST or
  * VersionMismatch, as appropriate.
  **/
-static void rsp_algorithms_case35_request_validation(void **state)
+static void rsp_algorithms_case35(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -3200,7 +3200,7 @@ static void rsp_algorithms_case35_request_validation(void **state)
  * Test 36: each known algorithm structure type rejects AlgSupported == 0.
  * Expected behavior: the responder returns SPDM_ERROR_CODE_INVALID_REQUEST.
  **/
-static void rsp_algorithms_case36_zero_alg_supported(void **state)
+static void rsp_algorithms_case36(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -3593,9 +3593,9 @@ int libspdm_rsp_algorithms_test(void)
         /* EP_INFO_CAP_SIG negotiated, req_base_asym_alg intersection != 0, success */
         cmocka_unit_test(rsp_algorithms_case34),
         /* Malformed NEGOTIATE_ALGORITHMS requests are rejected during validation */
-        cmocka_unit_test(rsp_algorithms_case35_request_validation),
+        cmocka_unit_test(rsp_algorithms_case35),
         /* Each known algorithm structure type rejects AlgSupported == 0 */
-        cmocka_unit_test(rsp_algorithms_case36_zero_alg_supported),
+        cmocka_unit_test(rsp_algorithms_case36),
         cmocka_unit_test(rsp_algorithms_case37),
         cmocka_unit_test(rsp_algorithms_case38),
         cmocka_unit_test(rsp_algorithms_case39),

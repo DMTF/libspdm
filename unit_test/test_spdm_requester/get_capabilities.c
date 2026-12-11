@@ -2448,7 +2448,7 @@ static void req_get_capabilities_case30(void **state)
  * Test 31: CAPABILITIES request succeeds in SPDM 1.4 and returns SupportedAlgorithms data.
  * Expected behavior: returns with status LIBSPDM_STATUS_SUCCESS.
  **/
-static void req_get_capabilities_case31_supported_algorithms(void **state)
+static void req_get_capabilities_case31(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -3019,7 +3019,7 @@ int libspdm_req_get_capabilities_test(void)
         cmocka_unit_test(req_get_capabilities_case28),
         cmocka_unit_test(req_get_capabilities_case29),
         cmocka_unit_test(req_get_capabilities_case30),
-        cmocka_unit_test(req_get_capabilities_case31_supported_algorithms),
+        cmocka_unit_test(req_get_capabilities_case31),
         cmocka_unit_test(req_get_capabilities_case32),
         cmocka_unit_test(req_get_capabilities_case33),
         cmocka_unit_test(req_get_capabilities_case34),
