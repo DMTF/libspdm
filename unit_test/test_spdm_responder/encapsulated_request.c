@@ -127,6 +127,7 @@ static libspdm_return_t encap_flow_handler(
 
         return libspdm_get_encap_request_challenge(spdm_context, 4, NULL, request_size, request);
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case 0x6:
         assert_non_null(session_id);
         assert_int_equal(*session_id, 0xFFFFFFFF);
@@ -140,6 +141,7 @@ static libspdm_return_t encap_flow_handler(
         return libspdm_get_encap_request_key_update(
             spdm_context, *session_id, SPDM_KEY_UPDATE_OPERATIONS_UPDATE_ALL_KEYS,
             request_size, request);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     case 0x7:
         assert_null(session_id);
         assert_int_equal(encap_flow_type, LIBSPDM_ENCAP_FLOW_GENERAL);
@@ -690,9 +692,12 @@ static void rsp_encapsulated_request_case5(void **state)
 /**
  * Test 6 (GET_ENCAPSULATED_REQUEST) inside a session.
  * Expected behavior: Responder generates encapsulated KEY_UPDATE request with UpdateKey set.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     spdm_encapsulated_request_response_t *spdm_response_requester;
@@ -775,6 +780,9 @@ static void rsp_encapsulated_request_case6(void **state)
     /* Param2 (tag) is not check as it is a random number. */
 
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -1092,9 +1100,12 @@ static void rsp_encapsulated_request_case11(void **state)
  * Test 12 (GET_ENCAPSULATED_REQUEST) where the Integrator requests an encapsulated KEY_UPDATE with
  * the UpdateAllKeys operation.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case12(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     spdm_error_response_t *spdm_response;
@@ -1149,6 +1160,9 @@ static void rsp_encapsulated_request_case12(void **state)
     assert_int_equal(spdm_response->header.param2, 0);
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_NONE);
     assert_int_equal(spdm_context->response_state, LIBSPDM_RESPONSE_STATE_NORMAL);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT

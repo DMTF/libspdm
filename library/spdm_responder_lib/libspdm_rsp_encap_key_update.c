@@ -7,7 +7,8 @@
 #include "internal/libspdm_responder_lib.h"
 #include "internal/libspdm_secured_message_lib.h"
 
-#if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 
 libspdm_return_t libspdm_get_encap_request_key_update(void *context,
                                                       uint32_t session_id,
@@ -184,4 +185,4 @@ libspdm_return_t libspdm_process_encap_response_key_update(
     return LIBSPDM_STATUS_SUCCESS;
 }
 
-#endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
+#endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP && (...) */

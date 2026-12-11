@@ -604,8 +604,9 @@ stored. On output, indicates the size, in bytes, of the encapsulated request.
 A pointer to a buffer that will store the encapsulated request.
 
 ### Details
-`session_id` is passed by value, so the Integrator dereferences the `session_id` given to
-`libspdm_encap_flow_handler_func`. After the acknowledgement libspdm issues the subsequent
+Only available when `LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP` or `LIBSPDM_ENABLE_CAPABILITY_PSK_CAP`
+is enabled. `session_id` is passed by value, so the Integrator dereferences the `session_id` given
+to `libspdm_encap_flow_handler_func`. After the acknowledgement libspdm issues the subsequent
 `KEY_UPDATE` with `VerifyNewKey` itself.
 <br/><br/>
 

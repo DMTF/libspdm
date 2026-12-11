@@ -402,6 +402,7 @@ libspdm_return_t libspdm_get_encap_request_challenge(void *spdm_context,
                                                      void *encap_request);
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * Get the SPDM encapsulated KEY_UPDATE request.
  *
@@ -430,6 +431,7 @@ libspdm_return_t libspdm_get_encap_request_key_update(void *spdm_context,
                                                       uint8_t operation,
                                                       size_t *encap_request_size,
                                                       void *encap_request);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
 /**
