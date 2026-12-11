@@ -175,6 +175,7 @@ void libspdm_test_requester_set_certificate_case1(void **State)
     free(data);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 void libspdm_test_requester_set_certificate_case2(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -227,6 +228,7 @@ void libspdm_test_requester_set_certificate_case2(void **State)
     libspdm_set_certificate(spdm_context, &session_id, 0, data, data_size);
     free(data);
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 libspdm_test_context_t m_libspdm_requester_set_certificate_test_context = {
     LIBSPDM_TEST_CONTEXT_VERSION,
@@ -250,10 +252,12 @@ void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
     libspdm_test_requester_set_certificate_case1(&State);
     libspdm_unit_test_group_teardown(&State);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /* Successful response to set certificate , Secured message*/
     libspdm_unit_test_group_setup(&State);
     libspdm_test_requester_set_certificate_case2(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #else
 size_t libspdm_get_max_buffer_size(void)

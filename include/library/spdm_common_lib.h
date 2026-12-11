@@ -141,6 +141,8 @@ typedef enum {
      *     PskSessionCount + DheSessionCount <= LIBSPDM_MAX_SESSION_COUNT.
      * If these values are modified while there are active sessions then the active sessions
      * aren't terminated.
+     * libspdm_set_data returns LIBSPDM_STATUS_UNSUPPORTED_CAP for them if neither
+     * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP nor LIBSPDM_ENABLE_CAPABILITY_PSK_CAP is enabled.
      **/
     LIBSPDM_DATA_MAX_DHE_SESSION_COUNT,
     LIBSPDM_DATA_MAX_PSK_SESSION_COUNT,
@@ -376,6 +378,9 @@ void libspdm_set_last_spdm_error_struct(void *spdm_context,
  * @param  num_secured_contexts  Number of secured message contexts to initialize.
  *                               Currently, only LIBSPDM_MAX_SESSION_COUNT is supported.
  *                               In future releases, lesser values may be supported.
+ *                               If neither LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP nor
+ *                               LIBSPDM_ENABLE_CAPABILITY_PSK_CAP is enabled then there are no
+ *                               sessions, and this must be 0.
  */
 libspdm_return_t libspdm_init_context_with_secured_context(void *spdm_context,
                                                            void **secured_contexts,

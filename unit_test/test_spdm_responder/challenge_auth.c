@@ -946,9 +946,12 @@ static void rsp_challenge_auth_case15(void **state)
 /**
  * Test 16: Receive a CHALLENGE request within a secure session.
  * Expected behavior: the Responder replies with error UnexpectedRequest as that is not legal.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_challenge_auth_case16(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1000,6 +1003,9 @@ static void rsp_challenge_auth_case16(void **state)
     libspdm_free_session_id(spdm_context, 0xFFFFFFFF);
     spdm_context->latest_session_id = 0;
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

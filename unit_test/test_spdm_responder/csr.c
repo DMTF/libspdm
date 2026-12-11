@@ -1825,9 +1825,12 @@ static void rsp_csr_case16(void **state)
  * the session and of the connection are not empty.
  * Expected Behavior: produces a valid CSR response message and resets the L1/L2 transcript of the
  * session, but not that of the connection.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_csr_case17(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1877,6 +1880,9 @@ static void rsp_csr_case17(void **state)
     assert_int_equal(spdm_response->header.request_response_code, SPDM_CSR);
     assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_csr_test(void)

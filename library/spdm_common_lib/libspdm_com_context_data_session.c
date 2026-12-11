@@ -6,6 +6,7 @@
 
 #include "internal/libspdm_secured_message_lib.h"
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 void libspdm_session_info_init(libspdm_context_t *spdm_context,
                                libspdm_session_info_t *session_info,
                                uint32_t session_id, spdm_version_number_t secured_message_version,
@@ -147,6 +148,7 @@ void libspdm_session_info_init(libspdm_context_t *spdm_context,
         sizeof(session_info->session_transcript.message_encap_e.buffer);
 #endif
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
 void libspdm_session_info_set_psk_hint(libspdm_session_info_t *session_info,
@@ -162,9 +164,11 @@ void libspdm_session_info_set_psk_hint(libspdm_session_info_t *session_info,
 
 void *libspdm_get_session_info_via_session_id(void *spdm_context, uint32_t session_id)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_context_t *context;
     libspdm_session_info_t *session_info;
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     if (session_id == INVALID_SESSION_ID) {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR,
@@ -172,6 +176,7 @@ void *libspdm_get_session_info_via_session_id(void *spdm_context, uint32_t sessi
         return NULL;
     }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     context = spdm_context;
 
     session_info = (libspdm_session_info_t *)context->session_info;
@@ -180,6 +185,7 @@ void *libspdm_get_session_info_via_session_id(void *spdm_context, uint32_t sessi
             return &session_info[index];
         }
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR,
                    "libspdm_get_session_info_via_session_id - not found session_id\n"));
@@ -280,6 +286,7 @@ uint32_t libspdm_generate_session_id(uint16_t req_session_id, uint16_t rsp_sessi
     return session_id;
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 libspdm_session_info_t *libspdm_assign_session_id(libspdm_context_t *spdm_context,
                                                   uint32_t session_id,
                                                   spdm_version_number_t secured_message_version,
@@ -318,11 +325,14 @@ libspdm_session_info_t *libspdm_assign_session_id(libspdm_context_t *spdm_contex
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR, "libspdm_assign_session_id - MAX session_id\n"));
     return NULL;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 void libspdm_free_session_id(libspdm_context_t *spdm_context, uint32_t session_id)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_session_info_t *session_info;
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     if (session_id == INVALID_SESSION_ID) {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR, "libspdm_free_session_id - Invalid session_id\n"));
@@ -348,6 +358,7 @@ void libspdm_free_session_id(libspdm_context_t *spdm_context, uint32_t session_i
     }
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     session_info = spdm_context->session_info;
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++) {
         if (session_info[index].session_id == session_id) {
@@ -358,6 +369,7 @@ void libspdm_free_session_id(libspdm_context_t *spdm_context, uint32_t session_i
             return;
         }
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR, "libspdm_free_session_id - MAX session_id\n"));
     LIBSPDM_ASSERT(false);

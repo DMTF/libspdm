@@ -540,6 +540,7 @@ libspdm_return_t libspdm_receive_spdm_response(libspdm_context_t *spdm_context,
                                                size_t *response_size,
                                                void **response);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * This function allocates half of session ID for a requester.
  *
@@ -548,6 +549,7 @@ libspdm_return_t libspdm_receive_spdm_response(libspdm_context_t *spdm_context,
  * @return half of session ID for a requester.
  **/
 uint16_t libspdm_allocate_req_session_id(libspdm_context_t *spdm_context, bool use_psk);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /**
  * Build opaque data supported version.

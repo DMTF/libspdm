@@ -472,9 +472,12 @@ static void rsp_endpoint_info_case4(void **state)
  *                    correct transcript.message_e size,
  *                    correct response message size and fields
  *                    correct signature verification
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_endpoint_info_case5(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -598,15 +601,21 @@ static void rsp_endpoint_info_case5(void **state)
     assert_true(result);
 
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 6: Successful response to get session-based endpoint_info without signature
  * Expected Behavior: the session L1/L2 transcript (message_m) is reset,
  *                    while the connection L1/L2 transcript is left untouched.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_endpoint_info_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -674,6 +683,9 @@ static void rsp_endpoint_info_case6(void **state)
 
     libspdm_reset_message_m(spdm_context, NULL);
     libspdm_reset_message_m(spdm_context, session_info);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_endpoint_info_test(void)

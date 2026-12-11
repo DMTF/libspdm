@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2025 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -8,7 +8,8 @@
 #include "toolchain_harness.h"
 #include "internal/libspdm_responder_lib.h"
 
-#if LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES
+#if (LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 
 size_t libspdm_get_max_buffer_size(void)
 {
@@ -104,4 +105,4 @@ size_t libspdm_get_max_buffer_size(void)
 void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size){
 
 }
-#endif /*LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES*/
+#endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES && (...) */

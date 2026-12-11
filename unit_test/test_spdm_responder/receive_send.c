@@ -1846,7 +1846,10 @@ static void rsp_receive_send_case18(void **state)
  * correctly register callbacks, and the corresponding trigger functions
  * (libspdm_set_session_state(), libspdm_set_connection_state(), libspdm_trigger_key_update_callback())
  * invoke them only when state actually changes.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static uint32_t m_session_state_callback_count;
 static libspdm_session_state_t m_session_state_callback_last_state;
 static uint32_t m_connection_state_callback_count;
@@ -1882,9 +1885,11 @@ static void libspdm_test_key_update_callback(
 {
     m_key_update_callback_count++;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 static void rsp_receive_send_case19(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     libspdm_session_info_t *session_info;
@@ -1961,6 +1966,9 @@ static void rsp_receive_send_case19(void **state)
     spdm_context->spdm_session_state_callback = NULL;
     spdm_context->spdm_connection_state_callback = NULL;
     spdm_context->spdm_key_update_callback = NULL;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2150,9 +2158,12 @@ static void rsp_receive_send_case21(void **state)
  * checks run, so invalid values there would fault instead of hitting the checks. To reach
  * those checks safely, a valid session is set up so my_response is instead derived from the
  * internal scratch buffer, leaving *response and *response_size unread until the checks.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_receive_send_case22(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2207,6 +2218,9 @@ static void rsp_receive_send_case22(void **state)
                                     (void **)&response);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
     libspdm_release_sender_buffer(spdm_context);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

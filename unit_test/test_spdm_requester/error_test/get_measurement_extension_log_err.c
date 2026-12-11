@@ -197,9 +197,12 @@ static void req_get_measurement_extension_log_err_case3(void **state)
  * Test 4: GET_MEASUREMENT_EXTENSION_LOG is issued in a session that is still in the handshake
  *         phase.
  * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_get_measurement_extension_log_err_case4(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -228,6 +231,9 @@ static void req_get_measurement_extension_log_err_case4(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 
     libspdm_free_session_id(spdm_context, session_id);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**

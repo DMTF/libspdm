@@ -6,6 +6,7 @@
 
 #include "internal/libspdm_responder_lib.h"
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 uint16_t libspdm_allocate_rsp_session_id(const libspdm_context_t *spdm_context, bool use_psk)
 {
     uint16_t rsp_session_id;
@@ -39,6 +40,7 @@ uint16_t libspdm_allocate_rsp_session_id(const libspdm_context_t *spdm_context, 
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR, "libspdm_allocate_rsp_session_id - MAX session_id\n"));
     return (INVALID_SESSION_ID & 0xFFFF0000) >> 16;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 void libspdm_build_opaque_data_version_selection_data(const libspdm_context_t *spdm_context,
                                                       spdm_version_number_t secured_message_version,

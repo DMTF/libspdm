@@ -386,9 +386,12 @@ static void rsp_version_case9(void **state)
  * Expected behavior: the responder produces a valid VERSION response and restarts negotiation
  * from AFTER_VERSION, and the GET_VERSION ends every encapsulated flow and discards every pending
  * ResponseNotReady, so that no flow of the previous connection can be resumed in the new one.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_version_case10(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -458,6 +461,9 @@ static void rsp_version_case10(void **state)
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     /* The session that the flow belonged to is gone as well. */
     assert_int_equal(session_info->session_id, INVALID_SESSION_ID);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
 

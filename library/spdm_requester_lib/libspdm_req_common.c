@@ -6,6 +6,7 @@
 
 #include "internal/libspdm_requester_lib.h"
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 uint16_t libspdm_allocate_req_session_id(libspdm_context_t *spdm_context, bool use_psk)
 {
     uint16_t req_session_id;
@@ -39,6 +40,7 @@ uint16_t libspdm_allocate_req_session_id(libspdm_context_t *spdm_context, bool u
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR, "libspdm_allocate_req_session_id - MAX session_id\n"));
     return (INVALID_SESSION_ID & 0xFFFF);
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 void libspdm_build_opaque_data_supported_version_data(libspdm_context_t *spdm_context,
                                                       size_t *data_out_size,

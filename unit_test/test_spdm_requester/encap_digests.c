@@ -18,6 +18,7 @@ static spdm_get_digest_request_t m_spdm_get_digests_request1 = {
 static size_t m_spdm_get_digests_request1_size = sizeof(m_spdm_get_digests_request1);
 
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static spdm_get_digest_request_t m_spdm_get_digests_request2 = {
     {
         SPDM_MESSAGE_VERSION_13,
@@ -25,6 +26,7 @@ static spdm_get_digest_request_t m_spdm_get_digests_request2 = {
     },
 };
 static size_t m_spdm_get_digests_request2_size = sizeof(m_spdm_get_digests_request2);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 static uint8_t m_local_certificate_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
 
@@ -187,9 +189,12 @@ static void req_encap_digests_case4(void **state)
  * Test 5: receives a valid GET_DIGESTS request message from Requester ,
  * Set multi_key_conn_req to check if it responds correctly
  * Expected Behavior: produces a valid DIGESTS response message
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_encap_digests_case5(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -268,15 +273,21 @@ static void req_encap_digests_case5(void **state)
     spdm_response = (void *)response;
     assert_int_equal(spdm_response->header.request_response_code, SPDM_DIGESTS);
     assert_int_equal(session_info->session_transcript.message_encap_d.buffer_size, 0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 6: receives a valid GET_DIGESTS request message from Requester ,
  * Check KeyPairID CertificateInfo and KeyUsageMask
  * Expected Behavior: produces a valid DIGESTS response message
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_encap_digests_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -368,6 +379,9 @@ static void req_encap_digests_case6(void **state)
                             (void *)&spdm_context->local_context.local_key_usage_bit_mask[index],
                             sizeof(spdm_key_usage_bit_mask_t));
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -375,9 +389,12 @@ static void req_encap_digests_case6(void **state)
  * Drives the real chokepoint for both MutAuthRequested paths:
  *   - Sub Case 1 (bit 2, WITH_GET_DIGESTS): GET_DIGESTS first, window open, DIGESTS added.
  *   - Sub Case 2 (bit 1, WITH_ENCAP_REQUEST): GET_CERTIFICATE first, window closed, DIGESTS skipped.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_encap_digests_case7(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -455,6 +472,9 @@ static void req_encap_digests_case7(void **state)
     spdm_response = (void *)response;
     assert_int_equal(spdm_response->header.request_response_code, SPDM_DIGESTS);
     assert_int_equal(session_info->session_transcript.message_encap_d.buffer_size, 0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_req_encap_digests_test(void)

@@ -163,8 +163,10 @@ libspdm_return_t libspdm_get_encap_request_get_certificate_continue(
 static bool libspdm_is_other_mut_auth_in_progress(libspdm_context_t *spdm_context,
                                                   const libspdm_encap_context_t *encap_context)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_session_info_t *session_info;
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     if (encap_context != &spdm_context->encap_context) {
         /* A basic flow is in progress until it ends, including while ResponseNotReady has
@@ -181,6 +183,7 @@ static bool libspdm_is_other_mut_auth_in_progress(libspdm_context_t *spdm_contex
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /* A session that requested mutual authentication is in progress until FINISH completes its
      * handshake. Only its own session-based flow can record a certificate chain meanwhile. */
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++) {
@@ -197,6 +200,7 @@ static bool libspdm_is_other_mut_auth_in_progress(libspdm_context_t *spdm_contex
         }
         return true;
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     return false;
 }
