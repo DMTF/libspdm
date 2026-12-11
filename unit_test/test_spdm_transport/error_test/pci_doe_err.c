@@ -498,6 +498,69 @@ static void libspdm_test_transport_pci_doe_err_case13(void **state)
                      LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
+/**
+ * Test 14: Decode a DOE data object that is not larger than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_pci_doe_err_case14(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    uint8_t transport_message[sizeof(pci_doe_data_object_header_t)];
+    uint32_t *session_id;
+    bool is_app_message;
+    size_t message_size;
+    uint8_t *message;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0xE;
+
+    /* {ERROR} The transport message has no payload. */
+    libspdm_zero_mem(transport_message, sizeof(transport_message));
+
+    status = decode_message(spdm_test_context->spdm_context, &session_id, &is_app_message,
+                            sizeof(transport_message), transport_message, &message_size, &message);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
+/**
+ * Test 15: Decode a DOE Discovery request that is not larger than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_pci_doe_err_case15(void **state)
+{
+    uint8_t transport_message[sizeof(pci_doe_data_object_header_t)];
+    uint8_t index;
+
+    /* {ERROR} The transport message has no payload. */
+    libspdm_zero_mem(transport_message, sizeof(transport_message));
+
+    assert_int_equal(libspdm_pci_doe_decode_discovery_request(sizeof(transport_message),
+                                                              transport_message, &index),
+                     LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
+/**
+ * Test 16: Decode a DOE Discovery response that is not larger than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_pci_doe_err_case16(void **state)
+{
+    uint8_t transport_message[sizeof(pci_doe_data_object_header_t)];
+    uint16_t vendor_id;
+    uint8_t protocol;
+    uint8_t next_index;
+
+    /* {ERROR} The transport message has no payload. */
+    libspdm_zero_mem(transport_message, sizeof(transport_message));
+
+    assert_int_equal(libspdm_pci_doe_decode_discovery_response(sizeof(transport_message),
+                                                               transport_message, &vendor_id,
+                                                               &protocol, &next_index),
+                     LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
 int libspdm_transport_pci_doe_error_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -525,6 +588,10 @@ int libspdm_transport_pci_doe_error_test_main(void)
                                libspdm_unit_test_reset_context),
         cmocka_unit_test(libspdm_test_transport_pci_doe_err_case12),
         cmocka_unit_test(libspdm_test_transport_pci_doe_err_case13),
+        cmocka_unit_test_setup(libspdm_test_transport_pci_doe_err_case14,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test(libspdm_test_transport_pci_doe_err_case15),
+        cmocka_unit_test(libspdm_test_transport_pci_doe_err_case16),
     };
 
     libspdm_test_context_t test_context = {

@@ -329,6 +329,33 @@ static void libspdm_test_transport_mctp_err_case7(void **state)
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
+/**
+ * Test 8: Decode an MCTP message that is not larger than the transport header.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ **/
+static void libspdm_test_transport_mctp_err_case8(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    uint8_t transport_message[sizeof(mctp_message_header_t)];
+    uint32_t *session_id;
+    bool is_app_message;
+    size_t message_size;
+    uint8_t *message;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0x8;
+
+    /* {ERROR} The transport message has no payload. */
+    transport_message[0] = MCTP_MESSAGE_TYPE_SPDM;
+
+    status = decode_message(spdm_test_context->spdm_context, &session_id, &is_app_message,
+                            sizeof(transport_message), transport_message, &message_size,
+                            &message);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+}
+
 int libspdm_transport_mctp_error_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -345,6 +372,8 @@ int libspdm_transport_mctp_error_test_main(void)
         cmocka_unit_test_setup(libspdm_test_transport_mctp_err_case6,
                                libspdm_unit_test_reset_context),
         cmocka_unit_test_setup(libspdm_test_transport_mctp_err_case7,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(libspdm_test_transport_mctp_err_case8,
                                libspdm_unit_test_reset_context),
     };
 
