@@ -16,6 +16,11 @@ static uint8_t m_libspdm_mel_test[LIBSPDM_MAX_MEASUREMENT_EXTENSION_LOG_SIZE];
 static size_t m_libspdm_mel_len;
 static uint8_t m_libspdm_mel_number;
 
+/* Case 0xB: the Offset and Length of the last request, and the largest Length requested. */
+static uint32_t m_libspdm_mel_request_offset;
+static uint32_t m_libspdm_mel_request_length;
+static uint32_t m_libspdm_mel_request_max_length;
+
 static void generate_mel_entry_test(void)
 {
     spdm_measurement_extension_log_dmtf_t *measurement_extension_log;
@@ -170,6 +175,18 @@ static libspdm_return_t send_message(
     case 0x8:
     case 0x9:
     case 0xA:
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0xB: {
+        const spdm_get_measurement_extension_log_request_t *spdm_request;
+
+        spdm_request = (const void *)((const uint8_t *)request +
+                                      sizeof(libspdm_test_message_header_t));
+        m_libspdm_mel_request_offset = spdm_request->offset;
+        m_libspdm_mel_request_length = spdm_request->length;
+        if (spdm_request->length > m_libspdm_mel_request_max_length) {
+            m_libspdm_mel_request_max_length = spdm_request->length;
+        }
+    }
         return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -686,6 +703,40 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
+    case 0xB:
+    {
+        spdm_measurement_extension_log_response_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        uint32_t portion_length;
+
+        /* A Responder that sends as much of the MEL as was asked for. */
+        portion_length = LIBSPDM_MIN(
+            m_libspdm_mel_request_length,
+            (uint32_t)(m_libspdm_mel_len - m_libspdm_mel_request_offset));
+        spdm_response_size = sizeof(spdm_measurement_extension_log_response_t) + portion_length;
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+        spdm_response->header.request_response_code = SPDM_MEASUREMENT_EXTENSION_LOG;
+        spdm_response->header.param1 = 0;
+        spdm_response->header.param2 = 0;
+        spdm_response->portion_length = portion_length;
+        spdm_response->remainder_length =
+            (uint32_t)(m_libspdm_mel_len - m_libspdm_mel_request_offset - portion_length);
+        libspdm_copy_mem(spdm_response + 1,
+                         (size_t)(*response) + *response_size - (size_t)(spdm_response + 1),
+                         m_libspdm_mel_test + m_libspdm_mel_request_offset,
+                         portion_length);
+
+        libspdm_transport_test_encode_message(spdm_context, NULL, false,
+                                              false, spdm_response_size,
+                                              spdm_response, response_size,
+                                              response);
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
     default:
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
@@ -1071,6 +1122,58 @@ static void req_get_measurement_extension_log_case10(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
 }
 
+/**
+ * Test 11: without chunking, the Requester's DataTransferSize is smaller than its
+ * max_spdm_msg_size.
+ * Expected Behavior: no GET_MEASUREMENT_EXTENSION_LOG asks for more of the MEL than fits in the
+ *                    Requester's DataTransferSize, and the whole MEL is received.
+ **/
+static void req_get_measurement_extension_log_case11(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t spdm_mel_size;
+    uint8_t spdm_mel[LIBSPDM_MAX_MEASUREMENT_EXTENSION_LOG_SIZE];
+    uint32_t data_transfer_size;
+    const uint32_t transfer_size = 0x200;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xB;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->connection_info.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+    data_transfer_size = spdm_context->local_context.capability.data_transfer_size;
+    spdm_context->local_context.capability.data_transfer_size = transfer_size;
+    assert_true(spdm_context->local_context.capability.max_spdm_msg_size > transfer_size);
+    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        m_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+
+    libspdm_reset_message_b(spdm_context);
+    spdm_mel_size = sizeof(spdm_mel);
+    libspdm_zero_mem(spdm_mel, sizeof(spdm_mel));
+
+    generate_mel_entry_test();
+    assert_true(m_libspdm_mel_len > transfer_size);
+    m_libspdm_mel_request_max_length = 0;
+
+    status = libspdm_get_measurement_extension_log(spdm_context, NULL, &spdm_mel_size, spdm_mel);
+    assert_int_equal(m_libspdm_mel_request_max_length,
+                     transfer_size - sizeof(spdm_measurement_extension_log_response_t));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_mel_size, m_libspdm_mel_len);
+    assert_memory_equal(spdm_mel, m_libspdm_mel_test, m_libspdm_mel_len);
+
+    spdm_context->local_context.capability.data_transfer_size = data_transfer_size;
+}
+
 int libspdm_req_get_measurement_extension_log_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1094,6 +1197,8 @@ int libspdm_req_get_measurement_extension_log_test(void)
         cmocka_unit_test(req_get_measurement_extension_log_case9),
         /* Failed response , The caller's MEL buffer is smaller than the portion length*/
         cmocka_unit_test(req_get_measurement_extension_log_case10),
+        /* Without chunking, no request for more than fits in the DataTransferSize */
+        cmocka_unit_test(req_get_measurement_extension_log_case11),
     };
 
     libspdm_test_context_t test_context = {
