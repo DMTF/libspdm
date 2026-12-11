@@ -36,8 +36,6 @@ bool libspdm_read_input_file(const char *file_name, void **file_data, size_t *fi
 
 size_t libspdm_ascii_str_len(const char *string);
 
-void libspdm_my_print(const char *message);
-
 int libspdm_crypt_hash_test(void);
 int libspdm_crypt_hmac_test(void);
 int libspdm_crypt_hkdf_test(void);
@@ -57,45 +55,6 @@ int libspdm_crypt_mldsa_test(void);
 int libspdm_crypt_mldsa_2_test(void);
 int libspdm_crypt_slhdsa_test(void);
 int libspdm_crypt_slhdsa_2_test(void);
-
-/**
- * Validate Crypto X509 certificate Verify
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_x509(char *Path, size_t len);
-bool libspdm_validate_crypt_x509_expiration(void);
-
-/**
- * Validate that libspdm_x509_verify_cert_chain() rejects a chain that violates
- * the root's pathLenConstraint.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_x509_verify_cert_chain_pathlen_constraints(void);
-
-/**
- * Validate that libspdm_x509_verify_cert_chain() rejects a chain that violates
- * the root's dNSName nameConstraints.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_x509_verify_cert_chain_name_constraints(void);
-
-/**
- * Validate that libspdm_x509_construct_certificate_stack() accepts an empty list, and that the
- * caller still owns its stack after the function fails to add a certificate to it.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_x509_construct_certificate_stack(void);
+int libspdm_crypt_x509_test(void);
 
 #endif
