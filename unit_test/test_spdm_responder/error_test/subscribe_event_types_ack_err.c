@@ -289,12 +289,12 @@ int libspdm_rsp_subscribe_event_types_ack_error_test(void)
         cmocka_unit_test(rsp_subscribe_event_types_ack_err_case5),
     };
 
-    libspdm_test_context_t m_test_context = {
+    libspdm_test_context_t test_context = {
         LIBSPDM_TEST_CONTEXT_VERSION,
         false,
     };
 
-    libspdm_setup_test_context(&m_test_context);
+    libspdm_setup_test_context(&test_context);
 
     return cmocka_run_group_tests(test_cases,
                                   libspdm_unit_test_group_setup,
