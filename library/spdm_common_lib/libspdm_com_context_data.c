@@ -746,6 +746,7 @@ libspdm_return_t libspdm_set_data(void *spdm_context, libspdm_data_type_t data_t
         }
         context->retry_delay_time = *(const uint64_t *)data;
         break;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case LIBSPDM_DATA_MAX_DHE_SESSION_COUNT:
         if (data_size != sizeof(uint32_t)) {
             return LIBSPDM_STATUS_INVALID_PARAMETER;
@@ -764,6 +765,7 @@ libspdm_return_t libspdm_set_data(void *spdm_context, libspdm_data_type_t data_t
         }
         context->max_psk_session_count = *(const uint32_t *)data;
         break;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     case LIBSPDM_DATA_MAX_SPDM_SESSION_SEQUENCE_NUMBER:
         if (data_size != sizeof(uint64_t)) {
             return LIBSPDM_STATUS_INVALID_PARAMETER;
@@ -2926,11 +2928,17 @@ libspdm_return_t libspdm_init_context_with_secured_context(void *spdm_context,
                                                            size_t num_secured_contexts)
 {
     libspdm_context_t *context;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     LIBSPDM_ASSERT(spdm_context != NULL);
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     LIBSPDM_ASSERT(secured_contexts != NULL);
     LIBSPDM_ASSERT(num_secured_contexts == LIBSPDM_MAX_SESSION_COUNT);
+#else
+    LIBSPDM_ASSERT(num_secured_contexts == 0);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     context = spdm_context;
     libspdm_zero_mem(context, sizeof(libspdm_context_t));
@@ -2994,6 +3002,7 @@ libspdm_return_t libspdm_init_context_with_secured_context(void *spdm_context,
     context->local_context.capability.sender_data_transfer_size = 0;
     context->local_context.capability.max_spdm_msg_size = 0;
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (index = 0; index < num_secured_contexts; index++) {
         if (secured_contexts[index] == NULL) {
             return LIBSPDM_STATUS_INVALID_PARAMETER;
@@ -3003,12 +3012,14 @@ libspdm_return_t libspdm_init_context_with_secured_context(void *spdm_context,
         libspdm_secured_message_init_context(
             context->session_info[index].secured_message_context);
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     return LIBSPDM_STATUS_SUCCESS;
 }
 
 libspdm_return_t libspdm_init_context(void *spdm_context)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_context_t *context;
     void *secured_context;
     void *secured_contexts[LIBSPDM_MAX_SESSION_COUNT];
@@ -3031,6 +3042,9 @@ libspdm_return_t libspdm_init_context(void *spdm_context)
     return libspdm_init_context_with_secured_context(spdm_context,
                                                      secured_contexts,
                                                      LIBSPDM_MAX_SESSION_COUNT);
+#else
+    return libspdm_init_context_with_secured_context(spdm_context, NULL, 0);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
@@ -3053,7 +3067,9 @@ void libspdm_reset_chunk_info(libspdm_chunk_info_t *chunk_info)
 void libspdm_reset_context(void *spdm_context)
 {
     libspdm_context_t *context;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     uint8_t slot_index;
 #endif
@@ -3064,6 +3080,7 @@ void libspdm_reset_context(void *spdm_context)
 
     /* Need to clear session information and message transcripts before negotiated algorithm
      * information is cleared. */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++)
     {
         libspdm_session_info_init(context,
@@ -3072,6 +3089,7 @@ void libspdm_reset_context(void *spdm_context)
                                   0,
                                   false);
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_d(spdm_context);
@@ -3149,9 +3167,11 @@ void libspdm_reset_context(void *spdm_context)
 
 void libspdm_deinit_context(void *spdm_context)
 {
-    uint32_t session_id;
     libspdm_context_t *context;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    uint32_t session_id;
     libspdm_session_info_t *session_info;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     uint8_t slot_index;
 #endif
@@ -3173,6 +3193,7 @@ void libspdm_deinit_context(void *spdm_context)
     libspdm_reset_message_m(spdm_context, NULL);
     libspdm_reset_message_e(spdm_context, NULL);
     libspdm_reset_message_encap_e(spdm_context, NULL);
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (session_id = 0; session_id < LIBSPDM_MAX_SESSION_COUNT; session_id++) {
         session_info = &context->session_info[session_id];
         libspdm_reset_message_m(context, session_info);
@@ -3182,14 +3203,19 @@ void libspdm_deinit_context(void *spdm_context)
         libspdm_reset_message_k(context, session_info);
         libspdm_reset_message_f(context, session_info);
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 size_t libspdm_get_context_size(void)
 {
     size_t size;
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     size = sizeof(libspdm_context_t) +
            libspdm_secured_message_get_context_size() * LIBSPDM_MAX_SESSION_COUNT;
+#else
+    size = sizeof(libspdm_context_t);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     LIBSPDM_ASSERT (size == LIBSPDM_CONTEXT_SIZE_ALL);
     return size;
 }

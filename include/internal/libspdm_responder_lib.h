@@ -448,6 +448,7 @@ libspdm_return_t libspdm_process_encap_response_challenge_auth(
     const void *encap_response, bool *need_continue);
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * Process the SPDM encapsulated KEY_UPDATE_ACK response.
  *
@@ -461,6 +462,7 @@ libspdm_return_t libspdm_process_encap_response_challenge_auth(
 libspdm_return_t libspdm_process_encap_response_key_update(
     libspdm_context_t *spdm_context, size_t encap_response_size,
     const void *encap_response, bool *need_continue);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
 /**
@@ -772,6 +774,7 @@ libspdm_return_t libspdm_get_vendor_defined_response(libspdm_context_t *spdm_con
                                                      void *response);
 #endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * This function allocates half of session ID for a responder.
  *
@@ -780,6 +783,7 @@ libspdm_return_t libspdm_get_vendor_defined_response(libspdm_context_t *spdm_con
  * @return half of session ID for a responder.
  **/
 uint16_t libspdm_allocate_rsp_session_id(const libspdm_context_t *spdm_context, bool use_psk);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /**
  * Build opaque data version selection.

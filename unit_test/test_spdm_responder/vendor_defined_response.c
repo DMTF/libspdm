@@ -28,6 +28,7 @@ typedef struct {
 } libspdm_vendor_response_test;
 #pragma pack()
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static uint32_t m_session_id = 0xffffffff;
 
 static libspdm_return_t libspdm_vendor_response_func_test(
@@ -58,13 +59,17 @@ static libspdm_return_t libspdm_vendor_response_func_test(
 
     return LIBSPDM_STATUS_SUCCESS;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /**
  * Test 1: Sending a vendor defined request using the internal response handler
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS and expected response
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_vendor_defined_response_case1(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -138,14 +143,20 @@ static void rsp_vendor_defined_response_case1(void **state)
     assert_int_equal(response.standard_id, request.standard_id);
     assert_int_equal(response.vendor_id_len, request.vendor_id_len);
     assert_memory_equal(response.vendor_id, request.vendor_id, request.vendor_id_len);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 2: Sending a vendor defined request using the internal response handler with Large VDM support
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS and expected response
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_vendor_defined_response_case2(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -219,6 +230,9 @@ static void rsp_vendor_defined_response_case2(void **state)
     assert_int_equal(response.header.spdm_version, SPDM_MESSAGE_VERSION_14);
     assert_int_equal(response.header.request_response_code, SPDM_VENDOR_DEFINED_RESPONSE);
     assert_int_equal(response.header.param1, SPDM_VENDOR_DEFINED_RESPONSE_LARGE_RESP);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -226,9 +240,12 @@ static void rsp_vendor_defined_response_case2(void **state)
  * session and of the connection are not empty.
  * Expected behavior: the Responder returns VENDOR_DEFINED_RESPONSE and resets the L1/L2 transcript
  * of the session, but not that of the connection.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_vendor_defined_response_case3(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -291,6 +308,9 @@ static void rsp_vendor_defined_response_case3(void **state)
     assert_int_equal(response->header.request_response_code, SPDM_VENDOR_DEFINED_RESPONSE);
     assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_vendor_defined_response_test(void)

@@ -127,6 +127,7 @@ static libspdm_return_t encap_flow_handler(
 
         return libspdm_get_encap_request_challenge(spdm_context, 4, NULL, request_size, request);
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case 0x6:
         assert_non_null(session_id);
         assert_int_equal(*session_id, 0xFFFFFFFF);
@@ -140,6 +141,7 @@ static libspdm_return_t encap_flow_handler(
         return libspdm_get_encap_request_key_update(
             spdm_context, *session_id, SPDM_KEY_UPDATE_OPERATIONS_UPDATE_ALL_KEYS,
             request_size, request);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     case 0x7:
         assert_null(session_id);
         assert_int_equal(encap_flow_type, LIBSPDM_ENCAP_FLOW_GENERAL);
@@ -690,9 +692,12 @@ static void rsp_encapsulated_request_case5(void **state)
 /**
  * Test 6 (GET_ENCAPSULATED_REQUEST) inside a session.
  * Expected behavior: Responder generates encapsulated KEY_UPDATE request with UpdateKey set.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     spdm_encapsulated_request_response_t *spdm_response_requester;
@@ -775,6 +780,9 @@ static void rsp_encapsulated_request_case6(void **state)
     /* Param2 (tag) is not check as it is a random number. */
 
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -837,9 +845,12 @@ static void rsp_encapsulated_request_case7(void **state)
 /**
  * Test 8 (GET_ENCAPSULATED_REQUEST) within a session.
  * Expected behavior: Responder generates GET_ENDPOINT_INFO.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case8(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     spdm_encapsulated_request_response_t *spdm_response_requester;
@@ -932,6 +943,9 @@ static void rsp_encapsulated_request_case8(void **state)
     assert_int_equal(spdm_response_requester->header.param1, 0x0);
     assert_int_equal(spdm_response_requester->header.param2, 0);
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -1092,9 +1106,12 @@ static void rsp_encapsulated_request_case11(void **state)
  * Test 12 (GET_ENCAPSULATED_REQUEST) where the Integrator requests an encapsulated KEY_UPDATE with
  * the UpdateAllKeys operation.
  * Expected behavior: Responder returns ERROR(Unspecified) and terminates the encapsulated flow.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case12(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     spdm_error_response_t *spdm_response;
@@ -1149,6 +1166,9 @@ static void rsp_encapsulated_request_case12(void **state)
     assert_int_equal(spdm_response->header.param2, 0);
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_NONE);
     assert_int_equal(spdm_context->response_state, LIBSPDM_RESPONSE_STATE_NORMAL);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
@@ -1417,9 +1437,12 @@ static void rsp_encapsulated_request_case15(void **state)
  * depend on whether the flow belongs to a session.
  * Expected behavior: a legal request is returned in ENCAPSULATED_REQUEST; an illegal one is
  * rejected with ERROR(Unspecified) and the flow is torn down.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case16(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1516,6 +1539,9 @@ static void rsp_encapsulated_request_case16(void **state)
         encap_context->flow_type = LIBSPDM_ENCAP_FLOW_NONE;
         spdm_context->last_spdm_request_session_id_valid = false;
     }
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2048,7 +2074,8 @@ static void rsp_encapsulated_request_case28(void **state)
 }
 #endif /* LIBSPDM_EVENT_RECIPIENT_SUPPORT */
 
-#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 /* Set up the state that KEY_EXCHANGE_RSP leaves behind when it requests session-based mutual
  * authentication with the given MutAuthRequested value, with the next message arriving within the
  * session. */
@@ -2080,7 +2107,7 @@ static void end_session_mut_auth(libspdm_context_t *spdm_context, uint32_t sessi
     libspdm_free_session_id(spdm_context, session_id);
     spdm_context->last_spdm_request_session_id_valid = false;
 }
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) */
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && (...) */
 
 /**
  * Test 26 (GET_ENCAPSULATED_REQUEST) in session-based mutual authentication the Integrator's
@@ -2089,9 +2116,12 @@ static void end_session_mut_auth(libspdm_context_t *spdm_context, uint32_t sessi
  * failed, so libspdm marks the session to be terminated once the ERROR has been encoded.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case26(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2130,6 +2160,9 @@ static void rsp_encapsulated_request_case26(void **state)
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2139,9 +2172,12 @@ static void rsp_encapsulated_request_case26(void **state)
  * so libspdm marks the session to be terminated once the ERROR has been encoded.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case24(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2180,6 +2216,9 @@ static void rsp_encapsulated_request_case24(void **state)
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2190,9 +2229,12 @@ static void rsp_encapsulated_request_case24(void **state)
  * terminated once the ERROR has been encoded.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not
  * set.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case25(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2231,6 +2273,9 @@ static void rsp_encapsulated_request_case25(void **state)
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -2312,9 +2357,12 @@ static void rsp_encapsulated_request_case22(void **state)
  * opens with any other encapsulated request, so that the Responder's message_encap_d matches what
  * the Requester records. DSP0274 places the encapsulated DIGESTS in the "Transcript for FINISH
  * signature, mutual authentication", so the two sides disagreeing would fail FINISH verification.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_request_case23(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2392,6 +2440,9 @@ static void rsp_encapsulated_request_case23(void **state)
     assert_true(session_info->session_transcript.encap_digest_window_closed);
 
     free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 

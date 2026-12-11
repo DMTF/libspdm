@@ -47,7 +47,10 @@ Refer to spdm_client_init() in [spdm_requester_spdm.c](https://github.com/DMTF/s
    The location of session keys can be separated from spdm_context if desired.
    Each session holds keys in a secured context, and the location of each can be
    directly specified. There must be one secured context, of at least `spdm_secured_context_size`
-   bytes, for each of the `LIBSPDM_MAX_SESSION_COUNT` sessions.
+   bytes, for each of the `LIBSPDM_MAX_SESSION_COUNT` sessions. If neither
+   `LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP` nor `LIBSPDM_ENABLE_CAPABILITY_PSK_CAP` is enabled then
+   there are no sessions, `LIBSPDM_MAX_SESSION_COUNT` is not defined, and
+   `libspdm_init_context_with_secured_context` takes `NULL` and 0.
 
    ```C
    spdm_secured_context_size = libspdm_secured_message_get_context_size();
@@ -334,7 +337,10 @@ Refer to spdm_server_init() in [spdm_responder_spdm.c](https://github.com/DMTF/s
    The location of session keys can be separated from spdm_context if desired.
    Each session holds keys in a secured context, and the location of each can be
    directly specified. There must be one secured context, of at least `spdm_secured_context_size`
-   bytes, for each of the `LIBSPDM_MAX_SESSION_COUNT` sessions.
+   bytes, for each of the `LIBSPDM_MAX_SESSION_COUNT` sessions. If neither
+   `LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP` nor `LIBSPDM_ENABLE_CAPABILITY_PSK_CAP` is enabled then
+   there are no sessions, `LIBSPDM_MAX_SESSION_COUNT` is not defined, and
+   `libspdm_init_context_with_secured_context` takes `NULL` and 0.
 
    ```C
    spdm_secured_context_size = libspdm_secured_message_get_context_size();

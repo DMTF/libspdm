@@ -106,6 +106,22 @@
     #error If endpoint is an event recipient then ENCAP_CAP must also be enabled.
 #endif
 
+/* HEARTBEAT and the event messages are only allowed in a session. */
+#if (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If HBEAT_CAP is enabled then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
+#if (LIBSPDM_ENABLE_CAPABILITY_EVENT_CAP) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If EVENT_CAP is enabled then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
+#if (LIBSPDM_EVENT_RECIPIENT_SUPPORT) && \
+    !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    #error If endpoint is an event recipient then KEY_EX_CAP or PSK_CAP must also be enabled.
+#endif
+
 #if (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && !(LIBSPDM_CERT_PARSE_SUPPORT)
     #error If SEND_GET_CERTIFICATE_SUPPORT is enabled then CERT_PARSE_SUPPORT must also be enabled.
 #endif
@@ -114,9 +130,11 @@
     #error LIBSPDM_MAX_VERSION_COUNT must be between 1 and 255 inclusive.
 #endif
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #if (LIBSPDM_MAX_SESSION_COUNT) > 65535
     #error LIBSPDM_MAX_SESSION_COUNT must be less than 65536.
 #endif
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_FIPS_MODE
 #if (LIBSPDM_ASYM_ALGO_SUPPORT) && !LIBSPDM_FIPS_ASYM_ALGO_SUPPORT

@@ -416,10 +416,12 @@ static void rsp_encapsulated_response_ack_err_case5(void **state)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static spdm_deliver_encapsulated_response_request_t m_deliver_encapsulated_response_11 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_DELIVER_ENCAPSULATED_RESPONSE, 0, 0}
 };
 static size_t m_deliver_encapsulated_response_11_size = sizeof(m_deliver_encapsulated_response_11);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 static spdm_deliver_encapsulated_response_request_t m_deliver_encapsulated_response_12 = {
@@ -486,9 +488,12 @@ static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_re
  * a Request ID, but the Requester's DELIVER_ENCAPSULATED_RESPONSE carries a Request ID of 1.
  * Expected behavior: only a Request ID of 0 is legal, so the Responder returns
  * ERROR(InvalidRequest) without processing the DIGESTS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case6(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -556,6 +561,9 @@ static void rsp_encapsulated_response_ack_err_case6(void **state)
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH);
 
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
@@ -756,9 +764,12 @@ static void rsp_encapsulated_response_ack_err_case9(void **state)
  * supports KEY_UPD_CAP.
  * Expected behavior: Responder returns ERROR(Unspecified) and tears the flow down rather than
  * leaving it half-open.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case10(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -834,15 +845,21 @@ static void rsp_encapsulated_response_ack_err_case10(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP;
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 /**
  * Test 11: the Requester answers an encapsulated KEY_UPDATE with
  * ERROR(DecryptError), which ends the session that the encapsulated flow belongs to.
  * Expected behavior: Responder returns ERROR(Unspecified). The Integrator's handler is told that
  * the flow ended, with LIBSPDM_STATUS_SESSION_MSG_ERROR and ErrorCode DecryptError.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case11(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -926,8 +943,12 @@ static void rsp_encapsulated_response_ack_err_case11(void **state)
                         SPDM_ERROR_CODE_DECRYPT_ERROR);
 
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Set up an established session whose general encapsulated flow has a KEY_UPDATE outstanding,
  * with the next message arriving within the session. */
 static libspdm_session_info_t *start_key_update_flow(libspdm_context_t *spdm_context,
@@ -970,15 +991,19 @@ static libspdm_session_info_t *start_key_update_flow(libspdm_context_t *spdm_con
 
     return session_info;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /**
  * Test 17: the Requester answers an encapsulated KEY_UPDATE with ERROR(Busy).
  * Expected behavior: Responder ends the flow with an ENCAPSULATED_RESPONSE_ACK that carries no
  * request. The Integrator's handler is told that the flow ended, with LIBSPDM_STATUS_BUSY_PEER and
  * ErrorCode Busy.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case17(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1028,6 +1053,9 @@ static void rsp_encapsulated_response_ack_err_case17(void **state)
 
     libspdm_free_session_id(spdm_context, session_id);
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -1036,9 +1064,12 @@ static void rsp_encapsulated_response_ack_err_case17(void **state)
  * with an ENCAPSULATED_RESPONSE_ACK that carries no request, and does not retain the request. The
  * Integrator's handler is told that the flow ended, with LIBSPDM_STATUS_ERROR_PEER and ErrorCode
  * ResponseNotReady, as the flow does not resume.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case18(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1099,6 +1130,9 @@ static void rsp_encapsulated_response_ack_err_case18(void **state)
 
     libspdm_free_session_id(spdm_context, session_id);
     spdm_context->last_spdm_request_session_id_valid = false;
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
@@ -1195,9 +1229,12 @@ static void rsp_encapsulated_response_ack_err_case12(void **state)
  * Expected behavior: Responder returns ERROR(InvalidResponseCode) and tears the flow down. The
  * Integrator's handler is told that the response is malformed, with an error_code of 0, as an
  * ErrorCode of 0x00 cannot be reported to it.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_encapsulated_response_ack_err_case13(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     spdm_error_response_t *spdm_response;
@@ -1221,6 +1258,9 @@ static void rsp_encapsulated_response_ack_err_case13(void **state)
     assert_int_equal(spdm_response->header.param2, 0);
     assert_int_equal(spdm_context->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_NONE);
     assert_handler_told(SPDM_KEY_UPDATE, LIBSPDM_STATUS_INVALID_MSG_FIELD, 0);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT)

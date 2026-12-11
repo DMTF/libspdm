@@ -57,9 +57,11 @@ static libspdm_return_t libspdm_dispatch_process_encap_response(
         return libspdm_process_encap_response_challenge_auth(
             spdm_context, encap_response_size, encap_response, need_continue);
 #endif
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case SPDM_KEY_UPDATE:
         return libspdm_process_encap_response_key_update(
             spdm_context, encap_response_size, encap_response, need_continue);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
     case SPDM_GET_ENDPOINT_INFO:
         return libspdm_process_encap_response_endpoint_info(
@@ -202,10 +204,12 @@ static libspdm_return_t libspdm_dispatch_encap_need_continue(
             encap_request_size, encap_request);
     }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case SPDM_KEY_UPDATE:
         return libspdm_get_encap_request_key_update(
             spdm_context, *session_id, SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY,
             encap_request_size, encap_request);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     default:
         LIBSPDM_ASSERT(false);
         return LIBSPDM_STATUS_INVALID_PARAMETER;
@@ -269,19 +273,23 @@ static bool libspdm_is_encap_request_legal(libspdm_encap_flow_type_t flow_type,
 
 void libspdm_reset_all_encap_state(libspdm_context_t *spdm_context)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     size_t index;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     spdm_context->encap_context.flow_type = LIBSPDM_ENCAP_FLOW_NONE;
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     spdm_context->encap_context.response_not_ready = false;
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++) {
         spdm_context->session_info[index].encap_context.flow_type = LIBSPDM_ENCAP_FLOW_NONE;
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         spdm_context->session_info[index].encap_context.response_not_ready = false;
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 #define MAX_ERROR_MSG_SIZE 36

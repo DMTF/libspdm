@@ -104,7 +104,7 @@
 
 /* If 1 then endpoint supports sending the GET_SUPPORTED_EVENT_TYPES, SUBSCRIBE_EVENT_TYPES, and
  * encapsulated EVENT_ACK messages. In addition, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP must also be
- * 1.
+ * 1, and so must LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP or LIBSPDM_ENABLE_CAPABILITY_PSK_CAP.
  */
 #ifndef LIBSPDM_EVENT_RECIPIENT_SUPPORT
 #define LIBSPDM_EVENT_RECIPIENT_SUPPORT 1
@@ -185,11 +185,15 @@
 #endif /* LIBSPDM_ENABLE_CAPABILITY_PSK_CAP */
 
 /* If the Responder supports it a Requester is allowed to establish multiple secure sessions with
- * the Responder. This value specifies the maximum number of sessions libspdm can support.
+ * the Responder. This value specifies the maximum number of sessions libspdm can support. Without
+ * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP there are no sessions,
+ * and it is ignored.
  */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #ifndef LIBSPDM_MAX_SESSION_COUNT
 #define LIBSPDM_MAX_SESSION_COUNT 4
 #endif
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /* To ensure integrity in communication between the Requester and the Responder libspdm calculates
  * cryptographic digests and signatures over multiple requests and responses. This value specifies

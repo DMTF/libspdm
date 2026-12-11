@@ -369,9 +369,12 @@ static void rsp_set_certificate_rsp_case4(void **state)
 /**
  * Test 5: receives a valid SET_CERTIFICATE request message from Requester to set cert in slot_id:1 with session
  * Expected Behavior: produces a valid SET_CERTIFICATE_RSP response message
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case5(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -448,6 +451,9 @@ static void rsp_set_certificate_rsp_case5(void **state)
 
     free(cert_chain);
     free(m_libspdm_set_certificate_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -469,6 +475,7 @@ static void rsp_set_certificate_rsp_case6(void **state)
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x6;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
 
@@ -747,9 +754,12 @@ static void rsp_set_certificate_rsp_case9(void **state)
 /**
  * Test 10: receives a valid SET_CERTIFICATE request message from Requester to erase cert in slot_id:1 with session
  * Expected Behavior: produces a valid SET_CERTIFICATE_RSP response message
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case10(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -856,15 +866,21 @@ static void rsp_set_certificate_rsp_case10(void **state)
 #endif
 
     free(m_libspdm_set_certificate_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 11: receives a valid SET_CERTIFICATE request message from Requester to set cert in slot_id:1 with key_pair_id
  * Expected Behavior: produces a valid SET_CERTIFICATE_RSP response message, and the Integrator
  * receives KeyPairID, which the sample associates with SlotID.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case11(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -876,6 +892,8 @@ static void rsp_set_certificate_rsp_case11(void **state)
     spdm_set_certificate_request_t *m_libspdm_set_certificate_request;
     uint8_t slot_id;
     uint8_t key_pair_id;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
 
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
@@ -895,6 +913,17 @@ static void rsp_set_certificate_rsp_case11(void **state)
 
     spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+
+    /* Slot 1 can only be provisioned in a session or a trusted environment. */
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
 
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
@@ -934,14 +963,20 @@ static void rsp_set_certificate_rsp_case11(void **state)
     spdm_context->local_context.local_key_pair_id[slot_id] = 0;
     free(cert_chain);
     free(m_libspdm_set_certificate_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
  * Test 12: Illegal combination of MULTI_KEY_CONN_RSP = true, Erase = false, and SetCertModel = 0.
  * Expected Behavior: produces SPDM_ERROR_CODE_INVALID_REQUEST message.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case12(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -953,6 +988,8 @@ static void rsp_set_certificate_rsp_case12(void **state)
     spdm_set_certificate_request_t *m_libspdm_set_certificate_request;
     uint8_t slot_id;
     uint8_t key_pair_id;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
 
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
@@ -971,6 +1008,17 @@ static void rsp_set_certificate_rsp_case12(void **state)
 
     spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+
+    /* Slot 1 can only be provisioned in a session or a trusted environment. */
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
 
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
@@ -1011,6 +1059,9 @@ static void rsp_set_certificate_rsp_case12(void **state)
 
     free(cert_chain);
     free(m_libspdm_set_certificate_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -1415,9 +1466,12 @@ static void rsp_set_certificate_rsp_case15(void **state)
  * installed.
  * Expected Behavior: the slot counts as populated, so the erase is processed, and the Responder
  * again requires a reset.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case16(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1515,6 +1569,9 @@ static void rsp_set_certificate_rsp_case16(void **state)
     spdm_context->last_spdm_request_session_id_valid = false;
     free(cert_chain);
     free(spdm_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -1522,9 +1579,12 @@ static void rsp_set_certificate_rsp_case16(void **state)
  * transcripts of the session and of the connection are not empty.
  * Expected Behavior: produces a valid SET_CERTIFICATE_RSP response message and resets the L1/L2
  * transcript of the session, but not that of the connection.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void rsp_set_certificate_rsp_case17(void **state)
 {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1590,6 +1650,9 @@ static void rsp_set_certificate_rsp_case17(void **state)
 
     free(cert_chain);
     free(spdm_request);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 int libspdm_rsp_set_certificate_rsp_test(void)

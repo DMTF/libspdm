@@ -664,7 +664,9 @@ typedef struct {
     libspdm_connection_info_t connection_info;
     libspdm_transcript_t transcript;
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_session_info_t session_info[LIBSPDM_MAX_SESSION_COUNT];
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     /* Cache latest session ID for HANDSHAKE_IN_THE_CLEAR */
     uint32_t latest_session_id;
@@ -751,8 +753,12 @@ typedef struct {
 } libspdm_context_t;
 
 #define LIBSPDM_CONTEXT_SIZE_WITHOUT_SECURED_CONTEXT (sizeof(libspdm_context_t))
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 #define LIBSPDM_CONTEXT_SIZE_ALL (LIBSPDM_CONTEXT_SIZE_WITHOUT_SECURED_CONTEXT + \
                                   LIBSPDM_SECURED_MESSAGE_CONTEXT_SIZE * LIBSPDM_MAX_SESSION_COUNT)
+#else
+#define LIBSPDM_CONTEXT_SIZE_ALL LIBSPDM_CONTEXT_SIZE_WITHOUT_SECURED_CONTEXT
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
 /**
@@ -985,6 +991,7 @@ void libspdm_reset_message_buffer_via_request_code(void *context, void *session_
 void libspdm_reset_message_buffer_via_encap_request_code(void *context, void *session_info,
                                                          uint8_t request_code);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * This function initializes the session info.
  *
@@ -995,6 +1002,7 @@ void libspdm_session_info_init(libspdm_context_t *spdm_context,
                                libspdm_session_info_t *session_info,
                                uint32_t session_id, spdm_version_number_t secured_message_version,
                                bool use_psk);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 #if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
 /**
@@ -1882,6 +1890,7 @@ libspdm_return_t libspdm_append_message_encap_e(libspdm_context_t *spdm_context,
  **/
 uint32_t libspdm_generate_session_id(uint16_t req_session_id, uint16_t rsp_session_id);
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /**
  * This function assigns a new session ID.
  *
@@ -1894,6 +1903,7 @@ libspdm_session_info_t *libspdm_assign_session_id(libspdm_context_t *spdm_contex
                                                   uint32_t session_id,
                                                   spdm_version_number_t secured_message_version,
                                                   bool use_psk);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /**
  * This function frees a session ID.
