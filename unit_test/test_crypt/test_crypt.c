@@ -149,51 +149,6 @@ static void libspdm_test_crypt_x509_slh_dsa_sha2_128s(void **state)
 #endif /* LIBSPDM_SLH_DSA_SUPPORT */
 }
 
-static void libspdm_test_crypt_mlkem(void **state)
-{
-#if LIBSPDM_ML_KEM_SUPPORT
-    assert_true(libspdm_validate_crypt_mlkem());
-#else
-    skip();
-#endif /* LIBSPDM_ML_KEM_SUPPORT */
-}
-
-static void libspdm_test_crypt_mldsa(void **state)
-{
-#if LIBSPDM_ML_DSA_SUPPORT
-    assert_true(libspdm_validate_crypt_mldsa());
-#else
-    skip();
-#endif /* LIBSPDM_ML_DSA_SUPPORT */
-}
-
-static void libspdm_test_crypt_mldsa_2(void **state)
-{
-#if LIBSPDM_ML_DSA_SUPPORT
-    assert_true(libspdm_validate_crypt_mldsa_2());
-#else
-    skip();
-#endif /* LIBSPDM_ML_DSA_SUPPORT */
-}
-
-static void libspdm_test_crypt_slhdsa(void **state)
-{
-#if LIBSPDM_SLH_DSA_SUPPORT
-    assert_true(libspdm_validate_crypt_slhdsa());
-#else
-    skip();
-#endif /* LIBSPDM_SLH_DSA_SUPPORT */
-}
-
-static void libspdm_test_crypt_slhdsa_2(void **state)
-{
-#if LIBSPDM_SLH_DSA_SUPPORT
-    assert_true(libspdm_validate_crypt_slhdsa_2());
-#else
-    skip();
-#endif /* LIBSPDM_SLH_DSA_SUPPORT */
-}
-
 static int libspdm_crypt_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -212,11 +167,6 @@ static int libspdm_crypt_test_main(void)
         cmocka_unit_test(libspdm_test_crypt_x509_mldsa65),
         cmocka_unit_test(libspdm_test_crypt_x509_mldsa87),
         cmocka_unit_test(libspdm_test_crypt_x509_slh_dsa_sha2_128s),
-        cmocka_unit_test(libspdm_test_crypt_mlkem),
-        cmocka_unit_test(libspdm_test_crypt_mldsa),
-        cmocka_unit_test(libspdm_test_crypt_mldsa_2),
-        cmocka_unit_test(libspdm_test_crypt_slhdsa),
-        cmocka_unit_test(libspdm_test_crypt_slhdsa_2),
     };
 
     return cmocka_run_group_tests(test_cases, NULL, NULL);
@@ -266,6 +216,21 @@ int main(void)
         return_value = 1;
     }
     if (libspdm_crypt_sm2_2_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_mlkem_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_mldsa_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_mldsa_2_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_slhdsa_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_crypt_slhdsa_2_test() != 0) {
         return_value = 1;
     }
     if (libspdm_crypt_test_main() != 0) {

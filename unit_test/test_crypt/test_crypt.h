@@ -52,6 +52,11 @@ int libspdm_crypt_ecd_test(void);
 int libspdm_crypt_ecd_2_test(void);
 int libspdm_crypt_sm2_test(void);
 int libspdm_crypt_sm2_2_test(void);
+int libspdm_crypt_mlkem_test(void);
+int libspdm_crypt_mldsa_test(void);
+int libspdm_crypt_mldsa_2_test(void);
+int libspdm_crypt_slhdsa_test(void);
+int libspdm_crypt_slhdsa_2_test(void);
 
 /**
  * Validate Crypto X509 certificate Verify
@@ -92,46 +97,5 @@ bool libspdm_validate_crypt_x509_verify_cert_chain_name_constraints(void);
  *
  **/
 bool libspdm_validate_crypt_x509_construct_certificate_stack(void);
-
-/**
- * Validate Crypto MLKEM Interfaces.
- *
- * @retval  true  Validation succeeded.
- * @retval  false  Validation failed.
- *
- **/
-bool libspdm_validate_crypt_mlkem(void);
-
-/**
- * Validate Crypto MLDSA Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_mldsa(void);
-
-/**
- * Validate Crypto ML-DSA key Retrieving (from PEM & X509) & signature Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_mldsa_2(void);
-
-/**
- * Validate Crypto SLHDSA Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_slhdsa(void);
-
-/**
- * Validate Crypto SLH-DSA key Retrieving (from PEM & X509) & signature Interfaces.
- *
- * @retval  true   Validation succeeded.
- * @retval  false  Validation failed.
- **/
-bool libspdm_validate_crypt_slhdsa_2(void);
 
 #endif
