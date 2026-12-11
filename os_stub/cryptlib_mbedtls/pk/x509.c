@@ -1198,7 +1198,7 @@ bool libspdm_x509_get_signature_algorithm(const uint8_t *cert,
 
     if (ret == 0) {
         if (*oid_size < crt.sig_oid.len) {
-            *oid_size = crt.serial.len;
+            *oid_size = crt.sig_oid.len;
             status = false;
             goto cleanup;
         }
