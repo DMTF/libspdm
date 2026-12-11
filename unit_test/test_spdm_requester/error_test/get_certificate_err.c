@@ -24,8 +24,8 @@ static void set_standard_state(libspdm_context_t *spdm_context)
     spdm_context->connection_info.peer_cert_info[0] = SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE;
     spdm_context->local_context.verify_peer_spdm_cert_chain = NULL;
 
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     libspdm_reset_message_b(spdm_context);
 }

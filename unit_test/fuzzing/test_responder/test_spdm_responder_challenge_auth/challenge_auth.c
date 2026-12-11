@@ -39,15 +39,15 @@ void libspdm_test_responder_challenge_case1(void **State)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -82,15 +82,15 @@ void libspdm_test_responder_challenge_case2(void **State)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -124,15 +124,15 @@ void libspdm_test_responder_challenge_case3(void **State)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NOT_STARTED;
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -163,11 +163,11 @@ void libspdm_test_responder_challenge_case4(void **State)
     spdm_context = spdm_test_context->spdm_context;
 
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP;
     spdm_context->connection_info.capability.flags =
@@ -177,8 +177,8 @@ void libspdm_test_responder_challenge_case4(void **State)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -213,16 +213,16 @@ void libspdm_test_responder_challenge_case5(void **State)
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP |
                                                    SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -261,15 +261,15 @@ void libspdm_test_responder_challenge_case6(void **State)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PUB_KEY_ID_CAP |
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -303,15 +303,15 @@ void libspdm_test_responder_challenge_case7(void **State)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -345,17 +345,17 @@ void libspdm_test_responder_challenge_case8(void **State)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->local_context.capability.flags = 0;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->connection_info.multi_key_conn_rsp = true;
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         LIBSPDM_ASSERT(false);
         return;

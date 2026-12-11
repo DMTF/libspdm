@@ -541,12 +541,12 @@ static void req_encap_endpoint_info_err_case9(void **state)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
     spdm_context->connection_info.capability.flags = 0;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
-    if (!libspdm_read_requester_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_req_asym_algo, &data,
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         assert_true(false);
         return;

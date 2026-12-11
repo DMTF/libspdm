@@ -29,7 +29,7 @@ static void set_standard_state(libspdm_context_t *spdm_context)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
     spdm_context->connection_info.multi_key_conn_req = false;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     libspdm_register_get_encap_response_func(spdm_context, NULL);
 }
@@ -47,7 +47,7 @@ static void set_session_state(libspdm_context_t *spdm_context)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 
     session_info = &spdm_context->session_info[0];
     libspdm_session_info_init(spdm_context, session_info, m_session_id,

@@ -1332,8 +1332,8 @@ static void rsp_capabilities_case28(void **state)
 
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     spdm_context->local_context.algorithm.other_params_support = 0;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.algorithm.mel_spec = SPDM_MEL_SPECIFICATION_DMTF;
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP |
@@ -1346,10 +1346,10 @@ static void rsp_capabilities_case28(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
 
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -1796,15 +1796,15 @@ static void rsp_capabilities_case40(void **state)
 
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     spdm_context->local_context.algorithm.other_params_support = 0;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.algorithm.pqc_asym_algo =
         SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44;
     spdm_context->local_context.algorithm.mel_spec = SPDM_MEL_SPECIFICATION_DMTF;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.algorithm.req_pqc_asym_alg =
         SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44;
     spdm_context->local_context.algorithm.kem_alg = SPDM_ALGORITHMS_KEM_ALG_ML_KEM_512;
@@ -1840,8 +1840,8 @@ static void rsp_capabilities_case40(void **state)
                      6 * sizeof(spdm_negotiate_algorithms_common_struct_table_t));
     assert_int_equal(supported_algorithms->measurement_specification,
                      SPDM_MEASUREMENT_SPECIFICATION_DMTF);
-    assert_int_equal(supported_algorithms->base_asym_algo, m_libspdm_use_asym_algo);
-    assert_int_equal(supported_algorithms->base_hash_algo, m_libspdm_use_hash_algo);
+    assert_int_equal(supported_algorithms->base_asym_algo, g_libspdm_use_asym_algo);
+    assert_int_equal(supported_algorithms->base_hash_algo, g_libspdm_use_hash_algo);
     assert_int_equal(supported_algorithms->pqc_asym_algo,
                      SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44);
 }

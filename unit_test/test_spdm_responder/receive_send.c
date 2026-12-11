@@ -87,8 +87,8 @@ static void rsp_receive_send_case1(void **state)
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
 
     if (!libspdm_read_responder_public_certificate_chain(
-            m_libspdm_use_hash_algo,
-            m_libspdm_use_asym_algo, &data,
+            g_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, &data,
             &data_size,
             &hash, &hash_size)) {
         assert_true(false);
@@ -100,11 +100,11 @@ static void rsp_receive_send_case1(void **state)
 
     libspdm_reset_message_m(spdm_context, NULL);
 
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
@@ -367,8 +367,8 @@ static void rsp_receive_send_case4(void **state)
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
 
     if (!libspdm_read_responder_public_certificate_chain(
-            m_libspdm_use_hash_algo,
-            m_libspdm_use_asym_algo, &data,
+            g_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, &data,
             &data_size,
             &hash, &hash_size)) {
         assert_true(false);
@@ -380,11 +380,11 @@ static void rsp_receive_send_case4(void **state)
 
     libspdm_reset_message_m(spdm_context, NULL);
 
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
@@ -905,11 +905,11 @@ static bool setup_handshaking_session(libspdm_context_t *spdm_context,
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->connection_info.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP |
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP |
@@ -2048,10 +2048,10 @@ static void rsp_receive_send_case21(void **state)
 
     /* Set up algorithms and encrypt/mac capabilities so the session's secured message context
      * has a valid session type (ENC_MAC) and valid hash/AEAD sizes. */
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.capability.flags |=
@@ -2911,11 +2911,11 @@ static void rsp_receive_send_case34(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->connection_info.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->connection_info.algorithm.other_params_support =
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
     spdm_context->local_context.capability.flags |=
@@ -2959,12 +2959,12 @@ static void rsp_receive_send_case34(void **state)
 
     /* PSK_FINISH with no OpaqueData. Message A and message K are empty, so RequesterVerifyData is
      * the HMAC of the hash of PSK_FINISH without RequesterVerifyData. */
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_zero_mem(psk_finish_request, sizeof(psk_finish_request));
     ((spdm_message_header_t *)psk_finish_request)->spdm_version = SPDM_MESSAGE_VERSION_14;
     ((spdm_message_header_t *)psk_finish_request)->request_response_code = SPDM_PSK_FINISH;
     psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t);
-    libspdm_hash_all(m_libspdm_use_hash_algo, psk_finish_request, psk_finish_request_size,
+    libspdm_hash_all(g_libspdm_use_hash_algo, psk_finish_request, psk_finish_request_size,
                      hash_data);
     libspdm_hmac_all_with_request_finished_key(session_info->secured_message_context,
                                                hash_data, hash_size,

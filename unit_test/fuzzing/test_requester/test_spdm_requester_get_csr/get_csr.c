@@ -204,9 +204,9 @@ void libspdm_test_requester_get_csr_case2(void **State)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
 
     spdm_context->connection_info.algorithm.dhe_named_group =
-        m_libspdm_use_dhe_algo;
+        g_libspdm_use_dhe_algo;
     spdm_context->connection_info.algorithm.aead_cipher_suite =
-        m_libspdm_use_aead_algo;
+        g_libspdm_use_aead_algo;
 
     spdm_context->connection_info.connection_state =
         LIBSPDM_CONNECTION_STATE_NEGOTIATED;

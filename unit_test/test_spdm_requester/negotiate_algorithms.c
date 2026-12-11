@@ -298,9 +298,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -327,9 +327,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = m_measurement_specification_sel;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -421,9 +421,9 @@ static libspdm_return_t receive_message(
             spdm_response->header.param2 = 0;
             spdm_response->length = sizeof(spdm_algorithms_response_t);
             spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-            spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-            spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-            spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+            spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+            spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+            spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
             spdm_response->ext_asym_sel_count = 0;
             spdm_response->ext_hash_sel_count = 0;
 
@@ -504,8 +504,8 @@ static libspdm_return_t receive_message(
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
         spdm_response->measurement_hash_algo = 0;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -532,9 +532,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
         spdm_response->base_asym_sel = 0;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -561,8 +561,8 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
         spdm_response->base_hash_sel = 0;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
@@ -591,9 +591,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -620,9 +620,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
 
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
@@ -648,9 +648,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 2;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -677,9 +677,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 2;
 
@@ -706,9 +706,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
         spdm_response->base_asym_sel = SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P521;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -735,8 +735,8 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
         spdm_response->base_hash_sel = SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA3_512;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
@@ -764,10 +764,10 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo|
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo|
                                                SPDM_ALGORITHMS_MEASUREMENT_HASH_ALGO_TPM_ALG_SHA3_512;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -794,10 +794,10 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo|
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo|
                                        SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P521;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
 
@@ -824,9 +824,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo|
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo|
                                        SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA3_512;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
@@ -854,27 +854,27 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -899,27 +899,27 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -944,9 +944,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
@@ -956,15 +956,15 @@ static libspdm_return_t receive_message(
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -989,15 +989,15 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
@@ -1006,11 +1006,11 @@ static libspdm_return_t receive_message(
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1035,19 +1035,19 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
@@ -1056,7 +1056,7 @@ static libspdm_return_t receive_message(
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1081,23 +1081,23 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
@@ -1126,28 +1126,28 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo |
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo |
                                                        SPDM_ALGORITHMS_DHE_NAMED_GROUP_SECP_521_R1;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1172,28 +1172,28 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo |
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo |
                                                        SPDM_ALGORITHMS_AEAD_CIPHER_SUITE_CHACHA20_POLY1305;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1218,28 +1218,28 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo |
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo |
                                                        SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P521;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1264,27 +1264,27 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo | 0x00000020;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo | 0x00000020;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1309,27 +1309,27 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
                          sizeof(m_libspdm_local_buffer) - m_libspdm_local_buffer_size,
@@ -1360,27 +1360,27 @@ static libspdm_return_t receive_message(
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
         spdm_response->other_params_selection = SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1406,27 +1406,27 @@ static libspdm_return_t receive_message(
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
         spdm_response->other_params_selection = 0;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1451,9 +1451,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(spdm_algorithms_response_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->other_params_selection = m_connection_other_params_support;
@@ -1481,9 +1481,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->mel_specification_sel = m_mel_specification_sel;
@@ -1492,19 +1492,19 @@ static libspdm_return_t receive_message(
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message (spdm_context, NULL, false, false,
                                                spdm_response_size,
@@ -1529,27 +1529,27 @@ static libspdm_return_t receive_message(
         spdm_response->header.param2 = 0;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
         spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->ext_asym_sel_count = 0;
         spdm_response->ext_hash_sel_count = 0;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
         spdm_response->struct_table[0].alg_count = 0x20;
-        spdm_response->struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+        spdm_response->struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
         spdm_response->struct_table[1].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
         spdm_response->struct_table[1].alg_count = 0x20;
-        spdm_response->struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+        spdm_response->struct_table[1].alg_supported = g_libspdm_use_aead_algo;
         spdm_response->struct_table[2].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
         spdm_response->struct_table[2].alg_count = 0x20;
-        spdm_response->struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+        spdm_response->struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
         spdm_response->struct_table[3].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
         spdm_response->struct_table[3].alg_count = 0x20;
-        spdm_response->struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+        spdm_response->struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
                                               spdm_response_size,
@@ -1572,9 +1572,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.request_response_code = SPDM_ALGORITHMS;
         spdm_response->header.param1 = 6;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm14_t);
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
         spdm_response->pqc_asym_sel = m_libspdm_test_pqc_asym_sel;
         spdm_response->struct_table[0].alg_type =
             SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
@@ -1635,9 +1635,9 @@ static libspdm_return_t receive_message(
         spdm_response->header.request_response_code = SPDM_ALGORITHMS;
         spdm_response->header.param1 = 1;
         spdm_response->length = sizeof(libspdm_algorithms_response_spdm11_t);
-        spdm_response->measurement_hash_algo = m_libspdm_use_measurement_hash_algo;
-        spdm_response->base_asym_sel = m_libspdm_use_asym_algo;
-        spdm_response->base_hash_sel = m_libspdm_use_hash_algo;
+        spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+        spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+        spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
                                               spdm_response_size, spdm_response,
@@ -1738,9 +1738,9 @@ static void req_negotiate_algorithms_case1(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -1760,9 +1760,9 @@ static void req_negotiate_algorithms_case2(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
 
@@ -1812,9 +1812,9 @@ static void req_negotiate_algorithms_case3(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags = 0;
 
     /* Sub Case 1: MEAS_CAP set 1, measurement_spec_sel and measurement_spec set SPDM_MEASUREMENT_SPECIFICATION_DMTF*/
@@ -1902,9 +1902,9 @@ static void req_negotiate_algorithms_case4(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -1931,9 +1931,9 @@ static void req_negotiate_algorithms_case5(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -1954,9 +1954,9 @@ static void req_negotiate_algorithms_case6(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     libspdm_reset_message_a(spdm_context);
@@ -1989,9 +1989,9 @@ static void req_negotiate_algorithms_case7(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2019,9 +2019,9 @@ static void req_negotiate_algorithms_case8(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2046,9 +2046,9 @@ static void req_negotiate_algorithms_case9(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2074,9 +2074,9 @@ static void req_negotiate_algorithms_case10(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     libspdm_reset_message_a(spdm_context);
@@ -2098,9 +2098,9 @@ static void req_negotiate_algorithms_case11(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2122,9 +2122,9 @@ static void req_negotiate_algorithms_case12(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2146,9 +2146,9 @@ static void req_negotiate_algorithms_case13(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2168,9 +2168,9 @@ static void req_negotiate_algorithms_case14(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2190,9 +2190,9 @@ static void req_negotiate_algorithms_case15(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2212,9 +2212,9 @@ static void req_negotiate_algorithms_case16(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2234,9 +2234,9 @@ static void req_negotiate_algorithms_case17(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2258,9 +2258,9 @@ static void req_negotiate_algorithms_case18(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2282,9 +2282,9 @@ static void req_negotiate_algorithms_case19(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2304,9 +2304,9 @@ static void req_negotiate_algorithms_case20(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2326,9 +2326,9 @@ static void req_negotiate_algorithms_case21(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     status = libspdm_negotiate_algorithms(spdm_context);
@@ -2355,13 +2355,13 @@ static void req_negotiate_algorithms_case22(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
@@ -2402,14 +2402,14 @@ static void req_negotiate_algorithms_case23(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
 
@@ -2458,13 +2458,13 @@ static void req_negotiate_algorithms_case24(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2486,10 +2486,10 @@ static void req_negotiate_algorithms_case25(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2511,10 +2511,10 @@ static void req_negotiate_algorithms_case26(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2536,10 +2536,10 @@ static void req_negotiate_algorithms_case27(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2561,10 +2561,10 @@ static void req_negotiate_algorithms_case28(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2586,10 +2586,10 @@ static void req_negotiate_algorithms_case29(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2611,10 +2611,10 @@ static void req_negotiate_algorithms_case30(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2636,10 +2636,10 @@ static void req_negotiate_algorithms_case31(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
     libspdm_reset_message_a(spdm_context);
@@ -2671,14 +2671,14 @@ static void req_negotiate_algorithms_case32(void **state) {
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
 
@@ -2744,14 +2744,14 @@ static void req_negotiate_algorithms_case33(void **state) {
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP;
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
@@ -2825,13 +2825,13 @@ static void req_negotiate_algorithms_case34(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.algorithm.other_params_support = 0;
     libspdm_reset_message_a(spdm_context);
 
@@ -2887,9 +2887,9 @@ static void req_negotiate_algorithms_case35(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
@@ -3022,13 +3022,13 @@ static void req_negotiate_algorithms_case36(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.algorithm.other_params_support = 0;
 
     local_capability_flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
@@ -3142,13 +3142,13 @@ static void req_negotiate_algorithms_case37(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     libspdm_reset_message_a(spdm_context);
 
     spdm_context->local_context.capability.flags |=
@@ -3178,9 +3178,9 @@ static void req_negotiate_algorithms_case38(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     status = libspdm_negotiate_algorithms(spdm_context);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
@@ -3200,8 +3200,8 @@ static libspdm_return_t req_negotiate_algorithms_ep_info(libspdm_context_t *spdm
     spdm_context->local_context.capability.flags = 0;
     spdm_context->connection_info.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.algorithm.measurement_spec = 0;
     spdm_context->local_context.algorithm.measurement_hash_algo = 0;
     spdm_context->local_context.algorithm.other_params_support = 0;
@@ -3229,19 +3229,19 @@ static void req_negotiate_algorithms_case39(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x2B;
 
-    status = req_negotiate_algorithms_ep_info(spdm_context, 0, m_libspdm_use_hash_algo);
+    status = req_negotiate_algorithms_ep_info(spdm_context, 0, g_libspdm_use_hash_algo);
     assert_int_equal(status, LIBSPDM_STATUS_NEGOTIATION_FAIL);
 
-    status = req_negotiate_algorithms_ep_info(spdm_context, m_libspdm_use_asym_algo, 0);
+    status = req_negotiate_algorithms_ep_info(spdm_context, g_libspdm_use_asym_algo, 0);
     assert_int_equal(status, LIBSPDM_STATUS_NEGOTIATION_FAIL);
 
-    status = req_negotiate_algorithms_ep_info(spdm_context, m_libspdm_use_asym_algo,
-                                              m_libspdm_use_hash_algo);
+    status = req_negotiate_algorithms_ep_info(spdm_context, g_libspdm_use_asym_algo,
+                                              g_libspdm_use_hash_algo);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(spdm_context->connection_info.algorithm.base_asym_algo,
-                     m_libspdm_use_asym_algo);
+                     g_libspdm_use_asym_algo);
     assert_int_equal(spdm_context->connection_info.algorithm.base_hash_algo,
-                     m_libspdm_use_hash_algo);
+                     g_libspdm_use_hash_algo);
 }
 
 /**

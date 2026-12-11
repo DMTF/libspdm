@@ -42,7 +42,7 @@ void libspdm_test_responder_chunk_get_case1(void **State)
     spdm_context->connection_info.connection_state =
         LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.data_transfer_size =
         CHUNK_GET_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE;
 
@@ -115,7 +115,7 @@ void libspdm_test_responder_chunk_get_case2(void **State)
     spdm_context->connection_info.connection_state =
         LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.data_transfer_size =
         CHUNK_GET_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE;
 
@@ -183,7 +183,7 @@ void libspdm_test_responder_chunk_get_case3(void **State)
     spdm_context->connection_info.connection_state =
         LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.data_transfer_size =
         CHUNK_GET_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE;
 
@@ -252,7 +252,7 @@ void libspdm_test_responder_chunk_get_case4(void **State)
     spdm_context->connection_info.connection_state =
         LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.capability.data_transfer_size =
         CHUNK_GET_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE;
 

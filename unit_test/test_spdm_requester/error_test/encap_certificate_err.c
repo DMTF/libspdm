@@ -45,11 +45,11 @@ static void req_encap_certificate_err_case1(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     /* Slot 0 holds a certificate chain and slot 1 does not. */
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
         assert_true(false);
     }
@@ -101,7 +101,7 @@ static void req_encap_certificate_err_case2(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     /* {ERROR} The certificate chain in slot 0 needs the LargeOffset and LargeLength fields. */
     spdm_context->local_context.local_cert_chain_provision[0] = m_libspdm_large_cert_chain;
@@ -158,7 +158,7 @@ static void req_encap_certificate_err_case3(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_10;
     spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
@@ -201,7 +201,7 @@ static void req_encap_certificate_err_case4(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     /* {ERROR} SPDM 1.2 request in an SPDM 1.1 connection. */
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
@@ -247,7 +247,7 @@ static void req_encap_certificate_err_case5(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     /* {ERROR} The Requester does not have a certificate. */
     spdm_context->local_context.capability.flags = 0;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_11;
     spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
@@ -292,7 +292,7 @@ static void req_encap_certificate_err_case6(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_14;
     spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
@@ -338,7 +338,7 @@ static void req_encap_certificate_err_case7(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_11;
     spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;
@@ -383,7 +383,7 @@ static void req_encap_certificate_err_case8(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_11;
     spdm_request.header.request_response_code = SPDM_GET_CERTIFICATE;

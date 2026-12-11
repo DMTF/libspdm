@@ -108,15 +108,15 @@ libspdm_return_t libspdm_device_receive_message(void *spdm_context, size_t *resp
                      spdm_response_size);
 
     ((libspdm_context_t *)spdm_context)->connection_info.algorithm.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     ((libspdm_context_t *)spdm_context)->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     ((libspdm_context_t *)spdm_context)->connection_info.algorithm.dhe_named_group =
-        m_libspdm_use_dhe_algo;
+        g_libspdm_use_dhe_algo;
     ((libspdm_context_t *)spdm_context)->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
-    hmac_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+        g_libspdm_use_measurement_hash_algo;
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     opaque_psk_exchange_rsp_size =
         libspdm_get_opaque_data_version_selection_data_size(spdm_context);
 
@@ -138,8 +138,8 @@ libspdm_return_t libspdm_device_receive_message(void *spdm_context, size_t *resp
                    m_libspdm_local_buffer_size));
     libspdm_dump_hex(m_libspdm_local_buffer, m_libspdm_local_buffer_size);
     libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         LIBSPDM_ASSERT(false);
@@ -147,10 +147,10 @@ libspdm_return_t libspdm_device_receive_message(void *spdm_context, size_t *resp
     }
     cert_buffer = (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size;
     cert_buffer_size = data_size - (sizeof(spdm_cert_chain_t) + hash_size);
-    libspdm_hash_all(m_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
+    libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
     /* transcript.message_a size is 0*/
     libspdm_append_managed_buffer(&th_curr, m_libspdm_local_buffer, m_libspdm_local_buffer_size);
-    libspdm_hash_all(m_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
                      libspdm_get_managed_buffer_size(&th_curr), hash_data);
     free(data);
     bin_str2_size = sizeof(bin_str2);
@@ -159,7 +159,7 @@ libspdm_return_t libspdm_device_receive_message(void *spdm_context, size_t *resp
                        (uint16_t)hash_size, hash_size, bin_str2, &bin_str2_size);
     libspdm_psk_handshake_secret_hkdf_expand(
         spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
-            m_libspdm_use_hash_algo,
+            g_libspdm_use_hash_algo,
             (const uint8_t *)LIBSPDM_TEST_PSK_HINT_STRING, sizeof(LIBSPDM_TEST_PSK_HINT_STRING),
             bin_str2, bin_str2_size,
             response_handshake_secret, hash_size);
@@ -167,11 +167,11 @@ libspdm_return_t libspdm_device_receive_message(void *spdm_context, size_t *resp
     libspdm_bin_concat(((libspdm_context_t *)spdm_context)->connection_info.version,
                        SPDM_BIN_STR_7_LABEL, sizeof(SPDM_BIN_STR_7_LABEL) - 1, NULL,
                        (uint16_t)hash_size, hash_size, bin_str7, &bin_str7_size);
-    libspdm_hkdf_expand(m_libspdm_use_hash_algo, response_handshake_secret, hash_size, bin_str7,
+    libspdm_hkdf_expand(g_libspdm_use_hash_algo, response_handshake_secret, hash_size, bin_str7,
                         bin_str7_size, response_finished_key, hash_size);
-    libspdm_hash_all(m_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
                      libspdm_get_managed_buffer_size(&th_curr), hash_data);
-    libspdm_hmac_all(m_libspdm_use_hash_algo, hash_data, hash_size,
+    libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      response_finished_key, hash_size, ptr);
     ptr += hmac_size;
 
@@ -209,8 +209,8 @@ void libspdm_test_requester_psk_exchange_case1(void **State)
     spdm_context->local_context.secured_message_version.secured_message_version_count = 1;
     spdm_context->local_context.secured_message_version.secured_message_version[0] =
         SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
@@ -218,13 +218,13 @@ void libspdm_test_requester_psk_exchange_case1(void **State)
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.dhe_named_group =
-        m_libspdm_use_dhe_algo;
+        g_libspdm_use_dhe_algo;
     spdm_context->connection_info.algorithm.aead_cipher_suite =
-        m_libspdm_use_aead_algo;
+        g_libspdm_use_aead_algo;
     spdm_context->connection_info.algorithm.key_schedule =
-        m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_key_schedule_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
@@ -275,18 +275,18 @@ void libspdm_test_requester_psk_exchange_case2(void **State)
     spdm_context->local_context.secured_message_version.secured_message_version_count = 1;
     spdm_context->local_context.secured_message_version.secured_message_version[0] =
         SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
     }
     libspdm_reset_message_a(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->connection_info.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
@@ -343,8 +343,8 @@ void libspdm_test_requester_psk_exchange_case3(void **State)
     spdm_context->local_context.secured_message_version.secured_message_version_count = 1;
     spdm_context->local_context.secured_message_version.secured_message_version[0] =
         SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
@@ -352,13 +352,13 @@ void libspdm_test_requester_psk_exchange_case3(void **State)
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.dhe_named_group =
-        m_libspdm_use_dhe_algo;
+        g_libspdm_use_dhe_algo;
     spdm_context->connection_info.algorithm.aead_cipher_suite =
-        m_libspdm_use_aead_algo;
+        g_libspdm_use_aead_algo;
     spdm_context->connection_info.algorithm.key_schedule =
-        m_libspdm_use_key_schedule_algo;
+        g_libspdm_use_key_schedule_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
@@ -409,18 +409,18 @@ void libspdm_test_requester_psk_exchange_ex_case1(void **State)
     spdm_context->local_context.secured_message_version.secured_message_version_count = 1;
     spdm_context->local_context.secured_message_version.secured_message_version[0] =
         SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
     }
     libspdm_reset_message_a(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->connection_info.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
