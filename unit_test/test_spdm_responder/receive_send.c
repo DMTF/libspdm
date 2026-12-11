@@ -53,7 +53,7 @@ libspdm_return_t my_test_get_response_func2(
  * Test 1: Test Responder Receive Send flow triggers chunk get mode
  * if response buffer is larger than requester data_transfer_size.
  **/
-static void libspdm_test_responder_receive_send_rsp_case1(void** state)
+static void rsp_receive_send_case1(void** state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     /* This test case is partially copied from test_requester_get_measurement_case4 */
@@ -174,7 +174,7 @@ static void libspdm_test_responder_receive_send_rsp_case1(void** state)
  * Test 2: Test Responder Receive Send flow triggers chunk get mode
  * if response message size is larger than responder sending transmit buffer size.
  **/
-static void libspdm_test_responder_receive_send_rsp_case2(void** state)
+static void rsp_receive_send_case2(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -254,7 +254,7 @@ static void libspdm_test_responder_receive_send_rsp_case2(void** state)
  * Test 3: Test Responder Receive Send flow triggers chunk get mode
  * if response message size is larger than responder sending transmit buffer size.
  **/
-static void libspdm_test_responder_receive_send_rsp_case3(void** state)
+static void rsp_receive_send_case3(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -334,7 +334,7 @@ static void libspdm_test_responder_receive_send_rsp_case3(void** state)
  * if response buffer is larger than requester max_spdm_msg_size.
  * expect: SPDM_ERROR_CODE_RESPONSE_TOO_LARGE
  **/
-static void libspdm_test_responder_receive_send_rsp_case4(void** state)
+static void rsp_receive_send_case4(void** state)
 {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     /* This test case is partially copied from test_requester_get_measurement_case4 */
@@ -453,7 +453,7 @@ static void libspdm_test_responder_receive_send_rsp_case4(void** state)
  * request should be rejected with UnexpectedRequest error, and
  * the chunk transfer sequence should NOT be terminated.
  **/
-static void libspdm_test_responder_receive_send_rsp_case5(void** state)
+static void rsp_receive_send_case5(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -534,7 +534,7 @@ static void libspdm_test_responder_receive_send_rsp_case5(void** state)
  * should be allowed to interrupt: the chunk transfer should be
  * terminated and GET_VERSION processed normally.
  **/
-static void libspdm_test_responder_receive_send_rsp_case6(void** state)
+static void rsp_receive_send_case6(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -627,7 +627,7 @@ static void libspdm_test_responder_receive_send_rsp_case6(void** state)
  * request should be rejected with UnexpectedRequest error, and
  * the chunk transfer sequence should NOT be terminated.
  **/
-static void libspdm_test_responder_receive_send_rsp_case7(void** state)
+static void rsp_receive_send_case7(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -705,7 +705,7 @@ static void libspdm_test_responder_receive_send_rsp_case7(void** state)
  * should be allowed to interrupt: the chunk send transfer should be
  * terminated and GET_VERSION processed normally.
  **/
-static void libspdm_test_responder_receive_send_rsp_case8(void** state)
+static void rsp_receive_send_case8(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -800,7 +800,7 @@ static void libspdm_test_responder_receive_send_rsp_case8(void** state)
  * Expected behavior: the Responder returns ERROR(VersionMismatch) and the chunk transfer sequence
  * is not terminated.
  **/
-static void libspdm_test_responder_receive_send_rsp_case24(void** state)
+static void rsp_receive_send_case24(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1038,7 +1038,7 @@ static void verify_unexpected_request_response(libspdm_context_t *spdm_context,
  * After KEY_EXCHANGE_RSP with MUT_AUTH_REQUESTED, the Responder must only accept FINISH.
  * Expected behavior: any other request produces SPDM_ERROR / UNEXPECTED_REQUEST.
  **/
-static void libspdm_test_responder_receive_send_rsp_case9(void **state)
+static void rsp_receive_send_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1089,7 +1089,7 @@ static void libspdm_test_responder_receive_send_rsp_case9(void **state)
  * GET_ENCAPSULATED_REQUEST. Expected behavior: any other request produces
  * SPDM_ERROR / UNEXPECTED_REQUEST.
  **/
-static void libspdm_test_responder_receive_send_rsp_case10(void **state)
+static void rsp_receive_send_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1138,7 +1138,7 @@ static void libspdm_test_responder_receive_send_rsp_case10(void **state)
  * DELIVER_ENCAPSULATED_RESPONSE. Expected behavior: any other request produces
  * SPDM_ERROR / RequestInFlight, as the optimized flow has already started.
  **/
-static void libspdm_test_responder_receive_send_rsp_case11(void **state)
+static void rsp_receive_send_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1212,7 +1212,7 @@ static void set_basic_mut_auth_state(libspdm_context_t *spdm_context)
  * authentication in CHALLENGE_AUTH, the next request must be GET_ENCAPSULATED_REQUEST.
  * Expected behavior: any other request produces SPDM_ERROR / UNEXPECTED_REQUEST.
  **/
-static void libspdm_test_responder_receive_send_rsp_case12(void **state)
+static void rsp_receive_send_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1265,7 +1265,7 @@ static void libspdm_test_responder_receive_send_rsp_case12(void **state)
  * the connection.
  * Expected behavior: GET_VERSION is processed normally and returns a VERSION response.
  **/
-static void libspdm_test_responder_receive_send_rsp_case13(void **state)
+static void rsp_receive_send_case13(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1321,7 +1321,7 @@ static void libspdm_test_responder_receive_send_rsp_case13(void **state)
  * Expected behavior: CHUNK_GET reaches the chunk handler and returns CHUNK_RESPONSE, and the
  * encapsulated flow is still pending.
  **/
-static void libspdm_test_responder_receive_send_rsp_case23(void **state)
+static void rsp_receive_send_case23(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1426,7 +1426,7 @@ static libspdm_return_t receive_send_encap_handler(
  * GET_ENCAPSULATED_REQUEST reissues the outstanding request with RESPOND_IF_READY without
  * consulting the Integrator's handler.
  **/
-static void libspdm_test_responder_receive_send_rsp_case14(void **state)
+static void rsp_receive_send_case14(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1523,7 +1523,7 @@ static void libspdm_test_responder_receive_send_rsp_case14(void **state)
  * for DELIVER_ENCAPSULATED_RESPONSE. Once the flow has issued a request the messages that
  * advance it are accepted. FINISH is rejected until the flow has ended.
  **/
-static void libspdm_test_responder_receive_send_rsp_case15(void **state)
+static void rsp_receive_send_case15(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1664,7 +1664,7 @@ static void libspdm_test_responder_receive_send_rsp_case15(void **state)
  * Expected behavior: GET_VERSION and an unrelated request are both rejected with
  * ERROR(RequestInFlight), while GET_ENCAPSULATED_REQUEST resumes the flow.
  **/
-static void libspdm_test_responder_receive_send_rsp_case16(void **state)
+static void rsp_receive_send_case16(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1762,7 +1762,7 @@ static void libspdm_test_responder_receive_send_rsp_case16(void **state)
  * Test 17: libspdm_process_request() returns INVALID_PARAMETER when request is NULL
  * or request_size is 0.
  **/
-static void libspdm_test_responder_receive_send_rsp_case17(void** state)
+static void rsp_receive_send_case17(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1787,7 +1787,7 @@ static void libspdm_test_responder_receive_send_rsp_case17(void** state)
  * Test 18: libspdm_process_request() successfully decodes a normal (non-session)
  * GET_VERSION message via the test transport layer.
  **/
-static void libspdm_test_responder_receive_send_rsp_case18(void** state)
+static void rsp_receive_send_case18(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1883,7 +1883,7 @@ static void libspdm_test_key_update_callback(
     m_key_update_callback_count++;
 }
 
-static void libspdm_test_responder_receive_send_rsp_case19(void** state)
+static void rsp_receive_send_case19(void** state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1970,7 +1970,7 @@ static void libspdm_test_responder_receive_send_rsp_case19(void** state)
  * falls back on context->get_response_func (which is NULL by default), then converts the
  * resulting LIBSPDM_STATUS_UNSUPPORTED_CAP into an UNSUPPORTED_REQUEST error response.
  **/
-static void libspdm_test_responder_receive_send_rsp_case20(void** state)
+static void rsp_receive_send_case20(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2028,7 +2028,7 @@ static void libspdm_test_responder_receive_send_rsp_case20(void** state)
  * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
  * uses AES-256-GCM.
  **/
-static void libspdm_test_responder_receive_send_rsp_case21(void** state)
+static void rsp_receive_send_case21(void** state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
     (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
@@ -2151,7 +2151,7 @@ static void libspdm_test_responder_receive_send_rsp_case21(void** state)
  * those checks safely, a valid session is set up so my_response is instead derived from the
  * internal scratch buffer, leaving *response and *response_size unread until the checks.
  **/
-static void libspdm_test_responder_receive_send_rsp_case22(void** state)
+static void rsp_receive_send_case22(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2214,7 +2214,7 @@ static void libspdm_test_responder_receive_send_rsp_case22(void** state)
  * Expected behavior: libspdm_process_request() rejects the message as InvalidSession, the same
  * as for any other session ID that does not belong to a session.
  **/
-static void libspdm_test_responder_receive_send_rsp_case25(void** state)
+static void rsp_receive_send_case25(void** state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2256,7 +2256,7 @@ static libspdm_return_t libspdm_test_get_response_func_transfer_size(
  * DataTransferSize of the Requester and the transmit buffer of the Responder.
  * Expected behavior: the Responder sends the response.
  **/
-static void libspdm_test_responder_receive_send_rsp_case26(void **state)
+static void rsp_receive_send_case26(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -2319,7 +2319,7 @@ static void libspdm_test_responder_receive_send_rsp_case26(void **state)
  *                    is rejected from any other session, or outside a session, and accepted from
  *                    the session of the request.
  **/
-static void libspdm_test_responder_receive_send_rsp_case27(void** state)
+static void rsp_receive_send_case27(void** state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
     (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
@@ -2440,7 +2440,7 @@ static void libspdm_test_responder_receive_send_rsp_case27(void** state)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case28(void **state)
+static void rsp_receive_send_case28(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2588,7 +2588,7 @@ static void send_finish_during_mut_auth(libspdm_context_t *spdm_context,
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case29(void **state)
+static void rsp_receive_send_case29(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2613,7 +2613,7 @@ static void libspdm_test_responder_receive_send_rsp_case29(void **state)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case30(void **state)
+static void rsp_receive_send_case30(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2637,7 +2637,7 @@ static void libspdm_test_responder_receive_send_rsp_case30(void **state)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case31(void **state)
+static void rsp_receive_send_case31(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2662,7 +2662,7 @@ static void libspdm_test_responder_receive_send_rsp_case31(void **state)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case32(void **state)
+static void rsp_receive_send_case32(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2792,7 +2792,7 @@ static libspdm_return_t capture_encode_message(
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP, LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP or
  * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP is not set.
  **/
-static void libspdm_test_responder_receive_send_rsp_case33(void **state)
+static void rsp_receive_send_case33(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
@@ -2882,7 +2882,7 @@ extern bool g_generate_psk_finish_opaque_data;
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is not set, as
  * the case runs in a PSK session that uses AES-256-GCM.
  **/
-static void libspdm_test_responder_receive_send_rsp_case34(void **state)
+static void rsp_receive_send_case34(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) && (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
     libspdm_return_t status;
@@ -3039,126 +3039,126 @@ int libspdm_rsp_receive_send_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         /* response message size is larger than requester data_transfer_size */
-        cmocka_unit_test(libspdm_test_responder_receive_send_rsp_case1),
+        cmocka_unit_test(rsp_receive_send_case1),
         /* response message size is larger than responder sending transmit buffer size */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case2,
+        cmocka_unit_test_setup(rsp_receive_send_case2,
                                libspdm_unit_test_reset_context),
         #if LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES
         /* response message size is larger than responder sending transmit buffer size
          * using the new Vendor Defined Message API */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case3,
+        cmocka_unit_test_setup(rsp_receive_send_case3,
                                libspdm_unit_test_reset_context),
         #endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES */
         /* response message size is larger than requester max_spdm_msg_size */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case4,
+        cmocka_unit_test_setup(rsp_receive_send_case4,
                                libspdm_unit_test_reset_context),
         /* non-chunk request during active chunk GET transfer returns UnexpectedRequest
          * and does not terminate chunk transfer */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case5,
+        cmocka_unit_test_setup(rsp_receive_send_case5,
                                libspdm_unit_test_reset_context),
         /* GET_VERSION during active chunk GET transfer terminates chunk and proceeds */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case6,
+        cmocka_unit_test_setup(rsp_receive_send_case6,
                                libspdm_unit_test_reset_context),
         /* non-chunk request during active chunk SEND transfer returns UnexpectedRequest
          * and does not terminate chunk transfer */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case7,
+        cmocka_unit_test_setup(rsp_receive_send_case7,
                                libspdm_unit_test_reset_context),
         /* GET_VERSION during active chunk SEND transfer terminates chunk and proceeds */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case8,
+        cmocka_unit_test_setup(rsp_receive_send_case8,
                                libspdm_unit_test_reset_context),
         /* invalid GET_VERSION during active chunk GET transfer does not terminate chunk */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case24,
+        cmocka_unit_test_setup(rsp_receive_send_case24,
                                libspdm_unit_test_reset_context),
         #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP)
         /* session-based mutual auth enforcement: MUT_AUTH_REQUESTED (bit 0). This has no
          * encapsulated flow, so it is also exercised without ENCAP_CAP. */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case9,
+        cmocka_unit_test_setup(rsp_receive_send_case9,
                                libspdm_unit_test_reset_context),
         #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
         /* session-based mutual auth enforcement: MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST (bit 1) */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case10,
+        cmocka_unit_test_setup(rsp_receive_send_case10,
                                libspdm_unit_test_reset_context),
         /* session-based mutual auth enforcement: MUT_AUTH_REQUESTED_WITH_GET_DIGESTS (bit 2) */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case11,
+        cmocka_unit_test_setup(rsp_receive_send_case11,
                                libspdm_unit_test_reset_context),
         #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
         #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (..) */
         #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
         /* basic mutual auth enforcement: next request must be GET_ENCAPSULATED_REQUEST */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case12,
+        cmocka_unit_test_setup(rsp_receive_send_case12,
                                libspdm_unit_test_reset_context),
         /* basic mutual auth enforcement: GET_VERSION is not rejected */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case13,
+        cmocka_unit_test_setup(rsp_receive_send_case13,
                                libspdm_unit_test_reset_context),
         #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
         /* basic mutual auth enforcement: the chunk transfer messages are not rejected */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case23,
+        cmocka_unit_test_setup(rsp_receive_send_case23,
                                libspdm_unit_test_reset_context),
         #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         /* ResponseNotReady outstanding: only GET_ENCAPSULATED_REQUEST or GET_VERSION */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case14,
+        cmocka_unit_test_setup(rsp_receive_send_case14,
                                libspdm_unit_test_reset_context),
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
         /* session-based mutual auth enforcement with the handshake in the clear */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case15,
+        cmocka_unit_test_setup(rsp_receive_send_case15,
                                libspdm_unit_test_reset_context),
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         /* ResponseNotReady outstanding in a session: GET_VERSION is not an escape */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case16,
+        cmocka_unit_test_setup(rsp_receive_send_case16,
                                libspdm_unit_test_reset_context),
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
         #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
         /* libspdm_process_request() rejects NULL request / zero request_size */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case17,
+        cmocka_unit_test_setup(rsp_receive_send_case17,
                                libspdm_unit_test_reset_context),
         /* libspdm_process_request() successfully decodes a normal GET_VERSION message */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case18,
+        cmocka_unit_test_setup(rsp_receive_send_case18,
                                libspdm_unit_test_reset_context),
         /* register/trigger session state, connection state, and key update callbacks;
          * libspdm_terminate_session() success and failure paths */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case19,
+        cmocka_unit_test_setup(rsp_receive_send_case19,
                                libspdm_unit_test_reset_context),
         /* libspdm_get_response_func_via_request_code() NULL-return branch */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case20,
+        cmocka_unit_test_setup(rsp_receive_send_case20,
                                libspdm_unit_test_reset_context),
         /* libspdm_build_response() DECRYPT_ERROR / INVALID_SESSION error-code handling */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case21,
+        cmocka_unit_test_setup(rsp_receive_send_case21,
                                libspdm_unit_test_reset_context),
         /* libspdm_build_response() NULL response / zero response_size / zero request_size */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case22,
+        cmocka_unit_test_setup(rsp_receive_send_case22,
                                libspdm_unit_test_reset_context),
         /* secured message with session ID 0 is rejected as InvalidSession */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case25,
+        cmocka_unit_test_setup(rsp_receive_send_case25,
                                libspdm_unit_test_reset_context),
         /* a response that fits in a single transfer is sent without chunking */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case26,
+        cmocka_unit_test_setup(rsp_receive_send_case26,
                                libspdm_unit_test_reset_context),
         /* a large response is bound to the session of the request that produced it */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case27,
+        cmocka_unit_test_setup(rsp_receive_send_case27,
                                libspdm_unit_test_reset_context),
         /* a failed session mutual auth flow terminates the session after the response */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case28,
+        cmocka_unit_test_setup(rsp_receive_send_case28,
                                libspdm_unit_test_reset_context),
         /* FINISH is rejected before the encapsulated flow of MutAuthRequested bit 1 */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case29,
+        cmocka_unit_test_setup(rsp_receive_send_case29,
                                libspdm_unit_test_reset_context),
         /* FINISH is rejected before the implicit GET_DIGESTS of bit 2 is answered */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case30,
+        cmocka_unit_test_setup(rsp_receive_send_case30,
                                libspdm_unit_test_reset_context),
         /* FINISH is rejected while the encapsulated flow is in progress */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case31,
+        cmocka_unit_test_setup(rsp_receive_send_case31,
                                libspdm_unit_test_reset_context),
         /* FINISH after a failed session mutual auth flow finds no session */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case32,
+        cmocka_unit_test_setup(rsp_receive_send_case32,
                                libspdm_unit_test_reset_context),
         /* Within the session the ERROR is encoded before the session is terminated */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case33,
+        cmocka_unit_test_setup(rsp_receive_send_case33,
                                libspdm_unit_test_reset_context),
         /* A chunked FINISH_RSP establishes the session after its last chunk */
-        cmocka_unit_test_setup(libspdm_test_responder_receive_send_rsp_case34,
+        cmocka_unit_test_setup(rsp_receive_send_case34,
                                libspdm_unit_test_reset_context),
     };
 
