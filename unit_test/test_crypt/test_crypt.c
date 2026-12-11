@@ -6,21 +6,6 @@
 
 #include "test_crypt.h"
 
-size_t libspdm_ascii_str_len(const char *string)
-{
-    size_t length;
-
-    LIBSPDM_ASSERT(string != NULL);
-    if (string == NULL) {
-        return 0;
-    }
-
-    for (length = 0; *string != '\0'; string++, length++) {
-        ;
-    }
-    return length;
-}
-
 int main(void)
 {
     int return_value = 0;
