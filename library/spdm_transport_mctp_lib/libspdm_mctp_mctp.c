@@ -108,7 +108,6 @@ libspdm_return_t libspdm_mctp_decode_message(uint32_t **session_id,
 {
     const mctp_message_header_t *mctp_message_header;
 
-    LIBSPDM_ASSERT(transport_message_size > sizeof(mctp_message_header_t));
     if (transport_message_size <= sizeof(mctp_message_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }

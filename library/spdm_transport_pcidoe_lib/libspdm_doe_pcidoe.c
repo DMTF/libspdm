@@ -158,7 +158,6 @@ libspdm_return_t libspdm_pci_doe_decode_message(uint32_t **session_id,
     const pci_doe_data_object_header_t *pci_doe_header;
     uint32_t length;
 
-    LIBSPDM_ASSERT(transport_message_size > sizeof(pci_doe_data_object_header_t));
     if (transport_message_size <= sizeof(pci_doe_data_object_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
@@ -220,7 +219,6 @@ libspdm_return_t libspdm_pci_doe_decode_discovery_request(size_t transport_messa
     uint32_t length;
     const uint8_t *message;
 
-    LIBSPDM_ASSERT(transport_message_size > sizeof(pci_doe_data_object_header_t));
     if (transport_message_size <= sizeof(pci_doe_data_object_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
@@ -307,7 +305,6 @@ libspdm_return_t libspdm_pci_doe_decode_discovery_response(size_t transport_mess
     uint32_t length;
     uint8_t *message;
 
-    LIBSPDM_ASSERT(transport_message_size > sizeof(pci_doe_data_object_header_t));
     if (transport_message_size <= sizeof(pci_doe_data_object_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }

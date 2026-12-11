@@ -265,7 +265,6 @@ libspdm_return_t libspdm_storage_decode_message(uint32_t **session_id,
     uint16_t security_protocol_specific;
     uint8_t spsp0, spsp1, spdm_operation;
 
-    LIBSPDM_ASSERT(transport_message_size >= sizeof(libspdm_storage_transport_virtual_header_t));
     if (transport_message_size <= sizeof(libspdm_storage_transport_virtual_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
@@ -797,8 +796,6 @@ libspdm_return_t libspdm_transport_storage_decode_management_cmd(
     if (!transport_message || transport_message_size == 0) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
-
-    LIBSPDM_ASSERT(transport_message_size >= sizeof(libspdm_storage_transport_virtual_header_t));
 
     if (transport_message_size < sizeof(libspdm_storage_transport_virtual_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
