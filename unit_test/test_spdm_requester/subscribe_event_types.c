@@ -18,11 +18,11 @@ static uint8_t m_spdm_request_buffer[0x1000];
 static uint8_t m_last_request_code;
 static const uint8_t m_not_ready_token = 0xA5;
 
-static struct test_params {
+static struct m_test_params {
     uint8_t subscribe_event_group_count;
     uint32_t subscribe_list_len;
     uint8_t subscribe_list[0x1000];
-} test_params;
+} m_test_params;
 
 static void set_standard_state(libspdm_context_t *spdm_context, uint32_t *session_id)
 {
@@ -104,14 +104,14 @@ static libspdm_return_t send_message(
         return LIBSPDM_STATUS_SUCCESS;
     }
     assert_int_equal(spdm_message->header.request_response_code, SPDM_SUBSCRIBE_EVENT_TYPES);
-    assert_int_equal(spdm_message->header.param1, test_params.subscribe_event_group_count);
+    assert_int_equal(spdm_message->header.param1, m_test_params.subscribe_event_group_count);
     assert_int_equal(spdm_message->header.param2, 0);
 
-    if (test_params.subscribe_event_group_count == 0) {
+    if (m_test_params.subscribe_event_group_count == 0) {
         assert_int_equal(sizeof(spdm_message->header), spdm_request_size);
     } else {
-        assert_int_equal(spdm_message->subscribe_list_len, test_params.subscribe_list_len);
-        assert_memory_equal(spdm_message + 1, test_params.subscribe_list,
+        assert_int_equal(spdm_message->subscribe_list_len, m_test_params.subscribe_list_len);
+        assert_memory_equal(spdm_message + 1, m_test_params.subscribe_list,
                             spdm_message->subscribe_list_len);
     }
 
@@ -210,8 +210,8 @@ static void req_subscribe_event_types_case1(void **state)
     spdm_test_context->case_id = 0x1;
 
     set_standard_state(spdm_context, &session_id);
-    test_params.subscribe_event_group_count = 0;
-    test_params.subscribe_list_len = 0;
+    m_test_params.subscribe_event_group_count = 0;
+    m_test_params.subscribe_list_len = 0;
 
     #if LIBSPDM_ENABLE_MSG_LOG
     libspdm_init_msg_log(spdm_context, m_msg_log_buffer, sizeof(m_msg_log_buffer));
@@ -219,8 +219,8 @@ static void req_subscribe_event_types_case1(void **state)
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len, NULL);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     #if LIBSPDM_ENABLE_MSG_LOG
@@ -254,15 +254,15 @@ static void req_subscribe_event_types_case2(void **state)
     spdm_test_context->case_id = 0x2;
 
     set_standard_state(spdm_context, &session_id);
-    generate_dmtf_event_group(test_params.subscribe_list, &event_group_size, 0,
+    generate_dmtf_event_group(m_test_params.subscribe_list, &event_group_size, 0,
                               true, true, false, false);
-    test_params.subscribe_event_group_count = 1;
-    test_params.subscribe_list_len = event_group_size;
+    m_test_params.subscribe_event_group_count = 1;
+    m_test_params.subscribe_list_len = event_group_size;
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
@@ -285,16 +285,16 @@ static void req_subscribe_event_types_case3(void **state)
     spdm_test_context->case_id = 0x3;
 
     set_standard_state(spdm_context, &session_id);
-    generate_dmtf_event_group(test_params.subscribe_list, &event_group_size,
+    generate_dmtf_event_group(m_test_params.subscribe_list, &event_group_size,
                               SPDM_SUBSCRIBE_EVENT_TYPES_REQUEST_ATTRIBUTE_ALL,
                               false, false, false, false);
-    test_params.subscribe_event_group_count = 1;
-    test_params.subscribe_list_len = event_group_size;
+    m_test_params.subscribe_event_group_count = 1;
+    m_test_params.subscribe_list_len = event_group_size;
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
@@ -319,12 +319,12 @@ static void req_subscribe_event_types_case4(void **state)
     spdm_test_context->case_id = 0x4;
 
     set_standard_state(spdm_context, &session_id);
-    test_params.subscribe_event_group_count = 0;
-    test_params.subscribe_list_len = 0;
+    m_test_params.subscribe_event_group_count = 0;
+    m_test_params.subscribe_list_len = 0;
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len, NULL);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(m_last_request_code, SPDM_RESPOND_IF_READY);
@@ -353,15 +353,15 @@ static void req_subscribe_event_types_case5(void **state)
 
     set_standard_state(spdm_context, &session_id);
     session_info = &spdm_context->session_info[0];
-    test_params.subscribe_event_group_count = 0;
-    test_params.subscribe_list_len = 0;
+    m_test_params.subscribe_event_group_count = 0;
+    m_test_params.subscribe_list_len = 0;
 
     libspdm_unit_test_append_message_m(spdm_context, NULL);
     libspdm_unit_test_append_message_m(spdm_context, session_info);
 
     status = libspdm_subscribe_event_types(spdm_context, session_id,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len, NULL);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len, NULL);
 
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));

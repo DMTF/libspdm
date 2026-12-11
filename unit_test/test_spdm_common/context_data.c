@@ -19,7 +19,7 @@ libspdm_return_t spdm_device_acquire_receiver_buffer (
 
 void spdm_device_release_receiver_buffer (void *context, const void *msg_buf_ptr);
 
-static uint32_t libspdm_opaque_data = 0xDEADBEEF;
+static uint32_t m_libspdm_opaque_data = 0xDEADBEEF;
 
 #if LIBSPDM_CERT_PARSE_SUPPORT
 /**
@@ -347,7 +347,7 @@ static void libspdm_test_common_context_data_case1(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    void *data = (void *)&libspdm_opaque_data;
+    void *data = (void *)&m_libspdm_opaque_data;
     void *return_data = NULL;
     size_t data_return_size = 0;
 
@@ -368,7 +368,7 @@ static void libspdm_test_common_context_data_case1(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* check that nothing changed at the data location */
-    assert_int_equal(libspdm_opaque_data, 0xDEADBEEF);
+    assert_int_equal(m_libspdm_opaque_data, 0xDEADBEEF);
 }
 
 /**
@@ -380,7 +380,7 @@ static void libspdm_test_common_context_data_case2(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    void *data = (void *)&libspdm_opaque_data;
+    void *data = (void *)&m_libspdm_opaque_data;
     void *return_data = NULL;
     void *current_return_data = NULL;
     size_t data_return_size = 0;
@@ -401,7 +401,7 @@ static void libspdm_test_common_context_data_case2(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* Ensure nothing has changed between subsequent calls to get data */
-    assert_ptr_equal(current_return_data, &libspdm_opaque_data);
+    assert_ptr_equal(current_return_data, &m_libspdm_opaque_data);
 
     /*
      * Set data with invalid size, it should fail. Read back to ensure that
@@ -419,7 +419,7 @@ static void libspdm_test_common_context_data_case2(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* check that nothing changed at the data location */
-    assert_int_equal(libspdm_opaque_data, 0xDEADBEEF);
+    assert_int_equal(m_libspdm_opaque_data, 0xDEADBEEF);
 }
 
 /**
@@ -452,7 +452,7 @@ static void libspdm_test_common_context_data_case3(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* Ensure nothing has changed between subsequent calls to get data */
-    assert_ptr_equal(current_return_data, &libspdm_opaque_data);
+    assert_ptr_equal(current_return_data, &m_libspdm_opaque_data);
 
 
     /*
@@ -471,7 +471,7 @@ static void libspdm_test_common_context_data_case3(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* check that nothing changed at the data location */
-    assert_int_equal(libspdm_opaque_data, 0xDEADBEEF);
+    assert_int_equal(m_libspdm_opaque_data, 0xDEADBEEF);
 
 }
 
@@ -484,7 +484,7 @@ static void libspdm_test_common_context_data_case4(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    void *data = (void *)&libspdm_opaque_data;
+    void *data = (void *)&m_libspdm_opaque_data;
     void *return_data = NULL;
     size_t data_return_size = 0;
 
@@ -510,7 +510,7 @@ static void libspdm_test_common_context_data_case4(void **state)
     assert_int_equal(data_return_size, sizeof(void*));
 
     /* check that nothing changed at the data location */
-    assert_int_equal(libspdm_opaque_data, 0xDEADBEEF);
+    assert_int_equal(m_libspdm_opaque_data, 0xDEADBEEF);
 }
 
 /**

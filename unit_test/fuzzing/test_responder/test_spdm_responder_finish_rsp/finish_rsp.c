@@ -11,7 +11,7 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
 
-static libspdm_th_managed_buffer_t th_curr;
+static libspdm_th_managed_buffer_t m_th_curr;
 extern uint8_t g_key_exchange_start_mut_auth;
 
 size_t libspdm_get_max_buffer_size(void)
@@ -120,18 +120,18 @@ void libspdm_test_responder_finish_case1(void **State)
     hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = spdm_test_finish_request->signature;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     cert_buffer = (uint8_t *)data1;
     cert_buffer_size = data_size1;
     libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
     /* transcript.message_a size is 0*/
-    libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+    libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
     /* session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, spdm_test_finish_request,
+    libspdm_append_managed_buffer(&m_th_curr, spdm_test_finish_request,
                                   sizeof(spdm_finish_request_t));
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     spdm_test_finish_request_size = sizeof(spdm_finish_request_t) + hmac_size;
@@ -462,7 +462,7 @@ void libspdm_test_responder_finish_case8(void **State)
     hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     req_asym_signature_size = libspdm_get_req_asym_signature_size(g_libspdm_use_req_asym_algo);
     ptr = spdm_test_finish_request->signature;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     cert_buffer = (uint8_t *)data1;
     cert_buffer_size = data_size1;
     libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
@@ -470,10 +470,10 @@ void libspdm_test_responder_finish_case8(void **State)
     cert_buffer_size = data_size2;
     libspdm_hash_all(g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, req_cert_buffer_hash);
     /* transcript.message_a size is 0*/
-    libspdm_append_managed_buffer(&th_curr, cert_buffer_hash, hash_size);
+    libspdm_append_managed_buffer(&m_th_curr, cert_buffer_hash, hash_size);
     /* session_transcript.message_k is 0*/
-    libspdm_append_managed_buffer(&th_curr, req_cert_buffer_hash, hash_size);
-    libspdm_append_managed_buffer(&th_curr, spdm_test_finish_request,
+    libspdm_append_managed_buffer(&m_th_curr, req_cert_buffer_hash, hash_size);
+    libspdm_append_managed_buffer(&m_th_curr, spdm_test_finish_request,
                                   sizeof(spdm_finish_request_t));
     /* The caller need guarantee the version is correct, both of MajorVersion and MinorVersion should be less than 10.*/
     if (((spdm_test_finish_request->header.spdm_version & 0xF) >= 10) ||
@@ -488,14 +488,14 @@ void libspdm_test_responder_finish_case8(void **State)
             0, SPDM_FINISH,
             g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo,
             false,
-            libspdm_get_managed_buffer(&th_curr),
-            libspdm_get_managed_buffer_size(&th_curr), ptr, &req_asym_signature_size);
+            libspdm_get_managed_buffer(&m_th_curr),
+            libspdm_get_managed_buffer_size(&m_th_curr), ptr, &req_asym_signature_size);
 #endif
-    libspdm_append_managed_buffer(&th_curr, ptr, req_asym_signature_size);
+    libspdm_append_managed_buffer(&m_th_curr, ptr, req_asym_signature_size);
     ptr += req_asym_signature_size;
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     spdm_test_finish_request_size =

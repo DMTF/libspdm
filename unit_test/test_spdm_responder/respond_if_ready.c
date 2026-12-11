@@ -19,7 +19,7 @@
 #define LIBSPDM_MY_WRONG_TEST_TOKEN      0x2F
 
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP || LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
-static libspdm_th_managed_buffer_t th_curr;
+static libspdm_th_managed_buffer_t m_th_curr;
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 extern size_t libspdm_secret_lib_challenge_opaque_data_size;
@@ -776,18 +776,18 @@ static void rsp_respond_if_ready_case6(void **state) {
     hash_size = libspdm_get_hash_size (g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size (g_libspdm_use_hash_algo);
     ptr = m_libspdm_finish_request.signature;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     cert_buffer = (uint8_t *)data;
     cert_buffer_size = data_size;
     libspdm_hash_all (g_libspdm_use_hash_algo, cert_buffer, cert_buffer_size, cert_buffer_hash);
     /* Transcript.MessageA size is 0*/
-    libspdm_append_managed_buffer (&th_curr, cert_buffer_hash, hash_size);
+    libspdm_append_managed_buffer (&m_th_curr, cert_buffer_hash, hash_size);
     /* SessionTranscript.MessageK is 0*/
-    libspdm_append_managed_buffer (&th_curr, (uint8_t *)&m_libspdm_finish_request,
+    libspdm_append_managed_buffer (&m_th_curr, (uint8_t *)&m_libspdm_finish_request,
                                    sizeof(spdm_finish_request_t));
     libspdm_set_mem (request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
 
@@ -1013,14 +1013,14 @@ static void rsp_respond_if_ready_case8(void **state) {
     hash_size = libspdm_get_hash_size (g_libspdm_use_hash_algo);
     hmac_size = libspdm_get_hash_size (g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request.verify_data;
-    libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
+    libspdm_init_managed_buffer(&m_th_curr, sizeof(m_th_curr.buffer));
     /* Transcript.MessageA size is 0
      * SessionTranscript.MessageK is 0*/
-    libspdm_append_managed_buffer (&th_curr, (uint8_t *)&m_libspdm_psk_finish_request,
+    libspdm_append_managed_buffer (&m_th_curr, (uint8_t *)&m_libspdm_psk_finish_request,
                                    sizeof(spdm_psk_finish_request_t));
     libspdm_set_mem (request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
-                     libspdm_get_managed_buffer_size(&th_curr), hash_data);
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&m_th_curr),
+                     libspdm_get_managed_buffer_size(&m_th_curr), hash_data);
     libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
 

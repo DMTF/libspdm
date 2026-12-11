@@ -17,16 +17,16 @@
 uint8_t m_csr_opaque_data[8] = "libspdm";
 
 /*ECC 256 req_info(include right req_info attribute)*/
-uint8_t req_info_sequence[] = {0x30, 0x81, 0xBF,};
-uint8_t req_info_version[] = {0x02, 0x01, 0x00,};
-uint8_t req_info_subject[] = {
+uint8_t m_req_info_sequence[] = {0x30, 0x81, 0xBF,};
+uint8_t m_req_info_version[] = {0x02, 0x01, 0x00,};
+uint8_t m_req_info_subject[] = {
     0x30, 0x45, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x41, 0x55, 0x31,
     0x13, 0x30, 0x11, 0x06, 0x03, 0x55, 0x04, 0x08, 0x0C, 0x0A, 0x53, 0x6F, 0x6D, 0x65, 0x2D, 0x53,
     0x74, 0x61, 0x74, 0x65, 0x31, 0x21, 0x30, 0x1F, 0x06, 0x03, 0x55, 0x04, 0x0A, 0x0C, 0x18, 0x49,
     0x6E, 0x74, 0x65, 0x72, 0x6E, 0x65, 0x74, 0x20, 0x57, 0x69, 0x64, 0x67, 0x69, 0x74, 0x73, 0x20,
     0x50, 0x74, 0x79, 0x20, 0x4C, 0x74, 0x64,
 };
-uint8_t req_info_right_attributes[] = {
+uint8_t m_req_info_right_attributes[] = {
     /*[0]: attributes*/
     0xA0, 0x18, 0x30, 0x16,
     /*OID*/
@@ -35,37 +35,37 @@ uint8_t req_info_right_attributes[] = {
     0x31, 0x09, 0x0C, 0x07, 0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33
 };
 
-/*the unique attribute from right_req_info*/
-uint8_t right_req_info_string[] = {0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33};
+/*the unique attribute from m_right_req_info*/
+uint8_t m_right_req_info_string[] = {0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33};
 /*the default subject without req_info*/
-uint8_t default_subject1[] = {
+uint8_t m_default_subject1[] = {
     0x06, 0x03, 0x55, 0x04, 0x06, 0x13, 0x02, 0x4E, 0x4C,
 };
 
-uint8_t default_subject2[] = {
+uint8_t m_default_subject2[] = {
     0x06, 0x03, 0x55, 0x04, 0x0A, 0x0C, 0x08, 0x50, 0x6F, 0x6C, 0x61, 0x72, 0x53, 0x53, 0x4C,
 };
-uint8_t default_subject3[] = {
+uint8_t m_default_subject3[] = {
     0x0C, 0x11, 0x50, 0x6F, 0x6C, 0x61, 0x72, 0x53, 0x53, 0x4C, 0x20, 0x53, 0x65, 0x72, 0x76,
     0x65, 0x72, 0x20, 0x31
 };
 
-static uint8_t right_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
-static uint8_t wrong_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
-static uint16_t req_info_len;
+static uint8_t m_right_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
+static uint8_t m_wrong_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
+static uint16_t m_req_info_len;
 
-/*gen right_req_info and wrong_req_info*/
+/*gen m_right_req_info and m_wrong_req_info*/
 void libspdm_gen_req_info()
 {
     uint8_t *req_info_p;
     void *req_info_pkinfo;
     size_t req_info_pkinfo_len;
 
-    libspdm_zero_mem(right_req_info, sizeof(right_req_info));
-    libspdm_zero_mem(wrong_req_info, sizeof(wrong_req_info));
+    libspdm_zero_mem(m_right_req_info, sizeof(m_right_req_info));
+    libspdm_zero_mem(m_wrong_req_info, sizeof(m_wrong_req_info));
 
-    req_info_p = right_req_info;
-    req_info_len = sizeof(right_req_info);
+    req_info_p = m_right_req_info;
+    m_req_info_len = sizeof(m_right_req_info);
 
     if (!libspdm_read_responder_public_key(g_libspdm_use_asym_algo,
                                            &req_info_pkinfo, &req_info_pkinfo_len)) {
@@ -73,34 +73,34 @@ void libspdm_gen_req_info()
         return;
     }
 
-    /*concat right_req_info*/
-    libspdm_copy_mem(req_info_p, req_info_len, req_info_sequence, sizeof(req_info_sequence));
-    req_info_p += sizeof(req_info_sequence);
-    req_info_len -= sizeof(req_info_sequence);
+    /*concat m_right_req_info*/
+    libspdm_copy_mem(req_info_p, m_req_info_len, m_req_info_sequence, sizeof(m_req_info_sequence));
+    req_info_p += sizeof(m_req_info_sequence);
+    m_req_info_len -= sizeof(m_req_info_sequence);
 
-    libspdm_copy_mem(req_info_p, req_info_len, req_info_version, sizeof(req_info_version));
-    req_info_p += sizeof(req_info_version);
-    req_info_len -= sizeof(req_info_version);
+    libspdm_copy_mem(req_info_p, m_req_info_len, m_req_info_version, sizeof(m_req_info_version));
+    req_info_p += sizeof(m_req_info_version);
+    m_req_info_len -= sizeof(m_req_info_version);
 
-    libspdm_copy_mem(req_info_p, req_info_len, req_info_subject, sizeof(req_info_subject));
-    req_info_p += sizeof(req_info_subject);
-    req_info_len -= sizeof(req_info_subject);
+    libspdm_copy_mem(req_info_p, m_req_info_len, m_req_info_subject, sizeof(m_req_info_subject));
+    req_info_p += sizeof(m_req_info_subject);
+    m_req_info_len -= sizeof(m_req_info_subject);
 
-    libspdm_copy_mem(req_info_p, req_info_len, req_info_pkinfo, req_info_pkinfo_len);
+    libspdm_copy_mem(req_info_p, m_req_info_len, req_info_pkinfo, req_info_pkinfo_len);
     req_info_p += req_info_pkinfo_len;
-    req_info_len = (uint16_t)(req_info_len - req_info_pkinfo_len);
+    m_req_info_len = (uint16_t)(m_req_info_len - req_info_pkinfo_len);
 
-    libspdm_copy_mem(req_info_p, req_info_len,
-                     req_info_right_attributes, sizeof(req_info_right_attributes));
-    req_info_p += sizeof(req_info_right_attributes);
-    req_info_len -= sizeof(req_info_right_attributes);
+    libspdm_copy_mem(req_info_p, m_req_info_len,
+                     m_req_info_right_attributes, sizeof(m_req_info_right_attributes));
+    req_info_p += sizeof(m_req_info_right_attributes);
+    m_req_info_len -= sizeof(m_req_info_right_attributes);
 
-    req_info_len = sizeof(right_req_info) - req_info_len;
+    m_req_info_len = sizeof(m_right_req_info) - m_req_info_len;
 
-    /*concat wrong_req_info*/
-    libspdm_copy_mem(wrong_req_info, sizeof(wrong_req_info), right_req_info, req_info_len);
-    /*make the wrong_req_info is wrong*/
-    *wrong_req_info = '1';
+    /*concat m_wrong_req_info*/
+    libspdm_copy_mem(m_wrong_req_info, sizeof(m_wrong_req_info), m_right_req_info, m_req_info_len);
+    /*make the m_wrong_req_info is wrong*/
+    *m_wrong_req_info = '1';
 
     free(req_info_pkinfo);
 }
@@ -380,11 +380,11 @@ static void rsp_csr_case1(void **state)
 
     /*check that returned CSR contains default subject*/
     assert_true(libspdm_find_buffer((uint8_t *)(spdm_response + 1), spdm_response->csr_length,
-                                    default_subject1, sizeof(default_subject1)));
+                                    m_default_subject1, sizeof(m_default_subject1)));
     assert_true(libspdm_find_buffer((uint8_t *)(spdm_response + 1), spdm_response->csr_length,
-                                    default_subject2, sizeof(default_subject2)));
+                                    m_default_subject2, sizeof(m_default_subject2)));
     assert_true(libspdm_find_buffer((uint8_t *)(spdm_response + 1), spdm_response->csr_length,
-                                    default_subject3, sizeof(default_subject3)));
+                                    m_default_subject3, sizeof(m_default_subject3)));
     free(m_libspdm_get_csr_request);
 }
 
@@ -471,7 +471,7 @@ static void rsp_csr_case3(void **state)
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -479,12 +479,12 @@ static void rsp_csr_case3(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -503,11 +503,11 @@ static void rsp_csr_case3(void **state)
     csr = (uint8_t *)(spdm_response + 1);
     /*check that returned CSR contains req_info attribute*/
     assert_true(libspdm_find_buffer(csr, spdm_response->csr_length,
-                                    right_req_info_string, sizeof(right_req_info_string)));
+                                    m_right_req_info_string, sizeof(m_right_req_info_string)));
 
     /*check that returned CSR contains req_info subject*/
     assert_true(libspdm_find_buffer(csr, spdm_response->csr_length,
-                                    req_info_subject, sizeof(req_info_subject)));
+                                    m_req_info_subject, sizeof(m_req_info_subject)));
 
     free(m_libspdm_get_csr_request);
 }
@@ -601,7 +601,7 @@ static void rsp_csr_case5(void **state)
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -609,12 +609,12 @@ static void rsp_csr_case5(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, wrong_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_wrong_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -678,7 +678,7 @@ static void rsp_csr_case6(void **state)
     /*set csr before reset*/
     assert_true(libspdm_set_csr_before_reset());
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -686,12 +686,12 @@ static void rsp_csr_case6(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
 
@@ -716,8 +716,8 @@ static void rsp_csr_case6(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -770,24 +770,24 @@ static void rsp_csr_case7(void **state)
 
     libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) +
                                      sizeof(m_csr_opaque_data) +
-                                     req_info_len);
+                                     m_req_info_len);
 
     libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
     libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
     libspdm_get_csr_request->header.param1 = 0;
     libspdm_get_csr_request->header.param2 = 0;
     libspdm_get_csr_request->opaque_data_length = sizeof(m_csr_opaque_data);
-    libspdm_get_csr_request->requester_info_length = req_info_len;
+    libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
-    libspdm_copy_mem((uint8_t *)(libspdm_get_csr_request + 1) + req_info_len,
+    libspdm_copy_mem((uint8_t *)(libspdm_get_csr_request + 1) + m_req_info_len,
                      sizeof(m_csr_opaque_data),
                      m_csr_opaque_data, sizeof(m_csr_opaque_data));
 
     size_t libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
                                           sizeof(m_csr_opaque_data) +
-                                          req_info_len;
+                                          m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -805,10 +805,10 @@ static void rsp_csr_case7(void **state)
 
     csr = (uint8_t *)(spdm_response + 1);
     assert_true(libspdm_find_buffer(csr, spdm_response->csr_length,
-                                    right_req_info_string, sizeof(right_req_info_string)));
+                                    m_right_req_info_string, sizeof(m_right_req_info_string)));
     /*check that returned CSR contains req_info subject*/
     assert_true(libspdm_find_buffer(csr, spdm_response->csr_length,
-                                    req_info_subject, sizeof(req_info_subject)));
+                                    m_req_info_subject, sizeof(m_req_info_subject)));
 
     free(libspdm_get_csr_request);
 }
@@ -847,18 +847,18 @@ static void rsp_csr_case8(void **state)
     libspdm_get_csr_request->header.param1 = 0;
     libspdm_get_csr_request->header.param2 = 0;
 
-    /* Swap right_req_info and m_csr_opaque_data */
-    libspdm_get_csr_request->opaque_data_length = req_info_len;
+    /* Swap m_right_req_info and m_csr_opaque_data */
+    libspdm_get_csr_request->opaque_data_length = m_req_info_len;
     libspdm_get_csr_request->requester_info_length = sizeof(m_csr_opaque_data);
     libspdm_copy_mem(libspdm_get_csr_request + 1, sizeof(m_csr_opaque_data),
                      m_csr_opaque_data, sizeof(m_csr_opaque_data));
-    libspdm_copy_mem((uint8_t *)(libspdm_get_csr_request + 1) + req_info_len,
-                     req_info_len,
-                     right_req_info, req_info_len);
+    libspdm_copy_mem((uint8_t *)(libspdm_get_csr_request + 1) + m_req_info_len,
+                     m_req_info_len,
+                     m_right_req_info, m_req_info_len);
 
     size_t libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
                                           sizeof(m_csr_opaque_data) +
-                                          req_info_len;
+                                          m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1209,7 +1209,7 @@ static void rsp_csr_case12(void **state)
     /*set csr before reset*/
     assert_true(libspdm_set_csr_before_reset());
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -1217,12 +1217,12 @@ static void rsp_csr_case12(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
 
@@ -1244,8 +1244,8 @@ static void rsp_csr_case12(void **state)
     m_libspdm_get_csr_request->header.param2 = 0;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
 
@@ -1319,7 +1319,7 @@ static void rsp_csr_case13(void **state)
     /*set csr before reset*/
     assert_true(libspdm_set_csr_before_reset());
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -1329,12 +1329,12 @@ static void rsp_csr_case13(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1361,8 +1361,8 @@ static void rsp_csr_case13(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1435,7 +1435,7 @@ static void rsp_csr_case14(void **state)
     /*set csr before reset*/
     assert_true(libspdm_set_csr_before_reset());
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -1445,12 +1445,12 @@ static void rsp_csr_case14(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1478,8 +1478,8 @@ static void rsp_csr_case14(void **state)
             (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
         m_libspdm_get_csr_request->opaque_data_length = 0;
-        m_libspdm_get_csr_request->requester_info_length = req_info_len;
-        libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+        m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+        libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
         response_size = sizeof(response);
         status = libspdm_get_response_csr(spdm_context,
@@ -1504,8 +1504,8 @@ static void rsp_csr_case14(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1578,7 +1578,7 @@ static void rsp_csr_case15(void **state)
     /*set csr before reset*/
     assert_true(libspdm_set_csr_before_reset());
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -1588,12 +1588,12 @@ static void rsp_csr_case15(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) +
-                                            req_info_len;
+                                            m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1618,8 +1618,8 @@ static void rsp_csr_case15(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1644,8 +1644,8 @@ static void rsp_csr_case15(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1670,8 +1670,8 @@ static void rsp_csr_case15(void **state)
         SPDM_GET_CSR_REQUEST_ATTRIBUTES_OVERWRITE;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1699,8 +1699,8 @@ static void rsp_csr_case15(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1725,8 +1725,8 @@ static void rsp_csr_case15(void **state)
         SPDM_GET_CSR_REQUEST_ATTRIBUTES_OVERWRITE;
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
@@ -1786,7 +1786,7 @@ static void rsp_csr_case16(void **state)
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
-    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + req_info_len);
+    m_libspdm_get_csr_request = malloc(sizeof(spdm_get_csr_request_t) + m_req_info_len);
 
     m_libspdm_get_csr_request->header.spdm_version = SPDM_MESSAGE_VERSION_13;
     m_libspdm_get_csr_request->header.request_response_code = SPDM_GET_CSR;
@@ -1796,11 +1796,11 @@ static void rsp_csr_case16(void **state)
         (csr_tracking_tag << SPDM_GET_CSR_REQUEST_ATTRIBUTES_CSR_TRACKING_TAG_OFFSET);
 
     m_libspdm_get_csr_request->opaque_data_length = 0;
-    m_libspdm_get_csr_request->requester_info_length = req_info_len;
+    m_libspdm_get_csr_request->requester_info_length = m_req_info_len;
 
-    libspdm_copy_mem(m_libspdm_get_csr_request + 1, req_info_len, right_req_info, req_info_len);
+    libspdm_copy_mem(m_libspdm_get_csr_request + 1, m_req_info_len, m_right_req_info, m_req_info_len);
 
-    size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) + req_info_len;
+    size_t m_libspdm_get_csr_request_size = sizeof(spdm_get_csr_request_t) + m_req_info_len;
 
     response_size = sizeof(response);
     status = libspdm_get_response_csr(spdm_context,
