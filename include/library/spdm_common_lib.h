@@ -1096,8 +1096,16 @@ void libspdm_write_uint64(uint8_t *buffer, uint64_t value);
  * @param  req_vendor_id      Vendor ID assigned by the Registry or Standards Body. Little-endian format
  * @param  req_size           Length of the request
  * @param  req_data           The vendor defined request
- * @param  resp_size          Length of the response
+ * @param  resp_size          On input, the size in bytes of the resp_data buffer, which is at most
+ *                            0xFFFF if the request uses the 2-byte ReqLength field.
+ *                            On output, the size in bytes of the response.
  * @param  resp_data          The vendor defined response
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS           The response is in resp_data.
+ * @retval LIBSPDM_STATUS_BUFFER_TOO_SMALL  The response does not fit in resp_data. If the request
+ *                                          uses the 2-byte ReqLength field, the SPDM version is
+ *                                          1.4 or later, and the response is larger than 0xFFFF
+ *                                          bytes, then libspdm sends ERROR(DataTooLarge).
  **/
 typedef libspdm_return_t (*libspdm_vendor_response_callback_func)(
     void *spdm_context,

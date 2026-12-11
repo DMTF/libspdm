@@ -14,6 +14,11 @@
 #define VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE  16
 #define VENDOR_DEFINED_RESPONSE_PAYLOAD_SIZE  64
 
+/* Room for a response payload one byte larger than the RespLength field can represent. */
+#define VENDOR_DEFINED_LARGE_RESPONSE_BUFFER_SIZE \
+    (sizeof(spdm_vendor_defined_response_msg_t) + SPDM_MAX_VENDOR_ID_LENGTH + sizeof(uint16_t) + \
+     SPDM_MAX_VENDOR_DEFINED_DATA_LEN + 1)
+
 #pragma pack(1)
 typedef struct {
     spdm_message_header_t header;
@@ -61,6 +66,31 @@ static libspdm_return_t libspdm_vendor_response_func_err_test(
 
     printf("Got request 0x%x, sent response 0x%x\n",
            ((const uint8_t*)req_data)[0], ((uint8_t*)resp_data)[0]);
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+static uint32_t m_resp_payload_size;
+
+/* Returns a response payload of m_resp_payload_size bytes if it fits in resp_data. */
+static libspdm_return_t libspdm_vendor_response_func_size_err_test(
+    void *spdm_context,
+    const uint32_t *session_id,
+    uint16_t req_standard_id,
+    uint8_t req_vendor_id_len,
+    const void *req_vendor_id,
+    uint32_t req_size,
+    const void *req_data,
+    uint32_t *resp_size,
+    void *resp_data)
+{
+    if (*resp_size < m_resp_payload_size) {
+        *resp_size = m_resp_payload_size;
+        return LIBSPDM_STATUS_BUFFER_TOO_SMALL;
+    }
+
+    *resp_size = m_resp_payload_size;
+    libspdm_set_mem(resp_data, *resp_size, 0xFF);
 
     return LIBSPDM_STATUS_SUCCESS;
 }
@@ -596,6 +626,252 @@ static void rsp_vendor_defined_response_err_case8(void **state)
     assert_int_equal(response->header.param2, 0);
 }
 
+/**
+ * Test 9: The request uses the 2-byte ReqLength field, and the response payload is one byte larger
+ * than the RespLength field can represent, although it fits in the Responder's buffer. DSP0274 1.4
+ * requires an ERROR message with ErrorCode=DataTooLarge, whose ExtendedErrorData holds the
+ * ActualSize of the response payload.
+ * Expected behavior: Responder replies with DataTooLarge and the size of the response payload in
+ * its extended error data.
+ **/
+static void rsp_vendor_defined_response_err_case9(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t request_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    uint8_t response_buffer[VENDOR_DEFINED_LARGE_RESPONSE_BUFFER_SIZE] = {0};
+    libspdm_vendor_request_test request = {0};
+    spdm_error_response_t *response;
+    size_t request_len;
+    size_t response_len;
+    uint8_t *request_ptr;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x9;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    status = libspdm_register_vendor_callback_func(spdm_context,
+                                                   libspdm_vendor_response_func_size_err_test);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* {ERROR} The response payload is too large for the RespLength field. */
+    m_resp_payload_size = SPDM_MAX_VENDOR_DEFINED_DATA_LEN + 1;
+
+    request.header.spdm_version = SPDM_MESSAGE_VERSION_14;
+    request.header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+    request.header.param1 = 0;
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    libspdm_set_mem(request.vendor_id, sizeof(request.vendor_id), 0xAA);
+
+    libspdm_copy_mem(request_buffer, sizeof(request_buffer), &request,
+                     sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len);
+    request_ptr = request_buffer + sizeof(spdm_vendor_defined_request_msg_t) +
+                  request.vendor_id_len;
+    libspdm_write_uint16(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE);
+    request_ptr += sizeof(uint16_t);
+    libspdm_set_mem(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE, 0xAA);
+    request_len = sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len +
+                  sizeof(uint16_t) + VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE;
+
+    response_len = sizeof(response_buffer);
+    status = libspdm_get_vendor_defined_response(spdm_context, request_len, request_buffer,
+                                                 &response_len, response_buffer);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_len, sizeof(spdm_error_response_t) + sizeof(uint32_t));
+    response = (void *)response_buffer;
+    assert_int_equal(response->header.spdm_version, SPDM_MESSAGE_VERSION_14);
+    assert_int_equal(response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(response->header.param1, SPDM_ERROR_CODE_DATA_TOO_LARGE);
+    assert_int_equal(response->header.param2, 0);
+    assert_int_equal(libspdm_read_uint32(response_buffer + sizeof(spdm_error_response_t)),
+                     SPDM_MAX_VENDOR_DEFINED_DATA_LEN + 1);
+}
+
+/**
+ * Test 10: As in Test 9, but with SPDM 1.3, which does not define DataTooLarge.
+ * Expected behavior: the Responder returns the vendor callback's LIBSPDM_STATUS_BUFFER_TOO_SMALL
+ * rather than an ERROR message.
+ **/
+static void rsp_vendor_defined_response_err_case10(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t request_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    uint8_t response_buffer[VENDOR_DEFINED_LARGE_RESPONSE_BUFFER_SIZE] = {0};
+    libspdm_vendor_request_test request = {0};
+    size_t request_len;
+    size_t response_len;
+    uint8_t *request_ptr;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xA;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    status = libspdm_register_vendor_callback_func(spdm_context,
+                                                   libspdm_vendor_response_func_size_err_test);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* {ERROR} The response payload is too large for the RespLength field. */
+    m_resp_payload_size = SPDM_MAX_VENDOR_DEFINED_DATA_LEN + 1;
+
+    request.header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    request.header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+    request.header.param1 = 0;
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    libspdm_set_mem(request.vendor_id, sizeof(request.vendor_id), 0xAA);
+
+    libspdm_copy_mem(request_buffer, sizeof(request_buffer), &request,
+                     sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len);
+    request_ptr = request_buffer + sizeof(spdm_vendor_defined_request_msg_t) +
+                  request.vendor_id_len;
+    libspdm_write_uint16(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE);
+    request_ptr += sizeof(uint16_t);
+    libspdm_set_mem(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE, 0xAA);
+    request_len = sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len +
+                  sizeof(uint16_t) + VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE;
+
+    response_len = sizeof(response_buffer);
+    status = libspdm_get_vendor_defined_response(spdm_context, request_len, request_buffer,
+                                                 &response_len, response_buffer);
+
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+}
+
+/**
+ * Test 11: The request uses the 4-byte LargeReqLength field, and the response payload is larger
+ * than both 0xFFFF bytes and the Responder's buffer. The LargeRespLength field can represent the
+ * size of the response payload, so DataTooLarge does not apply.
+ * Expected behavior: the Responder returns the vendor callback's LIBSPDM_STATUS_BUFFER_TOO_SMALL
+ * rather than an ERROR message.
+ **/
+static void rsp_vendor_defined_response_err_case11(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t request_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    uint8_t response_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    libspdm_vendor_request_test request = {0};
+    size_t request_len;
+    size_t response_len;
+    uint8_t *request_ptr;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xB;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_LARGE_RESP_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_LARGE_RESP_CAP;
+
+    status = libspdm_register_vendor_callback_func(spdm_context,
+                                                   libspdm_vendor_response_func_size_err_test);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* {ERROR} The response payload does not fit in the Responder's buffer. */
+    m_resp_payload_size = SPDM_MAX_VENDOR_DEFINED_DATA_LEN + 1;
+
+    request.header.spdm_version = SPDM_MESSAGE_VERSION_14;
+    request.header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+    request.header.param1 = SPDM_VENDOR_DEFINED_REQUEST_LARGE_REQ;
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    libspdm_set_mem(request.vendor_id, sizeof(request.vendor_id), 0xAA);
+
+    libspdm_copy_mem(request_buffer, sizeof(request_buffer), &request,
+                     sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len);
+    request_ptr = request_buffer + sizeof(spdm_vendor_defined_request_msg_t) +
+                  request.vendor_id_len;
+    libspdm_write_uint16(request_ptr, 0);
+    request_ptr += sizeof(uint16_t);
+    libspdm_write_uint32(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE);
+    request_ptr += sizeof(uint32_t);
+    libspdm_set_mem(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE, 0xAA);
+    request_len = sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len +
+                  sizeof(uint16_t) + sizeof(uint32_t) + VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE;
+
+    response_len = sizeof(response_buffer);
+    status = libspdm_get_vendor_defined_response(spdm_context, request_len, request_buffer,
+                                                 &response_len, response_buffer);
+
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+}
+
+/**
+ * Test 12: The request uses the 2-byte ReqLength field, and the response payload is 0xFFFF bytes,
+ * which the RespLength field can represent but the Responder's buffer cannot hold. DataTooLarge
+ * does not apply.
+ * Expected behavior: the Responder returns the vendor callback's LIBSPDM_STATUS_BUFFER_TOO_SMALL
+ * rather than an ERROR message.
+ **/
+static void rsp_vendor_defined_response_err_case12(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t request_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    uint8_t response_buffer[LIBSPDM_MAX_SPDM_MSG_SIZE] = {0};
+    libspdm_vendor_request_test request = {0};
+    size_t request_len;
+    size_t response_len;
+    uint8_t *request_ptr;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xC;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    status = libspdm_register_vendor_callback_func(spdm_context,
+                                                   libspdm_vendor_response_func_size_err_test);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* {ERROR} The response payload does not fit in the Responder's buffer. */
+    m_resp_payload_size = SPDM_MAX_VENDOR_DEFINED_DATA_LEN;
+
+    request.header.spdm_version = SPDM_MESSAGE_VERSION_14;
+    request.header.request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+    request.header.param1 = 0;
+    request.standard_id = 6;
+    request.vendor_id_len = 2;
+    libspdm_set_mem(request.vendor_id, sizeof(request.vendor_id), 0xAA);
+
+    libspdm_copy_mem(request_buffer, sizeof(request_buffer), &request,
+                     sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len);
+    request_ptr = request_buffer + sizeof(spdm_vendor_defined_request_msg_t) +
+                  request.vendor_id_len;
+    libspdm_write_uint16(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE);
+    request_ptr += sizeof(uint16_t);
+    libspdm_set_mem(request_ptr, VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE, 0xAA);
+    request_len = sizeof(spdm_vendor_defined_request_msg_t) + request.vendor_id_len +
+                  sizeof(uint16_t) + VENDOR_DEFINED_REQUEST_PAYLOAD_SIZE;
+
+    response_len = sizeof(response_buffer);
+    status = libspdm_get_vendor_defined_response(spdm_context, request_len, request_buffer,
+                                                 &response_len, response_buffer);
+
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+}
+
 int libspdm_rsp_vendor_defined_response_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -607,6 +883,14 @@ int libspdm_rsp_vendor_defined_response_error_test(void)
         cmocka_unit_test(rsp_vendor_defined_response_err_case6),
         cmocka_unit_test(rsp_vendor_defined_response_err_case7),
         cmocka_unit_test(rsp_vendor_defined_response_err_case8),
+        cmocka_unit_test_setup(rsp_vendor_defined_response_err_case9,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(rsp_vendor_defined_response_err_case10,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(rsp_vendor_defined_response_err_case11,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(rsp_vendor_defined_response_err_case12,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
