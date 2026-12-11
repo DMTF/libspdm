@@ -48,6 +48,41 @@ libspdm_return_t libspdm_get_encap_request_get_certificate(void *context,
         spdm_context, session_id, req_slot_id, encap_request_size, encap_request);
 }
 
+/**
+ * Returns the Length to ask for in an encapsulated GET_CERTIFICATE request: as much of the
+ * certificate chain as a DELIVER_ENCAPSULATED_RESPONSE to the Responder can carry.
+ *
+ * @param  spdm_context          A pointer to the SPDM context.
+ * @param  rsp_msg_header_size   The size of the CERTIFICATE response's header.
+ * @param  use_large_cert_chain  Whether the request uses the large certificate chain format.
+ **/
+static uint32_t libspdm_get_encap_certificate_length(libspdm_context_t *spdm_context,
+                                                     uint32_t rsp_msg_header_size,
+                                                     bool use_large_cert_chain)
+{
+    uint32_t max_message_size;
+    uint32_t length;
+
+    max_message_size = spdm_context->local_context.capability.max_spdm_msg_size;
+    /* Without chunking the DELIVER_ENCAPSULATED_RESPONSE must fit in the Responder's
+     * DataTransferSize. */
+    if (!libspdm_is_capabilities_flag_supported(
+            spdm_context, false, SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP,
+            SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP)) {
+        max_message_size = LIBSPDM_MIN(max_message_size,
+                                       spdm_context->local_context.capability.data_transfer_size);
+    }
+
+    /* certificate response is encapsulate in deliver encapsulated response msg */
+    length = max_message_size - sizeof(spdm_deliver_encapsulated_response_request_t) -
+             rsp_msg_header_size;
+    if (!use_large_cert_chain) {
+        length = LIBSPDM_MIN(length, SPDM_MAX_CERTIFICATE_CHAIN_SIZE);
+    }
+
+    return length;
+}
+
 libspdm_return_t libspdm_get_encap_request_get_certificate_continue(
     libspdm_context_t *context,
     const uint32_t *session_id,
@@ -115,10 +150,8 @@ libspdm_return_t libspdm_get_encap_request_get_certificate_continue(
     spdm_request->header.param2 = 0;
     req_msg_offset = (uint32_t)encap_context->payload_buffer_size;
 
-    /* certificate response is encapsulate in deliver encapsulated response msg */
-    req_msg_length = spdm_context->local_context.capability.max_spdm_msg_size -
-                     sizeof(spdm_deliver_encapsulated_response_request_t) -
-                     rsp_msg_header_size;
+    req_msg_length = libspdm_get_encap_certificate_length(spdm_context, rsp_msg_header_size,
+                                                          use_large_cert_chain);
 
     if (use_large_cert_chain) {
         spdm_request->header.param1 |= SPDM_GET_CERTIFICATE_REQUEST_LARGE_CERT_CHAIN;
@@ -127,7 +160,6 @@ libspdm_return_t libspdm_get_encap_request_get_certificate_continue(
         spdm_request->large_offset = req_msg_offset;
         spdm_request->large_length = req_msg_length;
     } else {
-        req_msg_length = LIBSPDM_MIN(req_msg_length, SPDM_MAX_CERTIFICATE_CHAIN_SIZE);
         spdm_request->offset = (uint16_t)req_msg_offset;
         spdm_request->length = (uint16_t)req_msg_length;
     }
@@ -311,14 +343,8 @@ libspdm_return_t libspdm_process_encap_response_certificate(
         rsp_msg_header_size = sizeof(spdm_certificate_response_t);
     }
 
-    /* certificate response is encapsulate in deliver encapsulated response msg */
-    req_msg_length = spdm_context->local_context.capability.max_spdm_msg_size -
-                     sizeof(spdm_deliver_encapsulated_response_request_t) -
-                     rsp_msg_header_size;
-
-    if (!use_large_cert_chain) {
-        req_msg_length = LIBSPDM_MIN(req_msg_length, SPDM_MAX_CERTIFICATE_CHAIN_SIZE);
-    }
+    req_msg_length = libspdm_get_encap_certificate_length(spdm_context, rsp_msg_header_size,
+                                                          use_large_cert_chain);
 
     if (encap_response_size < rsp_msg_header_size) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
