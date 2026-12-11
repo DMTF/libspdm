@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2024 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -43,10 +43,10 @@ void libspdm_test_responder_event_types_case1(void **State)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP |
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP;
 
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 
     session_id = 0xFFFFFFFF;
     spdm_context->latest_session_id = session_id;

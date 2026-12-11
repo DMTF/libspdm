@@ -35,7 +35,7 @@ void libspdm_test_responder_encap_get_digests_case1(void **State)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->local_context.local_cert_chain_provision[0] = m_local_certificate_chain;
     spdm_context->local_context.local_cert_chain_provision_size[0] =
         sizeof(m_local_certificate_chain);
@@ -70,8 +70,8 @@ void libspdm_test_get_encap_request_get_digest_case2(void **State)
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
         free(spdm_request);
@@ -80,8 +80,8 @@ void libspdm_test_get_encap_request_get_digest_case2(void **State)
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_b(spdm_context);
 
     libspdm_get_encap_request_get_digests(spdm_context, NULL, &encap_request_size, spdm_request);

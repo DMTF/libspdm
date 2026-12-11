@@ -928,7 +928,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     file = "ecp256/end_responder.key";
     libspdm_read_input_file(file, &data, &data_size);
     status = libspdm_asym_get_private_key_from_pem(
-        m_libspdm_use_asym_algo, data, data_size, NULL, &context);
+        g_libspdm_use_asym_algo, data, data_size, NULL, &context);
     libspdm_zero_mem(data, data_size);
     free(data);
     assert_true(status);
@@ -940,11 +940,11 @@ static void libspdm_test_crypt_asym_verify(void **state)
         0x94, 0xe2, 0x98, 0x17, 0x24, 0xfd, 0xca, 0xf0
     };
 
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     libspdm_asym_sign(spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                       SPDM_MEASUREMENTS,
-                      m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+                      g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
                       context,
                       message, sizeof(message),
                       signature, &sig_size);
@@ -952,21 +952,21 @@ static void libspdm_test_crypt_asym_verify(void **state)
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     status = libspdm_asym_sign(spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                                SPDM_MEASUREMENTS,
-                               m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+                               g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
                                context,
                                message, sizeof(message),
                                signature, &sig_size);
     assert_true(status);
 #else
     uint8_t message_hash[LIBSPDM_MAX_HASH_SIZE];
-    status = libspdm_hash_all(m_libspdm_use_hash_algo, message, sizeof(message), message_hash);
+    status = libspdm_hash_all(g_libspdm_use_hash_algo, message, sizeof(message), message_hash);
 
     assert_true(status);
     status = libspdm_asym_sign_hash(spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                                     SPDM_MEASUREMENTS,
-                                    m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+                                    g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
                                     context,
-                                    message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+                                    message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
                                     signature, &sig_size);
     assert_true(status);
 #endif
@@ -977,7 +977,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -990,7 +990,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1003,7 +1003,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1012,7 +1012,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     assert_int_equal(signature_endian, LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_BIG_ONLY);
 
     libspdm_copy_signature_swap_endian(
-        m_libspdm_use_asym_algo,
+        g_libspdm_use_asym_algo,
         signature, sig_size, signature, sig_size);
 
     /* Little Endian Signature. Little Endian Verify */
@@ -1020,7 +1020,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1033,7 +1033,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1046,7 +1046,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1059,9 +1059,9 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
@@ -1072,9 +1072,9 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(!status);
@@ -1085,16 +1085,16 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
     assert_int_equal(signature_endian, LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_BIG_ONLY);
 
     libspdm_copy_signature_swap_endian(
-        m_libspdm_use_asym_algo,
+        g_libspdm_use_asym_algo,
         signature, sig_size, signature, sig_size);
 
     /* Little Endian Signature. Little Endian Verify */
@@ -1102,9 +1102,9 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
@@ -1115,9 +1115,9 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(!status);
@@ -1128,9 +1128,9 @@ static void libspdm_test_crypt_asym_verify(void **state)
     status = libspdm_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_MEASUREMENTS,
-            m_libspdm_use_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
@@ -1138,7 +1138,7 @@ static void libspdm_test_crypt_asym_verify(void **state)
 
 #endif
 
-    libspdm_asym_free(m_libspdm_use_asym_algo, context);
+    libspdm_asym_free(g_libspdm_use_asym_algo, context);
 }
 
 static void libspdm_test_crypt_req_asym_verify(void **state)
@@ -1166,33 +1166,33 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_read_input_file(file, &data, &data_size);
     assert_true(status);
 
-    status = libspdm_req_asym_get_private_key_from_pem(m_libspdm_use_req_asym_algo,
+    status = libspdm_req_asym_get_private_key_from_pem(g_libspdm_use_req_asym_algo,
                                                        data,
                                                        data_size, NULL,
                                                        &context);
     libspdm_zero_mem(data, data_size);
     free(data);
     assert_true(status);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     status = libspdm_req_asym_sign(spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                                    SPDM_FINISH,
-                                   m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+                                   g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
                                    context,
                                    message, sizeof(message),
                                    signature, &sig_size);
     assert_true(status);
 #else
     uint8_t message_hash[LIBSPDM_MAX_HASH_SIZE];
-    status = libspdm_hash_all(m_libspdm_use_hash_algo, message, sizeof(message), message_hash);
+    status = libspdm_hash_all(g_libspdm_use_hash_algo, message, sizeof(message), message_hash);
     assert_true(status);
     status = libspdm_req_asym_sign_hash(spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                                         SPDM_FINISH,
-                                        m_libspdm_use_req_asym_algo,
-                                        m_libspdm_use_hash_algo, context,
+                                        g_libspdm_use_req_asym_algo,
+                                        g_libspdm_use_hash_algo, context,
                                         message_hash,
-                                        libspdm_get_hash_size(m_libspdm_use_hash_algo),
+                                        libspdm_get_hash_size(g_libspdm_use_hash_algo),
                                         signature,
                                         &sig_size);
     assert_true(status);
@@ -1204,7 +1204,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1217,7 +1217,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1230,7 +1230,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1239,7 +1239,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     assert_int_equal(signature_endian, LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_BIG_ONLY);
 
     libspdm_copy_signature_swap_endian(
-        m_libspdm_use_req_asym_algo,
+        g_libspdm_use_req_asym_algo,
         signature, sig_size, signature, sig_size);
 
     /* Little Endian Signature. Little Endian Verify */
@@ -1247,7 +1247,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1260,7 +1260,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1273,7 +1273,7 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
             message, sizeof(message),
             signature, sig_size,
@@ -1287,9 +1287,9 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
@@ -1300,9 +1300,9 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(!status);
@@ -1313,16 +1313,16 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
     assert_int_equal(signature_endian, LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_BIG_ONLY);
 
     libspdm_copy_signature_swap_endian(
-        m_libspdm_use_req_asym_algo,
+        g_libspdm_use_req_asym_algo,
         signature, sig_size, signature, sig_size);
 
     /* Little Endian Signature. Little Endian Verify */
@@ -1330,9 +1330,9 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
@@ -1343,9 +1343,9 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(!status);
@@ -1356,16 +1356,16 @@ static void libspdm_test_crypt_req_asym_verify(void **state)
     status = libspdm_req_asym_verify_hash_ex(
         spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             SPDM_FINISH,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_hash_algo,
             context,
-            message_hash, libspdm_get_hash_size(m_libspdm_use_hash_algo),
+            message_hash, libspdm_get_hash_size(g_libspdm_use_hash_algo),
             signature, sig_size,
             &signature_endian);
     assert_true(status);
     assert_int_equal(signature_endian, LIBSPDM_SPDM_10_11_VERIFY_SIGNATURE_ENDIAN_LITTLE_ONLY);
 #endif
 
-    libspdm_req_asym_free(m_libspdm_use_req_asym_algo, context);
+    libspdm_req_asym_free(g_libspdm_use_req_asym_algo, context);
 }
 
 bool libspdm_is_palindrome(const uint8_t *buf, size_t buf_size);

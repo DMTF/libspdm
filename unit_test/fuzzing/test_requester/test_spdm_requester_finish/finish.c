@@ -96,18 +96,18 @@ void libspdm_test_send_receive_finish_case1(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
     }
     libspdm_reset_message_a(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
@@ -128,7 +128,7 @@ void libspdm_test_send_receive_finish_case1(void **State)
     libspdm_session_info_init(spdm_context, session_info, session_id,
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
     session_info->peer_used_cert_chain_slot_id = 0;
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_set_mem(m_placeholder_buffer, hash_size, (uint8_t)(0xFF));
     libspdm_secured_message_set_response_finished_key(session_info->secured_message_context,
                                                       m_placeholder_buffer, hash_size);
@@ -181,18 +181,18 @@ void libspdm_test_send_receive_finish_case2(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
     }
     libspdm_reset_message_a(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
         data_size;
@@ -213,7 +213,7 @@ void libspdm_test_send_receive_finish_case2(void **State)
     libspdm_session_info_init(spdm_context, session_info, session_id,
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
     session_info->peer_used_cert_chain_slot_id = 0;
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_set_mem(m_placeholder_buffer, hash_size, (uint8_t)(0xFF));
     libspdm_secured_message_set_response_finished_key(session_info->secured_message_context,
                                                       m_placeholder_buffer, hash_size);
@@ -265,19 +265,19 @@ void libspdm_test_send_receive_finish_case3(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
     }
     libspdm_reset_message_a(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_size =
@@ -296,8 +296,8 @@ void libspdm_test_send_receive_finish_case3(void **State)
 
     free(data);
     req_slot_id_param = 0;
-    if (!libspdm_read_requester_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_req_asym_algo, &data,
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         LIBSPDM_ASSERT(false);
         return;
@@ -310,7 +310,7 @@ void libspdm_test_send_receive_finish_case3(void **State)
     libspdm_session_info_init(spdm_context, session_info, session_id,
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
     session_info->peer_used_cert_chain_slot_id = 0;
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_set_mem(m_placeholder_buffer, hash_size, (uint8_t)(0xFF));
     libspdm_secured_message_set_response_finished_key(session_info->secured_message_context,
                                                       m_placeholder_buffer, hash_size);

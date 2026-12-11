@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2024 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -32,15 +32,15 @@ void libspdm_test_responder_measurement_extension_log(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     spdm_context->connection_info.algorithm.measurement_spec =
-        m_libspdm_use_measurement_spec;
+        g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.mel_spec =
         SPDM_MEL_SPECIFICATION_DMTF;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     response_size = sizeof(response);
     libspdm_get_response_measurement_extension_log(spdm_context,

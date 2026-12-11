@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2022 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -107,9 +107,9 @@ void libspdm_test_requester_chunk_send_case1(void **State)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
 
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     libspdm_negotiate_algorithms(spdm_context);

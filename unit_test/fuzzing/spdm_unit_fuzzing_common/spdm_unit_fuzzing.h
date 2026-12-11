@@ -142,16 +142,16 @@ typedef struct {
 #define LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN 1024
 #endif
 
-extern uint8_t m_libspdm_use_measurement_spec;
-extern uint32_t m_libspdm_use_measurement_hash_algo;
-extern uint32_t m_libspdm_use_hash_algo;
-extern uint32_t m_libspdm_use_asym_algo;
-extern uint32_t m_libspdm_use_pqc_asym_algo;
-extern uint16_t m_libspdm_use_req_asym_algo;
-extern uint32_t m_libspdm_use_req_pqc_asym_algo;
-extern uint16_t m_libspdm_use_dhe_algo;
-extern uint16_t m_libspdm_use_aead_algo;
-extern uint16_t m_libspdm_use_key_schedule_algo;
+extern uint8_t g_libspdm_use_measurement_spec;
+extern uint32_t g_libspdm_use_measurement_hash_algo;
+extern uint32_t g_libspdm_use_hash_algo;
+extern uint32_t g_libspdm_use_asym_algo;
+extern uint32_t g_libspdm_use_pqc_asym_algo;
+extern uint16_t g_libspdm_use_req_asym_algo;
+extern uint32_t g_libspdm_use_req_pqc_asym_algo;
+extern uint16_t g_libspdm_use_dhe_algo;
+extern uint16_t g_libspdm_use_aead_algo;
+extern uint16_t g_libspdm_use_key_schedule_algo;
 
 #define LIBSPDM_TEST_CONTEXT_VERSION 0x1
 

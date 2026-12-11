@@ -225,7 +225,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -293,7 +293,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -424,7 +424,7 @@ static libspdm_return_t receive_message(
 
             if (m_libspdm_local_certificate_chain == NULL) {
                 if (!libspdm_read_responder_public_certificate_chain(
-                        m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                         &m_libspdm_local_certificate_chain,
                         &m_libspdm_local_certificate_chain_size, NULL,
                         NULL)) {
@@ -568,7 +568,7 @@ static libspdm_return_t receive_message(
 
             if (m_libspdm_local_certificate_chain == NULL) {
                 if (!libspdm_read_responder_public_certificate_chain(
-                        m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                         &m_libspdm_local_certificate_chain,
                         &m_libspdm_local_certificate_chain_size, NULL,
                         NULL)) {
@@ -640,7 +640,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -714,7 +714,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -725,7 +725,7 @@ static libspdm_return_t receive_message(
             }
 
             /* load certificate*/
-            hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+            hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
             cert_buffer = (uint8_t *)m_libspdm_local_certificate_chain +
                           sizeof(spdm_cert_chain_t) + hash_size;
             cert_buffer_size = m_libspdm_local_certificate_chain_size -
@@ -801,7 +801,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -869,7 +869,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain_by_size(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     LIBSPDM_TEST_CERT_SMALL, &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -941,7 +941,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1006,7 +1006,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain_by_size(
-                    m_libspdm_use_hash_algo,
+                    g_libspdm_use_hash_algo,
                     /*MAXUINT16_CERT signature_algo is SHA256RSA */
                     SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048,
                     LIBSPDM_TEST_CERT_MAXUINT16, &m_libspdm_local_certificate_chain,
@@ -1129,7 +1129,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1142,14 +1142,14 @@ static libspdm_return_t receive_message(
 
         /* read root certificate size*/
         if (!libspdm_read_responder_root_public_certificate(
-                m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &root_cert_data,
                 &root_cert_size, NULL, NULL)) {
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
         /* load certificate*/
-        hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+        hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
         root_cert_size = root_cert_size - sizeof(spdm_cert_chain_t) - hash_size;
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "root_cert_size %zu \n", root_cert_size));
         cert_buffer = (uint8_t *)m_libspdm_local_certificate_chain +
@@ -1253,7 +1253,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1266,14 +1266,14 @@ static libspdm_return_t receive_message(
 
         /* read root certificate size*/
         if (!libspdm_read_responder_root_public_certificate(
-                m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &root_cert_data,
                 &root_cert_size, NULL, NULL)) {
             assert_true(false);
             return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
         /* load certificate*/
-        hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+        hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
         root_cert_size = root_cert_size - sizeof(spdm_cert_chain_t) - hash_size;
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "root_cert_size %zu \n", root_cert_size));
         cert_buffer = (uint8_t *)m_libspdm_local_certificate_chain +
@@ -1433,7 +1433,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1501,7 +1501,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1569,7 +1569,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1639,7 +1639,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1711,7 +1711,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -1782,7 +1782,7 @@ static libspdm_return_t receive_message(
             if (m_libspdm_local_certificate_chain == NULL) {
                 if (slot_id == 0) {
                     if (!libspdm_read_responder_public_certificate_chain(
-                            m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                            g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                             &m_libspdm_local_certificate_chain,
                             &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                         assert_true(false);
@@ -1790,7 +1790,7 @@ static libspdm_return_t receive_message(
                     }
                 } else {
                     if (!libspdm_read_responder_public_certificate_chain_per_slot(
-                            1, m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                            1, g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                             &m_libspdm_local_certificate_chain,
                             &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                         assert_true(false);
@@ -1858,16 +1858,16 @@ static libspdm_return_t receive_message(
             static uint8_t slot_id = 0;
 
             if (slot_id == 0) {
-                if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                                     m_libspdm_use_asym_algo, &data,
+                if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                                     g_libspdm_use_asym_algo, &data,
                                                                      &data_size, NULL, NULL)) {
                     assert_true(false);
                     return LIBSPDM_STATUS_RECEIVE_FAIL;
                 }
             } else {
                 if (!libspdm_read_responder_public_certificate_chain_per_slot(1,
-                                                                              m_libspdm_use_hash_algo,
-                                                                              m_libspdm_use_asym_algo,
+                                                                              g_libspdm_use_hash_algo,
+                                                                              g_libspdm_use_asym_algo,
                                                                               &data,
                                                                               &data_size, NULL, NULL)) {
                     assert_true(false);
@@ -1879,13 +1879,13 @@ static libspdm_return_t receive_message(
             ((libspdm_context_t *)spdm_context)
             ->local_context.local_cert_chain_provision[slot_id] = data;
             ((libspdm_context_t *)spdm_context)
-            ->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+            ->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
             ((libspdm_context_t *)spdm_context)
-            ->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+            ->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
             spdm_response_size = sizeof(spdm_challenge_auth_response_t) +
-                                 libspdm_get_hash_size(m_libspdm_use_hash_algo) +
+                                 libspdm_get_hash_size(g_libspdm_use_hash_algo) +
                                  SPDM_NONCE_SIZE + 0 + sizeof(uint16_t) + 0 +
-                                 libspdm_get_asym_signature_size(m_libspdm_use_asym_algo);
+                                 libspdm_get_asym_signature_size(g_libspdm_use_asym_algo);
             transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
             spdm_response = (void *)((uint8_t *)*response + transport_header_size);
 
@@ -1895,7 +1895,7 @@ static libspdm_return_t receive_message(
             spdm_response->header.param2 = (1 << slot_id);
             ptr = (void *)(spdm_response + 1);
             libspdm_hash_all(
-                m_libspdm_use_hash_algo,
+                g_libspdm_use_hash_algo,
                 ((libspdm_context_t *)spdm_context)
                 ->local_context.local_cert_chain_provision[slot_id],
                 ((libspdm_context_t *)spdm_context)
@@ -1903,11 +1903,11 @@ static libspdm_return_t receive_message(
                 .local_cert_chain_provision_size[slot_id],
                 ptr);
             free(data);
-            ptr += libspdm_get_hash_size(m_libspdm_use_hash_algo);
+            ptr += libspdm_get_hash_size(g_libspdm_use_hash_algo);
             libspdm_get_random_number(SPDM_NONCE_SIZE, ptr);
             ptr += SPDM_NONCE_SIZE;
-            /* libspdm_zero_mem (ptr, libspdm_get_hash_size (m_libspdm_use_hash_algo));
-             * ptr += libspdm_get_hash_size (m_libspdm_use_hash_algo);*/
+            /* libspdm_zero_mem (ptr, libspdm_get_hash_size (g_libspdm_use_hash_algo));
+             * ptr += libspdm_get_hash_size (g_libspdm_use_hash_algo);*/
             libspdm_write_uint16(ptr, 0);
             ptr += sizeof(uint16_t);
             libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
@@ -1919,17 +1919,17 @@ static libspdm_return_t receive_message(
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "m_libspdm_local_buffer_size (0x%zx):\n",
                            m_libspdm_local_buffer_size));
             libspdm_dump_hex(m_libspdm_local_buffer, m_libspdm_local_buffer_size);
-            libspdm_hash_all(m_libspdm_use_hash_algo, m_libspdm_local_buffer,
+            libspdm_hash_all(g_libspdm_use_hash_algo, m_libspdm_local_buffer,
                              m_libspdm_local_buffer_size, hash_data);
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "HashDataSize (0x%x):\n",
-                           libspdm_get_hash_size(m_libspdm_use_hash_algo)));
+                           libspdm_get_hash_size(g_libspdm_use_hash_algo)));
             libspdm_dump_hex(m_libspdm_local_buffer, m_libspdm_local_buffer_size);
-            sig_size = libspdm_get_asym_signature_size(m_libspdm_use_asym_algo);
+            sig_size = libspdm_get_asym_signature_size(g_libspdm_use_asym_algo);
             libspdm_responder_data_sign(
                 spdm_context,
                 spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                     0, SPDM_CHALLENGE_AUTH,
-                    m_libspdm_use_asym_algo, m_libspdm_use_pqc_asym_algo, m_libspdm_use_hash_algo,
+                    g_libspdm_use_asym_algo, g_libspdm_use_pqc_asym_algo, g_libspdm_use_hash_algo,
                     false, m_libspdm_local_buffer, m_libspdm_local_buffer_size,
                     ptr, &sig_size);
             ptr += sig_size;
@@ -1960,7 +1960,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -2045,7 +2045,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -2113,7 +2113,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain_alias_cert(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -2181,7 +2181,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain_alias_cert_till_dev_cert_ca(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -2256,12 +2256,12 @@ static libspdm_return_t receive_message(
             /* A slot with the AliasCert model holds the AliasCert chain. */
             if (m_cert_model == SPDM_CERTIFICATE_INFO_CERT_MODEL_ALIAS_CERT) {
                 result = libspdm_read_responder_public_certificate_chain_alias_cert(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL);
             } else {
                 result = libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL);
             }
@@ -2325,7 +2325,7 @@ static libspdm_return_t receive_message(
 
         if (m_libspdm_local_certificate_chain == NULL) {
             if (!libspdm_read_responder_public_certificate_chain(
-                    m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                     &m_libspdm_local_certificate_chain,
                     &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
                 assert_true(false);
@@ -2431,7 +2431,7 @@ static libspdm_return_t receive_message(
         size_t transport_header_size;
 
         if (!libspdm_read_responder_public_certificate_chain(
-                m_libspdm_use_hash_algo, m_libspdm_use_asym_algo,
+                g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain,
                 &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
             assert_true(false);
@@ -2497,8 +2497,8 @@ static void req_get_certificate_case1(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2510,9 +2510,9 @@ static void req_get_certificate_case1(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2557,8 +2557,8 @@ static void req_get_certificate_case2(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->local_context.is_requester = true;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2572,9 +2572,9 @@ static void req_get_certificate_case2(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     libspdm_zero_mem(&parameter, sizeof(parameter));
     parameter.location = LIBSPDM_DATA_LOCATION_CONNECTION;
@@ -2644,8 +2644,8 @@ static void req_get_certificate_case3(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NOT_STARTED;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2657,9 +2657,9 @@ static void req_get_certificate_case3(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2696,8 +2696,8 @@ static void req_get_certificate_case4(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2709,9 +2709,9 @@ static void req_get_certificate_case4(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2748,8 +2748,8 @@ static void req_get_certificate_case5(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2761,9 +2761,9 @@ static void req_get_certificate_case5(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2804,8 +2804,8 @@ static void req_get_certificate_case6(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->local_context.is_requester = true;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2817,9 +2817,9 @@ static void req_get_certificate_case6(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2861,8 +2861,8 @@ static void req_get_certificate_case7(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2874,9 +2874,9 @@ static void req_get_certificate_case7(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2915,8 +2915,8 @@ static void req_get_certificate_case8(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2928,9 +2928,9 @@ static void req_get_certificate_case8(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -2967,8 +2967,8 @@ static void req_get_certificate_case9(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -2980,9 +2980,9 @@ static void req_get_certificate_case9(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     cert_chain_size = sizeof(cert_chain);
@@ -3032,8 +3032,8 @@ static void req_get_certificate_case10(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3046,9 +3046,9 @@ static void req_get_certificate_case10(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = 0;
     spdm_context->local_context.peer_root_cert_provision[0] = NULL;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     cert_chain_size = sizeof(cert_chain);
@@ -3097,8 +3097,8 @@ static void req_get_certificate_case11(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     /* Loading certificate chain and saving root certificate hash*/
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3109,9 +3109,9 @@ static void req_get_certificate_case11(void **state)
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
@@ -3162,8 +3162,8 @@ static void req_get_certificate_case12(void **state)
     /* Setting SPDM context as the first steps of the protocol has been accomplished*/
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3179,9 +3179,9 @@ static void req_get_certificate_case12(void **state)
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert_buffer;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
     /* Calculating expected number of messages received*/
@@ -3224,8 +3224,8 @@ static void req_get_certificate_case13(void **state)
 #endif
 
     /* This case requires a short certificate chain (fits in 1 message) for testing,
-     * so skip when m_libspdm_use_asym_algo is other than ECC_P256 */
-    if (m_libspdm_use_asym_algo != SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256) {
+     * so skip when g_libspdm_use_asym_algo is other than ECC_P256 */
+    if (g_libspdm_use_asym_algo != SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256) {
         return;
     }
 
@@ -3239,7 +3239,7 @@ static void req_get_certificate_case13(void **state)
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     /* Loading Root certificate and saving its hash*/
     if (!libspdm_read_responder_public_certificate_chain_by_size(
-            m_libspdm_use_hash_algo, m_libspdm_use_asym_algo, LIBSPDM_TEST_CERT_SMALL, &data,
+            g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, LIBSPDM_TEST_CERT_SMALL, &data,
             &data_size, &hash, &hash_size)) {
         assert_true(false);
         return;
@@ -3251,9 +3251,9 @@ static void req_get_certificate_case13(void **state)
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
@@ -3307,8 +3307,8 @@ static void req_get_certificate_case14(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     /* Loading Root certificate and saving its hash*/
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3319,9 +3319,9 @@ static void req_get_certificate_case14(void **state)
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
     /* Calculating expected number of messages received*/
@@ -3379,7 +3379,7 @@ static void req_get_certificate_case15(void **state)
 
     if (!libspdm_read_responder_public_certificate_chain_by_size(
             /*MAXUINT16_CERT signature_algo is SHA256RSA */
-            m_libspdm_use_hash_algo, SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048,
+            g_libspdm_use_hash_algo, SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048,
             LIBSPDM_TEST_CERT_MAXUINT16, &data, &data_size, &hash, &hash_size)) {
         assert_true(false);
         return;
@@ -3391,9 +3391,9 @@ static void req_get_certificate_case15(void **state)
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
     /* Calculating expected number of messages received*/
@@ -3445,8 +3445,8 @@ static void req_get_certificate_case16(void **state) {
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3457,9 +3457,9 @@ static void req_get_certificate_case16(void **state) {
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     error_code = LIBSPDM_ERROR_CODE_RESERVED_00;
     while(error_code <= 0xff) {
@@ -3518,8 +3518,8 @@ static void req_get_certificate_case17(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3532,9 +3532,9 @@ static void req_get_certificate_case17(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     cert_chain_size = sizeof(cert_chain);
@@ -3569,8 +3569,8 @@ static void req_get_certificate_case18(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3583,9 +3583,9 @@ static void req_get_certificate_case18(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -3639,8 +3639,8 @@ static void req_get_certificate_case19(void **state)
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     spdm_context->connection_info.algorithm.base_hash_algo =
         SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     /* Resetting message buffer*/
     libspdm_reset_message_b(spdm_context);
     /* Calculating expected number of messages received*/
@@ -3685,8 +3685,8 @@ static void req_get_certificate_case20(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3700,9 +3700,9 @@ static void req_get_certificate_case20(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -3743,8 +3743,8 @@ static void req_get_certificate_case21(void **state)
     original_max_spdm_msg_size = spdm_context->local_context.capability.max_spdm_msg_size;
     spdm_context->local_context.capability.max_spdm_msg_size =
         LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN + sizeof(spdm_certificate_response_t);
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3758,9 +3758,9 @@ static void req_get_certificate_case21(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -3798,8 +3798,8 @@ static void req_get_certificate_case22(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3813,9 +3813,9 @@ static void req_get_certificate_case22(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -3854,8 +3854,8 @@ static void req_get_certificate_case23(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3869,9 +3869,9 @@ static void req_get_certificate_case23(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
@@ -3925,8 +3925,8 @@ static void req_get_certificate_case24(void **state)
     /*The only different setting with normal case2: cert model is AliasCert model*/
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ALIAS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -3940,9 +3940,9 @@ static void req_get_certificate_case24(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -3993,13 +3993,13 @@ static void req_get_certificate_case25(void **state)
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_b(spdm_context);
     libspdm_reset_message_c(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -4013,8 +4013,8 @@ static void req_get_certificate_case25(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
 
-    if (!libspdm_read_responder_public_certificate_chain_per_slot(1, m_libspdm_use_hash_algo,
-                                                                  m_libspdm_use_asym_algo, &data1,
+    if (!libspdm_read_responder_public_certificate_chain_per_slot(1, g_libspdm_use_hash_algo,
+                                                                  g_libspdm_use_asym_algo, &data1,
                                                                   &data1_size, &hash1, &hash1_size)) {
         assert_true(false);
         return;
@@ -4103,11 +4103,11 @@ static void req_get_certificate_case26(void **state)
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -4121,9 +4121,9 @@ static void req_get_certificate_case26(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     session_id = 0xFFFFFFFF;
@@ -4177,8 +4177,8 @@ static void req_get_certificate_case27(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -4192,9 +4192,9 @@ static void req_get_certificate_case27(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));
@@ -4241,8 +4241,8 @@ static void req_get_certificate_case28(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ALIAS_CERT_CAP;
     if (!libspdm_read_responder_public_certificate_chain_alias_cert(
-            m_libspdm_use_hash_algo,
-            m_libspdm_use_asym_algo, &data,
+            g_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, &data,
             &data_size, &hash, &hash_size)) {
         assert_true(false);
         return;
@@ -4256,9 +4256,9 @@ static void req_get_certificate_case28(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = 0;
     spdm_context->local_context.peer_root_cert_provision[0] = NULL;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     cert_chain_size = sizeof(cert_chain);
@@ -4306,8 +4306,8 @@ static void req_get_certificate_case29(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ALIAS_CERT_CAP;
     if (!libspdm_read_responder_public_certificate_chain_alias_cert(
-            m_libspdm_use_hash_algo,
-            m_libspdm_use_asym_algo, &data,
+            g_libspdm_use_hash_algo,
+            g_libspdm_use_asym_algo, &data,
             &data_size, &hash, &hash_size)) {
         assert_true(false);
         return;
@@ -4321,9 +4321,9 @@ static void req_get_certificate_case29(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = 0;
     spdm_context->local_context.peer_root_cert_provision[0] = NULL;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.is_requester = true;
 
     cert_chain_size = sizeof(cert_chain);
@@ -4370,8 +4370,8 @@ static void req_get_certificate_case30(void **state)
     spdm_context->connection_info.capability.flags = 0;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->local_context.is_requester = true;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -4385,9 +4385,9 @@ static void req_get_certificate_case30(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     libspdm_zero_mem(&parameter, sizeof(parameter));
     parameter.location = LIBSPDM_DATA_LOCATION_CONNECTION;
@@ -4566,8 +4566,8 @@ static void req_get_certificate_case31(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->local_context.is_requester = true;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
@@ -4581,9 +4581,9 @@ static void req_get_certificate_case31(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     libspdm_zero_mem(&parameter, sizeof(parameter));
     parameter.location = LIBSPDM_DATA_LOCATION_CONNECTION;
@@ -4709,8 +4709,8 @@ static void req_get_certificate_case34(void **state)
     spdm_context->connection_info.multi_key_conn_rsp = false;
     spdm_context->connection_info.peer_cert_info[0] = SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE;
     spdm_context->local_context.is_requester = true;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
         assert_true(false);
         return;
@@ -4725,9 +4725,9 @@ static void req_get_certificate_case34(void **state)
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     cert_chain_size = sizeof(cert_chain);
     libspdm_zero_mem(cert_chain, sizeof(cert_chain));

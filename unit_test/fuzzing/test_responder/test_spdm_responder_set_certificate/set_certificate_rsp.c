@@ -34,9 +34,9 @@ void libspdm_test_responder_set_certificate_case1(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_SET_CERT_CAP;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     libspdm_get_response_set_certificate(spdm_context,
@@ -68,9 +68,9 @@ void libspdm_test_responder_set_certificate_case2(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
 
     session_id = 0xFFFFFFFF;
     spdm_context->latest_session_id = session_id;

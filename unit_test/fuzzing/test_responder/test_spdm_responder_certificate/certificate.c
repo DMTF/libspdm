@@ -42,9 +42,9 @@ void libspdm_test_responder_certificate_case1(void **State)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
 
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+        g_libspdm_use_hash_algo;
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         LIBSPDM_ASSERT(false);
         return;
@@ -84,9 +84,9 @@ void libspdm_test_responder_certificate_case2(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+        g_libspdm_use_hash_algo;
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         LIBSPDM_ASSERT(false);
         return;
@@ -120,7 +120,7 @@ void libspdm_test_responder_certificate_case3(void **State)
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
 
     response_size = sizeof(response);
     libspdm_get_response_certificate(spdm_context,
@@ -174,9 +174,9 @@ void libspdm_test_responder_certificate_case5(void **State)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
 
     spdm_context->connection_info.algorithm.base_hash_algo =
-        m_libspdm_use_hash_algo;
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data,
+        g_libspdm_use_hash_algo;
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         LIBSPDM_ASSERT(false);
         return;

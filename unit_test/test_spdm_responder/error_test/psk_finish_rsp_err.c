@@ -77,20 +77,20 @@ static void rsp_psk_finish_rsp_err_case1(void **state)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
     spdm_context->connection_info.algorithm.other_params_support =
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
     g_generate_psk_finish_opaque_data = true;
     libspdm_secret_lib_psk_finish_opaque_data_size = SPDM_MAX_OPAQUE_DATA_SIZE + 1;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data1,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data1,
                                                          &data_size1, NULL, NULL)) {
         assert_true(false);
         return;
@@ -110,7 +110,7 @@ static void rsp_psk_finish_rsp_err_case1(void **state)
     libspdm_session_info_set_psk_hint(session_info,
                                       LIBSPDM_TEST_PSK_HINT_STRING,
                                       sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_set_mem(m_libspdm_placeholder_buffer, hash_size, (uint8_t)(0xFF));
     libspdm_secured_message_set_request_finished_key(
         session_info->secured_message_context, m_libspdm_placeholder_buffer, hash_size);
@@ -119,17 +119,17 @@ static void rsp_psk_finish_rsp_err_case1(void **state)
 
     m_libspdm_psk_finish_request.opaque_data_size =
         sizeof(m_libspdm_psk_finish_request.opaque_data);
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
-    hmac_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request.verify_data;
     libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
     libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request,
                                   sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t) +
                                   m_libspdm_psk_finish_request.opaque_data_size);
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(m_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
                      libspdm_get_managed_buffer_size(&th_curr), hash_data);
-    libspdm_hmac_all(m_libspdm_use_hash_algo, hash_data, hash_size,
+    libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + hmac_size +
                                         sizeof(uint16_t) +
@@ -182,19 +182,19 @@ static void rsp_psk_finish_rsp_err_case2(void **state)
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
     spdm_context->connection_info.algorithm.other_params_support =
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
     g_psk_finish_opaque_data_error = true;
 
-    if (!libspdm_read_responder_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_asym_algo, &data1,
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data1,
                                                          &data_size1, NULL, NULL)) {
         assert_true(false);
         return;
@@ -214,7 +214,7 @@ static void rsp_psk_finish_rsp_err_case2(void **state)
     libspdm_session_info_set_psk_hint(session_info,
                                       LIBSPDM_TEST_PSK_HINT_STRING,
                                       sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     libspdm_set_mem(m_libspdm_placeholder_buffer, hash_size, (uint8_t)(0xFF));
     libspdm_secured_message_set_request_finished_key(
         session_info->secured_message_context, m_libspdm_placeholder_buffer, hash_size);
@@ -223,17 +223,17 @@ static void rsp_psk_finish_rsp_err_case2(void **state)
 
     m_libspdm_psk_finish_request.opaque_data_size =
         sizeof(m_libspdm_psk_finish_request.opaque_data);
-    hash_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
-    hmac_size = libspdm_get_hash_size(m_libspdm_use_hash_algo);
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    hmac_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
     ptr = m_libspdm_psk_finish_request.verify_data;
     libspdm_init_managed_buffer(&th_curr, sizeof(th_curr.buffer));
     libspdm_append_managed_buffer(&th_curr, (uint8_t *)&m_libspdm_psk_finish_request,
                                   sizeof(spdm_psk_finish_request_t) + sizeof(uint16_t) +
                                   m_libspdm_psk_finish_request.opaque_data_size);
     libspdm_set_mem(request_finished_key, LIBSPDM_MAX_HASH_SIZE, (uint8_t)(0xFF));
-    libspdm_hash_all(m_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
+    libspdm_hash_all(g_libspdm_use_hash_algo, libspdm_get_managed_buffer(&th_curr),
                      libspdm_get_managed_buffer_size(&th_curr), hash_data);
-    libspdm_hmac_all(m_libspdm_use_hash_algo, hash_data, hash_size,
+    libspdm_hmac_all(g_libspdm_use_hash_algo, hash_data, hash_size,
                      request_finished_key, hash_size, ptr);
     m_libspdm_psk_finish_request_size = sizeof(spdm_psk_finish_request_t) + hmac_size +
                                         sizeof(uint16_t) +

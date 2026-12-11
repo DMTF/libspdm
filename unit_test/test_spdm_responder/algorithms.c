@@ -1014,8 +1014,8 @@ static void rsp_algorithms_case1(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -1043,8 +1043,8 @@ static void rsp_algorithms_case2(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -1075,8 +1075,8 @@ static void rsp_algorithms_case3(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_BUSY;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -1108,8 +1108,8 @@ static void rsp_algorithms_case4(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NEED_RESYNC;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -1141,8 +1141,8 @@ static void rsp_algorithms_case6(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NOT_STARTED;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -1179,12 +1179,12 @@ static void rsp_algorithms_case7(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1249,12 +1249,12 @@ static void rsp_algorithms_case8(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1309,12 +1309,12 @@ static void rsp_algorithms_case9(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1369,12 +1369,12 @@ static void rsp_algorithms_case10(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1429,12 +1429,12 @@ static void rsp_algorithms_case11(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1489,12 +1489,12 @@ static void rsp_algorithms_case12(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1549,12 +1549,12 @@ static void rsp_algorithms_case13(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1609,8 +1609,8 @@ static void rsp_algorithms_case14(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1643,12 +1643,12 @@ static void rsp_algorithms_case15(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1700,12 +1700,12 @@ static void rsp_algorithms_case16(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1757,12 +1757,12 @@ static void rsp_algorithms_case17(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1814,12 +1814,12 @@ static void rsp_algorithms_case18(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1871,12 +1871,12 @@ static void rsp_algorithms_case19(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -1949,9 +1949,9 @@ static void rsp_algorithms_case20(void **state) {
         SPDM_ALGORITHMS_DHE_NAMED_GROUP_SECP_521_R1 |
         SPDM_ALGORITHMS_DHE_NAMED_GROUP_SECP_384_R1 |
         SPDM_ALGORITHMS_DHE_NAMED_GROUP_SECP_256_R1;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -2036,12 +2036,12 @@ static void rsp_algorithms_case21(void **state) {
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -2128,12 +2128,12 @@ static void rsp_algorithms_case22(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.algorithm.other_params_support =
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1;
     /* spdm_context->connection_info.algorithm.other_params_support = SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_1; */
@@ -2210,12 +2210,12 @@ static void rsp_algorithms_case23(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags = 0;
     spdm_context->connection_info.capability.flags = 0;
@@ -2341,15 +2341,15 @@ static void rsp_algorithms_case24(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
@@ -2409,15 +2409,15 @@ static void rsp_algorithms_case25(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
@@ -2472,15 +2472,15 @@ static void rsp_algorithms_case26(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
@@ -2535,15 +2535,15 @@ static void rsp_algorithms_case27(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
@@ -2598,15 +2598,15 @@ static void rsp_algorithms_case28(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
@@ -2661,15 +2661,15 @@ static void rsp_algorithms_case29(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
-    spdm_context->local_context.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     libspdm_reset_message_a(spdm_context);
 
     response_size = sizeof(response);
@@ -2733,8 +2733,8 @@ static void rsp_algorithms_case30(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
 
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.measurement_hash_algo = 0;
     spdm_context->local_context.algorithm.measurement_spec = 0;
     spdm_context->local_context.capability.flags = 0;
@@ -2887,8 +2887,8 @@ static void rsp_algorithms_case31(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.measurement_hash_algo = 0;
     spdm_context->local_context.algorithm.measurement_spec = 0;
     spdm_context->local_context.capability.flags = 0;
@@ -2953,8 +2953,8 @@ static void rsp_algorithms_case32(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.measurement_spec = 0;
     spdm_context->local_context.algorithm.measurement_spec |= SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     spdm_context->local_context.capability.flags = 0;
@@ -2966,7 +2966,7 @@ static void rsp_algorithms_case32(void **state)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
     spdm_context->local_context.algorithm.measurement_spec |= SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
@@ -3025,12 +3025,12 @@ static void rsp_algorithms_case33(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -3074,12 +3074,12 @@ static void rsp_algorithms_case34(void **state)
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -3087,7 +3087,7 @@ static void rsp_algorithms_case34(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
 
-    /* request7 has req_base_asym_alg = RSASSA_2048 = m_libspdm_use_req_asym_algo -> intersection != 0 */
+    /* request7 has req_base_asym_alg = RSASSA_2048 = g_libspdm_use_req_asym_algo -> intersection != 0 */
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(
         spdm_context,
@@ -3122,8 +3122,8 @@ static void rsp_algorithms_case35(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
 
     request10 = m_libspdm_negotiate_algorithms_request1;
     request10.header.spdm_version = SPDM_MESSAGE_VERSION_11;
@@ -3216,12 +3216,12 @@ static void rsp_algorithms_case36(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
 
     request12 = m_libspdm_negotiate_algorithm_request24;
     request12.struct_table[0].alg_supported = 0;
@@ -3284,15 +3284,15 @@ static void rsp_algorithms_case37(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.pqc_asym_algo = LIBSPDM_TEST_PQC_ASYM_ALGO_1;
-    spdm_context->local_context.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->local_context.algorithm.req_pqc_asym_alg = LIBSPDM_TEST_PQC_ASYM_ALGO_1;
     spdm_context->local_context.algorithm.kem_alg = LIBSPDM_TEST_KEM_ALGO_1;
-    spdm_context->local_context.algorithm.key_schedule = m_libspdm_use_key_schedule_algo;
+    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
     spdm_context->local_context.capability.flags =
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP |
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
@@ -3309,23 +3309,23 @@ static void rsp_algorithms_case37(void **state)
     request14.spdm_request_version10.header.request_response_code = SPDM_NEGOTIATE_ALGORITHMS;
     request14.spdm_request_version10.header.param1 = 6;
     request14.spdm_request_version10.length = sizeof(request14);
-    request14.spdm_request_version10.base_asym_algo = m_libspdm_use_asym_algo;
-    request14.spdm_request_version10.base_hash_algo = m_libspdm_use_hash_algo;
+    request14.spdm_request_version10.base_asym_algo = g_libspdm_use_asym_algo;
+    request14.spdm_request_version10.base_hash_algo = g_libspdm_use_hash_algo;
     request14.spdm_request_version10.pqc_asym_algo = LIBSPDM_TEST_PQC_ASYM_ALGO_1;
     request14.struct_table[0].alg_type = SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_DHE;
     request14.struct_table[0].alg_count = 0x20;
-    request14.struct_table[0].alg_supported = m_libspdm_use_dhe_algo;
+    request14.struct_table[0].alg_supported = g_libspdm_use_dhe_algo;
     request14.struct_table[1].alg_type = SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_AEAD;
     request14.struct_table[1].alg_count = 0x20;
-    request14.struct_table[1].alg_supported = m_libspdm_use_aead_algo;
+    request14.struct_table[1].alg_supported = g_libspdm_use_aead_algo;
     request14.struct_table[2].alg_type =
         SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_BASE_ASYM_ALG;
     request14.struct_table[2].alg_count = 0x20;
-    request14.struct_table[2].alg_supported = m_libspdm_use_req_asym_algo;
+    request14.struct_table[2].alg_supported = g_libspdm_use_req_asym_algo;
     request14.struct_table[3].alg_type =
         SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_KEY_SCHEDULE;
     request14.struct_table[3].alg_count = 0x20;
-    request14.struct_table[3].alg_supported = m_libspdm_use_key_schedule_algo;
+    request14.struct_table[3].alg_supported = g_libspdm_use_key_schedule_algo;
     request14.struct_table[4].alg_type =
         SPDM_NEGOTIATE_ALGORITHMS_STRUCT_TABLE_ALG_TYPE_REQ_PQC_ASYM_ALG;
     request14.struct_table[4].alg_count = 0x20;
@@ -3357,10 +3357,10 @@ static void rsp_algorithms_case37(void **state)
                                              &response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     spdm_response = (void *)response;
-    assert_int_equal(spdm_response->base_asym_sel, m_libspdm_use_asym_algo);
+    assert_int_equal(spdm_response->base_asym_sel, g_libspdm_use_asym_algo);
     assert_int_equal(spdm_response->pqc_asym_sel, 0);
-    assert_int_equal(spdm_response->struct_table[0].alg_supported, m_libspdm_use_dhe_algo);
-    assert_int_equal(spdm_response->struct_table[2].alg_supported, m_libspdm_use_req_asym_algo);
+    assert_int_equal(spdm_response->struct_table[0].alg_supported, g_libspdm_use_dhe_algo);
+    assert_int_equal(spdm_response->struct_table[2].alg_supported, g_libspdm_use_req_asym_algo);
     assert_int_equal(spdm_response->struct_table[4].alg_supported, 0);
     assert_int_equal(spdm_response->struct_table[5].alg_supported, 0);
     assert_int_equal(spdm_context->connection_info.connection_state,
@@ -3389,8 +3389,8 @@ static void rsp_algorithms_case38(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.measurement_hash_algo = 0;
     spdm_context->local_context.algorithm.measurement_spec = 0;
     spdm_context->local_context.capability.flags =
@@ -3430,16 +3430,16 @@ static void rsp_algorithms_case39(void **state)
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
-    spdm_context->local_context.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->local_context.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
     spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
     spdm_context->local_context.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
     spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
 
     request10 = m_libspdm_negotiate_algorithms_request1;
-    request10.base_asym_algo = m_libspdm_use_asym_algo;
-    request10.base_hash_algo = m_libspdm_use_hash_algo;
+    request10.base_asym_algo = g_libspdm_use_asym_algo;
+    request10.base_hash_algo = g_libspdm_use_hash_algo;
     request10.measurement_specification = 0x2;
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(spdm_context, sizeof(request10), &request10,
@@ -3485,8 +3485,8 @@ static uint8_t rsp_algorithms_ep_info(libspdm_context_t *spdm_context, uint32_t 
     spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_13;
     spdm_request.header.request_response_code = SPDM_NEGOTIATE_ALGORITHMS;
     spdm_request.length = sizeof(spdm_request);
-    spdm_request.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_request.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_request.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_request.base_hash_algo = g_libspdm_use_hash_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_algorithms(spdm_context, sizeof(spdm_request), &spdm_request,
@@ -3514,12 +3514,12 @@ static void rsp_algorithms_case40(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x28;
 
-    assert_int_equal(rsp_algorithms_ep_info(spdm_context, 0, m_libspdm_use_hash_algo),
+    assert_int_equal(rsp_algorithms_ep_info(spdm_context, 0, g_libspdm_use_hash_algo),
                      SPDM_ERROR_CODE_INVALID_REQUEST);
-    assert_int_equal(rsp_algorithms_ep_info(spdm_context, m_libspdm_use_asym_algo, 0),
+    assert_int_equal(rsp_algorithms_ep_info(spdm_context, g_libspdm_use_asym_algo, 0),
                      SPDM_ERROR_CODE_INVALID_REQUEST);
-    assert_int_equal(rsp_algorithms_ep_info(spdm_context, m_libspdm_use_asym_algo,
-                                            m_libspdm_use_hash_algo),
+    assert_int_equal(rsp_algorithms_ep_info(spdm_context, g_libspdm_use_asym_algo,
+                                            g_libspdm_use_hash_algo),
                      SPDM_ALGORITHMS);
 }
 
@@ -3603,62 +3603,62 @@ int libspdm_rsp_algorithms_test(void)
         cmocka_unit_test(rsp_algorithms_case40),
     };
 
-    m_libspdm_negotiate_algorithms_request1.base_asym_algo = m_libspdm_use_asym_algo;
-    m_libspdm_negotiate_algorithms_request1.base_hash_algo = m_libspdm_use_hash_algo;
-    m_libspdm_negotiate_algorithms_request2.base_asym_algo = m_libspdm_use_asym_algo;
-    m_libspdm_negotiate_algorithms_request2.base_hash_algo = m_libspdm_use_hash_algo;
+    m_libspdm_negotiate_algorithms_request1.base_asym_algo = g_libspdm_use_asym_algo;
+    m_libspdm_negotiate_algorithms_request1.base_hash_algo = g_libspdm_use_hash_algo;
+    m_libspdm_negotiate_algorithms_request2.base_asym_algo = g_libspdm_use_asym_algo;
+    m_libspdm_negotiate_algorithms_request2.base_hash_algo = g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request3.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request3.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request4.spdm_request_version10.base_asym_algo =
-        (m_libspdm_use_asym_algo >> 1);
+        (g_libspdm_use_asym_algo >> 1);
     m_libspdm_negotiate_algorithm_request4.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request5.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request5.spdm_request_version10.base_hash_algo =
         SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA3_512;
     m_libspdm_negotiate_algorithm_request6.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request6.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request7.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request7.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request8.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request8.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request9.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request9.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
-    m_libspdm_negotiate_algorithm_request10.base_asym_algo = m_libspdm_use_asym_algo;
-    m_libspdm_negotiate_algorithm_request10.base_hash_algo = m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
+    m_libspdm_negotiate_algorithm_request10.base_asym_algo = g_libspdm_use_asym_algo;
+    m_libspdm_negotiate_algorithm_request10.base_hash_algo = g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request10.ext_asym_count = 0x09;
     m_libspdm_negotiate_algorithm_request11.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request11.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request11.spdm_request_version10.ext_asym_count = 0x15;
     m_libspdm_negotiate_algorithm_request12.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request12.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request13.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request13.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request14.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request14.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request15.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request15.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request16.spdm_request_version10.base_asym_algo =
         SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P521 |
         SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P384 |
@@ -3670,15 +3670,15 @@ int libspdm_rsp_algorithms_test(void)
         SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_384 |
         SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256;
     m_libspdm_negotiate_algorithm_request17.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request17.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request18.spdm_request_version10.base_hash_algo =
-        m_libspdm_use_hash_algo;
+        g_libspdm_use_hash_algo;
     m_libspdm_negotiate_algorithm_request18.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
     m_libspdm_negotiate_algorithm_request24.spdm_request_version10.base_asym_algo =
-        m_libspdm_use_asym_algo;
+        g_libspdm_use_asym_algo;
 
     libspdm_test_context_t test_context = {
         LIBSPDM_TEST_CONTEXT_VERSION,

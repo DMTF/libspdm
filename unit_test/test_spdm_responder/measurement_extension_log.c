@@ -63,12 +63,12 @@ static void rsp_measurement_extension_log_case1(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
-    spdm_context->connection_info.algorithm.mel_spec = m_libspdm_use_mel_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.mel_spec = g_libspdm_use_mel_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_measurement_extension_log(
@@ -80,9 +80,9 @@ static void rsp_measurement_extension_log_case1(void **state)
     spdm_mel_len = 0;
     libspdm_measurement_extension_log_collection(
         spdm_context, NULL,
-        m_libspdm_use_mel_spec,
-        m_libspdm_use_measurement_spec,
-        m_libspdm_use_measurement_hash_algo,
+        g_libspdm_use_mel_spec,
+        g_libspdm_use_measurement_spec,
+        g_libspdm_use_measurement_hash_algo,
         (void **)&spdm_mel, &spdm_mel_len);
 
     assert_int_equal(response_size,
@@ -118,19 +118,19 @@ static void rsp_measurement_extension_log_case2(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
-    spdm_context->connection_info.algorithm.mel_spec = m_libspdm_use_mel_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.mel_spec = g_libspdm_use_mel_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     spdm_mel = NULL;
     spdm_mel_len = 0;
     libspdm_measurement_extension_log_collection(spdm_context, NULL,
-                                                 m_libspdm_use_mel_spec,
-                                                 m_libspdm_use_measurement_spec,
-                                                 m_libspdm_use_measurement_hash_algo,
+                                                 g_libspdm_use_mel_spec,
+                                                 g_libspdm_use_measurement_spec,
+                                                 g_libspdm_use_measurement_hash_algo,
                                                  (void **)&spdm_mel, &spdm_mel_len);
 
     /* Test the validity of the request.length.*/
@@ -176,12 +176,12 @@ static void rsp_measurement_extension_log_case3(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
-    spdm_context->connection_info.algorithm.mel_spec = m_libspdm_use_mel_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.mel_spec = g_libspdm_use_mel_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     response_size = sizeof(response);
     status = libspdm_get_response_measurement_extension_log(
@@ -192,9 +192,9 @@ static void rsp_measurement_extension_log_case3(void **state)
     spdm_mel = NULL;
     spdm_mel_len = 0;
     libspdm_measurement_extension_log_collection(spdm_context, NULL,
-                                                 m_libspdm_use_mel_spec,
-                                                 m_libspdm_use_measurement_spec,
-                                                 m_libspdm_use_measurement_hash_algo,
+                                                 g_libspdm_use_mel_spec,
+                                                 g_libspdm_use_measurement_spec,
+                                                 g_libspdm_use_measurement_hash_algo,
                                                  (void **)&spdm_mel, &spdm_mel_len);
 
     assert_int_equal(response_size,
@@ -231,19 +231,19 @@ static void rsp_measurement_extension_log_case4(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
-    spdm_context->connection_info.algorithm.mel_spec = m_libspdm_use_mel_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.mel_spec = g_libspdm_use_mel_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     spdm_mel = NULL;
     spdm_mel_len = 0;
     libspdm_measurement_extension_log_collection(spdm_context, NULL,
-                                                 m_libspdm_use_mel_spec,
-                                                 m_libspdm_use_measurement_spec,
-                                                 m_libspdm_use_measurement_hash_algo,
+                                                 g_libspdm_use_mel_spec,
+                                                 g_libspdm_use_measurement_spec,
+                                                 g_libspdm_use_measurement_hash_algo,
                                                  (void **)&spdm_mel, &spdm_mel_len);
     /* request.offset > total MEL len*/
     m_libspdm_get_measurement_extension_log_request4.offset = (uint32_t)spdm_mel_len +
@@ -284,19 +284,19 @@ static void rsp_measurement_extension_log_case5(void **state)
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEL_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
-    spdm_context->connection_info.algorithm.measurement_spec = m_libspdm_use_measurement_spec;
-    spdm_context->connection_info.algorithm.mel_spec = m_libspdm_use_mel_spec;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.mel_spec = g_libspdm_use_mel_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =
-        m_libspdm_use_measurement_hash_algo;
+        g_libspdm_use_measurement_hash_algo;
 
     spdm_mel = NULL;
     spdm_mel_len = 0;
     libspdm_measurement_extension_log_collection(spdm_context, NULL,
-                                                 m_libspdm_use_mel_spec,
-                                                 m_libspdm_use_measurement_spec,
-                                                 m_libspdm_use_measurement_hash_algo,
+                                                 g_libspdm_use_mel_spec,
+                                                 g_libspdm_use_measurement_spec,
+                                                 g_libspdm_use_measurement_hash_algo,
                                                  (void **)&spdm_mel, &spdm_mel_len);
 
     /* Test the validity of the request.offset.*/

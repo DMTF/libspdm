@@ -43,14 +43,14 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
     spdm_context->connection_info.capability.flags = 0;
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->encap_context.payload_buffer = m_endpoint_info_buffer_send;
     spdm_context->encap_context.payload_buffer_max_size = sizeof(m_endpoint_info_buffer_send);
     spdm_context->encap_context.payload_buffer_size = 0;
 
-    if (!libspdm_read_requester_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_req_asym_algo, &data,
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         assert_true(false);
         return;
@@ -89,7 +89,7 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
         spdm_context, NULL, SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER,
         SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
         &endpoint_info_size, m_endpoint_info_buffer_receive);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     response_size = sizeof(spdm_endpoint_info_response_t) +
                     SPDM_NONCE_SIZE + sizeof(uint32_t) +
@@ -117,7 +117,7 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
         spdm_context,
         spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             0, SPDM_ENDPOINT_INFO,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_req_pqc_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo,
             false, (uint8_t*)spdm_response, response_size - sig_size,
             ptr, &sig_size);
 
@@ -145,7 +145,7 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
         spdm_context, NULL, SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER,
         SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
         &endpoint_info_size, m_endpoint_info_buffer_receive);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     response_size = sizeof(spdm_endpoint_info_response_t) +
                     SPDM_NONCE_SIZE + sizeof(uint32_t) +
@@ -173,7 +173,7 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
         spdm_context,
         spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             0, SPDM_ENDPOINT_INFO,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_req_pqc_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo,
             false, (uint8_t*)spdm_response, response_size - sig_size,
             ptr, &sig_size);
 
@@ -223,13 +223,13 @@ static void rsp_encap_get_endpoint_info_case2(void **state)
     spdm_context->connection_info.capability.flags = 0;
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->encap_context.payload_buffer = m_endpoint_info_buffer_send;
     spdm_context->encap_context.payload_buffer_max_size = sizeof(m_endpoint_info_buffer_send);
     spdm_context->encap_context.payload_buffer_size = 0;
 
-    if (!libspdm_read_requester_public_key(m_libspdm_use_req_asym_algo, &data, &data_size)) {
+    if (!libspdm_read_requester_public_key(g_libspdm_use_req_asym_algo, &data, &data_size)) {
         assert_true(false);
         return;
     }
@@ -244,7 +244,7 @@ static void rsp_encap_get_endpoint_info_case2(void **state)
         spdm_context, NULL, SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER,
         SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
         &endpoint_info_size, m_endpoint_info_buffer_receive);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     response_size = sizeof(spdm_endpoint_info_response_t) +
                     SPDM_NONCE_SIZE + sizeof(uint32_t) +
@@ -272,7 +272,7 @@ static void rsp_encap_get_endpoint_info_case2(void **state)
         spdm_context,
         spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             0, SPDM_ENDPOINT_INFO,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_req_pqc_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo,
             false, (uint8_t*)spdm_response, response_size - sig_size,
             ptr, &sig_size);
 
@@ -388,14 +388,14 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
     spdm_context->connection_info.capability.flags = 0;
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->encap_context.payload_buffer = m_endpoint_info_buffer_send;
     spdm_context->encap_context.payload_buffer_max_size = sizeof(m_endpoint_info_buffer_send);
     spdm_context->encap_context.payload_buffer_size = 0;
 
-    if (!libspdm_read_requester_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_req_asym_algo, &data,
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         assert_true(false);
         return;
@@ -410,8 +410,8 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
     spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
-    spdm_context->connection_info.algorithm.dhe_named_group = m_libspdm_use_dhe_algo;
-    spdm_context->connection_info.algorithm.aead_cipher_suite = m_libspdm_use_aead_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
 
     session_id = 0xFFFFFFFF;
     session_info = &spdm_context->session_info[0];
@@ -454,7 +454,7 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
         spdm_context, NULL, SPDM_GET_ENDPOINT_INFO_REQUEST_SUBCODE_DEVICE_CLASS_IDENTIFIER,
         SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
         &endpoint_info_size, m_endpoint_info_buffer_receive);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     response_size = sizeof(spdm_endpoint_info_response_t) +
                     SPDM_NONCE_SIZE + sizeof(uint32_t) +
@@ -482,7 +482,7 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
         spdm_context,
         spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
             0, SPDM_ENDPOINT_INFO,
-            m_libspdm_use_req_asym_algo, m_libspdm_use_req_pqc_asym_algo, m_libspdm_use_hash_algo,
+            g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo,
             false, (uint8_t*)spdm_response, response_size - sig_size,
             ptr, &sig_size);
 
@@ -778,14 +778,14 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.capability.flags =
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->encap_context.payload_buffer = m_endpoint_info_buffer_send;
     spdm_context->encap_context.payload_buffer_max_size = sizeof(m_endpoint_info_buffer_send);
     spdm_context->encap_context.payload_buffer_size = 0;
 
-    if (!libspdm_read_requester_public_certificate_chain(m_libspdm_use_hash_algo,
-                                                         m_libspdm_use_req_asym_algo, &data,
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
         assert_true(false);
         return;
@@ -812,7 +812,7 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
         SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED,
         &endpoint_info_size, m_endpoint_info_buffer_receive);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    sig_size = libspdm_get_asym_signature_size(m_libspdm_use_req_asym_algo);
+    sig_size = libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
 
     response_size = sizeof(spdm_endpoint_info_response_t) +
                     SPDM_NONCE_SIZE + sizeof(uint32_t) +
@@ -839,8 +839,8 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
 
     if (!libspdm_requester_data_sign(
             spdm_context, spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
-                0, SPDM_ENDPOINT_INFO, m_libspdm_use_req_asym_algo, m_libspdm_use_req_pqc_asym_algo,
-                m_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
+                0, SPDM_ENDPOINT_INFO, g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo,
+                g_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
                 ptr, &sig_size)) {
         assert_true(false);
         return;
@@ -884,7 +884,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
     spdm_context->connection_info.capability.flags =
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.req_base_asym_alg = 0;
     spdm_context->connection_info.algorithm.req_pqc_asym_alg =
         SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44;
@@ -893,7 +893,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
     spdm_context->encap_context.payload_buffer_size = 0;
 
     if (!libspdm_read_pqc_requester_public_certificate_chain(
-            m_libspdm_use_hash_algo, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
+            g_libspdm_use_hash_algo, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
             &data, &data_size, NULL, NULL)) {
         assert_true(false);
         return;
@@ -954,7 +954,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
     if (!libspdm_requester_data_sign(
             spdm_context, spdm_response->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT,
                 0, SPDM_ENDPOINT_INFO, 0, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
-                m_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
+                g_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
                 ptr, &sig_size)) {
         assert_true(false);
         return;
