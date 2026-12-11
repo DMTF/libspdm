@@ -355,7 +355,7 @@ static void req_encap_event_ack_err_case4(void **state)
 
 int libspdm_req_encap_event_ack_error_test(void)
 {
-    const struct CMUnitTest test_list[] = {
+    const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(req_encap_event_ack_err_case1),
         cmocka_unit_test(req_encap_event_ack_err_case2),
         cmocka_unit_test(req_encap_event_ack_err_case3),
@@ -369,7 +369,7 @@ int libspdm_req_encap_event_ack_error_test(void)
 
     libspdm_setup_test_context(&test_context);
 
-    return cmocka_run_group_tests(test_list,
+    return cmocka_run_group_tests(test_cases,
                                   libspdm_unit_test_group_setup,
                                   libspdm_unit_test_group_teardown);
 }
