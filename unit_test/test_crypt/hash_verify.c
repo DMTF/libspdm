@@ -164,6 +164,7 @@ static void libspdm_test_crypt_sha3_256(void **state)
 
     libspdm_zero_mem(digest, sizeof(digest));
     assert_true(libspdm_sha3_256_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha3_256_digest, LIBSPDM_SHA3_256_DIGEST_SIZE);
 #else
     skip();
 #endif /* LIBSPDM_SHA3_256_SUPPORT */
@@ -189,6 +190,7 @@ static void libspdm_test_crypt_sha3_384(void **state)
 
     libspdm_zero_mem(digest, sizeof(digest));
     assert_true(libspdm_sha3_384_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha3_384_digest, LIBSPDM_SHA3_384_DIGEST_SIZE);
 #else
     skip();
 #endif /* LIBSPDM_SHA3_384_SUPPORT */
@@ -214,6 +216,7 @@ static void libspdm_test_crypt_sha3_512(void **state)
 
     libspdm_zero_mem(digest, sizeof(digest));
     assert_true(libspdm_sha3_512_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_memory_equal(digest, m_libspdm_sha3_512_digest, LIBSPDM_SHA3_512_DIGEST_SIZE);
 #else
     skip();
 #endif /* LIBSPDM_SHA3_512_SUPPORT */

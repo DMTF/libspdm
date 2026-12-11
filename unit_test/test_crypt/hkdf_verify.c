@@ -36,6 +36,37 @@ uint8_t m_libspdm_hkdf_sha256_okm[] = {
     0x58, 0x65,
 };
 
+/* HKDF-SHA3-256 and HKDF-SM3-256 results for the same ikm, salt and info. */
+uint8_t m_libspdm_hkdf_sha3_256_prk[] = {
+    0x7d, 0x41, 0x94, 0x83, 0x6f, 0x7a, 0x11, 0x3a, 0x44, 0x67,
+    0x7a, 0xbc, 0x82, 0x56, 0x40, 0xad, 0xe0, 0x7a, 0xf1, 0xc1,
+    0xd6, 0x9a, 0x9a, 0x4b, 0x10, 0x9b, 0x28, 0x0a, 0x8f, 0xe5,
+    0x4e, 0xf0,
+};
+
+uint8_t m_libspdm_hkdf_sha3_256_okm[] = {
+    0x0c, 0x51, 0x60, 0x50, 0x1d, 0x65, 0x02, 0x1d, 0xea, 0xf2,
+    0xc1, 0x4f, 0x5a, 0xbc, 0xe0, 0x4c, 0x5b, 0xd2, 0x63, 0x5a,
+    0xbc, 0xee, 0xba, 0x61, 0xc2, 0xed, 0xb6, 0xe8, 0xed, 0x72,
+    0x67, 0x49, 0x00, 0x55, 0x77, 0x28, 0xf2, 0xc9, 0xf2, 0xc4,
+    0xc1, 0x79,
+};
+
+uint8_t m_libspdm_hkdf_sm3_256_prk[] = {
+    0xe0, 0xd6, 0xf7, 0xb0, 0xbd, 0x05, 0x63, 0x27, 0xb7, 0x65,
+    0x9f, 0x1f, 0x39, 0xad, 0x85, 0x05, 0x61, 0xfb, 0xcf, 0x4f,
+    0xb1, 0x0f, 0xb5, 0x8e, 0x88, 0xea, 0xfa, 0x55, 0xcf, 0x7c,
+    0xd0, 0x1e,
+};
+
+uint8_t m_libspdm_hkdf_sm3_256_okm[] = {
+    0xc6, 0x9f, 0xe9, 0x1b, 0x7a, 0xae, 0xe2, 0xdd, 0x57, 0x18,
+    0xd7, 0x2d, 0xca, 0xee, 0x0c, 0xce, 0x93, 0xf1, 0xb8, 0xe4,
+    0x1f, 0x79, 0x2d, 0xa5, 0x12, 0x61, 0xb6, 0xa5, 0x17, 0xe6,
+    0x8b, 0x36, 0xed, 0x2c, 0x59, 0x55, 0x72, 0xb0, 0x1d, 0xfa,
+    0x35, 0x9b,
+};
+
 /**
  * This Hkdf-Sha384 test vector is form Project Wycheproof
  * developed and maintained by members of Google Security Team.
@@ -117,12 +148,14 @@ static void libspdm_test_crypt_hkdf_sha3_256(void **state)
                     m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
                     m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
                     prk_out, sizeof(prk_out)));
+    assert_memory_equal(prk_out, m_libspdm_hkdf_sha3_256_prk, sizeof(m_libspdm_hkdf_sha3_256_prk));
 
     libspdm_zero_mem(out, sizeof(out));
     assert_true(libspdm_hkdf_sha3_256_expand(
-                    m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
+                    m_libspdm_hkdf_sha3_256_prk, sizeof(m_libspdm_hkdf_sha3_256_prk),
                     m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
                     out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha3_256_okm, sizeof(m_libspdm_hkdf_sha3_256_okm));
 
     libspdm_zero_mem(out, sizeof(out));
     assert_true(libspdm_hkdf_sha3_256_extract_and_expand(
@@ -130,6 +163,7 @@ static void libspdm_test_crypt_hkdf_sha3_256(void **state)
                     m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
                     m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
                     out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sha3_256_okm, sizeof(m_libspdm_hkdf_sha3_256_okm));
 #else
     skip();
 #endif /* LIBSPDM_SHA3_256_SUPPORT */
@@ -146,12 +180,14 @@ static void libspdm_test_crypt_hkdf_sm3_256(void **state)
                     m_libspdm_hkdf_sha256_ikm, sizeof(m_libspdm_hkdf_sha256_ikm),
                     m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
                     prk_out, sizeof(prk_out)));
+    assert_memory_equal(prk_out, m_libspdm_hkdf_sm3_256_prk, sizeof(m_libspdm_hkdf_sm3_256_prk));
 
     libspdm_zero_mem(out, sizeof(out));
     assert_true(libspdm_hkdf_sm3_256_expand(
-                    m_libspdm_hkdf_sha256_prk, sizeof(m_libspdm_hkdf_sha256_prk),
+                    m_libspdm_hkdf_sm3_256_prk, sizeof(m_libspdm_hkdf_sm3_256_prk),
                     m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
                     out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sm3_256_okm, sizeof(m_libspdm_hkdf_sm3_256_okm));
 
     libspdm_zero_mem(out, sizeof(out));
     assert_true(libspdm_hkdf_sm3_256_extract_and_expand(
@@ -159,6 +195,7 @@ static void libspdm_test_crypt_hkdf_sm3_256(void **state)
                     m_libspdm_hkdf_sha256_salt, sizeof(m_libspdm_hkdf_sha256_salt),
                     m_libspdm_hkdf_sha256_info, sizeof(m_libspdm_hkdf_sha256_info),
                     out, sizeof(out)));
+    assert_memory_equal(out, m_libspdm_hkdf_sm3_256_okm, sizeof(m_libspdm_hkdf_sm3_256_okm));
 #else
     skip();
 #endif /* LIBSPDM_SM3_256_SUPPORT */
