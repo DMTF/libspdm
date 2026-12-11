@@ -60,10 +60,10 @@ extern bool libspdm_event_get_types(
  * Events can only be sent when the session state is LIBSPDM_SESSION_STATE_ESTABLISHED.
  *
  * Subscriptions are per session. libspdm calls this function for SUBSCRIBE_EVENT_TYPES, where
- * LIBSPDM_EVENT_SUBSCRIBE_LIST replaces the current subscription, and for a KEY_EXCHANGE request
- * that sets EventAllPolicy, before the session is established. It does not call this function when
- * the session ends. subscribe_list points into the request, which libspdm has only checked for
- * length, and it is valid only during the call.
+ * LIBSPDM_EVENT_SUBSCRIBE_LIST replaces the current subscription, and for a KEY_EXCHANGE or
+ * PSK_EXCHANGE request that sets EventAllPolicy, before the session is established. It does not
+ * call this function when the session ends. subscribe_list points into the request, which libspdm
+ * has only checked for length, and it is valid only during the call.
  *
  * @param  spdm_context                 A pointer to the SPDM context.
  * @param  spdm_version                 Indicates the negotiated version.
