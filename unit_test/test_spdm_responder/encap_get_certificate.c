@@ -12,15 +12,12 @@
 static void *m_libspdm_local_certificate_chain;
 static size_t m_libspdm_local_certificate_chain_size;
 
-spdm_certificate_response_t m_spdm_get_certificate_response1;
-size_t m_spdm_get_certificate_response1_size;
-
-spdm_certificate_response_t m_spdm_get_certificate_response2 = {
+static spdm_certificate_response_t m_spdm_get_certificate_response2 = {
     {SPDM_MESSAGE_VERSION_10, SPDM_ERROR, SPDM_ERROR_CODE_INVALID_REQUEST, 0},
     0,
     0
 };
-size_t m_spdm_get_certificate_response2_size = sizeof(m_spdm_get_certificate_response2);
+static size_t m_spdm_get_certificate_response2_size = sizeof(m_spdm_get_certificate_response2);
 
 /**
  * Test 1: Normal case, request a certificate chain
@@ -115,7 +112,6 @@ static void rsp_encap_get_certificate_case1(void **state)
     spdm_context->encap_context.payload_buffer_size = 0;
     free(data);
 }
-
 
 /**
  * Test 2: force responder to send an ERROR message with code SPDM_ERROR_CODE_INVALID_REQUEST
@@ -220,7 +216,6 @@ static void rsp_encap_get_certificate_case3(void **state)
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
     libspdm_reset_message_b(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-
 
     spdm_context->connection_info.algorithm.req_base_asym_alg =
         SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256;

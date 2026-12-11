@@ -10,11 +10,11 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_GET_KEY_PAIR_INFO_CAP
 
-spdm_get_key_pair_info_request_t m_libspdm_get_key_pair_info_request1 = {
+static spdm_get_key_pair_info_request_t m_libspdm_get_key_pair_info_request1 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_KEY_PAIR_INFO, 0, 0 },
     4
 };
-size_t m_libspdm_get_key_pair_info_request1_size = sizeof(m_libspdm_get_key_pair_info_request1);
+static size_t m_libspdm_get_key_pair_info_request1_size = sizeof(m_libspdm_get_key_pair_info_request1);
 
 /**
  * Test 1: Successful response to get key pair info with key pair id 4

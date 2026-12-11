@@ -10,64 +10,40 @@
 #if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
     ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
 
-spdm_key_update_request_t m_spdm_key_update_request1 = {
+static spdm_key_update_request_t m_spdm_key_update_request1 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
      SPDM_KEY_UPDATE_OPERATIONS_UPDATE_KEY, 0x3}
 };
-size_t m_spdm_key_update_request1_size = sizeof(m_spdm_key_update_request1);
+static size_t m_spdm_key_update_request1_size = sizeof(m_spdm_key_update_request1);
 
-spdm_key_update_request_t m_spdm_key_update_request2 = {
+static spdm_key_update_request_t m_spdm_key_update_request2 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
      SPDM_KEY_UPDATE_OPERATIONS_UPDATE_KEY, 0x3}
 };
-size_t m_spdm_key_update_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+static size_t m_spdm_key_update_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
-spdm_key_update_request_t m_spdm_key_update_request3 = {
+static spdm_key_update_request_t m_spdm_key_update_request3 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
      SPDM_KEY_UPDATE_OPERATIONS_UPDATE_ALL_KEYS, 0x71}
 };
-size_t m_spdm_key_update_request3_size = sizeof(m_spdm_key_update_request3);
+static size_t m_spdm_key_update_request3_size = sizeof(m_spdm_key_update_request3);
 
-spdm_key_update_request_t m_spdm_key_update_request4 = {
+static spdm_key_update_request_t m_spdm_key_update_request4 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
      SPDM_KEY_UPDATE_OPERATIONS_UPDATE_ALL_KEYS, 0x71}
 };
-size_t m_spdm_key_update_request4_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+static size_t m_spdm_key_update_request4_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
-spdm_key_update_request_t m_spdm_key_update_request5 = {
+static spdm_key_update_request_t m_spdm_key_update_request5 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
      SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY, 0x4A}
 };
-size_t m_spdm_key_update_request5_size = sizeof(m_spdm_key_update_request5);
+static size_t m_spdm_key_update_request5_size = sizeof(m_spdm_key_update_request5);
 
-spdm_key_update_request_t m_spdm_key_update_request6 = {
-    {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
-     SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY, 0x4A}
-};
-size_t m_spdm_key_update_request6_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
-
-spdm_key_update_request_t m_spdm_key_update_request7 = {
-    {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
-     SPDM_KEY_UPDATE_OPERATIONS_UPDATE_KEY, 0x92}
-};
-size_t m_spdm_key_update_request7_size = sizeof(m_spdm_key_update_request7);
-
-spdm_key_update_request_t m_spdm_key_update_request8 = {
-    {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
-     SPDM_KEY_UPDATE_OPERATIONS_UPDATE_ALL_KEYS, 0x13}
-};
-size_t m_spdm_key_update_request8_size = sizeof(m_spdm_key_update_request8);
-
-spdm_key_update_request_t m_spdm_key_update_request9 = {
-    {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE,
-     SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY, 0x22}
-};
-size_t m_spdm_key_update_request9_size = sizeof(m_spdm_key_update_request9);
-
-spdm_key_update_request_t m_spdm_key_update_request10 = {
+static spdm_key_update_request_t m_spdm_key_update_request10 = {
     {SPDM_MESSAGE_VERSION_11, SPDM_KEY_UPDATE, 0xFF, 0x12}
 };
-size_t m_spdm_key_update_request10_size = sizeof(m_spdm_key_update_request10);
+static size_t m_spdm_key_update_request10_size = sizeof(m_spdm_key_update_request10);
 
 static void spdm_set_standard_key_update_test_state(
     libspdm_context_t *spdm_context,  uint32_t *session_id)
@@ -511,7 +487,6 @@ static void req_encap_key_update_ack_case6(void **state)
     uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
     spdm_key_update_response_t *spdm_response;
 
-
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x06;
@@ -896,7 +871,6 @@ static void req_encap_key_update_ack_case12(void **state)
     assert_int_equal(spdm_response->header.param2, 0);
 }
 
-
 /* other command + UpdateKey: success*/
 static void req_encap_key_update_ack_case13(void **state)
 {
@@ -960,7 +934,6 @@ static void req_encap_key_update_ack_case13(void **state)
                         ->application_secret.response_data_secret,
                         m_rsp_secret_buffer, secured_message_context->hash_size);
 }
-
 
 /* other command + VerifyNewKey: failed*/
 static void req_encap_key_update_ack_case14(void **state)

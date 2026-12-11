@@ -1099,7 +1099,7 @@ static void libspdm_test_secured_message_decode_case17(void **state)
     assert_int_equal(LIBSPDM_STATUS_UNSUPPORTED_CAP, status);
 }
 
-libspdm_test_context_t m_libspdm_common_context_data_test_context = {
+static libspdm_test_context_t m_libspdm_common_context_data_test_context = {
     LIBSPDM_TEST_CONTEXT_VERSION,
     true,
     NULL,

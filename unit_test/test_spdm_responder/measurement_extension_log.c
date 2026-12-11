@@ -9,36 +9,36 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_MEL_CAP
 
-spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request1 = {
+static spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request1 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENT_EXTENSION_LOG, 0, 0 },
     0,
     LIBSPDM_MAX_MEL_BLOCK_LEN
 };
-size_t m_libspdm_get_measurement_extension_log_request1_size =
+static size_t m_libspdm_get_measurement_extension_log_request1_size =
     sizeof(m_libspdm_get_measurement_extension_log_request1);
 
-spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request2 = {
+static spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request2 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENT_EXTENSION_LOG, 0, 0 },
     0,
     0
 };
-size_t m_libspdm_get_measurement_extension_log_request2_size =
+static size_t m_libspdm_get_measurement_extension_log_request2_size =
     sizeof(m_libspdm_get_measurement_extension_log_request2);
 
-spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request3 = {
+static spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request3 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENT_EXTENSION_LOG, 0, 0 },
     0,
     LIBSPDM_MAX_MEL_BLOCK_LEN + 1
 };
-size_t m_libspdm_get_measurement_extension_log_request3_size =
+static size_t m_libspdm_get_measurement_extension_log_request3_size =
     sizeof(m_libspdm_get_measurement_extension_log_request3);
 
-spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request4 = {
+static spdm_get_measurement_extension_log_request_t m_libspdm_get_measurement_extension_log_request4 = {
     { SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENT_EXTENSION_LOG, 0, 0 },
     LIBSPDM_MAX_MEL_BLOCK_LEN,
     LIBSPDM_MAX_MEL_BLOCK_LEN
 };
-size_t m_libspdm_get_measurement_extension_log_request4_size =
+static size_t m_libspdm_get_measurement_extension_log_request4_size =
     sizeof(m_libspdm_get_measurement_extension_log_request4);
 
 /**

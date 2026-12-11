@@ -7,7 +7,7 @@
 #include "spdm_unit_test.h"
 #include "internal/libspdm_responder_lib.h"
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request1 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request1 = {
     {
         SPDM_MESSAGE_VERSION_10,
         SPDM_GET_CAPABILITIES,
@@ -17,17 +17,17 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request1 = {
  * However, spdm_get_capabilities_request_t has a size of 0x0c.
  * Therefore, sending a v1.0 request with this structure results in a wrong size request.
  * size information was corrected to reflect the actual size of a get_capabilities 1.0 message.*/
-size_t m_libspdm_get_capabilities_request1_size = sizeof(spdm_message_header_t);
+static size_t m_libspdm_get_capabilities_request1_size = sizeof(spdm_message_header_t);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request2 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request2 = {
     {
         SPDM_MESSAGE_VERSION_10,
         SPDM_GET_CAPABILITIES,
     },
 };
-size_t m_libspdm_get_capabilities_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+static size_t m_libspdm_get_capabilities_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request4 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request4 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -47,12 +47,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request4 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request4_size =
+static size_t m_libspdm_get_capabilities_request4_size =
     sizeof(m_libspdm_get_capabilities_request4) -
     sizeof(m_libspdm_get_capabilities_request4.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request4.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request5 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request5 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -72,38 +72,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request5 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request5_size =
+static size_t m_libspdm_get_capabilities_request5_size =
     sizeof(m_libspdm_get_capabilities_request5) -
     sizeof(m_libspdm_get_capabilities_request5.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request5.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request6 = {
-    {
-        SPDM_MESSAGE_VERSION_11,
-        SPDM_GET_CAPABILITIES,
-    }, /*header*/
-    0x00, /*reserved*/
-    0x01, /*ct_exponent*/
-    0x0000, /*reserved, 2 bytes*/
-    (SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_NO_SIG |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP | /*flags*/
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
-};
-size_t m_libspdm_get_capabilities_request6_size =
-    sizeof(m_libspdm_get_capabilities_request6) -
-    sizeof(m_libspdm_get_capabilities_request6.data_transfer_size) -
-    sizeof(m_libspdm_get_capabilities_request6.max_spdm_msg_size);
-
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request7 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request7 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -123,37 +97,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request7 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request7_size =
+static size_t m_libspdm_get_capabilities_request7_size =
     sizeof(m_libspdm_get_capabilities_request7) -
     sizeof(m_libspdm_get_capabilities_request7.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request7.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request8 = {
-    {
-        SPDM_MESSAGE_VERSION_11,
-        SPDM_GET_CAPABILITIES,
-    }, /*header*/
-    0x00, /*reserved*/
-    0x01, /*ct_exponent*/
-    0x0000, /*reserved, 2 bytes*/
-    (0x100000 | SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP | /*flags*/
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
-};
-size_t m_libspdm_get_capabilities_request8_size =
-    sizeof(m_libspdm_get_capabilities_request8) -
-    sizeof(m_libspdm_get_capabilities_request8.data_transfer_size) -
-    sizeof(m_libspdm_get_capabilities_request8.max_spdm_msg_size);
-
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request9 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request9 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -174,12 +123,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request9 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request9_size =
+static size_t m_libspdm_get_capabilities_request9_size =
     sizeof(m_libspdm_get_capabilities_request9) -
     sizeof(m_libspdm_get_capabilities_request9.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request9.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request10 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request10 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -193,18 +142,17 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request10 = {
 
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
 
-
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request10_size =
+static size_t m_libspdm_get_capabilities_request10_size =
     sizeof(m_libspdm_get_capabilities_request10) -
     sizeof(m_libspdm_get_capabilities_request10.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request10.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request11 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request11 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -218,18 +166,17 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request11 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
 
-
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request11_size =
+static size_t m_libspdm_get_capabilities_request11_size =
     sizeof(m_libspdm_get_capabilities_request11) -
     sizeof(m_libspdm_get_capabilities_request11.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request11.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request12 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request12 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -239,7 +186,6 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request12 = {
     0x0000, /*reserved, 2 bytes*/
     (SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP | /*flags*/
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
-
 
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
@@ -250,12 +196,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request12 = {
 
     )
 };
-size_t m_libspdm_get_capabilities_request12_size =
+static size_t m_libspdm_get_capabilities_request12_size =
     sizeof(m_libspdm_get_capabilities_request12) -
     sizeof(m_libspdm_get_capabilities_request12.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request12.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request13 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request13 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -266,7 +212,6 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request13 = {
     (SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP | /*flags*/
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
 
-
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
 
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER |
@@ -276,12 +221,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request13 = {
 
     )
 };
-size_t m_libspdm_get_capabilities_request13_size =
+static size_t m_libspdm_get_capabilities_request13_size =
     sizeof(m_libspdm_get_capabilities_request13) -
     sizeof(m_libspdm_get_capabilities_request13.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request13.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request14 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request14 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -301,12 +246,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request14 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request14_size =
+static size_t m_libspdm_get_capabilities_request14_size =
     sizeof(m_libspdm_get_capabilities_request14) -
     sizeof(m_libspdm_get_capabilities_request14.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request14.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request15 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request15 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -327,12 +272,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request15 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PUB_KEY_ID_CAP)
 };
-size_t m_libspdm_get_capabilities_request15_size =
+static size_t m_libspdm_get_capabilities_request15_size =
     sizeof(m_libspdm_get_capabilities_request15) -
     sizeof(m_libspdm_get_capabilities_request15.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request15.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request16 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request16 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -352,37 +297,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request16 = {
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
      SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
 };
-size_t m_libspdm_get_capabilities_request16_size =
+static size_t m_libspdm_get_capabilities_request16_size =
     sizeof(m_libspdm_get_capabilities_request16) -
     sizeof(m_libspdm_get_capabilities_request16.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request16.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request17 = {
-    {
-        SPDM_MESSAGE_VERSION_11,
-        SPDM_GET_CAPABILITIES,
-    }, /*header*/
-    0x00, /*reserved*/
-    0x01, /*ct_exponent*/
-    0x0000, /*reserved, 2 bytes*/
-    (SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP | /*flags*/
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP |
-
-
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP |
-     SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)
-};
-size_t m_libspdm_get_capabilities_request17_size =
-    sizeof(m_libspdm_get_capabilities_request17) -
-    sizeof(m_libspdm_get_capabilities_request17.data_transfer_size) -
-    sizeof(m_libspdm_get_capabilities_request17.max_spdm_msg_size);
-
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request18 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request18 = {
     {
         SPDM_MESSAGE_VERSION_11,
         SPDM_GET_CAPABILITIES,
@@ -403,12 +323,12 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request18 = {
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP |
         SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PUB_KEY_ID_CAP)
 };
-size_t m_libspdm_get_capabilities_request18_size =
+static size_t m_libspdm_get_capabilities_request18_size =
     sizeof(m_libspdm_get_capabilities_request18) -
     sizeof(m_libspdm_get_capabilities_request18.data_transfer_size) -
     sizeof(m_libspdm_get_capabilities_request18.max_spdm_msg_size);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request19 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request19 = {
     {
         SPDM_MESSAGE_VERSION_12,
         SPDM_GET_CAPABILITIES,
@@ -421,9 +341,9 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request19 = {
     LIBSPDM_DATA_TRANSFER_SIZE,
     LIBSPDM_MAX_SPDM_MSG_SIZE,
 };
-size_t m_libspdm_get_capabilities_request19_size = sizeof(m_libspdm_get_capabilities_request19);
+static size_t m_libspdm_get_capabilities_request19_size = sizeof(m_libspdm_get_capabilities_request19);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request25 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request25 = {
     {
         SPDM_MESSAGE_VERSION_12,
         SPDM_GET_CAPABILITIES,
@@ -435,9 +355,9 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request25 = {
     LIBSPDM_DATA_TRANSFER_SIZE - 1,
     LIBSPDM_MAX_SPDM_MSG_SIZE,
 };
-size_t m_libspdm_get_capabilities_request25_size = sizeof(m_libspdm_get_capabilities_request25);
+static size_t m_libspdm_get_capabilities_request25_size = sizeof(m_libspdm_get_capabilities_request25);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request26 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request26 = {
     {
         SPDM_MESSAGE_VERSION_12,
         SPDM_GET_CAPABILITIES,
@@ -450,10 +370,9 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request26 = {
     LIBSPDM_DATA_TRANSFER_SIZE,
     LIBSPDM_DATA_TRANSFER_SIZE - 1,
 };
-size_t m_libspdm_get_capabilities_request26_size = sizeof(m_libspdm_get_capabilities_request26);
+static size_t m_libspdm_get_capabilities_request26_size = sizeof(m_libspdm_get_capabilities_request26);
 
-
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request27 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request27 = {
     {
         SPDM_MESSAGE_VERSION_13,
         SPDM_GET_CAPABILITIES,
@@ -467,9 +386,9 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request27 = {
     LIBSPDM_DATA_TRANSFER_SIZE,
     LIBSPDM_MAX_SPDM_MSG_SIZE,
 };
-size_t m_libspdm_get_capabilities_request27_size = sizeof(m_libspdm_get_capabilities_request27);
+static size_t m_libspdm_get_capabilities_request27_size = sizeof(m_libspdm_get_capabilities_request27);
 
-spdm_get_capabilities_request_t m_libspdm_get_capabilities_request28 = {
+static spdm_get_capabilities_request_t m_libspdm_get_capabilities_request28 = {
     {
         SPDM_MESSAGE_VERSION_13,
         SPDM_GET_CAPABILITIES,
@@ -485,7 +404,7 @@ spdm_get_capabilities_request_t m_libspdm_get_capabilities_request28 = {
     LIBSPDM_DATA_TRANSFER_SIZE,
     LIBSPDM_MAX_SPDM_MSG_SIZE,
 };
-size_t m_libspdm_get_capabilities_request28_size = sizeof(m_libspdm_get_capabilities_request28);
+static size_t m_libspdm_get_capabilities_request28_size = sizeof(m_libspdm_get_capabilities_request28);
 
 static void rsp_capabilities_case1(void **state)
 {

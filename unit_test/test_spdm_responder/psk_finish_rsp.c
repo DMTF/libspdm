@@ -26,20 +26,20 @@ typedef struct {
 
 static libspdm_th_managed_buffer_t m_th_curr;
 
-libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request1 = {
+static libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request1 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_PSK_FINISH, 0, 0 },
 };
-size_t m_libspdm_psk_finish_request1_size = sizeof(m_libspdm_psk_finish_request1);
+static size_t m_libspdm_psk_finish_request1_size = sizeof(m_libspdm_psk_finish_request1);
 
-libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request2 = {
+static libspdm_psk_finish_request_mine_t m_libspdm_psk_finish_request2 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_PSK_FINISH, 0, 0 },
 };
-size_t m_libspdm_psk_finish_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
+static size_t m_libspdm_psk_finish_request2_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
-libspdm_psk_finish_request_mine_14_t m_libspdm_psk_finish_request3 = {
+static libspdm_psk_finish_request_mine_14_t m_libspdm_psk_finish_request3 = {
     { SPDM_MESSAGE_VERSION_14, SPDM_PSK_FINISH, 0, 0 },
 };
-size_t m_libspdm_psk_finish_request3_size = sizeof(m_libspdm_psk_finish_request3);
+static size_t m_libspdm_psk_finish_request3_size = sizeof(m_libspdm_psk_finish_request3);
 
 static uint8_t m_libspdm_placeholder_buffer[LIBSPDM_MAX_HASH_SIZE];
 

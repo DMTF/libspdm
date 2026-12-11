@@ -34,7 +34,7 @@ typedef struct {
 } LIBSPDM_RT_MEMORY_PAGE_TABLE;
 
 /*  Global Page Table for Runtime Cryptographic Provider.*/
-LIBSPDM_RT_MEMORY_PAGE_TABLE *m_libspdm_rt_page_table = NULL;
+static LIBSPDM_RT_MEMORY_PAGE_TABLE *m_libspdm_rt_page_table = NULL;
 
 /**
  * Initializes pre-allocated memory pointed by scratch_buffer for subsequent runtime use.

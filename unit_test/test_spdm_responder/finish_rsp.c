@@ -29,49 +29,52 @@ typedef struct {
 
 #pragma pack()
 
-libspdm_finish_request_mine_t m_libspdm_finish_request1 = {
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static libspdm_finish_request_mine_t m_libspdm_finish_request1 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 0, 0 },
 };
-size_t m_libspdm_finish_request1_size = sizeof(m_libspdm_finish_request1);
+static size_t m_libspdm_finish_request1_size = sizeof(m_libspdm_finish_request1);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-libspdm_finish_request_mine_t m_libspdm_finish_request3 = {
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
+static libspdm_finish_request_mine_t m_libspdm_finish_request3 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 0 },
 };
-size_t m_libspdm_finish_request3_size = sizeof(m_libspdm_finish_request3);
+static size_t m_libspdm_finish_request3_size = sizeof(m_libspdm_finish_request3);
 
-libspdm_finish_request_mine_t m_libspdm_finish_request4 = {
+static libspdm_finish_request_mine_t m_libspdm_finish_request4 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 0xFF },
 };
-size_t m_libspdm_finish_request4_size = sizeof(m_libspdm_finish_request4);
-
-libspdm_finish_request_mine_t m_libspdm_finish_request5 = {
-    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 10 },
-};
-size_t m_libspdm_finish_request5_size = sizeof(m_libspdm_finish_request5);
-
-libspdm_finish_request_mine_t m_libspdm_finish_request6 = {
-    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 6, 10 },
-};
-size_t m_libspdm_finish_request6_size = sizeof(m_libspdm_finish_request6);
-
-libspdm_finish_request_mine_t m_libspdm_finish_request7 = {
-    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 3 },
-};
-size_t m_libspdm_finish_request7_size = sizeof(m_libspdm_finish_request7);
-
-libspdm_finish_request_mine_14_t m_libspdm_finish_request8 = {
-    { SPDM_MESSAGE_VERSION_14, SPDM_FINISH, 0, 0 },
-};
-size_t m_libspdm_finish_request8_size = sizeof(m_libspdm_finish_request8);
-
-libspdm_finish_request_mine_14_t m_libspdm_finish_request9 = {
-    { SPDM_MESSAGE_VERSION_14, SPDM_FINISH, 0, 10 },
-};
-size_t m_libspdm_finish_request9_size = sizeof(m_libspdm_finish_request9);
-
-uint8_t m_placeholder_buffer[LIBSPDM_MAX_HASH_SIZE];
+static size_t m_libspdm_finish_request4_size = sizeof(m_libspdm_finish_request4);
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) */
 
 #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+static libspdm_finish_request_mine_t m_libspdm_finish_request5 = {
+    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 10 },
+};
+static size_t m_libspdm_finish_request5_size = sizeof(m_libspdm_finish_request5);
+
+static libspdm_finish_request_mine_t m_libspdm_finish_request6 = {
+    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 6, 10 },
+};
+static size_t m_libspdm_finish_request6_size = sizeof(m_libspdm_finish_request6);
+
+static libspdm_finish_request_mine_t m_libspdm_finish_request7 = {
+    { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 3 },
+};
+static size_t m_libspdm_finish_request7_size = sizeof(m_libspdm_finish_request7);
+
+static libspdm_finish_request_mine_14_t m_libspdm_finish_request8 = {
+    { SPDM_MESSAGE_VERSION_14, SPDM_FINISH, 0, 0 },
+};
+static size_t m_libspdm_finish_request8_size = sizeof(m_libspdm_finish_request8);
+
+static libspdm_finish_request_mine_14_t m_libspdm_finish_request9 = {
+    { SPDM_MESSAGE_VERSION_14, SPDM_FINISH, 0, 10 },
+};
+static size_t m_libspdm_finish_request9_size = sizeof(m_libspdm_finish_request9);
+
+static uint8_t m_placeholder_buffer[LIBSPDM_MAX_HASH_SIZE];
 
 static libspdm_th_managed_buffer_t m_th_curr;
 
@@ -756,7 +759,6 @@ static void rsp_finish_rsp_case7(void **state)
 
     free(data1);
 }
-
 
 /**
  * Test 8: receiving a correct FINISH message from the requester with
