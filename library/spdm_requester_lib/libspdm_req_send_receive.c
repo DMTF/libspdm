@@ -665,7 +665,6 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
             SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP,
             SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)) {
         session_info = libspdm_get_session_info_via_session_id(spdm_context, *session_id);
-        LIBSPDM_ASSERT(session_info != NULL);
         if (session_info == NULL) {
             return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
         }
@@ -756,7 +755,6 @@ libspdm_return_t libspdm_receive_spdm_response(libspdm_context_t *spdm_context,
             SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP,
             SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HANDSHAKE_IN_THE_CLEAR_CAP)) {
         session_info = libspdm_get_session_info_via_session_id(spdm_context, *session_id);
-        LIBSPDM_ASSERT(session_info != NULL);
         if (session_info == NULL) {
             return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
         }

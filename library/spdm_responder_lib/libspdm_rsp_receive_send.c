@@ -360,7 +360,6 @@ void libspdm_set_session_state(libspdm_context_t *spdm_context,
 
     session_info = libspdm_get_session_info_via_session_id(spdm_context, session_id);
     if (session_info == NULL) {
-        LIBSPDM_ASSERT(false);
         return;
     }
 
@@ -691,7 +690,6 @@ libspdm_return_t libspdm_build_response(void *spdm_context, const uint32_t *sess
     if (session_id != NULL) {
         session_info = libspdm_get_session_info_via_session_id(context, *session_id);
         if (session_info == NULL) {
-            LIBSPDM_ASSERT(false);
             return LIBSPDM_STATUS_UNSUPPORTED_CAP;
         }
     }

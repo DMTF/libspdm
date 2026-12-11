@@ -2822,6 +2822,28 @@ static void req_psk_finish_case21(void **state)
     assert_int_equal(responder_opaque_data_size, 0);
 }
 
+/**
+ * Test 22: PSK_FINISH is issued with an invalid session ID.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ **/
+static void req_psk_finish_case22(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x16;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+
+    status = libspdm_send_receive_psk_finish(spdm_context, 0xFFFFFFFF);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_psk_finish_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2867,6 +2889,8 @@ int libspdm_req_psk_finish_test(void)
         cmocka_unit_test(req_psk_finish_case20),
         /* SPDM 1.1 has no OpaqueData */
         cmocka_unit_test(req_psk_finish_case21),
+        /* Invalid session ID */
+        cmocka_unit_test(req_psk_finish_case22),
     };
 
     libspdm_test_context_t test_context = {

@@ -432,6 +432,31 @@ static void req_get_measurement_extension_log_err_case12(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
+/**
+ * Test 13: GET_MEASUREMENT_EXTENSION_LOG is issued with an invalid session ID.
+ * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL without sending a request.
+ **/
+static void req_get_measurement_extension_log_err_case13(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t mel[LIBSPDM_MAX_MEASUREMENT_EXTENSION_LOG_SIZE];
+    size_t mel_size;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xD;
+
+    set_standard_state(spdm_context);
+
+    session_id = 0xFFFFFFFF;
+    mel_size = sizeof(mel);
+    status = libspdm_get_measurement_extension_log(spdm_context, &session_id, &mel_size, mel);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+}
+
 int libspdm_req_get_measurement_extension_log_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -447,6 +472,7 @@ int libspdm_req_get_measurement_extension_log_error_test(void)
         cmocka_unit_test(req_get_measurement_extension_log_err_case10),
         cmocka_unit_test(req_get_measurement_extension_log_err_case11),
         cmocka_unit_test(req_get_measurement_extension_log_err_case12),
+        cmocka_unit_test(req_get_measurement_extension_log_err_case13),
     };
 
     libspdm_test_context_t test_context = {
