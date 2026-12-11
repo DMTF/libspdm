@@ -34,31 +34,39 @@ uint8_t m_libspdm_sha512_digest[LIBSPDM_SHA512_DIGEST_SIZE] = {
     0x0e, 0x2a, 0x9a, 0xc9, 0x4f, 0xa5, 0x4c, 0xa4, 0x9f
 };
 
+/* Message for SHA-3 digest validation: 200 bytes of 0xA3, the 1600-bit message of the NIST
+ * SHA-3 example values. */
+#define LIBSPDM_SHA3_DATA_SIZE 200
+#define LIBSPDM_SHA3_DATA_BYTE 0xA3
+
+/* Results for SHA3-256, SHA3-384 and SHA3-512 of the message above. (From the NIST SHA-3
+ * example values) */
 uint8_t m_libspdm_sha3_256_digest[LIBSPDM_SHA3_256_DIGEST_SIZE] = {
-    0x3a, 0x98, 0x5d, 0xa7, 0x4f, 0xe2, 0x25, 0xb2,
-    0x04, 0x5c, 0x17, 0x2d, 0x6b, 0xd3, 0x90, 0xbd,
-    0x85, 0x5f, 0x08, 0x6e, 0x3e, 0x9d, 0x52, 0x5b,
-    0x46, 0xbf, 0xe2, 0x45, 0x11, 0x43, 0x15, 0x32
+    0x79, 0xf3, 0x8a, 0xde, 0xc5, 0xc2, 0x03, 0x07,
+    0xa9, 0x8e, 0xf7, 0x6e, 0x83, 0x24, 0xaf, 0xbf,
+    0xd4, 0x6c, 0xfd, 0x81, 0xb2, 0x2e, 0x39, 0x73,
+    0xc6, 0x5f, 0xa1, 0xbd, 0x9d, 0xe3, 0x17, 0x87
 };
 
 uint8_t m_libspdm_sha3_384_digest[LIBSPDM_SHA3_384_DIGEST_SIZE] = {
-    0xec, 0x01, 0x49, 0x82, 0x88, 0x51, 0x6f, 0xc9, 0x26, 0x45,
-    0x9f, 0x58, 0xe2, 0xc6, 0xad, 0x8d, 0xf9, 0xb4, 0x73, 0xcb,
-    0x0f, 0xc0, 0x8c, 0x25, 0x96, 0xda, 0x7c, 0xf0, 0xe4, 0x9b,
-    0xe4, 0xb2, 0x98, 0xd8, 0x8c, 0xea, 0x92, 0x7a, 0xc7, 0xf5,
-    0x39, 0xf1, 0xed, 0xf2, 0x28, 0x37, 0x6d, 0x25
+    0x18, 0x81, 0xde, 0x2c, 0xa7, 0xe4, 0x1e, 0xf9, 0x5d, 0xc4,
+    0x73, 0x2b, 0x8f, 0x5f, 0x00, 0x2b, 0x18, 0x9c, 0xc1, 0xe4,
+    0x2b, 0x74, 0x16, 0x8e, 0xd1, 0x73, 0x26, 0x49, 0xce, 0x1d,
+    0xbc, 0xdd, 0x76, 0x19, 0x7a, 0x31, 0xfd, 0x55, 0xee, 0x98,
+    0x9f, 0x2d, 0x70, 0x50, 0xdd, 0x47, 0x3e, 0x8f
 };
 
 uint8_t m_libspdm_sha3_512_digest[LIBSPDM_SHA3_512_DIGEST_SIZE] = {
-    0xb7, 0x51, 0x85, 0x0b, 0x1a, 0x57, 0x16, 0x8a, 0x56, 0x93,
-    0xcd, 0x92, 0x4b, 0x6b, 0x09, 0x6e, 0x08, 0xf6, 0x21, 0x82,
-    0x74, 0x44, 0xf7, 0x0d, 0x88, 0x4f, 0x5d, 0x02, 0x40, 0xd2,
-    0x71, 0x2e, 0x10, 0xe1, 0x16, 0xe9, 0x19, 0x2a, 0xf3, 0xc9,
-    0x1a, 0x7e, 0xc5, 0x76, 0x47, 0xe3, 0x93, 0x40, 0x57, 0x34,
-    0x0b, 0x4c, 0xf4, 0x08, 0xd5, 0xa5, 0x65, 0x92, 0xf8, 0x27,
-    0x4e, 0xec, 0x53, 0xf0
+    0xe7, 0x6d, 0xfa, 0xd2, 0x20, 0x84, 0xa8, 0xb1, 0x46, 0x7f,
+    0xcf, 0x2f, 0xfa, 0x58, 0x36, 0x1b, 0xec, 0x76, 0x28, 0xed,
+    0xf5, 0xf3, 0xfd, 0xc0, 0xe4, 0x80, 0x5d, 0xc4, 0x8c, 0xae,
+    0xec, 0xa8, 0x1b, 0x7c, 0x13, 0xc3, 0x0a, 0xdf, 0x52, 0xa3,
+    0x65, 0x95, 0x84, 0x73, 0x9a, 0x2d, 0xf4, 0x6b, 0xe5, 0x89,
+    0xc5, 0x1c, 0xa1, 0xa4, 0xa8, 0x41, 0x6d, 0xf6, 0x54, 0x5a,
+    0x1c, 0xe8, 0xba, 0x00
 };
 
+/* Result for SM3("abc"). (From Example 1 (A.1) of GM/T 0004-2012) */
 uint8_t m_libspdm_sm3_256_digest[LIBSPDM_SM3_256_DIGEST_SIZE] = {
     0x66, 0xc7, 0xf0, 0xf4, 0x62, 0xee, 0xed, 0xd9,
     0xd1, 0xf2, 0xd4, 0x6b, 0xdc, 0x10, 0xe4, 0xe2,
@@ -148,22 +156,22 @@ static void libspdm_test_crypt_sha3_256(void **state)
 {
 #if LIBSPDM_SHA3_256_SUPPORT
     void *hash_ctx;
-    size_t data_size;
+    uint8_t data[LIBSPDM_SHA3_DATA_SIZE];
     uint8_t digest[LIBSPDM_SHA3_256_DIGEST_SIZE];
 
-    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
+    libspdm_set_mem(data, sizeof(data), LIBSPDM_SHA3_DATA_BYTE);
 
     libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_256_new();
     assert_non_null(hash_ctx);
     assert_true(libspdm_sha3_256_init(hash_ctx));
-    assert_true(libspdm_sha3_256_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_256_update(hash_ctx, data, sizeof(data)));
     assert_true(libspdm_sha3_256_final(hash_ctx, digest));
     libspdm_sha3_256_free(hash_ctx);
     assert_memory_equal(digest, m_libspdm_sha3_256_digest, LIBSPDM_SHA3_256_DIGEST_SIZE);
 
     libspdm_zero_mem(digest, sizeof(digest));
-    assert_true(libspdm_sha3_256_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_true(libspdm_sha3_256_hash_all(data, sizeof(data), digest));
     assert_memory_equal(digest, m_libspdm_sha3_256_digest, LIBSPDM_SHA3_256_DIGEST_SIZE);
 #else
     skip();
@@ -174,22 +182,22 @@ static void libspdm_test_crypt_sha3_384(void **state)
 {
 #if LIBSPDM_SHA3_384_SUPPORT
     void *hash_ctx;
-    size_t data_size;
+    uint8_t data[LIBSPDM_SHA3_DATA_SIZE];
     uint8_t digest[LIBSPDM_SHA3_384_DIGEST_SIZE];
 
-    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
+    libspdm_set_mem(data, sizeof(data), LIBSPDM_SHA3_DATA_BYTE);
 
     libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_384_new();
     assert_non_null(hash_ctx);
     assert_true(libspdm_sha3_384_init(hash_ctx));
-    assert_true(libspdm_sha3_384_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_384_update(hash_ctx, data, sizeof(data)));
     assert_true(libspdm_sha3_384_final(hash_ctx, digest));
     libspdm_sha3_384_free(hash_ctx);
     assert_memory_equal(digest, m_libspdm_sha3_384_digest, LIBSPDM_SHA3_384_DIGEST_SIZE);
 
     libspdm_zero_mem(digest, sizeof(digest));
-    assert_true(libspdm_sha3_384_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_true(libspdm_sha3_384_hash_all(data, sizeof(data), digest));
     assert_memory_equal(digest, m_libspdm_sha3_384_digest, LIBSPDM_SHA3_384_DIGEST_SIZE);
 #else
     skip();
@@ -200,22 +208,22 @@ static void libspdm_test_crypt_sha3_512(void **state)
 {
 #if LIBSPDM_SHA3_512_SUPPORT
     void *hash_ctx;
-    size_t data_size;
+    uint8_t data[LIBSPDM_SHA3_DATA_SIZE];
     uint8_t digest[LIBSPDM_SHA3_512_DIGEST_SIZE];
 
-    data_size = libspdm_ascii_str_len(m_libspdm_hash_data);
+    libspdm_set_mem(data, sizeof(data), LIBSPDM_SHA3_DATA_BYTE);
 
     libspdm_zero_mem(digest, sizeof(digest));
     hash_ctx = libspdm_sha3_512_new();
     assert_non_null(hash_ctx);
     assert_true(libspdm_sha3_512_init(hash_ctx));
-    assert_true(libspdm_sha3_512_update(hash_ctx, m_libspdm_hash_data, data_size));
+    assert_true(libspdm_sha3_512_update(hash_ctx, data, sizeof(data)));
     assert_true(libspdm_sha3_512_final(hash_ctx, digest));
     libspdm_sha3_512_free(hash_ctx);
     assert_memory_equal(digest, m_libspdm_sha3_512_digest, LIBSPDM_SHA3_512_DIGEST_SIZE);
 
     libspdm_zero_mem(digest, sizeof(digest));
-    assert_true(libspdm_sha3_512_hash_all(m_libspdm_hash_data, data_size, digest));
+    assert_true(libspdm_sha3_512_hash_all(data, sizeof(data), digest));
     assert_memory_equal(digest, m_libspdm_sha3_512_digest, LIBSPDM_SHA3_512_DIGEST_SIZE);
 #else
     skip();
