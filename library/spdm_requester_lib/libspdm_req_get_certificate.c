@@ -144,6 +144,14 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
     /* use default max buffer length */
     if (length == 0) {
         length = spdm_context->local_context.capability.max_spdm_msg_size - rsp_msg_header_size;
+        /* Without chunking the response must fit in the Requester's DataTransferSize. */
+        if (!libspdm_is_capabilities_flag_supported(
+                spdm_context, true, SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP,
+                SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP)) {
+            length = LIBSPDM_MIN(length,
+                                 spdm_context->local_context.capability.data_transfer_size -
+                                 rsp_msg_header_size);
+        }
 
         if (!use_large_cert_chain) {
             length = LIBSPDM_MIN(length, SPDM_MAX_CERTIFICATE_CHAIN_SIZE);
