@@ -4,7 +4,6 @@ add_library(rnglib_null STATIC "")
 
 target_include_directories(rnglib_null
     PRIVATE
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
 )
 

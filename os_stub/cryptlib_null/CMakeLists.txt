@@ -7,7 +7,6 @@ target_include_directories(cryptlib_null
         ${LIBSPDM_DIR}/os_stub/cryptlib_null
         ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
-        ${LIBSPDM_DIR}/os_stub/include
 )
 
 target_sources(cryptlib_null

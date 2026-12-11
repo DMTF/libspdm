@@ -4,12 +4,8 @@ add_executable(test_spdm_responder_digests)
 
 target_include_directories(test_spdm_responder_digests
     PRIVATE
-        ${LIBSPDM_DIR}/unit_test/fuzzing/test_responder/test_spdm_responder_digests
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
         ${LIBSPDM_DIR}/unit_test/fuzzing/spdm_unit_fuzzing_common
-        ${LIBSPDM_DIR}/os_stub/include
-        ${LIBSPDM_DIR}/os_stub
 )
 
 target_sources(test_spdm_responder_digests

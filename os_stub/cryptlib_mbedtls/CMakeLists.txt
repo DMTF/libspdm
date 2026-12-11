@@ -7,12 +7,9 @@ target_include_directories(cryptlib_mbedtls
         ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/include/hal
         ${LIBSPDM_DIR}/os_stub/include
-        ${LIBSPDM_DIR}/os_stub
         ${LIBSPDM_DIR}/os_stub/cryptlib_mbedtls
-        ${LIBSPDM_DIR}/os_stub/mbedtlslib/include
         ${LIBSPDM_DIR}/os_stub/mbedtlslib/include/mbedtls
         ${LIBSPDM_DIR}/os_stub/mbedtlslib/mbedtls/include
-        ${LIBSPDM_DIR}/os_stub/mbedtlslib/mbedtls/include/mbedtls
 )
 
 target_sources(cryptlib_mbedtls

@@ -2,14 +2,6 @@ cmake_minimum_required(VERSION 3.16)
 
 add_executable(test_crypt)
 
-target_include_directories(test_crypt
-    PRIVATE
-        ${LIBSPDM_DIR}/unit_test/test_crypt
-        ${LIBSPDM_DIR}/include
-        ${LIBSPDM_DIR}/os_stub/include
-        ${LIBSPDM_DIR}/os_stub
-)
-
 target_sources(test_crypt
     PRIVATE
         test_crypt.c

@@ -6,11 +6,6 @@ endif()
 
 add_library(intrinsiclib STATIC "")
 
-target_include_directories(intrinsiclib
-    PRIVATE
-        ${LIBSPDM_DIR}/include
-)
-
 target_sources(intrinsiclib
     PRIVATE
         compiler_stub.c

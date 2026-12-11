@@ -4,10 +4,7 @@ add_executable(test_spdm_responder)
 
 target_include_directories(test_spdm_responder
     PRIVATE
-        ${LIBSPDM_DIR}/unit_test/test_spdm_responder
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
-        ${LIBSPDM_DIR}/os_stub/spdm_device_secret_lib_${DEVICE}
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common
         ${LIBSPDM_DIR}/os_stub
 )

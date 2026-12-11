@@ -33,13 +33,6 @@ endif()
 
 add_executable(test_size_of_spdm_requester)
 
-target_include_directories(test_size_of_spdm_requester
-    PRIVATE
-        ${LIBSPDM_DIR}/unit_test/test_size/test_size_of_spdm_requester
-        ${LIBSPDM_DIR}/include
-        ${LIBSPDM_DIR}/os_stub/include
-)
-
 target_sources(test_size_of_spdm_requester
     PRIVATE
         spdm_requester_authentication.c

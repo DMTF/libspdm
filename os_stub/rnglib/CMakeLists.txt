@@ -31,9 +31,7 @@ if (NOT src_rnglib STREQUAL "")
 
     target_include_directories(rnglib
         PRIVATE
-            ${LIBSPDM_DIR}/include
             ${LIBSPDM_DIR}/include/hal
-            ${LIBSPDM_DIR}/os_stub/rnglib
     )
 
     target_sources(rnglib

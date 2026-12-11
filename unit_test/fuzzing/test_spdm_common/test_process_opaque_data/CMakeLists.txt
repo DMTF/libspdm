@@ -4,11 +4,8 @@ add_executable(test_process_opaque_data_check)
 
 target_include_directories(test_process_opaque_data_check
     PRIVATE
-        ${LIBSPDM_DIR}/unit_test/fuzzing/test_spdm_common/test_process_opaque_data
-        ${LIBSPDM_DIR}/include
         ${LIBSPDM_DIR}/unit_test/include
         ${LIBSPDM_DIR}/unit_test/fuzzing/spdm_unit_fuzzing_common
-        ${LIBSPDM_DIR}/os_stub/include
 )
 
 target_sources(test_process_opaque_data_check
