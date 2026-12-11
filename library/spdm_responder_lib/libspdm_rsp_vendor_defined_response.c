@@ -233,7 +233,7 @@ libspdm_return_t libspdm_get_vendor_defined_response(libspdm_context_t *spdm_con
     if (use_large_payload) {
         resp_size = (uint32_t)response_capacity;
     } else {
-        resp_size = (uint16_t)response_capacity;
+        resp_size = (uint32_t)LIBSPDM_MIN(response_capacity, SPDM_MAX_VENDOR_DEFINED_DATA_LEN);
     }
 
     status = spdm_context->vendor_response_callback(
@@ -246,6 +246,15 @@ libspdm_return_t libspdm_get_vendor_defined_response(libspdm_context_t *spdm_con
         req_data,
         &resp_size,
         resp_data);
+
+    if ((status == LIBSPDM_STATUS_BUFFER_TOO_SMALL) && !use_large_payload &&
+        (resp_size > SPDM_MAX_VENDOR_DEFINED_DATA_LEN) &&
+        (spdm_request->header.spdm_version >= SPDM_MESSAGE_VERSION_14)) {
+        return libspdm_generate_extended_error_response(
+            spdm_context, SPDM_ERROR_CODE_DATA_TOO_LARGE, 0,
+            sizeof(resp_size), (const uint8_t *)&resp_size,
+            response_size, response);
+    }
 
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         return status;
