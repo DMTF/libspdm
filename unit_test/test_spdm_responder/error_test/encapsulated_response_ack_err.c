@@ -137,7 +137,7 @@ static libspdm_return_t deliver_certificate(
  * Expected behavior: the first portion is accepted and the next GET_CERTIFICATE is issued; the
  * second portion is rejected with ERROR(InvalidResponseCode) and the flow ends.
  **/
-static void rsp_encapsulated_request_err_case1(void **state)
+static void rsp_encapsulated_response_ack_err_case1(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -215,7 +215,7 @@ static void rsp_encapsulated_request_err_case1(void **state)
  * returns a CERTIFICATE without the LargeCertChain bit set.
  * Expected behavior: ERROR(InvalidResponseCode), and the flow ends.
  **/
-static void rsp_encapsulated_request_err_case2(void **state)
+static void rsp_encapsulated_response_ack_err_case2(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -268,7 +268,7 @@ static void rsp_encapsulated_request_err_case2(void **state)
  * support large responses, but the Requester returns a CERTIFICATE with the LargeCertChain bit set.
  * Expected behavior: ERROR(InvalidResponseCode), and the flow ends.
  **/
-static void rsp_encapsulated_request_err_case3(void **state)
+static void rsp_encapsulated_response_ack_err_case3(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -321,7 +321,7 @@ static void rsp_encapsulated_request_err_case3(void **state)
  * some of it remains.
  * Expected behavior: ERROR(InvalidResponseCode), and the flow ends.
  **/
-static void rsp_encapsulated_request_err_case4(void **state)
+static void rsp_encapsulated_response_ack_err_case4(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -371,7 +371,7 @@ static void rsp_encapsulated_request_err_case4(void **state)
  * Expected behavior: the shortfall is the Responder's own, so ERROR(Unspecified) rather than an
  * ErrorCode that blames the Requester's response, and the flow ends.
  **/
-static void rsp_encapsulated_request_err_case5(void **state)
+static void rsp_encapsulated_response_ack_err_case5(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -487,7 +487,7 @@ static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_re
  * Expected behavior: only a Request ID of 0 is legal, so the Responder returns
  * ERROR(InvalidRequest) without processing the DIGESTS.
  **/
-static void rsp_encapsulated_request_err_case6(void **state)
+static void rsp_encapsulated_response_ack_err_case6(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -565,7 +565,7 @@ static void rsp_encapsulated_request_err_case6(void **state)
  * response nor an ERROR, so there is no ErrorCode to report to the Integrator.
  * Expected behavior: Responder returns ERROR(InvalidResponseCode) and tears the flow down.
  **/
-static void rsp_encapsulated_request_err_case7(void **state)
+static void rsp_encapsulated_response_ack_err_case7(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -633,7 +633,7 @@ static void rsp_encapsulated_request_err_case7(void **state)
  * carries no extended data, so the fields needed to reissue the request are absent.
  * Expected behavior: Responder returns ERROR(InvalidResponseCode) and tears the flow down.
  **/
-static void rsp_encapsulated_request_err_case8(void **state)
+static void rsp_encapsulated_response_ack_err_case8(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -671,7 +671,7 @@ static void rsp_encapsulated_request_err_case8(void **state)
  * Expected behavior: Responder returns ERROR(InvalidResponseCode) and tears the flow down, rather
  * than reissuing RESPOND_IF_READY built from fields it cannot use.
  **/
-static void rsp_encapsulated_request_err_case9(void **state)
+static void rsp_encapsulated_response_ack_err_case9(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -757,7 +757,7 @@ static void rsp_encapsulated_request_err_case9(void **state)
  * Expected behavior: Responder returns ERROR(Unspecified) and tears the flow down rather than
  * leaving it half-open.
  **/
-static void rsp_encapsulated_request_err_case10(void **state)
+static void rsp_encapsulated_response_ack_err_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -841,7 +841,7 @@ static void rsp_encapsulated_request_err_case10(void **state)
  * Expected behavior: Responder returns ERROR(Unspecified). The Integrator's handler is told that
  * the flow ended, with LIBSPDM_STATUS_SESSION_MSG_ERROR and ErrorCode DecryptError.
  **/
-static void rsp_encapsulated_request_err_case11(void **state)
+static void rsp_encapsulated_response_ack_err_case11(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -977,7 +977,7 @@ static libspdm_session_info_t *start_key_update_flow(libspdm_context_t *spdm_con
  * request. The Integrator's handler is told that the flow ended, with LIBSPDM_STATUS_BUSY_PEER and
  * ErrorCode Busy.
  **/
-static void rsp_encapsulated_request_err_case17(void **state)
+static void rsp_encapsulated_response_ack_err_case17(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1037,7 +1037,7 @@ static void rsp_encapsulated_request_err_case17(void **state)
  * Integrator's handler is told that the flow ended, with LIBSPDM_STATUS_ERROR_PEER and ErrorCode
  * ResponseNotReady, as the flow does not resume.
  **/
-static void rsp_encapsulated_request_err_case18(void **state)
+static void rsp_encapsulated_response_ack_err_case18(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1108,7 +1108,7 @@ static void rsp_encapsulated_request_err_case18(void **state)
  * Expected behavior: Responder returns ERROR(Unspecified) rather than ERROR(InvalidResponseCode),
  * as the Requester's response was not at fault, and tears the flow down.
  **/
-static void rsp_encapsulated_request_err_case12(void **state)
+static void rsp_encapsulated_response_ack_err_case12(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
@@ -1196,7 +1196,7 @@ static void rsp_encapsulated_request_err_case12(void **state)
  * Integrator's handler is told that the response is malformed, with an error_code of 0, as an
  * ErrorCode of 0x00 cannot be reported to it.
  **/
-static void rsp_encapsulated_request_err_case13(void **state)
+static void rsp_encapsulated_response_ack_err_case13(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1230,7 +1230,7 @@ static void rsp_encapsulated_request_err_case13(void **state)
  * Expected behavior: Responder returns ERROR(InvalidResponseCode). The flow must not be reported
  * as having completed normally, which is what an ErrorCode of 0x00 would otherwise indicate.
  **/
-static void rsp_encapsulated_request_err_case14(void **state)
+static void rsp_encapsulated_response_ack_err_case14(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1266,7 +1266,7 @@ static void rsp_encapsulated_request_err_case14(void **state)
  * LIBSPDM_STATUS_SESSION_MSG_ERROR and error_code set to DecryptError.
  * Skipped if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_request_err_case15(void **state)
+static void rsp_encapsulated_response_ack_err_case15(void **state)
 {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_test_context_t *spdm_test_context;
@@ -1306,7 +1306,7 @@ static void rsp_encapsulated_request_err_case15(void **state)
  * recorded.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_SEND_CHALLENGE_SUPPORT is not set.
  **/
-static void rsp_encapsulated_request_err_case16(void **state)
+static void rsp_encapsulated_response_ack_err_case16(void **state)
 {
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT)
     libspdm_return_t status;
@@ -1455,53 +1455,53 @@ static void rsp_encapsulated_request_err_case16(void **state)
 }
 
 
-int libspdm_rsp_encapsulated_request_error_test(void)
+int libspdm_rsp_encapsulated_response_ack_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
         /* A later portion contradicts the total length that the first portion announced */
-        cmocka_unit_test(rsp_encapsulated_request_err_case1),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case1),
         /* The large certificate chain form was requested but not returned */
-        cmocka_unit_test(rsp_encapsulated_request_err_case2),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case2),
         /* The large certificate chain form was returned but not requested */
-        cmocka_unit_test(rsp_encapsulated_request_err_case3),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case3),
         /* An empty portion */
-        cmocka_unit_test(rsp_encapsulated_request_err_case4),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case4),
         /* The Integrator's buffer is too small for the chain */
-        cmocka_unit_test(rsp_encapsulated_request_err_case5),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case5),
         /* Optimized flow: the Responder never provided a Request ID, so Param1 must be 0 */
-        cmocka_unit_test(rsp_encapsulated_request_err_case6),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case6),
         /* An encapsulated response that is neither expected nor an ERROR */
-        cmocka_unit_test(rsp_encapsulated_request_err_case7),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case7),
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         /* ResponseNotReady without the extended data needed to reissue the request */
-        cmocka_unit_test(rsp_encapsulated_request_err_case8),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case8),
         /* ResponseNotReady extended data that the Responder cannot use */
-        cmocka_unit_test(rsp_encapsulated_request_err_case9),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case9),
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
         /* The follow-up request of a multi-message operation cannot be built */
-        cmocka_unit_test(rsp_encapsulated_request_err_case10),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case10),
         /* An encapsulated ERROR(DecryptError) ends the session the flow belongs to */
-        cmocka_unit_test(rsp_encapsulated_request_err_case11),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case11),
         /* An encapsulated ERROR(Busy) to KEY_UPDATE is reported to the handler */
-        cmocka_unit_test(rsp_encapsulated_request_err_case17),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case17),
         /* An encapsulated ERROR(ResponseNotReady) to KEY_UPDATE is not resumed */
-        cmocka_unit_test(rsp_encapsulated_request_err_case18),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case18),
 #if LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT
         /* A payload larger than the Integrator's buffer is not the Requester's fault */
-        cmocka_unit_test(rsp_encapsulated_request_err_case12),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case12),
 #endif /* LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT */
         /* An encapsulated ERROR whose ErrorCode is the reserved 0x00 */
-        cmocka_unit_test(rsp_encapsulated_request_err_case13),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case13),
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT)
         /* The same, declining the CHALLENGE of the basic mutual authentication flow */
-        cmocka_unit_test(rsp_encapsulated_request_err_case14),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case14),
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
         /* An encapsulated ERROR(DecryptError) reaches the handler as SESSION_MSG_ERROR */
-        cmocka_unit_test(rsp_encapsulated_request_err_case15),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case15),
         /* A CHALLENGE_AUTH whose signature does not verify fails basic mutual authentication */
-        cmocka_unit_test(rsp_encapsulated_request_err_case16),
+        cmocka_unit_test(rsp_encapsulated_response_ack_err_case16),
     };
 
     libspdm_test_context_t test_context = {
