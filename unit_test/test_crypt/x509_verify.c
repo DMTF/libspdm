@@ -172,6 +172,8 @@ bool libspdm_validate_crypt_x509(char *Path, size_t len)
     size_t cert_version;
     uint8_t asn1_buffer[1024];
     size_t asn1_buffer_len;
+    uint8_t expected_oid[64];
+    size_t expected_oid_size;
     uint8_t end_cert_from[64];
     size_t end_cert_from_len;
     uint8_t end_cert_to[64];
@@ -479,6 +481,35 @@ bool libspdm_validate_crypt_x509(char *Path, size_t len)
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "%02x", asn1_buffer[index]));
         }
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, " - "));
+        libspdm_my_print("[Pass]");
+    }
+
+    /* Check that a size-only query reports the OID length */
+    libspdm_my_print("\n  - X509 signature algorithm OID size query ... ");
+    expected_oid_size = sizeof(expected_oid);
+    status = libspdm_x509_get_signature_algorithm(test_end_cert, test_end_cert_len,
+                                                  expected_oid, &expected_oid_size);
+    if (!status || (expected_oid_size == 0)) {
+        libspdm_my_print("[Fail]");
+        goto cleanup;
+    }
+
+    asn1_buffer_len = 0;
+    status = libspdm_x509_get_signature_algorithm(test_end_cert, test_end_cert_len,
+                                                  NULL, &asn1_buffer_len);
+    if (status || (asn1_buffer_len != expected_oid_size) ||
+        (asn1_buffer_len > sizeof(asn1_buffer))) {
+        libspdm_my_print("[Fail]");
+        goto cleanup;
+    }
+
+    status = libspdm_x509_get_signature_algorithm(test_end_cert, test_end_cert_len,
+                                                  asn1_buffer, &asn1_buffer_len);
+    if (!status || (asn1_buffer_len != expected_oid_size) ||
+        !libspdm_consttime_is_mem_equal(asn1_buffer, expected_oid, asn1_buffer_len)) {
+        libspdm_my_print("[Fail]");
+        goto cleanup;
+    } else {
         libspdm_my_print("[Pass]");
     }
 
