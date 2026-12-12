@@ -2243,6 +2243,11 @@ jobs:
           update: true
           install: git make
           pacboy: toolchain:p cmake:p
+          # Each MSYS2 package update gives the package cache a new key. The
+          # mingw jobs then race to save it, and all but one log "Unable to
+          # reserve cache". Each entry is about 240 MB of the repository's
+          # 10 GB Actions cache, and update: true reaches the mirrors anyway.
+          cache: false
           # MSYS2 is phasing out its 32-bit environments and has no replacement
           # for MINGW32, so the action warns on every ia32 job. The warning is
           # redundant, as the ia32 jobs will fail once MINGW32 is removed.
