@@ -1582,6 +1582,11 @@ jobs:
           update: true
           install: git make
           pacboy: toolchain:p cmake:p
+          # Each MSYS2 package update gives the package cache a new key. The
+          # mingw jobs then race to save it, and all but one log "Unable to
+          # reserve cache". Each entry is about 240 MB of the repository's
+          # 10 GB Actions cache, and update: true reaches the mirrors anyway.
+          cache: false
 
       # OpenSSL is an ExternalProject with its own CFLAGS, so no LIBSPDM_*
       # macro reaches it: one entry serves every configuration on a given
