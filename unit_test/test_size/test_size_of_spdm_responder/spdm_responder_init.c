@@ -25,44 +25,35 @@ libspdm_return_t spdm_responder_receive_message(void *spdm_context,
 
 static uint8_t m_scratch_buffer[LIBSPDM_SCRATCH_BUFFER_SIZE];
 
-static bool m_send_receive_buffer_acquired = false;
 static uint8_t m_send_receive_buffer[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
 
 libspdm_return_t spdm_device_acquire_sender_buffer (
     void *context, void **msg_buf_ptr)
 {
-    LIBSPDM_ASSERT (!m_send_receive_buffer_acquired);
     *msg_buf_ptr = m_send_receive_buffer;
     libspdm_zero_mem (m_send_receive_buffer, sizeof(m_send_receive_buffer));
-    m_send_receive_buffer_acquired = true;
     return LIBSPDM_STATUS_SUCCESS;
 }
 
 void spdm_device_release_sender_buffer (
     void *context, const void *msg_buf_ptr)
 {
-    LIBSPDM_ASSERT (m_send_receive_buffer_acquired);
     LIBSPDM_ASSERT (msg_buf_ptr == m_send_receive_buffer);
-    m_send_receive_buffer_acquired = false;
     return;
 }
 
 libspdm_return_t spdm_device_acquire_receiver_buffer (
     void *context, void **msg_buf_ptr)
 {
-    LIBSPDM_ASSERT (!m_send_receive_buffer_acquired);
     *msg_buf_ptr = m_send_receive_buffer;
     libspdm_zero_mem (m_send_receive_buffer, sizeof(m_send_receive_buffer));
-    m_send_receive_buffer_acquired = true;
     return LIBSPDM_STATUS_SUCCESS;
 }
 
 void spdm_device_release_receiver_buffer (
     void *context, const void *msg_buf_ptr)
 {
-    LIBSPDM_ASSERT (m_send_receive_buffer_acquired);
     LIBSPDM_ASSERT (msg_buf_ptr == m_send_receive_buffer);
-    m_send_receive_buffer_acquired = false;
     return;
 }
 
