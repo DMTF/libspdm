@@ -43,6 +43,7 @@ env:
     test_spdm_transport
     test_spdm_common
     test_crypt
+    test_spdm_sample
 
   # Applied to every job.
   #   CHECK_MACRO      enforces include/internal/libspdm_macro_check.h at
@@ -734,6 +735,11 @@ jobs:
         shell: bash
         run: ./run_test.sh test_spdm_transport
 
+      - name: Test Sample
+        if: matrix.expect_tests != 'false'
+        shell: bash
+        run: ./run_test.sh test_spdm_sample
+
       # Extended unit test: runs only where its requirement is satisfied.
       - name: Test FIPS
         if: contains(matrix.extra_tests, 'test_spdm_fips')
@@ -1291,6 +1297,11 @@ jobs:
         shell: bash
         run: ./run_test.sh test_spdm_transport
 
+      - name: Test Sample
+        if: matrix.expect_tests != 'false'
+        shell: bash
+        run: ./run_test.sh test_spdm_sample
+
       # Extended unit test: runs only where its requirement is satisfied.
       - name: Test FIPS
         if: contains(matrix.extra_tests, 'test_spdm_fips')
@@ -1734,6 +1745,11 @@ jobs:
         if: matrix.expect_tests != 'false'
         shell: bash
         run: ./run_test.sh test_spdm_transport
+
+      - name: Test Sample
+        if: matrix.expect_tests != 'false'
+        shell: bash
+        run: ./run_test.sh test_spdm_sample
 
       # Extended unit test: runs only where its requirement is satisfied.
       - name: Test FIPS
@@ -2198,6 +2214,10 @@ jobs:
       - name: Test Transport
         shell: bash
         run: ./run_test.sh test_spdm_transport
+
+      - name: Test Sample
+        shell: bash
+        run: ./run_test.sh test_spdm_sample
 
       # As in the posix family, generated from the job's own variables so that
       # it cannot drift from what ran.
