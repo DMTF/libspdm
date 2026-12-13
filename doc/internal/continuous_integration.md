@@ -82,6 +82,7 @@ The core unit tests are:
 - test_spdm_transport
 - test_spdm_common
 - test_crypt
+- test_spdm_sample
 
 and require no additional CMake or `CFLAGS` configuration settings.
 

@@ -94,6 +94,7 @@ jobs:
           ./test_crypt
           ./test_spdm_secured_message
           ./test_spdm_transport
+          ./test_spdm_sample
           ./test_spdm_fips
           # The fuzzing seeds reach paths that the unit tests do not.
           ./run_initial_seed.sh
