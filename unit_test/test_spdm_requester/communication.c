@@ -51,7 +51,6 @@ static void set_standard_state(libspdm_context_t *spdm_context)
     spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
 }
 
-#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Sets up an SPDM 1.2 connection that can carry secured messages. */
 static void set_connection_state(libspdm_context_t *spdm_context)
 {
@@ -78,6 +77,7 @@ static void set_connection_state(libspdm_context_t *spdm_context)
     libspdm_reset_message_a(spdm_context);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Sets up an SPDM 1.2 connection with a session in the given state. */
 static void set_session_state(libspdm_context_t *spdm_context,
                               libspdm_session_state_t session_state, bool use_psk)
@@ -1860,9 +1860,12 @@ static void req_communication_case34(void **state)
 /**
  * Test 35: libspdm_start_session_finish with an invalid session ID.
  * Expected Behavior: Returns LIBSPDM_STATUS_INVALID_STATE_LOCAL.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
  **/
 static void req_communication_case35(void **state)
 {
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1877,6 +1880,9 @@ static void req_communication_case35(void **state)
     session_id = 0xFFFFFFFF;
     status = libspdm_start_session_finish(spdm_context, session_id, NULL, 0, NULL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
