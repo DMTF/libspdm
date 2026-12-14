@@ -1072,8 +1072,8 @@ static void rsp_encap_get_certificate_case12(void **state)
     data_transfer_size = spdm_context->local_context.capability.data_transfer_size;
     spdm_context->local_context.capability.data_transfer_size = transfer_size;
     assert_true(spdm_context->local_context.capability.max_spdm_msg_size > transfer_size);
-    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = m_libspdm_use_req_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
     spdm_context->connection_info.multi_key_conn_req = false;
     spdm_context->connection_info.peer_cert_info[0] = SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE;
     spdm_context->last_spdm_request_session_id_valid = false;
