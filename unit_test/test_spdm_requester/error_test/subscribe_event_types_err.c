@@ -609,9 +609,9 @@ static void req_subscribe_event_types_err_case15(void **state)
     set_standard_subscribe_list();
 
     status = libspdm_subscribe_event_types(spdm_context, session_id + 1,
-                                           test_params.subscribe_event_group_count,
-                                           test_params.subscribe_list_len,
-                                           test_params.subscribe_list);
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 }
 
