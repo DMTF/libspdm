@@ -516,7 +516,7 @@ static void req_encap_endpoint_info_err_case8(void **state)
 }
 
 /**
- * Test 9: Error case, signature was required, multi_key_conn_rsp is set
+ * Test 9: Error case, signature was required, multi_key_conn_req is set
  *         but local_key_usage_bit_mask[slot_id] not meet requirement
  * Expected Behavior: generate an ERROR_RESPONSE with code SPDM_ERROR_CODE_INVALID_REQUEST
  **/
@@ -553,25 +553,25 @@ static void req_encap_endpoint_info_err_case9(void **state)
     }
 
     for (int i = 0; i < SPDM_MAX_SLOT_COUNT; i++) {
-        spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
-        spdm_context->local_context.local_cert_chain_provision[0] = data;
+        spdm_context->local_context.local_cert_chain_provision_size[i] = data_size;
+        spdm_context->local_context.local_cert_chain_provision[i] = data;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
-        spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
-        libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
-                         sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+        spdm_context->connection_info.peer_used_cert_chain[i].buffer_size = data_size;
+        libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[i].buffer,
+                         sizeof(spdm_context->connection_info.peer_used_cert_chain[i].buffer),
                          data, data_size);
 #else
         libspdm_hash_all(
             spdm_context->connection_info.algorithm.base_hash_algo,
             data, data_size,
-            spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash);
-        spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
+            spdm_context->connection_info.peer_used_cert_chain[i].buffer_hash);
+        spdm_context->connection_info.peer_used_cert_chain[i].buffer_hash_size =
             libspdm_get_hash_size(spdm_context->connection_info.algorithm.base_hash_algo);
 #endif
     }
 
     session_info = NULL;
-    spdm_context->connection_info.multi_key_conn_rsp = true;
+    spdm_context->connection_info.multi_key_conn_req = true;
     /* no initialization for spdm_context->local_context.local_key_usage_bit_mask */
     for (int i = 0; i < SPDM_MAX_SLOT_COUNT; i++) {
         spdm_context->local_context.local_key_usage_bit_mask[i] = 0;
@@ -601,6 +601,7 @@ static void req_encap_endpoint_info_err_case9(void **state)
     assert_int_equal(spdm_context->transcript.message_encap_e.buffer_size, 0);
 #endif
 
+    spdm_context->connection_info.multi_key_conn_req = false;
     free(data);
 }
 
@@ -674,7 +675,7 @@ int libspdm_req_encap_endpoint_info_error_test(void)
         cmocka_unit_test(req_encap_endpoint_info_err_case7),
         /* Signature was required, slot_id == 0xF but local_public_key_provision == NULL */
         cmocka_unit_test(req_encap_endpoint_info_err_case8),
-        /* Signature was required, multi_key_conn_rsp is set but
+        /* Signature was required, multi_key_conn_req is set but
          * local_key_usage_bit_mask[slot_id] not meet requirement
          */
         cmocka_unit_test(req_encap_endpoint_info_err_case9),
