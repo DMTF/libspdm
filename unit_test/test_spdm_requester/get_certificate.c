@@ -35,7 +35,7 @@ static size_t m_calling_index;
 
 /* Loading the target expiration certificate chain and saving root certificate hash
  * "rsa3072_Expiration/bundle_responder.certchain.der"*/
-bool libspdm_read_responder_public_certificate_chain_expiration(
+static bool libspdm_read_responder_public_certificate_chain_expiration(
     void **data, size_t *size, void **hash, size_t *hash_size)
 {
     uint32_t base_hash_algo = SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256;

@@ -101,7 +101,7 @@ static libspdm_negotiate_algorithms_request_spdm_tables_t
 };
 #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
-void libspdm_test_responder_chunk_send_ack_setup_algo_state(libspdm_context_t* spdm_context)
+static void libspdm_test_responder_chunk_send_ack_setup_algo_state(libspdm_context_t* spdm_context)
 {
     /* This state is copied form Algorithms test case 22 */
     m_libspdm_chunk_send_negotiate_algorithm_request1.spdm_request_version10.base_hash_algo =
@@ -1215,7 +1215,7 @@ static void rsp_chunk_send_ack_case12(void **state)
     assert_int_equal(error_response->header.param2, 0);
 }
 
-void libspdm_test_responder_chunk_send_ack_reset_send_state(libspdm_context_t* spdm_context)
+static void libspdm_test_responder_chunk_send_ack_reset_send_state(libspdm_context_t* spdm_context)
 {
     libspdm_chunk_info_t* send_info;
 

@@ -23,7 +23,7 @@ typedef struct {
 } my_spdm_vendor_defined_request_msg_t;
 
 
-libspdm_return_t my_test_get_response_func(
+static libspdm_return_t my_test_get_response_func(
     void *spdm_context, const uint32_t *session_id, bool is_app_message,
     size_t request_size, const void *request, size_t *response_size,
     void *response)
@@ -33,7 +33,8 @@ libspdm_return_t my_test_get_response_func(
     return LIBSPDM_STATUS_SUCCESS;
 }
 
-libspdm_return_t my_test_get_response_func2(
+#if LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES
+static libspdm_return_t my_test_get_response_func2(
     void *spdm_context,
     const uint32_t *session_id,
     uint16_t req_standard_id,
@@ -48,6 +49,7 @@ libspdm_return_t my_test_get_response_func2(
     *resp_size = CHUNK_GET_UNIT_TEST_OVERRIDE_DATA_TRANSFER_SIZE + 1;
     return LIBSPDM_STATUS_SUCCESS;
 }
+#endif /* LIBSPDM_ENABLE_VENDOR_DEFINED_MESSAGES */
 
 /**
  * Test 1: Test Responder Receive Send flow triggers chunk get mode

@@ -55,7 +55,7 @@ static uint8_t m_wrong_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
 static uint16_t m_req_info_len;
 
 /*gen m_right_req_info and m_wrong_req_info*/
-void libspdm_gen_req_info()
+static void libspdm_gen_req_info()
 {
     uint8_t *req_info_p;
     void *req_info_pkinfo;
@@ -106,7 +106,7 @@ void libspdm_gen_req_info()
 }
 
 /*find destination buffer from source buffer*/
-bool libspdm_find_buffer(uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len)
+static bool libspdm_find_buffer(uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len)
 {
     size_t index;
 
@@ -128,7 +128,7 @@ bool libspdm_find_buffer(uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_
 }
 
 /*get the cached csr*/
-bool libspdm_test_read_cached_csr(uint8_t **csr_pointer, size_t *csr_len)
+static bool libspdm_test_read_cached_csr(uint8_t **csr_pointer, size_t *csr_len)
 {
     bool res;
     char *file;
@@ -143,7 +143,7 @@ bool libspdm_test_read_cached_csr(uint8_t **csr_pointer, size_t *csr_len)
  * If device need reset to set csr, the function simulates the CSR state before device reset.
  * The returned status indicates whether the setting was successful or unsuccessful.
  **/
-bool libspdm_set_csr_before_reset()
+static bool libspdm_set_csr_before_reset()
 {
     char *file_name = "test_csr/cached.csr";
     char *new_name = "test_csr/cached.staging";
@@ -159,7 +159,7 @@ bool libspdm_set_csr_before_reset()
  * If device need reset to set csr, the function simulates the CSR state after device reset.
  * The returned status indicates whether the setting was successful or unsuccessful.
  **/
-bool libspdm_set_csr_after_reset()
+static bool libspdm_set_csr_after_reset()
 {
     char *file_name = "test_csr/cached.csr";
     char *new_name = "test_csr/cached.staging";
@@ -172,7 +172,7 @@ bool libspdm_set_csr_after_reset()
 }
 
 /*ensure that cached.csr exists in test_csr at the beginning*/
-void libspdm_clear_cached_csr()
+static void libspdm_clear_cached_csr()
 {
     char *new_name = "test_csr/cached.csr";
     char *file_name = "test_csr/cached.staging";
@@ -181,7 +181,7 @@ void libspdm_clear_cached_csr()
 }
 
 /*clean the cached last SPDM csr request*/
-void libspdm_test_clear_cached_last_request()
+static void libspdm_test_clear_cached_last_request()
 {
     uint8_t index;
 
@@ -194,7 +194,8 @@ void libspdm_test_clear_cached_last_request()
 }
 
 /*check the csr is consistent with the is_device_cert_model*/
-bool libspdm_check_csr_basic_constraints(uint8_t *csr, uint16_t csr_len, bool is_device_cert_model)
+static bool libspdm_check_csr_basic_constraints(uint8_t *csr, uint16_t csr_len,
+                                                bool is_device_cert_model)
 {
     bool result;
     uint8_t *ptr;
