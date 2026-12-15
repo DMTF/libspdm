@@ -141,8 +141,9 @@ typedef enum {
      *     PskSessionCount + DheSessionCount <= LIBSPDM_MAX_SESSION_COUNT.
      * If these values are modified while there are active sessions then the active sessions
      * aren't terminated.
-     * libspdm_set_data returns LIBSPDM_STATUS_UNSUPPORTED_CAP for them if neither
-     * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP nor LIBSPDM_ENABLE_CAPABILITY_PSK_CAP is enabled.
+     * libspdm_set_data and libspdm_get_data return LIBSPDM_STATUS_UNSUPPORTED_CAP for them if
+     * neither LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP nor LIBSPDM_ENABLE_CAPABILITY_PSK_CAP is
+     * enabled.
      **/
     LIBSPDM_DATA_MAX_DHE_SESSION_COUNT,
     LIBSPDM_DATA_MAX_PSK_SESSION_COUNT,

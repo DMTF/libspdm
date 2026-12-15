@@ -705,6 +705,7 @@ typedef struct {
     /* See LIBSPDM_DATA_HANDLE_ERROR_RETURN_POLICY_*. */
     uint8_t handle_error_return_policy;
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     /* Max session count for DHE session and PSK session
      * Set via LIBSPDM_DATA_MAX_DHE_SESSION_COUNT and LIBSPDM_DATA_MAX_PSK_SESSION_COUNT */
     uint32_t max_dhe_session_count;
@@ -713,6 +714,7 @@ typedef struct {
     /* Current session count for DHE session and PSK session */
     uint32_t current_dhe_session_count;
     uint32_t current_psk_session_count;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
     /* see LIBSPDM_DATA_MAX_SPDM_SESSION_SEQUENCE_NUMBER */
     uint64_t max_spdm_session_sequence_number;
