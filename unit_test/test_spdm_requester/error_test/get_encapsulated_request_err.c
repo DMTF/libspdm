@@ -963,6 +963,8 @@ static void req_get_encapsulated_request_err_case21(void **state)
     status = libspdm_send_receive_encap_request(spdm_context, &m_session_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
     assert_int_equal(m_last_request_code, SPDM_GET_ENCAPSULATED_REQUEST);
+
+    libspdm_free_session_id(spdm_context, m_session_id);
     #else
     skip();
     #endif /* !(LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) */
@@ -992,6 +994,8 @@ static void req_get_encapsulated_request_err_case22(void **state)
     status = libspdm_send_receive_encap_request(spdm_context, &m_session_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
     assert_int_equal(m_last_request_code, SPDM_DELIVER_ENCAPSULATED_RESPONSE);
+
+    libspdm_free_session_id(spdm_context, m_session_id);
     #else
     skip();
     #endif /* !(LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) */
