@@ -10,7 +10,7 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
 
-void spdm_meas_log_reset_callback ( void *spdm_context, const uint32_t *session_id) {
+static void spdm_meas_log_reset_callback ( void *spdm_context, const uint32_t *session_id) {
     libspdm_context_t *context = spdm_context;
     if (session_id == NULL) {
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT

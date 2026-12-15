@@ -82,7 +82,7 @@ extern size_t libspdm_secret_lib_finish_opaque_data_size;
 extern bool g_generate_finish_opaque_data;
 extern uint8_t g_finish_opaque_data_req_slot_id;
 
-void libspdm_secured_message_set_request_finished_key(
+static void libspdm_secured_message_set_request_finished_key(
     void *spdm_secured_message_context, const void *key, size_t key_size)
 {
     libspdm_secured_message_context_t *secured_message_context;
