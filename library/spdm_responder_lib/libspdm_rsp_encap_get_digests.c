@@ -98,9 +98,6 @@ libspdm_return_t libspdm_process_encap_response_digest(
     } else if (spdm_response->header.request_response_code != SPDM_DIGESTS) {
         return LIBSPDM_STATUS_INVALID_MSG_FIELD;
     }
-    if (spdm_response_size < sizeof(spdm_digest_response_t)) {
-        return LIBSPDM_STATUS_INVALID_MSG_SIZE;
-    }
 
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "provisioned_slot_mask - 0x%02x\n",
                    spdm_response->header.param2));

@@ -132,9 +132,6 @@ libspdm_return_t libspdm_process_encap_response_challenge_auth(
     } else if (spdm_response->header.request_response_code != SPDM_CHALLENGE_AUTH) {
         return LIBSPDM_STATUS_INVALID_MSG_FIELD;
     }
-    if (spdm_response_size < sizeof(spdm_challenge_auth_response_t)) {
-        return LIBSPDM_STATUS_INVALID_MSG_SIZE;
-    }
     if (spdm_response->header.spdm_version >= SPDM_MESSAGE_VERSION_13) {
         if (spdm_response_size < sizeof(spdm_challenge_auth_response_t) + SPDM_REQ_CONTEXT_SIZE) {
             return LIBSPDM_STATUS_INVALID_MSG_SIZE;
