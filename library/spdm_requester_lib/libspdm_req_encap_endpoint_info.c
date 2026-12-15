@@ -213,7 +213,7 @@ libspdm_return_t libspdm_get_encap_response_endpoint_info(void *spdm_context,
         status = libspdm_append_message_encap_e(context, session_info, spdm_request,
                                                 spdm_request_size);
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
-            libspdm_reset_message_e(context, session_info);
+            libspdm_reset_message_encap_e(context, session_info);
             return libspdm_generate_encap_error_response(
                 context, SPDM_ERROR_CODE_UNSPECIFIED,
                 0, response_size, response);
@@ -222,7 +222,7 @@ libspdm_return_t libspdm_get_encap_response_endpoint_info(void *spdm_context,
         status = libspdm_append_message_encap_e(context, session_info, spdm_response,
                                                 spdm_response_size - signature_size);
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
-            libspdm_reset_message_e(context, session_info);
+            libspdm_reset_message_encap_e(context, session_info);
             return libspdm_generate_encap_error_response(
                 context, SPDM_ERROR_CODE_UNSPECIFIED,
                 0, response_size, response);
