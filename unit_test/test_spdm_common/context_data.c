@@ -3126,12 +3126,15 @@ static const libspdm_test_data_item_t m_libspdm_test_read_only_items[] = {
     { LIBSPDM_DATA_PEER_KEY_USAGE_BIT_MASK, LIBSPDM_DATA_LOCATION_CONNECTION,
       sizeof(spdm_key_usage_bit_mask_t), 0 },
     { LIBSPDM_DATA_REQUEST_AND_SIZE, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint8_t), 0 },
+};
+
 #if !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
-    /* Without sessions there are no session limits to set. */
+/* Items that neither libspdm_set_data nor libspdm_get_data supports without sessions. */
+static const libspdm_test_data_item_t m_libspdm_test_session_limit_items[] = {
     { LIBSPDM_DATA_MAX_DHE_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 0 },
     { LIBSPDM_DATA_MAX_PSK_SESSION_COUNT, LIBSPDM_DATA_LOCATION_LOCAL, sizeof(uint32_t), 0 },
-#endif /* !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) */
 };
+#endif /* !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) */
 
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Session items that libspdm_get_data returns but libspdm_set_data does not store. */
@@ -5409,6 +5412,34 @@ static void libspdm_test_reset_m1m2_after_challenge_13_case89(void **state)
     assert_false(libspdm_test_m1m2_is_null(spdm_context));
 }
 
+/**
+ * Test 90: libspdm_set_data and libspdm_get_data are given LIBSPDM_DATA_MAX_DHE_SESSION_COUNT and
+ * LIBSPDM_DATA_MAX_PSK_SESSION_COUNT without KEY_EX_CAP or PSK_CAP support.
+ * Expected Behavior: both return LIBSPDM_STATUS_UNSUPPORTED_CAP for each item, as there are no
+ * sessions to limit.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP or LIBSPDM_ENABLE_CAPABILITY_PSK_CAP is enabled.
+ **/
+static void libspdm_test_session_limits_without_sessions_case90(void **state)
+{
+#if !((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5A;
+
+    libspdm_test_set_data_items(spdm_context, m_libspdm_test_session_limit_items,
+                                LIBSPDM_ARRAY_SIZE(m_libspdm_test_session_limit_items), 0,
+                                LIBSPDM_STATUS_UNSUPPORTED_CAP);
+    libspdm_test_get_data_items(spdm_context, m_libspdm_test_session_limit_items,
+                                LIBSPDM_ARRAY_SIZE(m_libspdm_test_session_limit_items), 0,
+                                LIBSPDM_STATUS_UNSUPPORTED_CAP);
+#else
+    skip();
+#endif
+}
+
 int libspdm_common_context_data_test_main(void)
 {
     const struct CMUnitTest spdm_common_context_data_tests[] = {
@@ -5513,6 +5544,9 @@ int libspdm_common_context_data_test_main(void)
                                libspdm_unit_test_reset_context),
         /* set_data does not set read-only items */
         cmocka_unit_test_setup(libspdm_test_set_data_read_only_case42,
+                               libspdm_unit_test_reset_context),
+        /* without sessions, set_data and get_data do not support the session limits */
+        cmocka_unit_test_setup(libspdm_test_session_limits_without_sessions_case90,
                                libspdm_unit_test_reset_context),
         /* get_data rejects an unsupported location */
         cmocka_unit_test_setup(libspdm_test_get_data_wrong_location_case43,

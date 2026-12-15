@@ -1135,6 +1135,7 @@ libspdm_return_t libspdm_get_data(void *spdm_context, libspdm_data_type_t data_t
         target_data_size = sizeof(uint8_t);
         target_data = &context->handle_error_return_policy;
         break;
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     case LIBSPDM_DATA_MAX_DHE_SESSION_COUNT:
         target_data_size = sizeof(uint32_t);
         target_data = &context->max_dhe_session_count;
@@ -1143,6 +1144,7 @@ libspdm_return_t libspdm_get_data(void *spdm_context, libspdm_data_type_t data_t
         target_data_size = sizeof(uint32_t);
         target_data = &context->max_psk_session_count;
         break;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     case LIBSPDM_DATA_SESSION_SEQUENCE_NUMBER_REQ_DIR:
         target_data_size = sizeof(uint64_t);
         target_data = &secured_context->application_secret.request_data_sequence_number;
@@ -3159,8 +3161,10 @@ void libspdm_reset_context(void *spdm_context)
 #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
     context->encap_context.payload_buffer_size = 0;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     context->current_dhe_session_count = 0;
     context->current_psk_session_count = 0;
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     context->spdm_10_11_verify_signature_endian =
         context->spdm_10_11_verify_signature_endian_setting;
 }
