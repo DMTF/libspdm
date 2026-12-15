@@ -655,6 +655,98 @@ static void req_encap_endpoint_info_err_case10(void **state)
 #endif
 }
 
+/**
+ * Test 11: Error case, in a session, signature was required, but the session's message_encap_e
+ *          can hold the request and not the response
+ * Expected Behavior: generate an ERROR_RESPONSE with code SPDM_ERROR_CODE_UNSPECIFIED, and
+ *                    re-initialize the session's message_encap_e so that it does not keep the
+ *                    request
+ * Skipped if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is disabled, or if
+ * LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both disabled.
+ **/
+static void req_encap_endpoint_info_err_case11(void **state)
+{
+#if (LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_session_info_t *session_info;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_error_response_t *spdm_response;
+    void *data;
+    size_t data_size;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x11;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->local_context.capability.flags = 0;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+
+    if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_req_asym_algo, &data,
+                                                         &data_size, NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+
+    spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
+    spdm_context->local_context.local_cert_chain_provision[0] = data;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    libspdm_reset_message_encap_e(spdm_context, session_info);
+    /* {ERROR} The session's message_encap_e can hold the request but not the response. */
+    session_info->session_transcript.message_encap_e.max_buffer_size =
+        m_libspdm_get_endpoint_info_request_err1_size;
+    response_size = sizeof(response);
+    libspdm_get_random_number(SPDM_NONCE_SIZE, m_libspdm_get_endpoint_info_request_err1.nonce);
+
+    status = libspdm_get_encap_response_endpoint_info(
+        spdm_context, m_libspdm_get_endpoint_info_request_err1_size,
+        &m_libspdm_get_endpoint_info_request_err1, &response_size, response);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* response size check */
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    spdm_response = (void *)response;
+
+    /* response message check */
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_UNSPECIFIED);
+    assert_int_equal(spdm_response->header.param2, 0);
+
+    /* session_transcript.message_encap_e size check */
+    assert_int_equal(session_info->session_transcript.message_encap_e.buffer_size, 0);
+
+    /* Freeing the session also restores the max_buffer_size of its message_encap_e. */
+    spdm_context->last_spdm_request_session_id_valid = false;
+    libspdm_free_session_id(spdm_context, session_id);
+    free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) && (...) */
+}
+
 int libspdm_req_encap_endpoint_info_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -680,6 +772,8 @@ int libspdm_req_encap_endpoint_info_error_test(void)
         cmocka_unit_test(req_encap_endpoint_info_err_case9),
         /* Invalid sub_code */
         cmocka_unit_test(req_encap_endpoint_info_err_case10),
+        /* In a session, message_encap_e can hold the request but not the response */
+        cmocka_unit_test(req_encap_endpoint_info_err_case11),
     };
 
     libspdm_test_context_t test_context = {
