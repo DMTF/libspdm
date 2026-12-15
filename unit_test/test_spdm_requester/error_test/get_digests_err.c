@@ -60,12 +60,6 @@ static libspdm_return_t send_message(
         return LIBSPDM_STATUS_SUCCESS;
     case 0x12:
         return LIBSPDM_STATUS_SUCCESS;
-    case 0x13:
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x14:
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x15:
-        return LIBSPDM_STATUS_SUCCESS;
     case 0x16:
         return LIBSPDM_STATUS_SUCCESS;
     case 0x17:
@@ -494,110 +488,6 @@ static libspdm_return_t receive_message(
         for (index = 0; index < digest_count; index++) {
             spdm_response->header.param2 |= (1 << index);
         }
-
-        libspdm_transport_test_encode_message(spdm_context, NULL, false,
-                                              false, spdm_response_size,
-                                              spdm_response, response_size,
-                                              response);
-    }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0x13: {
-        spdm_digest_response_t *spdm_response;
-        uint8_t *digest;
-        size_t digest_count;
-        size_t spdm_response_size;
-        size_t transport_header_size;
-        size_t index;
-
-        ((libspdm_context_t *)spdm_context)
-        ->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-        digest_count = 4;
-        spdm_response_size =
-            sizeof(spdm_digest_response_t) +
-            digest_count * libspdm_get_hash_size(g_libspdm_use_hash_algo);
-        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
-        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
-
-        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
-        spdm_response->header.param1 = 0;
-        spdm_response->header.request_response_code = SPDM_DIGESTS;
-        spdm_response->header.param2 = 0;
-        libspdm_set_mem(m_libspdm_local_certificate_chain,
-                        sizeof(m_libspdm_local_certificate_chain),
-                        (uint8_t)(0xFF));
-
-        digest = (void *)(spdm_response + 1);
-
-        for (index = 0; index < digest_count; index++) {
-            libspdm_hash_all(
-                g_libspdm_use_hash_algo, m_libspdm_local_certificate_chain,
-                sizeof(m_libspdm_local_certificate_chain),
-                &digest[index *
-                        libspdm_get_hash_size(g_libspdm_use_hash_algo)]);
-            spdm_response->header.param2 |= (1 << index);
-            if (index == 0) {
-                continue;
-            }
-            digest[(index + 1) * libspdm_get_hash_size(g_libspdm_use_hash_algo) -
-                   1] = 0;
-        }
-
-        libspdm_transport_test_encode_message(spdm_context, NULL, false,
-                                              false, spdm_response_size,
-                                              spdm_response, response_size,
-                                              response);
-    }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0x14: {
-        spdm_digest_response_t *spdm_response;
-        size_t spdm_response_size;
-        size_t transport_header_size;
-
-        ((libspdm_context_t *)spdm_context)->connection_info.algorithm.base_hash_algo =
-            g_libspdm_use_hash_algo;
-        spdm_response_size = 5;
-        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
-        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
-
-        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
-        spdm_response->header.param1 = 0;
-        spdm_response->header.request_response_code = SPDM_DIGESTS;
-        spdm_response->header.param2 = 0;
-
-        libspdm_transport_test_encode_message(spdm_context, NULL, false,
-                                              false, spdm_response_size,
-                                              spdm_response, response_size,
-                                              response);
-    }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0x15: {
-        spdm_digest_response_t *spdm_response;
-        uint8_t *digest;
-        size_t spdm_response_size;
-        size_t transport_header_size;
-
-        ((libspdm_context_t *)spdm_context)
-        ->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-        spdm_response_size = sizeof(spdm_message_header_t) +
-                             LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT + 1;
-        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
-        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
-
-        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
-        spdm_response->header.param1 = 0;
-        spdm_response->header.request_response_code = SPDM_DIGESTS;
-        spdm_response->header.param2 = 0;
-        libspdm_set_mem(m_libspdm_local_certificate_chain,
-                        sizeof(m_libspdm_local_certificate_chain),
-                        (uint8_t)(0xFF));
-
-        digest = (void *)(spdm_response + 1);
-        libspdm_hash_all(g_libspdm_use_hash_algo, m_libspdm_local_certificate_chain,
-                         sizeof(m_libspdm_local_certificate_chain), &digest[0]);
-        spdm_response->header.param2 |= (1 << 0);
 
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
                                               false, spdm_response_size,
@@ -1376,108 +1266,6 @@ static void req_get_digests_err_case18(void **state)
 #endif
 }
 
-#if 0
-/**
- * Test 19: a request message is successfully sent but several digests (except the first) received in the response message are invalid
- * Expected Behavior: requester returns the status RETURN_SECURITY_VIOLATION, with error state LIBSPDM_STATUS_ERROR_CERTIFICATE_FAILURE
- **/
-static void req_get_digests_err_case19(void **state)
-{
-    libspdm_return_t status;
-    libspdm_test_context_t *spdm_test_context;
-    libspdm_context_t *spdm_context;
-    uint8_t slot_mask;
-    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
-
-    spdm_test_context = *state;
-    spdm_context = spdm_test_context->spdm_context;
-    spdm_test_context->case_id = 0x13;
-    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
-                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-    libspdm_set_mem(m_libspdm_local_certificate_chain,
-                    sizeof(m_libspdm_local_certificate_chain),
-                    (uint8_t)(0xFF));
-    libspdm_reset_message_b(spdm_context);
-
-    libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
-    status = libspdm_get_digest(spdm_context, NULL, &slot_mask, &total_digest_buffer);
-    assert_int_equal(status, LIBSPDM_STATUS_VERIF_FAIL);
-}
-
-/**
- * Test 20: a request message is successfully sent but the size of the response message is smaller than the minimum size of a SPDM DIGESTS response,
- * meaning it is an invalid response message.
- * Expected Behavior: requester returns the status RETURN_DEVICE_ERROR, with no successful DIGESTS message received (managed buffer is not shrunk)
- **/
-static void req_get_digests_err_case20(void **state)
-{
-    libspdm_return_t status;
-    libspdm_test_context_t *spdm_test_context;
-    libspdm_context_t *spdm_context;
-    uint8_t slot_mask;
-    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
-
-    spdm_test_context = *state;
-    spdm_context = spdm_test_context->spdm_context;
-    spdm_test_context->case_id = 0x14;
-    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
-                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-    libspdm_set_mem(m_libspdm_local_certificate_chain,
-                    sizeof(m_libspdm_local_certificate_chain),
-                    (uint8_t)(0xFF));
-    libspdm_reset_message_b(spdm_context);
-
-    libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
-    status = libspdm_get_digest(spdm_context, NULL, &slot_mask, &total_digest_buffer);
-    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
-#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
-    assert_int_equal(spdm_context->transcript.message_b.buffer_size,
-                     sizeof(spdm_get_digest_request_t));
-#endif
-}
-
-/**
- * Test 21: a request message is successfully sent but the size of the response message is bigger than the maximum size of a SPDM DIGESTS response,
- * meaning it is an invalid response message.
- * Expected Behavior: requester returns the status RETURN_DEVICE_ERROR, with no successful DIGESTS message received (managed buffer is not shrunk)
- **/
-static void req_get_digests_err_case21(void **state)
-{
-    libspdm_return_t status;
-    libspdm_test_context_t *spdm_test_context;
-    libspdm_context_t *spdm_context;
-    uint8_t slot_mask;
-    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
-
-    spdm_test_context = *state;
-    spdm_context = spdm_test_context->spdm_context;
-    spdm_test_context->case_id = 0x15;
-    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
-                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
-    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
-    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
-    libspdm_set_mem(m_libspdm_local_certificate_chain,
-                    sizeof(m_libspdm_local_certificate_chain),
-                    (uint8_t)(0xFF));
-    libspdm_reset_message_b(spdm_context);
-
-    libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
-    status = libspdm_get_digest(spdm_context, NULL, &slot_mask, &total_digest_buffer);
-    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
-#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
-    assert_int_equal(spdm_context->transcript.message_b.buffer_size,
-                     sizeof(spdm_get_digest_request_t));
-#endif
-}
-#endif
-
 /**
  * Test 22: receiving an unexpected ERROR message from the responder.
  * There are tests for all named codes, including some reserved ones
@@ -1604,9 +1392,6 @@ int libspdm_req_get_digests_error_test(void)
         cmocka_unit_test(req_get_digests_err_case16),
         cmocka_unit_test(req_get_digests_err_case17),
         cmocka_unit_test(req_get_digests_err_case18),
-        /* cmocka_unit_test(req_get_digests_err_case19),
-         * cmocka_unit_test(req_get_digests_err_case20),
-         * cmocka_unit_test(req_get_digests_err_case21), */
         cmocka_unit_test(req_get_digests_err_case22),
         cmocka_unit_test(req_get_digests_err_case23),
         cmocka_unit_test(req_get_digests_err_case24),
