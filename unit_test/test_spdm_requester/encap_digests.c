@@ -477,6 +477,85 @@ static void req_encap_digests_case7(void **state)
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
+/**
+ * Test 8: receives a GET_DIGESTS request in a session.
+ * Expected Behavior: the request re-initializes the session's L1/L2 and leaves the connection's
+ *                    L1/L2 alone, as the request is not part of it.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
+static void req_encap_digests_case8(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_digest_response_t *spdm_response;
+    libspdm_session_info_t *session_info;
+    uint32_t session_id;
+    const spdm_message_header_t get_measurements = {
+        SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENTS, 0, 0
+    };
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x8;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13
+                                            << SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.multi_key_conn_req = false;
+    spdm_context->local_context.local_cert_chain_provision[0] = m_local_certificate_chain;
+    spdm_context->local_context.local_cert_chain_provision_size[0] =
+        sizeof(m_local_certificate_chain);
+    libspdm_set_mem(m_local_certificate_chain, sizeof(m_local_certificate_chain), (uint8_t)(0xFF));
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+    libspdm_reset_message_encap_d(session_info);
+
+    /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
+    libspdm_reset_message_m(spdm_context, NULL);
+    status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    status = libspdm_append_message_m(spdm_context, session_info, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    response_size = sizeof(response);
+    status = libspdm_get_encap_response_digest(spdm_context,
+                                               m_spdm_get_digests_request2_size,
+                                               &m_spdm_get_digests_request2,
+                                               &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_DIGESTS);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(session_info->session_transcript.message_m.buffer_size, 0);
+    assert_int_equal(spdm_context->transcript.message_m.buffer_size, sizeof(get_measurements));
+#else
+    assert_null(session_info->session_transcript.digest_context_l1l2);
+    assert_non_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+
+    libspdm_reset_message_m(spdm_context, NULL);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_req_encap_digests_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -494,6 +573,8 @@ int libspdm_req_encap_digests_test(void)
         cmocka_unit_test(req_encap_digests_case6),
         /* Encap DIGESTS excluded from transcript unless it is the first encapsulated response */
         cmocka_unit_test(req_encap_digests_case7),
+        /* GET_DIGESTS in a session re-initializes only the session's L1/L2 */
+        cmocka_unit_test(req_encap_digests_case8),
     };
 
     libspdm_test_context_t test_context = {
