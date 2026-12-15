@@ -256,7 +256,7 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
         spdm_get_encapsulated_request_request->header.param2 = 0;
         spdm_request_size = sizeof(spdm_get_encapsulated_request_request_t);
         libspdm_reset_message_buffer_via_request_code
-            (spdm_context, NULL,
+            (spdm_context, session_info,
             spdm_get_encapsulated_request_request->header.request_response_code);
         status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size,
                                            spdm_request);

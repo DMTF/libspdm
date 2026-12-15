@@ -156,8 +156,12 @@ libspdm_return_t libspdm_get_encap_response_certificate(void *spdm_context,
     }
     remainder_length = (uint32_t)(cert_chain_size - (length + offset));
 
-    libspdm_reset_message_buffer_via_request_code(context, NULL,
-                                                  spdm_request->header.request_response_code);
+    libspdm_reset_message_buffer_via_request_code(
+        context,
+        context->last_spdm_request_session_id_valid ?
+        libspdm_get_session_info_via_session_id(context, context->last_spdm_request_session_id) :
+        NULL,
+        spdm_request->header.request_response_code);
 
     LIBSPDM_ASSERT(*response_size >= rsp_msg_header_size + length);
     response_capacity = *response_size;
