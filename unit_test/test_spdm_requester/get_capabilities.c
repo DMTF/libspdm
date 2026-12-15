@@ -95,8 +95,6 @@ static libspdm_return_t send_message(
         return LIBSPDM_STATUS_SUCCESS;
     case 0x8:
         return LIBSPDM_STATUS_SUCCESS;
-    case 0x9:
-        return LIBSPDM_STATUS_SUCCESS;
     case 0xa:
         return LIBSPDM_STATUS_SUCCESS;
     case 0xb:
@@ -401,9 +399,6 @@ static libspdm_return_t receive_message(
                                               spdm_response,
                                               response_size, response);
     }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0x9:
         return LIBSPDM_STATUS_SUCCESS;
 
     case 0xa: {
@@ -1922,18 +1917,6 @@ static void req_get_capabilities_case7(void **state)
     assert_int_equal(m_last_request_code, SPDM_GET_CAPABILITIES);
 }
 
-/*
- * static void req_get_capabilities_case8(void **state)
- * {
- * }
- */
-
-/*
- * static void req_get_capabilities_case9(void **state)
- * {
- * }
- */
-
 static void req_get_capabilities_case10(void **state)
 {
     libspdm_return_t status;
@@ -2996,8 +2979,6 @@ int libspdm_req_get_capabilities_test(void)
         cmocka_unit_test(req_get_capabilities_case5),
         cmocka_unit_test(req_get_capabilities_case6),
         cmocka_unit_test(req_get_capabilities_case7),
-        /* cmocka_unit_test(req_get_capabilities_case8),
-         * cmocka_unit_test(req_get_capabilities_case9), */
         cmocka_unit_test(req_get_capabilities_case10),
         cmocka_unit_test(req_get_capabilities_case11),
         cmocka_unit_test(req_get_capabilities_case12),

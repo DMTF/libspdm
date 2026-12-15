@@ -20,9 +20,6 @@ typedef struct {
 } libspdm_version_response_mine_t;
 #pragma pack()
 
-static size_t m_libspdm_local_buffer_size;
-static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_VCA_BUFFER_SIZE];
-
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
@@ -57,17 +54,6 @@ static libspdm_return_t send_message(
     case 0xD:
         return LIBSPDM_STATUS_SUCCESS;
     case 0xE:
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0xF:
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x10: {
-        const uint8_t *ptr = (const uint8_t *)request;
-
-        m_libspdm_local_buffer_size = 0;
-        libspdm_copy_mem(m_libspdm_local_buffer, sizeof(m_libspdm_local_buffer),
-                         &ptr[1], request_size - 1);
-        m_libspdm_local_buffer_size += (request_size - 1);
-    }
         return LIBSPDM_STATUS_SUCCESS;
     case 0x11:
         return LIBSPDM_STATUS_SUCCESS;
@@ -393,66 +379,6 @@ static libspdm_return_t receive_message(
         if(error_code == SPDM_ERROR_CODE_RESPONSE_NOT_READY) {
             error_code = LIBSPDM_ERROR_CODE_RESERVED_FD;
         }
-    }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0xF: {
-        libspdm_version_response_mine_t *spdm_response;
-        size_t spdm_response_size;
-        size_t transport_header_size;
-
-        spdm_response_size = sizeof(libspdm_version_response_mine_t);
-        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
-        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
-
-        libspdm_zero_mem(spdm_response, spdm_response_size);
-        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
-        spdm_response->header.request_response_code = SPDM_VERSION;
-        spdm_response->header.param1 = 0;
-        spdm_response->header.param2 = 0;
-        spdm_response->version_number_entry_count = 5;
-        spdm_response->version_number_entry[0] = 0x42 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-        spdm_response->version_number_entry[1] = 0x52 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-        spdm_response->version_number_entry[2] = 0x12 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-        spdm_response->version_number_entry[3] = 0x11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-        spdm_response->version_number_entry[4] = 0x10 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-
-        libspdm_transport_test_encode_message(spdm_context, NULL, false,
-                                              false, spdm_response_size,
-                                              spdm_response,
-                                              response_size, response);
-    }
-        return LIBSPDM_STATUS_SUCCESS;
-
-    case 0x10: {
-        libspdm_version_response_mine_t *spdm_response;
-        size_t spdm_response_size;
-        size_t transport_header_size;
-
-        spdm_response_size = sizeof(libspdm_version_response_mine_t);
-        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
-        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
-
-        libspdm_zero_mem(spdm_response, spdm_response_size);
-        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
-        spdm_response->header.request_response_code = SPDM_VERSION;
-        spdm_response->header.param1 = 0;
-        spdm_response->header.param2 = 0;
-        spdm_response->version_number_entry_count = 2;
-        spdm_response->version_number_entry[0] = 0x10 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-        spdm_response->version_number_entry[1] = 0x11 << SPDM_VERSION_NUMBER_SHIFT_BIT;
-
-        spdm_response_size = 10;
-
-        libspdm_copy_mem(&m_libspdm_local_buffer[m_libspdm_local_buffer_size],
-                         sizeof(m_libspdm_local_buffer) - m_libspdm_local_buffer_size,
-                         (uint8_t *)spdm_response, spdm_response_size);
-        m_libspdm_local_buffer_size += spdm_response_size;
-
-        libspdm_transport_test_encode_message(spdm_context, NULL, false,
-                                              false, spdm_response_size,
-                                              spdm_response,
-                                              response_size, response);
     }
         return LIBSPDM_STATUS_SUCCESS;
 
@@ -801,18 +727,6 @@ static void req_get_version_err_case14(void **state) {
     }
 }
 
-/*
- * static void req_get_version_err_case15(void **state)
- * {
- * }
- */
-
-/*
- * static void req_get_version_err_case16(void **state)
- * {
- * }
- */
-
 /**
  * Test 17: when no VERSION message is received, and the client returns a device error.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_INVALID_MSG_FIELD.
@@ -866,8 +780,6 @@ int libspdm_req_get_version_error_test(void)
         cmocka_unit_test(req_get_version_err_case12),
         cmocka_unit_test(req_get_version_err_case13),
         cmocka_unit_test(req_get_version_err_case14),
-        /* cmocka_unit_test(req_get_version_err_case15),
-         * cmocka_unit_test(req_get_version_err_case16), */
         cmocka_unit_test(req_get_version_err_case17),
         cmocka_unit_test(req_get_version_err_case18),
     };
