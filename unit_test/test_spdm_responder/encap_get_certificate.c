@@ -1123,8 +1123,6 @@ int libspdm_rsp_encap_get_certificate_test(void)
     const struct CMUnitTest test_cases[] = {
         /* Success Case*/
         cmocka_unit_test(rsp_encap_get_certificate_case1),
-        /* Bad request size ,remaining length is 0*/
-        cmocka_unit_test(rsp_encap_get_certificate_case2),
         /* Error response: SPDM_ERROR_CODE_INVALID_REQUEST*/
         cmocka_unit_test(rsp_encap_get_certificate_case2),
         /* Fail response: spdm_request.offset + spdm_response.portion_length + spdm_response.remainder_length !=
