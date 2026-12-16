@@ -297,9 +297,11 @@ libspdm_return_t libspdm_get_response_set_certificate(libspdm_context_t *spdm_co
             (!libspdm_is_capabilities_flag_supported(
                  spdm_context, false, 0,
                  SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_LARGE_RESP_CAP))) {
-            return libspdm_generate_error_response(spdm_context,
-                                                   SPDM_ERROR_CODE_INVALID_REQUEST, 0,
-                                                   response_size, response);
+            return libspdm_generate_extended_error_response(
+                spdm_context, SPDM_ERROR_CODE_DATA_TOO_LARGE, 0,
+                sizeof(spdm_error_data_cert_chain_too_large_t),
+                (const uint8_t *)&cert_chain_length,
+                response_size, response);
         }
 
         /*point to actual cert_chain*/
