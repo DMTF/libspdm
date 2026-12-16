@@ -123,9 +123,9 @@ size_t libspdm_get_aysm_nid_from_file_name(char *Path, size_t len)
     }
 }
 
-#if (LIBSPDM_ECDSA_SUPPORT) || (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_EDDSA_ED25519_SUPPORT) || \
+#if ((LIBSPDM_ECDSA_SUPPORT) || (LIBSPDM_RSA_SSA_SUPPORT) || (LIBSPDM_EDDSA_ED25519_SUPPORT) || \
     (LIBSPDM_EDDSA_ED448_SUPPORT) || (LIBSPDM_SM2_DSA_SUPPORT) || (LIBSPDM_ML_DSA_SUPPORT) || \
-    (LIBSPDM_SLH_DSA_SUPPORT)
+    (LIBSPDM_SLH_DSA_SUPPORT)) && (LIBSPDM_CERT_PARSE_SUPPORT)
 
 /* Copies data into a buffer one byte longer, so that a check can pass a size one byte larger than
  * the data without reading past the end of an allocation. Returns NULL if allocation fails. */
@@ -466,110 +466,113 @@ static void libspdm_test_crypt_x509_key_dir(char *path, size_t len)
     free(test_end_cert);
     free(test_private_key);
 }
-#endif /* (LIBSPDM_ECDSA_SUPPORT) || (LIBSPDM_RSA_SSA_SUPPORT) || ... (LIBSPDM_SLH_DSA_SUPPORT) */
+#endif /* ((LIBSPDM_ECDSA_SUPPORT) || ... (LIBSPDM_SLH_DSA_SUPPORT)) && (..) */
 
 static void libspdm_test_crypt_x509_ecp256(void **state)
 {
-#if LIBSPDM_ECDSA_SUPPORT
+#if (LIBSPDM_ECDSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("ecp256", sizeof("ecp256"));
 #else
     skip();
-#endif /* LIBSPDM_ECDSA_SUPPORT */
+#endif /* (LIBSPDM_ECDSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_ecp384(void **state)
 {
-#if LIBSPDM_ECDSA_SUPPORT
+#if (LIBSPDM_ECDSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("ecp384", sizeof("ecp384"));
 #else
     skip();
-#endif /* LIBSPDM_ECDSA_SUPPORT */
+#endif /* (LIBSPDM_ECDSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_rsa2048(void **state)
 {
-#if LIBSPDM_RSA_SSA_SUPPORT
+#if (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("rsa2048", sizeof("rsa2048"));
 #else
     skip();
-#endif /* LIBSPDM_RSA_SSA_SUPPORT */
+#endif /* (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_rsa3072(void **state)
 {
-#if LIBSPDM_RSA_SSA_SUPPORT
+#if (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("rsa3072", sizeof("rsa3072"));
 #else
     skip();
-#endif /* LIBSPDM_RSA_SSA_SUPPORT */
+#endif /* (LIBSPDM_RSA_SSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_ed25519(void **state)
 {
-#if LIBSPDM_EDDSA_ED25519_SUPPORT
+#if (LIBSPDM_EDDSA_ED25519_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("ed25519", sizeof("ed25519"));
 #else
     skip();
-#endif /* LIBSPDM_EDDSA_ED25519_SUPPORT */
+#endif /* (LIBSPDM_EDDSA_ED25519_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_ed448(void **state)
 {
-#if LIBSPDM_EDDSA_ED448_SUPPORT
+#if (LIBSPDM_EDDSA_ED448_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("ed448", sizeof("ed448"));
 #else
     skip();
-#endif /* LIBSPDM_EDDSA_ED448_SUPPORT */
+#endif /* (LIBSPDM_EDDSA_ED448_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_sm2(void **state)
 {
-#if LIBSPDM_SM2_DSA_SUPPORT
+#if (LIBSPDM_SM2_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("sm2", sizeof("sm2"));
 #else
     skip();
-#endif /* LIBSPDM_SM2_DSA_SUPPORT */
+#endif /* (LIBSPDM_SM2_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_mldsa44(void **state)
 {
-#if LIBSPDM_ML_DSA_SUPPORT
+#if (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("mldsa44", sizeof("mldsa44"));
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_mldsa65(void **state)
 {
-#if LIBSPDM_ML_DSA_SUPPORT
+#if (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("mldsa65", sizeof("mldsa65"));
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_mldsa87(void **state)
 {
-#if LIBSPDM_ML_DSA_SUPPORT
+#if (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("mldsa87", sizeof("mldsa87"));
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 static void libspdm_test_crypt_x509_slh_dsa_sha2_128s(void **state)
 {
-#if LIBSPDM_SLH_DSA_SUPPORT
+#if (LIBSPDM_SLH_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_test_crypt_x509_key_dir("slh-dsa-sha2-128s", sizeof("slh-dsa-sha2-128s"));
 #else
     skip();
-#endif /* LIBSPDM_SLH_DSA_SUPPORT */
+#endif /* (LIBSPDM_SLH_DSA_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_x509_signature_algorithm_oid(void **state)
 {
-#if LIBSPDM_ECDSA_P256_SUPPORT
+#if (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     void *cert;
     size_t cert_size;
     size_t oid_size;
@@ -585,11 +588,15 @@ static void libspdm_test_crypt_x509_signature_algorithm_oid(void **state)
     assert_int_equal(oid_size, 8);
 #else
     skip();
-#endif /* LIBSPDM_ECDSA_P256_SUPPORT */
+#endif /* (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_x509_empty_extension_value(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     /* A self-signed certificate whose SPDM extension (1.3.6.1.4.1.412.274.6) has an empty
      * extnValue, encoded as 04 00. An empty extnValue holds no DER value, so it is malformed, but
      * both backends parse the certificate. */
@@ -635,6 +642,9 @@ static void libspdm_test_crypt_x509_empty_extension_value(void **state)
 
     assert_true(status);
     assert_int_equal(extension_data_size, 0);
+#else
+    skip();
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 }
 
 /* Security regression test for cert-chain validation.
@@ -647,6 +657,7 @@ static void libspdm_test_crypt_x509_empty_extension_value(void **state)
  * which violates RFC 5280 path validation and must be rejected. A pairwise
  * "each cert is the trust anchor for the next" walk cannot see this, because
  * the pathLenConstraint is a whole-path property. */
+#if LIBSPDM_CERT_PARSE_SUPPORT
 static const uint8_t m_pathlen_root_cert[] = {
     0x30, 0x82, 0x01, 0x76, 0x30, 0x82, 0x01, 0x1b, 0xa0, 0x03, 0x02, 0x01,
     0x02, 0x02, 0x14, 0x39, 0x4e, 0xfa, 0xcf, 0xe1, 0x8e, 0x2d, 0xe0, 0x27,
@@ -757,9 +768,14 @@ static const uint8_t m_pathlen_leaf_cert[] = {
     0xb8, 0xba, 0x54, 0xc9, 0xc2, 0x25, 0x79, 0x06, 0xe8, 0x15, 0xdf, 0xa2,
     0x92, 0xeb, 0x36, 0x5f, 0xc7, 0x5b, 0x21, 0xb5,
 };
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_x509_pathlen_constraints(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     uint8_t bad_chain[sizeof(m_pathlen_inter_cert) + sizeof(m_pathlen_leaf_cert)];
 
     /* Preconditions: inter is legitimately signed by the root, and leaf by inter. */
@@ -777,6 +793,9 @@ static void libspdm_test_crypt_x509_pathlen_constraints(void **state)
                      m_pathlen_leaf_cert, sizeof(m_pathlen_leaf_cert));
     assert_false(libspdm_x509_verify_cert_chain(m_pathlen_root_cert, sizeof(m_pathlen_root_cert),
                                                 bad_chain, sizeof(bad_chain)));
+#else
+    skip();
+#endif
 }
 
 /* Security regression test for cert-chain validation.
@@ -787,10 +806,11 @@ static void libspdm_test_crypt_x509_pathlen_constraints(void **state)
  * the root's permitted subtree. RFC 5280 name constraints apply to every
  * certificate below the constraining CA, so this chain must be rejected. A
  * pairwise walk cannot see it, because the root's constraint is never evaluated
- * against the non-adjacent leaf. */
+ * against the non-adjacent leaf.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case verifies certificates. */
 static void libspdm_test_crypt_x509_name_constraints(void **state)
 {
-#if !LIBSPDM_SKIP_NAME_CONSTRAINTS_CHECK
+#if (!LIBSPDM_SKIP_NAME_CONSTRAINTS_CHECK) && (LIBSPDM_CERT_PARSE_SUPPORT)
     const uint8_t root_cert[] = {
         0x30, 0x82, 0x01, 0x84, 0x30, 0x82, 0x01, 0x2a, 0xa0, 0x03, 0x02, 0x01,
         0x02, 0x02, 0x14, 0x28, 0x06, 0x34, 0xae, 0x2d, 0xdd, 0xb5, 0xd3, 0x2f,
@@ -920,13 +940,15 @@ static void libspdm_test_crypt_x509_name_constraints(void **state)
                                                 sizeof(bad_chain)));
 #else
     skip();
-#endif /* !LIBSPDM_SKIP_NAME_CONSTRAINTS_CHECK */
+#endif /* (!LIBSPDM_SKIP_NAME_CONSTRAINTS_CHECK) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /* libspdm_x509_construct_certificate_stack() accepts an empty list, and the caller still owns its
- * stack after the function fails to add a certificate to it. */
+ * stack after the function fails to add a certificate to it. Skipped if
+ * LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the function is then not built. */
 static void libspdm_test_crypt_x509_construct_certificate_stack(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     uint8_t *x509_stack;
     uint8_t *caller_stack;
     uint8_t root_cert[sizeof(m_pathlen_root_cert)];
@@ -959,6 +981,9 @@ static void libspdm_test_crypt_x509_construct_certificate_stack(void **state)
     assert_ptr_equal(x509_stack, caller_stack);
 
     libspdm_x509_stack_free(x509_stack);
+#else
+    skip();
+#endif
 }
 
 void libspdm_dump_hex_str(const uint8_t *buffer, size_t buffer_size)
@@ -975,9 +1000,11 @@ void libspdm_dump_hex_str(const uint8_t *buffer, size_t buffer_size)
  * whether they are currently expired depends on when they were generated rather than on
  * anything fixed. Derive the expected result from the certificate instead of assuming it
  * has expired.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
  **/
 static void libspdm_test_crypt_x509_expiration(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     bool expected;
     uint8_t *ca_cert;
     size_t ca_cert_len;
@@ -1024,6 +1051,9 @@ static void libspdm_test_crypt_x509_expiration(void **state)
 
     free(ca_cert);
     free(inter_cert);
+#else
+    skip();
+#endif
 }
 
 int libspdm_crypt_x509_test(void)

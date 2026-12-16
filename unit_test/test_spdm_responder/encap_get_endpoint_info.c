@@ -18,9 +18,11 @@ static uint8_t m_endpoint_info_buffer_send[LIBSPDM_TEST_ENDPOINT_INFO_BUFFER_SIZ
  * Test 1: Normal case, request a endpoint info with signature
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, correct endpoint_info
  *                    and an empty transcript.message_encap_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_encap_get_endpoint_info_case1(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -192,6 +194,9 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -363,10 +368,12 @@ static void rsp_encap_get_endpoint_info_case3(void **state)
  *                    and an empty session_transcript.message_encap_e
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled.
+ * Also skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_encap_get_endpoint_info_case4(void **state)
 {
-#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -506,7 +513,7 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
     free(data);
 #else
     skip();
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+#endif /* ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && (..) */
 }
 
 /**
@@ -865,10 +872,12 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
  *          certificate chain in slot 0 carries an ML-DSA-44 key
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, correct endpoint_info
  *                    and an empty transcript.message_encap_e
+ * Skipped if LIBSPDM_ML_DSA_44_SUPPORT or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case
+ * parses a certificate chain with an ML-DSA-44 key.
  **/
 static void rsp_encap_get_endpoint_info_case11(void **state)
 {
-#if LIBSPDM_ML_DSA_44_SUPPORT
+#if (LIBSPDM_ML_DSA_44_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -983,7 +992,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
     free(data);
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_44_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_44_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 int libspdm_rsp_encap_get_endpoint_info_test(void)

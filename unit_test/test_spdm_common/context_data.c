@@ -1789,9 +1789,11 @@ static void libspdm_test_process_opaque_data_case22(void **state)
  * chain and its parsed leaf public key, is emptied by reset_context. The key is freed rather than
  * orphaned, and the hash is cleared so that the slot does not look populated without a key when the
  * connection is re-established (reset_context runs on every GET_VERSION).
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void libspdm_test_reset_context_leaf_key_case23(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     void *data;
@@ -1832,6 +1834,9 @@ static void libspdm_test_reset_context_leaf_key_case23(void **state)
     assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size, 0);
 
     free(data);
+#else
+    skip();
+#endif
 }
 #endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
 

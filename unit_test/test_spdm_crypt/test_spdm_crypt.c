@@ -9,6 +9,7 @@
 #include "library/spdm_crypt_ext_lib.h"
 #include "internal/libspdm_crypt_lib.h"
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /* https://lapo.it/asn1js/#MCQGCisGAQQBgxyCEgEMFkFDTUU6V0lER0VUOjEyMzQ1Njc4OTA*/
 static uint8_t m_libspdm_subject_alt_name_buffer1[] = {
     0x30, 0x24, 0x06, 0x0A, 0x2B, 0x06, 0x01, 0x04, 0x01, 0x83,
@@ -35,9 +36,14 @@ static uint8_t m_libspdm_subject_alt_name_buffer3[] = {
 
 static uint8_t m_libspdm_dmtf_oid[] = { 0x2B, 0x06, 0x01, 0x4,  0x01,
                                         0x83, 0x1C, 0x82, 0x12, 0x01 };
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name_from_bytes(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     size_t common_name_size;
     char common_name[64];
     size_t dmtf_oid_size;
@@ -76,10 +82,17 @@ static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name_from_bytes(void **
     assert_true(status);
     assert_memory_equal(m_libspdm_dmtf_oid, dmtf_oid, sizeof(m_libspdm_dmtf_oid));
     assert_string_equal(common_name, "ACME:WIDGET:1234567890");
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     size_t common_name_size;
     char common_name[64];
     size_t dmtf_oid_size;
@@ -165,10 +178,17 @@ static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name(void **state)
     assert_memory_equal(m_libspdm_dmtf_oid, dmtf_oid, sizeof(m_libspdm_dmtf_oid));
     assert_string_equal(common_name, "ACME:WIDGET:1234567890");
     free(file_buffer);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_spdm_x509_certificate_check(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     static const uint8_t versions[] = {
         SPDM_MESSAGE_VERSION_10, SPDM_MESSAGE_VERSION_11, SPDM_MESSAGE_VERSION_12,
         SPDM_MESSAGE_VERSION_13, SPDM_MESSAGE_VERSION_14
@@ -558,10 +578,17 @@ static void libspdm_test_crypt_spdm_x509_certificate_check(void **state)
         free(file_buffer);
     }
 
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_spdm_x509_set_cert_certificate_check(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     static const uint8_t versions[] = {
         SPDM_MESSAGE_VERSION_12, SPDM_MESSAGE_VERSION_13, SPDM_MESSAGE_VERSION_14
     };
@@ -714,8 +741,12 @@ static void libspdm_test_crypt_spdm_x509_set_cert_certificate_check(void **state
         free(file_buffer);
     }
 
+#else
+    skip();
+#endif
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /* Copies data into a buffer one byte longer, so that a test can pass a size one byte larger than
  * the data without reading past the end of an allocation. */
 static uint8_t *libspdm_test_copy_with_trailing_byte(const void *data, size_t data_size)
@@ -729,9 +760,14 @@ static uint8_t *libspdm_test_copy_with_trailing_byte(const void *data, size_t da
 
     return copy;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_verify_cert_chain_data(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     bool status;
     uint8_t *file_buffer;
     size_t file_buffer_size;
@@ -812,11 +848,18 @@ static void libspdm_test_crypt_spdm_verify_cert_chain_data(void **state)
         assert_false(status);
         free(file_buffer);
     }
+#else
+    skip();
+#endif
 }
 
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     bool status;
     void *data;
     size_t data_size;
@@ -909,6 +952,9 @@ static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer(void **state
         assert_false(status);
         free(data);
     }
+#else
+    skip();
+#endif
 }
 
 static void libspdm_test_crypt_asym_verify(void **state)
@@ -2072,7 +2118,8 @@ static bool libspdm_test_asym_verify_hash(bool is_requester, spdm_version_number
 }
 
 /* Loads the private key, and the public key from both its DER encoding and the leaf certificate,
- * of the given role. */
+ * of the given role. Without LIBSPDM_CERT_PARSE_SUPPORT there is no key from the certificate, and
+ * cert_context is NULL. */
 static void libspdm_test_asym_load_keys(bool is_requester, const libspdm_asym_algo_entry_t *entry,
                                         void **private_context, void **der_context,
                                         void **cert_context)
@@ -2108,6 +2155,7 @@ static void libspdm_test_asym_load_keys(bool is_requester, const libspdm_asym_al
     }
     free(data);
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_test_read_key_file(entry->key_dir,
                                is_requester ? "end_requester.cert.der" : "end_responder.cert.der",
                                &data, &data_size);
@@ -2119,6 +2167,9 @@ static void libspdm_test_asym_load_keys(bool is_requester, const libspdm_asym_al
                                                           data, data_size, cert_context));
     }
     free(data);
+#else
+    *cert_context = NULL;
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 }
 
 /* SPDM 1.0 and 1.1 sign the digest of the message itself. A signature may also arrive in
@@ -2156,10 +2207,12 @@ static void libspdm_test_asym_sweep_spdm_11(bool is_requester,
                                          m_libspdm_hash_sweep_message,
                                          sizeof(m_libspdm_hash_sweep_message),
                                          signature, sig_size));
+#if LIBSPDM_CERT_PARSE_SUPPORT
     assert_true(libspdm_test_asym_verify(is_requester, spdm_version, op_code, entry,
                                          cert_context, m_libspdm_hash_sweep_message,
                                          sizeof(m_libspdm_hash_sweep_message),
                                          signature, sig_size));
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
     assert_true(libspdm_test_asym_verify_hash(is_requester, spdm_version, op_code, entry,
                                               der_context, message_hash, hash_size,
                                               signature, sig_size));
@@ -2248,10 +2301,12 @@ static void libspdm_test_asym_sweep_spdm_12(bool is_requester,
                                          m_libspdm_hash_sweep_message,
                                          sizeof(m_libspdm_hash_sweep_message),
                                          signature, sig_size));
+#if LIBSPDM_CERT_PARSE_SUPPORT
     assert_true(libspdm_test_asym_verify(is_requester, spdm_version, op_code, entry,
                                          cert_context, m_libspdm_hash_sweep_message,
                                          sizeof(m_libspdm_hash_sweep_message),
                                          signature, sig_size));
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
     assert_true(libspdm_test_asym_verify_hash(is_requester, spdm_version, op_code, entry,
                                               der_context, message_hash, hash_size,
                                               signature, sig_size));
@@ -2330,11 +2385,15 @@ static void libspdm_test_asym_sweep(bool is_requester)
         if (is_requester) {
             libspdm_req_asym_free((uint16_t)entry->base_asym_algo, private_context);
             libspdm_req_asym_free((uint16_t)entry->base_asym_algo, der_context);
+#if LIBSPDM_CERT_PARSE_SUPPORT
             libspdm_req_asym_free((uint16_t)entry->base_asym_algo, cert_context);
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
         } else {
             libspdm_asym_free(entry->base_asym_algo, private_context);
             libspdm_asym_free(entry->base_asym_algo, der_context);
+#if LIBSPDM_CERT_PARSE_SUPPORT
             libspdm_asym_free(entry->base_asym_algo, cert_context);
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
         }
     }
 
@@ -2584,8 +2643,12 @@ static void libspdm_test_crypt_kem_all_algos(void **state)
     libspdm_kem_free(SPDM_ALGORITHMS_KEM_ALG_ML_KEM_512, NULL);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_x509_certificate_check_all_algos(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     size_t cert_index;
     size_t algo_index;
     const libspdm_asym_algo_entry_t *cert_entry;
@@ -2643,10 +2706,17 @@ static void libspdm_test_crypt_x509_certificate_check_all_algos(void **state)
 
         free(cert);
     }
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_no_certificate(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     assert_false(libspdm_x509_certificate_check(
                      SPDM_MESSAGE_VERSION_12, NULL, 0,
                      SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256, 0,
@@ -2658,11 +2728,17 @@ static void libspdm_test_crypt_no_certificate(void **state)
                      SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
                      false, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
     assert_false(libspdm_is_root_certificate(NULL, 0));
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_responder_certificate_eku(void **state)
 {
-#if LIBSPDM_RSA_SSA_2048_SUPPORT
+#if (LIBSPDM_RSA_SSA_2048_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     void *cert;
     size_t cert_size;
 
@@ -2687,12 +2763,15 @@ static void libspdm_test_crypt_responder_certificate_eku(void **state)
     free(cert);
 #else
     skip();
-#endif /* LIBSPDM_RSA_SSA_2048_SUPPORT */
+#endif /* (LIBSPDM_RSA_SSA_2048_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_pqc_certificate_eku(void **state)
 {
-#if LIBSPDM_ML_DSA_87_SUPPORT
+#if (LIBSPDM_ML_DSA_87_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     static const struct {
         const char *file;
         bool is_requester;
@@ -2722,11 +2801,15 @@ static void libspdm_test_crypt_pqc_certificate_eku(void **state)
     }
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_87_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_87_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_is_root_certificate(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     void *cert;
     size_t cert_size;
 
@@ -2742,10 +2825,17 @@ static void libspdm_test_crypt_is_root_certificate(void **state)
     libspdm_test_read_key_file("ecp256", "end_responder.cert.der", &cert, &cert_size);
     assert_false(libspdm_is_root_certificate(cert, cert_size));
     free(cert);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name_buffer_size(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     size_t common_name_size;
     char common_name[64];
     size_t dmtf_oid_size;
@@ -2818,10 +2908,17 @@ static void libspdm_test_crypt_spdm_get_dmtf_subject_alt_name_buffer_size(void *
                                                   dmtf_oid, &dmtf_oid_size));
     assert_string_equal(common_name, "ACME:WIDGET:1234567890");
     free(cert);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_verify_cert_chain_data_malformed(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     uint8_t *cert_chain_data;
     size_t cert_chain_data_size;
     uint8_t not_a_certificate[64];
@@ -2845,11 +2942,17 @@ static void libspdm_test_crypt_spdm_verify_cert_chain_data_malformed(void **stat
                      SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256, 0,
                      SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
                      false, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_spdm_verify_cert_chain_data_large(void **state)
 {
-#if (LIBSPDM_SLH_DSA_SHA2_256F_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+#if (LIBSPDM_SLH_DSA_SHA2_256F_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     bool status;
     uint8_t *file_buffer;
     size_t file_buffer_size;
@@ -2875,12 +2978,15 @@ static void libspdm_test_crypt_spdm_verify_cert_chain_data_large(void **state)
     free(file_buffer);
 #else
     skip();
-#endif /* (LIBSPDM_SLH_DSA_SHA2_256F_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+#endif /* (LIBSPDM_SLH_DSA_SHA2_256F_SUPPORT) && (..) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer_malformed(void **state)
 {
-#if (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+#if (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     uint8_t buffer[sizeof(spdm_cert_chain_t) + LIBSPDM_MAX_HASH_SIZE + 64];
     spdm_cert_chain_t *cert_chain_header;
     size_t hash_size;
@@ -2922,12 +3028,15 @@ static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer_malformed(vo
     free(data);
 #else
     skip();
-#endif /* (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+#endif /* (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) && (..) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses X.509 certificates.
+ **/
 static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer_length_width(void **state)
 {
-#if (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+#if (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     spdm_cert_chain_t *cert_chain_header;
     void *data;
     size_t data_size;
@@ -2963,11 +3072,15 @@ static void libspdm_test_crypt_spdm_verify_certificate_chain_buffer_length_width
     free(data);
 #else
     skip();
-#endif /* (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+#endif /* (LIBSPDM_ECDSA_P256_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) && (..) */
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void libspdm_test_crypt_verify_req_info(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     /* A CertificationRequestInfo is a SEQUENCE of an INTEGER version, a subject SEQUENCE, a
      * subjectPKInfo SEQUENCE and [0] attributes, which libspdm checks for structure alone. */
     uint8_t no_attributes[] = {
@@ -2997,6 +3110,9 @@ static void libspdm_test_crypt_verify_req_info(void **state)
     assert_false(libspdm_verify_req_info(no_subject, sizeof(no_subject)));
     assert_false(libspdm_verify_req_info(no_subject_pk_info, sizeof(no_subject_pk_info)));
     assert_false(libspdm_verify_req_info(no_attributes_tag, sizeof(no_attributes_tag)));
+#else
+    skip();
+#endif
 }
 
 static int libspdm_crypt_lib_setup(void **state)

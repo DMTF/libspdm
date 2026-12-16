@@ -35,6 +35,7 @@ static uint8_t m_req_info_right_attributes[] = {
     0x31, 0x09, 0x0C, 0x07, 0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33
 };
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /*the unique attribute from m_right_req_info*/
 static uint8_t m_right_req_info_string[] = {0x74, 0x65, 0x73, 0x74, 0x31, 0x32, 0x33};
 /*the default subject without req_info*/
@@ -49,6 +50,7 @@ static uint8_t m_default_subject3[] = {
     0x0C, 0x11, 0x50, 0x6F, 0x6C, 0x61, 0x72, 0x53, 0x53, 0x4C, 0x20, 0x53, 0x65, 0x72, 0x76,
     0x65, 0x72, 0x20, 0x31
 };
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 static uint8_t m_right_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
 static uint8_t m_wrong_req_info[LIBSPDM_MAX_REQ_INFO_BUFFER_SIZE];
@@ -105,6 +107,7 @@ static void libspdm_gen_req_info()
     free(req_info_pkinfo);
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /*find destination buffer from source buffer*/
 static bool libspdm_find_buffer(uint8_t *src, size_t src_len, uint8_t *dst, size_t dst_len)
 {
@@ -126,6 +129,7 @@ static bool libspdm_find_buffer(uint8_t *src, size_t src_len, uint8_t *dst, size
 
     return false;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 /*get the cached csr*/
 static bool libspdm_test_read_cached_csr(uint8_t **csr_pointer, size_t *csr_len)
@@ -193,6 +197,7 @@ static void libspdm_test_clear_cached_last_request()
     }
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /*check the csr is consistent with the is_device_cert_model*/
 static bool libspdm_check_csr_basic_constraints(uint8_t *csr, uint16_t csr_len,
                                                 bool is_device_cert_model)
@@ -310,13 +315,16 @@ static bool libspdm_check_csr_basic_constraints(uint8_t *csr, uint16_t csr_len,
 
     return result;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 /**
  * Test 1: receives a valid GET_CSR request message from Requester
  * Expected Behavior: produces a valid CSR response message with device_cert mode
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case1(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -387,6 +395,11 @@ static void rsp_csr_case1(void **state)
     assert_true(libspdm_find_buffer((uint8_t *)(spdm_response + 1), spdm_response->csr_length,
                                     m_default_subject3, sizeof(m_default_subject3)));
     free(m_libspdm_get_csr_request);
+#else
+    /* The later cases use the req_info that this case makes. */
+    libspdm_gen_req_info();
+    skip();
+#endif
 }
 
 /**
@@ -447,9 +460,11 @@ static void rsp_csr_case2(void **state)
 /**
  * Test 3: receives a valid GET_CSR request message from Requester with non-null right req_info
  * Expected Behavior: produces a valid CSR response message
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case3(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -511,14 +526,19 @@ static void rsp_csr_case3(void **state)
                                     m_req_info_subject, sizeof(m_req_info_subject)));
 
     free(m_libspdm_get_csr_request);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 4: receives a valid GET_CSR request message from Requester with non-null opaque_data
  * Expected Behavior: produces a valid CSR response message
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case4(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -573,6 +593,9 @@ static void rsp_csr_case4(void **state)
     assert_memory_not_equal(spdm_response + 1, wrong_csr, spdm_response->csr_length);
 
     free(m_libspdm_get_csr_request);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -743,9 +766,11 @@ static void rsp_csr_case6(void **state)
 /**
  * Test 7: receives a valid GET_CSR request message from Requester with non-null right req_info and opaque_data
  * Expected Behavior: produces a valid CSR response message
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case7(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -812,6 +837,9 @@ static void rsp_csr_case7(void **state)
                                     m_req_info_subject, sizeof(m_req_info_subject)));
 
     free(libspdm_get_csr_request);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -879,9 +907,11 @@ static void rsp_csr_case8(void **state)
  * Test 9: receives a valid GET_CSR request message from Requester with non-null opaque_data
  * the OpaqueDataFmt1 bit is selected in OtherParamsSelection of ALGORITHMS ,
  * Expected Behavior: produces a valid CSR response message
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case9(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -982,6 +1012,9 @@ static void rsp_csr_case9(void **state)
     assert_memory_not_equal(spdm_response + 1, wrong_csr, spdm_response->csr_length);
 
     free(m_libspdm_get_csr_request);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1098,9 +1131,11 @@ static void rsp_csr_case10(void **state)
 /**
  * Test 11: receives a valid GET_CSR request message from Requester
  * Expected Behavior: produces a valid CSR response message with alias_cert mode
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case11(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1162,6 +1197,9 @@ static void rsp_csr_case11(void **state)
     assert_true(result);
 
     free(m_libspdm_get_csr_request);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1828,10 +1866,12 @@ static void rsp_csr_case16(void **state)
  * session, but not that of the connection.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled.
+ * Also skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then generates no CSR.
  **/
 static void rsp_csr_case17(void **state)
 {
-#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1883,7 +1923,7 @@ static void rsp_csr_case17(void **state)
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
 #else
     skip();
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+#endif
 }
 
 int libspdm_rsp_csr_test(void)

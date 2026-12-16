@@ -37,10 +37,12 @@ static size_t m_libspdm_finish_request1_size = sizeof(m_libspdm_finish_request1)
 #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
+#if LIBSPDM_CERT_PARSE_SUPPORT
 static libspdm_finish_request_mine_t m_libspdm_finish_request3 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 0 },
 };
 static size_t m_libspdm_finish_request3_size = sizeof(m_libspdm_finish_request3);
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 static libspdm_finish_request_mine_t m_libspdm_finish_request4 = {
     { SPDM_MESSAGE_VERSION_11, SPDM_FINISH, 1, 0xFF },
@@ -766,10 +768,12 @@ static void rsp_finish_rsp_case7(void **state)
  * the clear'.
  * Expected behavior: the responder accepts the request and produces a valid
  * FINISH_RSP response message.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case8(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -917,7 +921,9 @@ static void rsp_finish_rsp_case8(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
@@ -1432,10 +1438,12 @@ static void rsp_finish_rsp_case14(void **state)
  * signature (all-zero), but a correct MAC.
  * Expected behavior: the responder refuses the FINISH message and produces
  * an ERROR message indicating the DecryptError.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case15(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1573,7 +1581,9 @@ static void rsp_finish_rsp_case15(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
@@ -1581,10 +1591,12 @@ static void rsp_finish_rsp_case15(void **state)
  * signature (arbitrary), but a correct MAC.
  * Expected behavior: the responder refuses the FINISH message and produces
  * an ERROR message indicating the DecryptError.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case16(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1722,7 +1734,9 @@ static void rsp_finish_rsp_case16(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
@@ -2391,10 +2405,12 @@ static void rsp_finish_rsp_case21(void **state)
  * although SlotID in FINISH request message is 3, it no need match the value 0 in final ENCAPSULATED_RESPONSE_ACK.EncapsulatedRequest.
  * Expected behavior: the responder accepts the request and produces a valid
  * FINISH_RSP response message.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case22(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2543,16 +2559,20 @@ static void rsp_finish_rsp_case22(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
  * Test 23: Same as test case 22 but test signature endianness.
  * Big-Endian Sign. Little-Endian Verify.
  * Expecting signature to fail.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_finish_rsp_case23(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2705,16 +2725,21 @@ static void rsp_finish_rsp_case23(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 24: Same as test case 22 but test signature endianness.
  * Big-Endian Sign. Big-Endian Verify.
  * Expecting signature to PASS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case24(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2867,17 +2892,21 @@ static void rsp_finish_rsp_case24(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
  * Test 25: Same as test case 22, but test signature endianness.
  * Big Endian Sign. Big or Little Endian Verify.
  * Expecting signature to PASS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case25(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -3028,17 +3057,21 @@ static void rsp_finish_rsp_case25(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
  * Test 26: Same as test case 22, but test endian verification.
  * Sign as Little Endian, Verify as Little.
  * Expecting signature to PASS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case26(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -3195,16 +3228,20 @@ static void rsp_finish_rsp_case26(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
  * Test 27: Same as test case 22, but test endian verification.
  * Sign as Little Endian, Verify as Big.
  * Expecting signature to FAIL.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_finish_rsp_case27(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -3361,16 +3398,21 @@ static void rsp_finish_rsp_case27(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 28: Same as test case 22, but test endian verification.
  * Sign as Little Endian, Verify as Big Or Little.
  * Expecting signature to PASS.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as
+ * the case verifies the Requester's signature with the leaf key of its certificate chain.
  **/
 static void rsp_finish_rsp_case28(void **state)
 {
-#if LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -3527,7 +3569,9 @@ static void rsp_finish_rsp_case28(void **state)
     g_key_exchange_start_mut_auth = 0;
     free(data1);
     free(data2);
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP */
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 /**
@@ -3892,7 +3936,8 @@ static void rsp_finish_rsp_case31(void **state)
     free(data1);
 }
 
-#if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
+#if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
 /* Record cert_chain as the Requester's certificate chain in the given slot, as retrieving it
  * through the encapsulated GET_CERTIFICATE flow would. */
 static bool record_peer_cert_chain(libspdm_context_t *spdm_context, uint8_t slot_id,
@@ -4246,7 +4291,7 @@ static void rsp_finish_rsp_case33(void **state)
     free(data2);
     free(data3);
 }
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) */
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (..) */
 
 #if LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP
 /**
@@ -4829,7 +4874,8 @@ int libspdm_rsp_finish_rsp_test(void)
         cmocka_unit_test(rsp_finish_rsp_case30),
         /* SPDM 1.4, the Responder using integrator defined opaque data */
         cmocka_unit_test(rsp_finish_rsp_case31),
-        #if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP)
+        #if (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
+        (LIBSPDM_CERT_PARSE_SUPPORT)
         /* FINISH is verified against the slot designated in the final ENCAPSULATED_RESPONSE_ACK */
         cmocka_unit_test_setup(rsp_finish_rsp_case32, libspdm_unit_test_reset_context),
         /* FINISH signed with the key of a slot other than the designated one */

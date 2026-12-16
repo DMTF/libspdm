@@ -12,8 +12,12 @@
 
 static uint8_t m_requester_context[SPDM_REQ_CONTEXT_SIZE];
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void rsp_encap_challenge_case1(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -103,6 +107,9 @@ static void rsp_encap_challenge_case1(void **state)
     assert_null(spdm_context->transcript.digest_context_mut_m1m2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void rsp_encap_challenge_case2(void **state)
@@ -375,9 +382,11 @@ static void rsp_encap_challenge_case5(void **state)
 /**
  * Test 6: Successful case , With the correct challenge context field
  * Expected Behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_encap_challenge_case6(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -474,6 +483,9 @@ static void rsp_encap_challenge_case6(void **state)
     assert_null(spdm_context->transcript.digest_context_mut_m1m2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**

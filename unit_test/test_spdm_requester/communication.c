@@ -491,6 +491,7 @@ static size_t build_challenge_encapsulated_response_ack(uint8_t *buffer)
     return sizeof(spdm_encapsulated_response_ack_response_t) + sizeof(spdm_challenge_request_t);
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /* Sets up an SPDM 1.2 connection in which the Responder can request session-based mutual
  * authentication. The Responder's certificate chain is in slot 0, and the Requester's certificate
  * chain is provisioned in slots 0 and 1. Returns the Requester's certificate chain. */
@@ -564,6 +565,7 @@ static void clear_mut_auth_connection_state(libspdm_context_t *spdm_context,
     libspdm_free_peer_leaf_cert_public_key(spdm_context, 0);
     #endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 
 static libspdm_return_t send_message(
@@ -1829,9 +1831,11 @@ static void req_communication_case32(void **state)
  *                    established.
  *                    Skipped when KEY_EX_CAP, MUT_AUTH_CAP, ENCAP_CAP or CERT_CAP support is
  *                    compiled out.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_communication_case33(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
     libspdm_return_t status;
@@ -1876,6 +1880,9 @@ static void req_communication_case33(void **state)
     #else
     skip();
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2018,9 +2025,11 @@ static void req_communication_case37(void **state)
  *                    session.
  *                    Skipped when KEY_EX_CAP, MUT_AUTH_CAP, ENCAP_CAP or CERT_CAP support is
  *                    compiled out.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_communication_case38(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
     (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
     libspdm_return_t status;
@@ -2053,6 +2062,9 @@ static void req_communication_case38(void **state)
     #else
     skip();
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+#else
+    skip();
+#endif
 }
 
 int libspdm_req_communication_test(void)

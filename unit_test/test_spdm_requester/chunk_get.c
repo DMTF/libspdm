@@ -1062,8 +1062,12 @@ static void req_chunk_get_case2(void **state)
 #endif
 
 #if LIBSPDM_SEND_CHALLENGE_SUPPORT
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_chunk_get_case3(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     /* Copied from Challenge Test Case 2*/
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
@@ -1135,6 +1139,9 @@ static void req_chunk_get_case3(void **state)
     #else
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size = 0;
     #endif
+#else
+    skip();
+#endif
 }
 #endif /* LIBSPDM_SEND_CHALLENGE_SUPPORT */
 
