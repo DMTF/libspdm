@@ -1028,6 +1028,55 @@ static void libspdm_test_transport_storage_err_case30(void **state)
                      LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
+/**
+ * Test 31: Decode a secured request whose descriptor length is longer than the data after its
+ * offset.
+ * Expected Behavior: returns LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
+static void libspdm_test_transport_storage_err_case31(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message)];
+    spdm_storage_secured_message_descriptor *descriptor;
+    size_t transport_message_size;
+    uint32_t *session_id;
+    bool is_app_message;
+    size_t message_size;
+    uint8_t *message;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x1F;
+    set_session(spdm_context);
+
+    /* {ERROR} The length is within the application data, but not within the data after the
+     * offset. */
+    libspdm_zero_mem(app_data, sizeof(app_data));
+    app_data[0] = 1;
+    descriptor = (void *)(app_data + 3);
+    descriptor->desc_type = SPDM_STORAGE_SECURED_MSG_DESCRIPTOR_SPDM;
+    descriptor->length = sizeof(m_spdm_message) + 8;
+    descriptor->offset = LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET +
+                         LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE;
+    libspdm_copy_mem(app_data + LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE,
+                     sizeof(m_spdm_message), m_spdm_message, sizeof(m_spdm_message));
+    transport_message_size = build_secured_request(spdm_context, app_data, sizeof(app_data));
+
+    rewind_sequence_number(spdm_context, true);
+    status = decode_message(spdm_context, &session_id, &is_app_message, true,
+                            transport_message_size, m_transport_buffer, &message_size, &message);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_transport_storage_error_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1079,6 +1128,8 @@ int libspdm_transport_storage_error_test_main(void)
         cmocka_unit_test_setup(libspdm_test_transport_storage_err_case29,
                                libspdm_unit_test_reset_context),
         cmocka_unit_test(libspdm_test_transport_storage_err_case30),
+        cmocka_unit_test_setup(libspdm_test_transport_storage_err_case31,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {

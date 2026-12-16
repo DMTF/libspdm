@@ -89,6 +89,7 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
     uint8_t *spdm_storage_descriptor_start;
     libspdm_error_struct_t spdm_error;
     uint32_t spdm_msg_offset;
+    uint32_t spdm_msg_length;
     spdm_storage_secured_message_descriptor *descriptor;
     uint8_t num_descriptors;
 
@@ -139,6 +140,11 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
             if (spdm_msg_offset > *message_size)
                 return LIBSPDM_STATUS_INVALID_MSG_SIZE;
 
+            /* The SPDM message is the descriptor's length bytes at the offset. */
+            if (descriptor->length > *message_size - spdm_msg_offset)
+                return LIBSPDM_STATUS_INVALID_MSG_SIZE;
+            spdm_msg_length = descriptor->length;
+
             if (!is_request_message &&
                 descriptor->status != SPDM_STORAGE_SECURED_MSG_ENCAPSULATED_STATUS_SUCCESS)
                 return LIBSPDM_STATUS_ERROR_PEER;
@@ -157,7 +163,7 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
     }
 
     *message = ((uint8_t *)*message) + spdm_msg_offset;
-    *message_size -= spdm_msg_offset;
+    *message_size = spdm_msg_length;
 
     return LIBSPDM_STATUS_SUCCESS;
 }
