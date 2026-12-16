@@ -302,8 +302,9 @@ libspdm_return_t libspdm_storage_decode_message(uint32_t **session_id,
         if (session_id == NULL) {
             return LIBSPDM_STATUS_INVALID_MSG_FIELD;
         }
-        if (transport_message_size <=
-            sizeof(libspdm_storage_transport_virtual_header_t) + sizeof(uint32_t)) {
+        if (transport_message_size <
+            sizeof(libspdm_storage_transport_virtual_header_t) +
+            LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES + sizeof(uint32_t)) {
             return LIBSPDM_STATUS_INVALID_MSG_SIZE;
         }
         *session_id = (uint32_t *)((uint8_t *)transport_message +

@@ -443,7 +443,7 @@ static void libspdm_test_transport_storage_err_case10(void **state)
 {
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
-    uint8_t payload[LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES];
+    uint8_t payload[LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES + sizeof(uint32_t) - 1];
     uint8_t transport_message[sizeof(libspdm_storage_transport_virtual_header_t) +
                               sizeof(payload)];
     size_t transport_message_size;
@@ -455,7 +455,7 @@ static void libspdm_test_transport_storage_err_case10(void **state)
     spdm_test_context = *state;
     spdm_test_context->case_id = 0xA;
 
-    /* {ERROR} The reserved bytes are not followed by a session ID. */
+    /* {ERROR} The message ends within the session ID. */
     libspdm_zero_mem(payload, sizeof(payload));
     transport_message_size = build_request(SPDM_STORAGE_OPERATION_CODE_SECURED_MESSAGE, 0,
                                            payload, sizeof(payload), transport_message);
