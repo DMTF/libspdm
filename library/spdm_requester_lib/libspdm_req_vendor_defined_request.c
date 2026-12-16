@@ -277,9 +277,9 @@ static libspdm_return_t libspdm_try_vendor_send_request_receive_response(
     if (use_large_payload) {
         response_ptr += sizeof(uint16_t);
         response_size = libspdm_read_uint32(response_ptr);
-        if (spdm_response_size < response_size +
-            sizeof(spdm_vendor_defined_response_msg_t) +
-            spdm_response->vendor_id_len + sizeof(uint16_t) + sizeof(uint32_t)) {
+        if (response_size > spdm_response_size -
+            (sizeof(spdm_vendor_defined_response_msg_t) +
+             spdm_response->vendor_id_len + sizeof(uint16_t) + sizeof(uint32_t))) {
             status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
             goto done;
         }
