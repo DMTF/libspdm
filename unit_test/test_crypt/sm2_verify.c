@@ -32,7 +32,7 @@ static void libspdm_test_crypt_sm2_key_exchange(void **state)
 
     assert_true(libspdm_sm2_key_exchange_init(sm2_1, LIBSPDM_CRYPTO_NID_SM3_256, NULL, 0, NULL, 0,
                                               true));
-    assert_true(libspdm_sm2_key_exchange_init(sm2_1, LIBSPDM_CRYPTO_NID_SM3_256, NULL, 0, NULL, 0,
+    assert_true(libspdm_sm2_key_exchange_init(sm2_2, LIBSPDM_CRYPTO_NID_SM3_256, NULL, 0, NULL, 0,
                                               false));
 
     assert_true(libspdm_sm2_key_exchange_generate_key(sm2_1, public1, &public1_length));
