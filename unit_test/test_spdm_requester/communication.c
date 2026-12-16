@@ -456,6 +456,114 @@ static size_t build_encapsulated_response_ack(uint8_t *buffer)
 
     return sizeof(spdm_encapsulated_response_ack_response_t) + sizeof(uint8_t);
 }
+
+/* Returns the encapsulated response that the DELIVER_ENCAPSULATED_RESPONSE request in m_request
+ * delivers. */
+static const spdm_message_header_t *get_delivered_response(void)
+{
+    return (const void *)(m_request + sizeof(spdm_deliver_encapsulated_response_request_t));
+}
+
+/* Builds an ENCAPSULATED_RESPONSE_ACK for the DELIVER_ENCAPSULATED_RESPONSE request in m_request
+ * that carries CHALLENGE, which session-based mutual authentication does not allow. */
+static size_t build_challenge_encapsulated_response_ack(uint8_t *buffer)
+{
+    const spdm_deliver_encapsulated_response_request_t *spdm_request;
+    spdm_encapsulated_response_ack_response_t *spdm_response;
+    spdm_challenge_request_t *spdm_challenge;
+
+    spdm_request = (const void *)m_request;
+    spdm_response = (void *)buffer;
+    spdm_response->header.spdm_version = spdm_request->header.spdm_version;
+    spdm_response->header.request_response_code = SPDM_ENCAPSULATED_RESPONSE_ACK;
+    spdm_response->header.param1 = 1;
+    spdm_response->header.param2 = SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_PRESENT;
+    spdm_response->ack_request_id = spdm_request->header.param1;
+    libspdm_zero_mem(spdm_response->reserved, sizeof(spdm_response->reserved));
+
+    spdm_challenge = (void *)(spdm_response + 1);
+    spdm_challenge->header.spdm_version = spdm_request->header.spdm_version;
+    spdm_challenge->header.request_response_code = SPDM_CHALLENGE;
+    spdm_challenge->header.param1 = 0;
+    spdm_challenge->header.param2 = SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH;
+    libspdm_set_mem(spdm_challenge->nonce, sizeof(spdm_challenge->nonce), 0xA5);
+
+    return sizeof(spdm_encapsulated_response_ack_response_t) + sizeof(spdm_challenge_request_t);
+}
+
+/* Sets up an SPDM 1.2 connection in which the Responder can request session-based mutual
+ * authentication. The Responder's certificate chain is in slot 0, and the Requester's certificate
+ * chain is provisioned in slots 0 and 1. Returns the Requester's certificate chain. */
+static void *set_mut_auth_connection_state(libspdm_context_t *spdm_context)
+{
+    void *peer_cert_chain;
+    size_t peer_cert_chain_size;
+    void *local_cert_chain;
+    size_t local_cert_chain_size;
+    bool result;
+
+    set_connection_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+
+    /* The Responder's certificate chain in slot 0. */
+    result = libspdm_read_responder_public_certificate_chain(
+        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, &peer_cert_chain,
+        &peer_cert_chain_size, NULL, NULL);
+    assert_true(result);
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = peer_cert_chain_size;
+    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+                     peer_cert_chain, peer_cert_chain_size);
+    #else
+    result = libspdm_hash_all(g_libspdm_use_hash_algo, peer_cert_chain, peer_cert_chain_size,
+                              spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash);
+    assert_true(result);
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
+        libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    result = libspdm_get_leaf_cert_public_key_from_cert_chain(
+        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, peer_cert_chain, peer_cert_chain_size,
+        &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
+    assert_true(result);
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+    free(peer_cert_chain);
+
+    /* The Requester's certificate chains in slots 0 and 1. */
+    result = libspdm_read_requester_public_certificate_chain(
+        g_libspdm_use_hash_algo, g_libspdm_use_req_asym_algo, &local_cert_chain,
+        &local_cert_chain_size, NULL, NULL);
+    assert_true(result);
+    spdm_context->local_context.local_cert_chain_provision[0] = local_cert_chain;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = local_cert_chain_size;
+    spdm_context->local_context.local_cert_chain_provision[1] = local_cert_chain;
+    spdm_context->local_context.local_cert_chain_provision_size[1] = local_cert_chain_size;
+
+    return local_cert_chain;
+}
+
+/* Releases what set_mut_auth_connection_state set up. */
+static void clear_mut_auth_connection_state(libspdm_context_t *spdm_context,
+                                            void *local_cert_chain)
+{
+    spdm_context->local_context.local_cert_chain_provision[0] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
+    spdm_context->local_context.local_cert_chain_provision[1] = NULL;
+    spdm_context->local_context.local_cert_chain_provision_size[1] = 0;
+    free(local_cert_chain);
+    #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
+    libspdm_free_peer_leaf_cert_public_key(spdm_context, 0);
+    #endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
+}
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 
 static libspdm_return_t send_message(
@@ -583,7 +691,14 @@ static libspdm_return_t receive_message(
             spdm_response_size = build_key_exchange_response(spdm_context, (void *)spdm_response);
             break;
         case SPDM_DELIVER_ENCAPSULATED_RESPONSE:
-            spdm_response_size = build_encapsulated_response_ack((void *)spdm_response);
+            if ((spdm_test_context->case_id == 0x26) &&
+                (get_delivered_response()->request_response_code == SPDM_DIGESTS)) {
+                /* {ERROR} The Responder encapsulates CHALLENGE after DIGESTS. */
+                spdm_response_size = build_challenge_encapsulated_response_ack(
+                    (void *)spdm_response);
+            } else {
+                spdm_response_size = build_encapsulated_response_ack((void *)spdm_response);
+            }
             break;
         case SPDM_FINISH:
             spdm_response->spdm_version = spdm_request->spdm_version;
@@ -1726,61 +1841,13 @@ static void req_communication_case33(void **state)
     uint32_t session_id;
     uint8_t heartbeat_period;
     uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
-    void *peer_cert_chain;
-    size_t peer_cert_chain_size;
     void *local_cert_chain;
-    size_t local_cert_chain_size;
-    bool result;
 
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x21;
 
-    set_connection_state(spdm_context);
-    spdm_context->connection_info.capability.flags |=
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP |
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_EX_CAP |
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MUT_AUTH_CAP |
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
-    spdm_context->local_context.capability.flags |=
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_EX_CAP |
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP |
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
-    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
-
-    /* The Responder's certificate chain in slot 0. */
-    result = libspdm_read_responder_public_certificate_chain(
-        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, &peer_cert_chain,
-        &peer_cert_chain_size, NULL, NULL);
-    assert_true(result);
-    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
-    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = peer_cert_chain_size;
-    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
-                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
-                     peer_cert_chain, peer_cert_chain_size);
-    #else
-    result = libspdm_hash_all(g_libspdm_use_hash_algo, peer_cert_chain, peer_cert_chain_size,
-                              spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash);
-    assert_true(result);
-    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
-        libspdm_get_hash_size(g_libspdm_use_hash_algo);
-    result = libspdm_get_leaf_cert_public_key_from_cert_chain(
-        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, peer_cert_chain, peer_cert_chain_size,
-        &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
-    assert_true(result);
-    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
-    free(peer_cert_chain);
-
-    /* The Requester's certificate chains in slots 0 and 1. */
-    result = libspdm_read_requester_public_certificate_chain(
-        g_libspdm_use_hash_algo, g_libspdm_use_req_asym_algo, &local_cert_chain,
-        &local_cert_chain_size, NULL, NULL);
-    assert_true(result);
-    spdm_context->local_context.local_cert_chain_provision[0] = local_cert_chain;
-    spdm_context->local_context.local_cert_chain_provision_size[0] = local_cert_chain_size;
-    spdm_context->local_context.local_cert_chain_provision[1] = local_cert_chain;
-    spdm_context->local_context.local_cert_chain_provision_size[1] = local_cert_chain_size;
+    local_cert_chain = set_mut_auth_connection_state(spdm_context);
 
     status = libspdm_start_session_exchange(
         spdm_context, false, NULL, 0, SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
@@ -1805,14 +1872,7 @@ static void req_communication_case33(void **state)
         LIBSPDM_SESSION_STATE_ESTABLISHED);
 
     libspdm_free_session_id(spdm_context, session_id);
-    spdm_context->local_context.local_cert_chain_provision[0] = NULL;
-    spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
-    spdm_context->local_context.local_cert_chain_provision[1] = NULL;
-    spdm_context->local_context.local_cert_chain_provision_size[1] = 0;
-    free(local_cert_chain);
-    #if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
-    libspdm_free_peer_leaf_cert_public_key(spdm_context, 0);
-    #endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
+    clear_mut_auth_connection_state(spdm_context, local_cert_chain);
     #else
     skip();
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
@@ -1947,6 +2007,54 @@ static void req_communication_case37(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 }
 
+/**
+ * Test 38: libspdm_start_session with KEY_EXCHANGE to a Responder that requests mutual
+ *          authentication with the encapsulated GET_DIGESTS flow, and then encapsulates CHALLENGE
+ *          in ENCAPSULATED_RESPONSE_ACK. DSP0274 allows only GET_DIGESTS and GET_CERTIFICATE in
+ *          session-based mutual authentication, and the Requester shall terminate the session if
+ *          it receives other requests.
+ * Expected Behavior: The Requester answers CHALLENGE with ERROR(UnexpectedRequest), returns
+ *                    LIBSPDM_STATUS_INVALID_MSG_FIELD without sending FINISH, and frees the
+ *                    session.
+ *                    Skipped when KEY_EX_CAP, MUT_AUTH_CAP, ENCAP_CAP or CERT_CAP support is
+ *                    compiled out.
+ **/
+static void req_communication_case38(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
+    (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t heartbeat_period;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+    void *local_cert_chain;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x26;
+
+    local_cert_chain = set_mut_auth_connection_state(spdm_context);
+
+    status = libspdm_start_session(spdm_context, false, NULL, 0,
+                                   SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
+                                   &session_id, &heartbeat_period, measurement_hash);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_int_equal(m_request_count, 3);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_DELIVER_ENCAPSULATED_RESPONSE);
+    assert_int_equal(get_delivered_response()->request_response_code, SPDM_ERROR);
+    assert_int_equal(get_delivered_response()->param1, SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, session_id));
+
+    clear_mut_auth_connection_state(spdm_context, local_cert_chain);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+}
+
 int libspdm_req_communication_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1997,6 +2105,7 @@ int libspdm_req_communication_test(void)
         cmocka_unit_test(req_communication_case35),
         cmocka_unit_test(req_communication_case36),
         cmocka_unit_test(req_communication_case37),
+        cmocka_unit_test(req_communication_case38),
     };
 
     libspdm_test_context_t test_context = {

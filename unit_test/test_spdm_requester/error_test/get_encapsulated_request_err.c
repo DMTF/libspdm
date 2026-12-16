@@ -97,6 +97,47 @@ static void clear_basic_mut_auth_state(libspdm_context_t *spdm_context)
     spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
 }
 
+#if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+/* Adds to the basic mutual authentication state a session in the handshake phase, in which the
+ * Responder conducts session-based mutual authentication. */
+static void set_session_mut_auth_state(libspdm_context_t *spdm_context)
+{
+    libspdm_session_info_t *session_info;
+
+    set_basic_mut_auth_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, m_session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_HANDSHAKING);
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
+
+/* Writes a GET_CERTIFICATE request for the whole of the Requester's certificate chain in slot 0,
+ * and returns its size. */
+static size_t write_get_certificate_request(void *spdm_request, uint8_t spdm_version)
+{
+    spdm_get_certificate_request_t *spdm_get_certificate;
+
+    spdm_get_certificate = spdm_request;
+    spdm_get_certificate->header.spdm_version = spdm_version;
+    spdm_get_certificate->header.request_response_code = SPDM_GET_CERTIFICATE;
+    spdm_get_certificate->header.param1 = 0;
+    spdm_get_certificate->header.param2 = 0;
+    spdm_get_certificate->offset = 0;
+    spdm_get_certificate->length = (uint16_t)sizeof(m_basic_mut_auth_cert_chain);
+
+    return sizeof(spdm_get_certificate_request_t);
+}
+
 /* Writes a CHALLENGE request for slot 0 without a measurement summary hash, and returns its
  * size. */
 static size_t write_challenge_request(void *spdm_request, uint8_t spdm_version)
@@ -170,6 +211,31 @@ static size_t write_not_ready_response(void *spdm_response, uint8_t spdm_version
     return sizeof(spdm_error_response_t) + sizeof(spdm_error_data_response_not_ready_t);
 }
 
+/* One context both encodes and decodes each secured message, so this undoes the increment of the
+ * sequence number by the encode. */
+static void rewind_sequence_number(void *spdm_context, bool is_request)
+{
+    libspdm_session_info_t *session_info;
+    libspdm_secured_message_context_t *secured_message_context;
+
+    session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
+    assert_non_null(session_info);
+    secured_message_context = session_info->secured_message_context;
+
+    if (libspdm_secured_message_get_session_state(secured_message_context) ==
+        LIBSPDM_SESSION_STATE_HANDSHAKING) {
+        if (is_request) {
+            secured_message_context->handshake_secret.request_handshake_sequence_number--;
+        } else {
+            secured_message_context->handshake_secret.response_handshake_sequence_number--;
+        }
+    } else if (is_request) {
+        secured_message_context->application_secret.request_data_sequence_number--;
+    } else {
+        secured_message_context->application_secret.response_data_sequence_number--;
+    }
+}
+
 /* Decodes a secured request and returns its SPDM message. */
 static const spdm_message_header_t *decode_secured_request(void *spdm_context,
                                                            size_t request_size,
@@ -177,18 +243,13 @@ static const spdm_message_header_t *decode_secured_request(void *spdm_context,
 {
     static uint8_t transport_message[LIBSPDM_SENDER_BUFFER_SIZE];
     static uint8_t message_buffer[LIBSPDM_SENDER_BUFFER_SIZE];
-    libspdm_session_info_t *session_info;
     uint32_t *message_session_id;
     bool is_app_message;
     void *message;
     size_t message_size;
     libspdm_return_t status;
 
-    session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
-    assert_non_null(session_info);
-    /* Workaround: Use single context to encode message and then decode message. */
-    ((libspdm_secured_message_context_t *)(session_info->secured_message_context))->
-    application_secret.request_data_sequence_number--;
+    rewind_sequence_number(spdm_context, true);
 
     libspdm_copy_mem(transport_message, sizeof(transport_message), request, request_size);
     message = message_buffer;
@@ -207,7 +268,6 @@ static void encode_secured_response(void *spdm_context, size_t spdm_response_siz
                                     const void *spdm_response, size_t *response_size,
                                     void **response)
 {
-    libspdm_session_info_t *session_info;
     uint8_t *scratch_buffer;
     size_t scratch_buffer_size;
     uint8_t *message;
@@ -219,11 +279,7 @@ static void encode_secured_response(void *spdm_context, size_t spdm_response_siz
     libspdm_transport_test_encode_message(spdm_context, &m_session_id, false, false,
                                           spdm_response_size, message, response_size, response);
 
-    session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
-    assert_non_null(session_info);
-    /* Workaround: Use single context to encode message and then decode message. */
-    ((libspdm_secured_message_context_t *)(session_info->secured_message_context))->
-    application_secret.response_data_sequence_number--;
+    rewind_sequence_number(spdm_context, false);
 }
 
 static libspdm_return_t send_message(
@@ -333,6 +389,7 @@ static libspdm_return_t receive_message(
             break;
         case 0x1C:
         case 0x1F:
+        case 0x23:
             spdm_response_size = sizeof(spdm_encapsulated_request_response_t) +
                                  write_challenge_request(encapsulated_request, spdm_version);
             break;
@@ -343,6 +400,11 @@ static libspdm_return_t receive_message(
             spdm_encapsulated_request_response->header.param1 =
                 SPDM_ERROR_CODE_NO_PENDING_REQUESTS;
             spdm_response_size = sizeof(spdm_error_response_t);
+            break;
+        case 0x22:
+            spdm_response_size = sizeof(spdm_encapsulated_request_response_t) +
+                                 write_get_certificate_request(encapsulated_request,
+                                                               spdm_version);
             break;
         default:
             break;
@@ -441,6 +503,15 @@ static libspdm_return_t receive_message(
             spdm_response_size = sizeof(spdm_encapsulated_response_ack_response_t) +
                                  sizeof(uint8_t);
             break;
+        case 0x22:
+            /* The ACK ends session-based mutual authentication by designating slot 0 for the
+             * Requester. */
+            spdm_encapsulated_response_ack_response->header.param2 =
+                SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_REQ_SLOT_NUMBER;
+            *(uint8_t *)(spdm_encapsulated_response_ack_response + 1) = 0;
+            spdm_response_size = sizeof(spdm_encapsulated_response_ack_response_t) +
+                                 sizeof(uint8_t);
+            break;
         case 0x14:
             /* {ERROR} The Responder is not ready. */
             spdm_response_size = write_not_ready_response(spdm_response, spdm_version,
@@ -459,6 +530,14 @@ static libspdm_return_t receive_message(
     if (m_last_request_secured) {
         encode_secured_response(spdm_context, spdm_response_size, spdm_response, response_size,
                                 response);
+        if ((spdm_test_context->case_id == 0x23) &&
+            (m_last_request_code == SPDM_DELIVER_ENCAPSULATED_RESPONSE)) {
+            /* {ERROR} The first encrypted byte of ENCAPSULATED_RESPONSE_ACK is corrupted. */
+            ((uint8_t *)*response)[sizeof(libspdm_test_message_header_t) +
+                                   sizeof(spdm_secured_message_a_data_header1_t) +
+                                   LIBSPDM_TEST_SEQUENCE_NUMBER_COUNT +
+                                   sizeof(spdm_secured_message_a_data_header2_t)] ^= 0xFF;
+        }
     } else {
         libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
                                               spdm_response_size, spdm_response, response_size,
@@ -1314,6 +1393,162 @@ static void req_get_encapsulated_request_err_case33(void **state)
     clear_basic_mut_auth_state(spdm_context);
 }
 
+/**
+ * Test 34: In session-based mutual authentication, the Responder encapsulates a request that the
+ *          flow does not allow, and its ENCAPSULATED_RESPONSE_ACK carries another request. DSP0274
+ *          allows only GET_DIGESTS and GET_CERTIFICATE in this flow, and the Requester shall
+ *          terminate the session if it receives other requests.
+ * Expected Behavior: The Requester answers the first request with ERROR(UnexpectedRequest) without
+ *                    consulting the Integrator's handler, does not answer the second, returns
+ *                    LIBSPDM_STATUS_INVALID_MSG_FIELD, and frees the session.
+ *                    Skipped when KEY_EX_CAP support is compiled out.
+ **/
+static void req_get_encapsulated_request_err_case34(void **state)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t req_slot_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x1A;
+
+    set_session_mut_auth_state(spdm_context);
+    /* The handler fails the flow if it is consulted. */
+    libspdm_register_get_encap_response_func(spdm_context, get_encap_response_fail);
+
+    req_slot_id = 0;
+    status = libspdm_encapsulated_request(
+        spdm_context, &m_session_id,
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_true(m_last_request_secured);
+    assert_int_equal(m_deliver_count, 1);
+    assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    libspdm_register_get_encap_response_func(spdm_context, NULL);
+    clear_basic_mut_auth_state(spdm_context);
+    #else
+    skip();
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
+}
+
+/**
+ * Test 35: In session-based mutual authentication, the Responder sends GET_CERTIFICATE, and then
+ *          designates slot 0 for the Requester in ENCAPSULATED_RESPONSE_ACK.
+ * Expected Behavior: The Requester answers GET_CERTIFICATE with CERTIFICATE, returns
+ *                    LIBSPDM_STATUS_SUCCESS, and keeps the session.
+ *                    Skipped when KEY_EX_CAP or CERT_CAP support is compiled out.
+ **/
+static void req_get_encapsulated_request_err_case35(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t req_slot_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x22;
+
+    set_session_mut_auth_state(spdm_context);
+
+    req_slot_id = 0;
+    status = libspdm_encapsulated_request(
+        spdm_context, &m_session_id,
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_deliver_count, 1);
+    assert_int_equal(m_delivered_code[0], SPDM_CERTIFICATE);
+    assert_non_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    libspdm_free_session_id(spdm_context, m_session_id);
+    clear_basic_mut_auth_state(spdm_context);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) */
+}
+
+/**
+ * Test 36: In session-based mutual authentication, the Responder encapsulates a request that the
+ *          flow does not allow, and the transport then fails to receive ENCAPSULATED_RESPONSE_ACK.
+ * Expected Behavior: The Requester answers the request with ERROR(UnexpectedRequest), returns
+ *                    LIBSPDM_STATUS_RECEIVE_FAIL, and frees the session all the same.
+ *                    Skipped when KEY_EX_CAP support is compiled out.
+ **/
+static void req_get_encapsulated_request_err_case36(void **state)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t req_slot_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xA;
+
+    set_session_mut_auth_state(spdm_context);
+
+    req_slot_id = 0;
+    status = libspdm_encapsulated_request(
+        spdm_context, &m_session_id,
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+    assert_int_equal(status, LIBSPDM_STATUS_RECEIVE_FAIL);
+    assert_int_equal(m_deliver_count, 1);
+    assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    clear_basic_mut_auth_state(spdm_context);
+    #else
+    skip();
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
+}
+
+/**
+ * Test 37: In session-based mutual authentication, the Responder encapsulates CHALLENGE, which the
+ *          flow does not allow, and the Requester then cannot decrypt ENCAPSULATED_RESPONSE_ACK.
+ * Expected Behavior: The Requester answers CHALLENGE with ERROR(UnexpectedRequest), frees the
+ *                    session once, when it cannot decrypt the response, and returns
+ *                    LIBSPDM_STATUS_CRYPTO_ERROR.
+ *                    Skipped when KEY_EX_CAP support is compiled out.
+ **/
+static void req_get_encapsulated_request_err_case37(void **state)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t req_slot_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x23;
+
+    set_session_mut_auth_state(spdm_context);
+
+    req_slot_id = 0;
+    status = libspdm_encapsulated_request(
+        spdm_context, &m_session_id,
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+    assert_int_equal(status, LIBSPDM_STATUS_CRYPTO_ERROR);
+    assert_int_equal(m_deliver_count, 1);
+    assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    clear_basic_mut_auth_state(spdm_context);
+    #else
+    skip();
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
+}
+
 int libspdm_req_get_encapsulated_request_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1350,6 +1585,10 @@ int libspdm_req_get_encapsulated_request_error_test(void)
         cmocka_unit_test(req_get_encapsulated_request_err_case31),
         cmocka_unit_test(req_get_encapsulated_request_err_case32),
         cmocka_unit_test(req_get_encapsulated_request_err_case33),
+        cmocka_unit_test(req_get_encapsulated_request_err_case34),
+        cmocka_unit_test(req_get_encapsulated_request_err_case35),
+        cmocka_unit_test(req_get_encapsulated_request_err_case36),
+        cmocka_unit_test(req_get_encapsulated_request_err_case37),
     };
 
     libspdm_test_context_t test_context = {
