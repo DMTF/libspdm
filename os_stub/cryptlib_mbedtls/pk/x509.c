@@ -1366,7 +1366,7 @@ bool libspdm_x509_get_extension_data(const uint8_t *cert, size_t cert_size,
             status = false;
             goto cleanup;
         }
-        if (oid != NULL) {
+        if (extension_data != NULL) {
             libspdm_copy_mem(extension_data, *extension_data_size, ptr, obj_len);
         }
         *extension_data_size = obj_len;

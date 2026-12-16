@@ -1502,7 +1502,7 @@ bool libspdm_x509_get_extension_data(const uint8_t *cert, size_t cert_size,
             status = false;
             goto cleanup;
         }
-        if (asn1_oct != NULL) {
+        if (extension_data != NULL) {
             libspdm_copy_mem(extension_data, *extension_data_size,
                              ASN1_STRING_get0_data(asn1_oct), oct_length);
         }
