@@ -81,7 +81,9 @@ static libspdm_return_t try_libspdm_subscribe_event_types(libspdm_context_t *spd
     if (subscribe_event_group_count == 0) {
         spdm_request_size = sizeof(spdm_request->header);
     } else {
-        if (spdm_request_size < sizeof(spdm_subscribe_event_types_request_t) + subscribe_list_len) {
+        if ((spdm_request_size < sizeof(spdm_subscribe_event_types_request_t)) ||
+            (subscribe_list_len >
+             spdm_request_size - sizeof(spdm_subscribe_event_types_request_t))) {
             libspdm_release_sender_buffer(spdm_context);
             return LIBSPDM_STATUS_BUFFER_TOO_SMALL;
         }
