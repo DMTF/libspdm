@@ -370,6 +370,11 @@ libspdm_return_t libspdm_send_receive_end_session(libspdm_context_t *spdm_contex
  * This function starts with the first encapsulated request (such as GET_ENCAPSULATED_REQUEST)
  * and ends with last encapsulated response (such as RESPONSE_PAYLOAD_TYPE_ABSENT or RESPONSE_PAYLOAD_TYPE_REQ_SLOT_NUMBER).
  *
+ * In basic and session-based mutual authentication, if the Responder sends an encapsulated request
+ * that the flow does not allow then the Requester answers it with an ERROR message of
+ * ErrorCode=UnexpectedRequest and the flow ends. In session-based mutual authentication the
+ * Requester then also terminates the session.
+ *
  * @param  spdm_context                  A pointer to the SPDM context.
  * @param  session_id                    Indicate if the encapsulated request is a secured message.
  *                                     If session_id is NULL, it is a normal message.

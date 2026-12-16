@@ -147,10 +147,39 @@ static bool libspdm_is_basic_mut_auth_request_legal(uint8_t last_request_code,
     }
 }
 
-libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
-                                              const uint32_t *session_id,
-                                              uint8_t mut_auth_requested,
-                                              uint8_t *req_slot_id_param)
+/**
+ * Determine whether the Responder can send an encapsulated request in session-based mutual
+ * authentication. The flow allows only GET_DIGESTS and GET_CERTIFICATE.
+ *
+ * @param  request_code  The encapsulated request.
+ *
+ * @retval true   The request is legal.
+ * @retval false  The request is not legal.
+ **/
+static bool libspdm_is_session_mut_auth_request_legal(uint8_t request_code)
+{
+    return (request_code == SPDM_GET_DIGESTS) || (request_code == SPDM_GET_CERTIFICATE);
+}
+
+/**
+ * Exchanges encapsulated requests and responses until the flow ends, as
+ * libspdm_encapsulated_request describes.
+ *
+ * If the Responder sends an encapsulated request that session-based mutual authentication does
+ * not allow then terminate_session is set to true, whether or not the Requester can then deliver
+ * its ERROR message and receive the Responder's reply.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  session_id          The session of the flow, or NULL if the flow is outside a session.
+ * @param  mut_auth_requested  The mutual authentication that the Responder requested.
+ * @param  req_slot_id_param   The slot that the Responder designates for the Requester.
+ * @param  terminate_session   Whether the Requester must terminate the session.
+ **/
+static libspdm_return_t libspdm_process_encapsulated_flow(libspdm_context_t *spdm_context,
+                                                          const uint32_t *session_id,
+                                                          uint8_t mut_auth_requested,
+                                                          uint8_t *req_slot_id_param,
+                                                          bool *terminate_session)
 {
     libspdm_return_t status;
     uint8_t *spdm_request;
@@ -374,7 +403,7 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
             spdm_request_size - sizeof(spdm_deliver_encapsulated_response_request_t);
 
         terminate_flow = false;
-        if (mut_auth_requested == SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ) {
+        if (mut_auth_requested != 0) {
             request_code = 0;
             if (encapsulated_request_size >= sizeof(spdm_message_header_t)) {
                 request_code =
@@ -382,9 +411,15 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
             }
             /* A request that the flow does not allow is answered with UnexpectedRequest, and the
              * flow then ends. */
-            terminate_flow = !libspdm_is_basic_mut_auth_request_legal(last_request_code,
-                                                                      request_code);
-            last_request_code = request_code;
+            if (mut_auth_requested == SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ) {
+                terminate_flow = !libspdm_is_basic_mut_auth_request_legal(last_request_code,
+                                                                          request_code);
+                last_request_code = request_code;
+            } else {
+                /* In session-based mutual authentication the session ends as well. */
+                terminate_flow = !libspdm_is_session_mut_auth_request_legal(request_code);
+                *terminate_session = terminate_flow;
+            }
         }
 
         if (terminate_flow) {
@@ -557,6 +592,27 @@ libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
     }
 
     return LIBSPDM_STATUS_SUCCESS;
+}
+
+libspdm_return_t libspdm_encapsulated_request(libspdm_context_t *spdm_context,
+                                              const uint32_t *session_id,
+                                              uint8_t mut_auth_requested,
+                                              uint8_t *req_slot_id_param)
+{
+    libspdm_return_t status;
+    bool terminate_session;
+
+    terminate_session = false;
+    status = libspdm_process_encapsulated_flow(spdm_context, session_id, mut_auth_requested,
+                                               req_slot_id_param, &terminate_session);
+
+    /* Sending or receiving can have freed the session already. */
+    if (terminate_session &&
+        (libspdm_get_session_info_via_session_id(spdm_context, *session_id) != NULL)) {
+        libspdm_free_session_id(spdm_context, *session_id);
+    }
+
+    return status;
 }
 
 libspdm_return_t libspdm_send_receive_encap_request(void *spdm_context, const uint32_t *session_id)
