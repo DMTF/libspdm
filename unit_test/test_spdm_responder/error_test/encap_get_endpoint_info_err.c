@@ -848,6 +848,113 @@ static void rsp_encap_get_endpoint_info_err_case10(void **state)
 }
 
 
+/**
+ * Test 11: Error case, ENDPOINT_INFO without signature, whose EpInfoDataLen is far larger than the response.
+ * Expected Behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ * With a 32-bit size_t, the sum of the sizes wraps for EpInfoDataLen 0xFFFFFFF8.
+ **/
+static void rsp_encap_get_endpoint_info_err_case11(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_endpoint_info_response_t *spdm_response;
+    uint8_t temp_buf[LIBSPDM_SENDER_BUFFER_SIZE];
+    bool need_continue;
+    uint8_t *ptr;
+    size_t response_size;
+    uint8_t ep_info[LIBSPDM_TEST_ENDPOINT_INFO_BUFFER_SIZE];
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0xB;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_NO_SIG;
+    spdm_context->encap_context.payload_buffer = ep_info;
+    spdm_context->encap_context.payload_buffer_max_size = sizeof(ep_info);
+    spdm_context->encap_context.payload_buffer_size = 0;
+    spdm_context->encap_context.req_slot_id = 0;
+    spdm_context->encap_context.req_attributes = 0;
+
+    response_size = sizeof(spdm_endpoint_info_response_t) + sizeof(uint32_t) + 16;
+
+    libspdm_zero_mem(temp_buf, sizeof(temp_buf));
+    spdm_response = (void *)temp_buf;
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_response->header.request_response_code = SPDM_ENDPOINT_INFO;
+    ptr = (void *)(spdm_response + 1);
+    libspdm_write_uint32(ptr, 0xFFFFFFF8); /* ep_info_len */
+
+    status = libspdm_process_encap_response_endpoint_info(spdm_context, response_size,
+                                                          spdm_response, &need_continue);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+
+    spdm_context->encap_context.payload_buffer = NULL;
+    spdm_context->encap_context.payload_buffer_max_size = 0;
+}
+
+/**
+ * Test 12: Error case, ENDPOINT_INFO with signature, whose EpInfoDataLen is far larger than the response.
+ * Expected Behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ * With a 32-bit size_t, the sum of the sizes wraps for EpInfoDataLen 0xFFFFFFFC.
+ **/
+static void rsp_encap_get_endpoint_info_err_case12(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_endpoint_info_response_t *spdm_response;
+    uint8_t temp_buf[LIBSPDM_SENDER_BUFFER_SIZE];
+    bool need_continue;
+    uint8_t *ptr;
+    size_t response_size;
+    uint8_t ep_info[LIBSPDM_TEST_ENDPOINT_INFO_BUFFER_SIZE];
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0xC;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags = 0;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_EP_INFO_CAP_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
+    spdm_context->encap_context.payload_buffer = ep_info;
+    spdm_context->encap_context.payload_buffer_max_size = sizeof(ep_info);
+    spdm_context->encap_context.payload_buffer_size = 0;
+    spdm_context->encap_context.req_slot_id = 0;
+    spdm_context->encap_context.req_attributes =
+        SPDM_GET_ENDPOINT_INFO_REQUEST_ATTRIBUTE_SIGNATURE_REQUESTED;
+    libspdm_reset_message_a(spdm_context);
+    libspdm_reset_message_encap_e(spdm_context, NULL);
+
+    response_size = sizeof(spdm_endpoint_info_response_t) + SPDM_NONCE_SIZE +
+                    libspdm_get_asym_signature_size(g_libspdm_use_req_asym_algo);
+
+    libspdm_zero_mem(temp_buf, sizeof(temp_buf));
+    spdm_response = (void *)temp_buf;
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    spdm_response->header.request_response_code = SPDM_ENDPOINT_INFO;
+    ptr = (void *)(spdm_response + 1);
+    ptr += SPDM_NONCE_SIZE;
+    /* ep_info_len is in the area of the signature, so that, if size_t is 32 bits, the sum of the
+     * sizes wraps to the size of the response. */
+    libspdm_write_uint32(ptr, 0xFFFFFFFC);
+
+    status = libspdm_process_encap_response_endpoint_info(spdm_context, response_size,
+                                                          spdm_response, &need_continue);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+
+    spdm_context->encap_context.payload_buffer = NULL;
+    spdm_context->encap_context.payload_buffer_max_size = 0;
+}
+
 int libspdm_rsp_encap_get_endpoint_info_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -871,6 +978,10 @@ int libspdm_rsp_encap_get_endpoint_info_error_test(void)
         cmocka_unit_test(rsp_encap_get_endpoint_info_err_case9),
         /* More endpoint information is returned than the buffer can hold */
         cmocka_unit_test(rsp_encap_get_endpoint_info_err_case10),
+        /* EpInfoDataLen without signature is far larger than the response */
+        cmocka_unit_test(rsp_encap_get_endpoint_info_err_case11),
+        /* EpInfoDataLen with signature is far larger than the response */
+        cmocka_unit_test(rsp_encap_get_endpoint_info_err_case12),
     };
 
     libspdm_test_context_t test_context = {
