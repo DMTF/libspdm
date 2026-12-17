@@ -19,6 +19,13 @@ on:
           options:
             - '0'
             - '1'
+        arch:
+          type: choice
+          description: 'Architecture'
+          required: true
+          options:
+            - 'x64'
+            - 'ia32'
 
 permissions:
   contents: read
@@ -63,6 +70,17 @@ jobs:
         # neither its history nor its own submodules are fetched.
         fetch os_stub/mbedtlslib/mbedtls --depth 1
 
+    - name: Install the 32-bit C library
+      if: inputs.arch == 'ia32'
+      run: |
+        # No job needs the image's Microsoft source, and a 403 from
+        # packages.microsoft.com fails the update.
+        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+        sudo apt-get update
+        # The GCC toolchain file builds ia32 with -m32, which links with the
+        # 32-bit C library that gcc-multilib installs.
+        sudo apt-get install --no-install-recommends -y gcc-multilib
+
     - name: Download, Build, and Submit
       shell: bash
       env:
@@ -80,7 +98,7 @@ jobs:
         mkdir build
         cd build
         # CHECK_MACRO rejects an illegal configuration at compile time.
-        cmake -E env CFLAGS="-DLIBSPDM_CHECK_MACRO=1 -DLIBSPDM_FIPS_MODE=1 -DLIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT=${{ inputs.transcript }}" cmake -DTOOLCHAIN=GCC -DTARGET=${{ inputs.build }} -DCRYPTO=mbedtls ..
+        cmake -E env CFLAGS="-DLIBSPDM_CHECK_MACRO=1 -DLIBSPDM_FIPS_MODE=1 -DLIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT=${{ inputs.transcript }}" cmake -DARCH=${{ inputs.arch }} -DTOOLCHAIN=GCC -DTARGET=${{ inputs.build }} -DCRYPTO=mbedtls ..
         cov-build --dir cov-int make -j`nproc` 2>&1 | tee cov-build.log
         # A compiler that this Coverity release cannot capture still builds, so
         # check that every compilation unit is ready for analysis.
@@ -94,7 +112,7 @@ jobs:
                --form email=sbellock@nvidia.com \
                --form file=@libspdm.tgz \
                --form version="$GITHUB_SHA" \
-               --form description="${{ inputs.build }} build" \
+               --form description="${{ inputs.build }} ${{ inputs.arch }} build" \
                https://scan.coverity.com/builds?project=libspdm | tee upload.log
         # Coverity Scan refuses some uploads without an HTTP error, such as one
         # made while an earlier build is still queued for analysis.
