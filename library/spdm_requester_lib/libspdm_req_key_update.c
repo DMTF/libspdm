@@ -144,7 +144,9 @@ static libspdm_return_t libspdm_try_key_update(libspdm_context_t *spdm_context,
             spdm_context, &session_id, &spdm_response_size, (void **)&spdm_response);
 
         if (!LIBSPDM_STATUS_IS_ERROR(status)) {
-            if (spdm_response->header.request_response_code == SPDM_ERROR) {
+            if (spdm_response_size < sizeof(spdm_message_header_t)) {
+                status = LIBSPDM_STATUS_INVALID_MSG_SIZE;
+            } else if (spdm_response->header.request_response_code == SPDM_ERROR) {
                 status = libspdm_handle_error_response_main(
                     spdm_context, &session_id,
                     &spdm_response_size, (void **)&spdm_response,
@@ -274,6 +276,12 @@ static libspdm_return_t libspdm_try_key_update(libspdm_context_t *spdm_context,
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         libspdm_release_receiver_buffer (spdm_context);
         return status;
+    }
+
+    if (spdm_response_size < sizeof(spdm_message_header_t)) {
+        LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "SpdmVerifyKey[%x] Failed\n", session_id));
+        libspdm_release_receiver_buffer (spdm_context);
+        return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
 
     if (spdm_response->header.request_response_code == SPDM_ERROR) {
