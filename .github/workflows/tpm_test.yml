@@ -49,6 +49,9 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # No job needs the image's Microsoft source, and a 403 from
+          # packages.microsoft.com fails the update.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install -y \
             libtss2-dev \

@@ -72,6 +72,9 @@ jobs:
 
       - name: Build - Linux
         run: |
+          # No job needs the image's Microsoft source, and a 403 from
+          # packages.microsoft.com fails the update.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y lcov
           mkdir build
@@ -144,6 +147,9 @@ jobs:
 
       - name: Generate Coverage
         run: |
+          # No job needs the image's Microsoft source, and a 403 from
+          # packages.microsoft.com fails the update.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y lcov
           mkdir /tmp/coverage_log
