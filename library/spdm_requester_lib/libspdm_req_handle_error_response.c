@@ -354,6 +354,10 @@ libspdm_return_t libspdm_handle_error_large_response(
             break;
         }
         spdm_response = (void*) (response);
+        if (response_size < sizeof(spdm_message_header_t)) {
+            status = LIBSPDM_STATUS_INVALID_MSG_SIZE;
+            break;
+        }
         if (spdm_response->header.request_response_code == SPDM_ERROR) {
             status = libspdm_handle_simple_error_response(spdm_context,
                                                           spdm_response->header.param1);

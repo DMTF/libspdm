@@ -579,6 +579,11 @@ static libspdm_return_t libspdm_receive_spdm_data(void *spdm_context, const uint
         return status;
     }
 
+    if (spdm_response_size < sizeof(spdm_message_header_t)) {
+        libspdm_release_receiver_buffer (context);
+        return LIBSPDM_STATUS_INVALID_MSG_SIZE;
+    }
+
     if (spdm_response->header.request_response_code == SPDM_ERROR) {
         if ((spdm_response->header.param1 == SPDM_ERROR_CODE_DECRYPT_ERROR) &&
             (session_id != NULL)) {
