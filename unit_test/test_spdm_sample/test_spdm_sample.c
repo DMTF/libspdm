@@ -40,7 +40,7 @@ bool libspdm_read_dice_certificate_chain(
 
 void libspdm_test_spdm_verify_cert_chain_callback_function(void **state)
 {
-#if LIBSPDM_CERT_PARSE_SUPPORT
+#if (LIBSPDM_CERT_PARSE_SUPPORT) && (LIBSPDM_ECDSA_P384_SUPPORT) && (LIBSPDM_SHA384_SUPPORT)
     bool status;
     libspdm_context_t *spdm_context;
     uint8_t slot_id;
@@ -89,6 +89,7 @@ void libspdm_test_spdm_verify_cert_chain_callback_function(void **state)
 
 void libspdm_test_spdm_verify_cert_dicetcdinfo(void **state)
 {
+#if (LIBSPDM_CERT_PARSE_SUPPORT) && (LIBSPDM_ECDSA_P384_SUPPORT) && (LIBSPDM_SHA384_SUPPORT)
     bool status;
     void *file_data;
     size_t file_size;
@@ -98,12 +99,18 @@ void libspdm_test_spdm_verify_cert_dicetcdinfo(void **state)
     file = "dice_cert/dice_cert.bin";
     cert_dice_tcb_info_size = 0;
 
-    libspdm_read_input_file(file, &file_data, &file_size);
+    status = libspdm_read_input_file(file, &file_data, &file_size);
+    assert_true(status);
 
     /*verify dice cert*/
     status = libspdm_verify_cert_dicetcbinfo(file_data, file_size, &cert_dice_tcb_info_size);
     assert_true(status);
+    /*a certificate without the DiceTcbInfo extension also returns true, with size 0*/
+    assert_int_not_equal(cert_dice_tcb_info_size, 0);
     free(file_data);
+#else
+    skip();
+#endif
 }
 
 int libspdm_spdm_sample_setup(void **state)

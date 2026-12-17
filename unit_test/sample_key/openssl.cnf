@@ -77,3 +77,26 @@ keyUsage = nonRepudiation, digitalSignature, keyEncipherment
 subjectKeyIdentifier = hash
 subjectAltName = otherName:1.3.6.1.4.1.412.274.1;UTF8:ACME:WIDGET:1234567890
 extendedKeyUsage = critical, serverAuth, clientAuth, OCSPSigning
+
+[ v3_end_with_dice_tcb_info ]
+basicConstraints = critical,CA:false
+keyUsage = nonRepudiation, digitalSignature, keyEncipherment
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+subjectAltName = otherName:1.3.6.1.4.1.412.274.1;UTF8:ACME:WIDGET:1234567890
+extendedKeyUsage = critical, serverAuth, clientAuth, OCSPSigning
+1.3.6.1.4.1.412.274.6 = ASN1:SEQUENCE:id_spdm_cert_oids
+2.23.133.5.4.1 = ASN1:SEQUENCE:dice_tcb_info
+[ dice_tcb_info ]
+vendor = IMPLICIT:0,UTF8String:INTC
+model = IMPLICIT:1,UTF8String:S3M GNR
+version = IMPLICIT:2,UTF8String:000200000000008B
+svn = IMPLICIT:3,INTEGER:1
+layer = IMPLICIT:4,INTEGER:1
+fwids = IMPLICIT:6,SEQUENCE:dice_fwids
+type = IMPLICIT:9,OCTETSTRING:Firmware Digest
+[ dice_fwids ]
+fwid = SEQUENCE:dice_fwid
+[ dice_fwid ]
+hashAlg = OID:sha384
+digest = FORMAT:HEX,OCTETSTRING:6B447B5E99210A588A7B317DBA2D4A7F75E697F207E0C29978F3F62B53F5BEEB73F037B879C1FF762A3A39CAE28CF056
