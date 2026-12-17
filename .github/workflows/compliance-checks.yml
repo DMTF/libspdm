@@ -39,6 +39,9 @@ jobs:
     steps:
       - name: Install uncrustify
         run: |
+          # No job needs the image's Microsoft source, and a 403 from
+          # packages.microsoft.com fails the update.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt update
           sudo apt install --no-install-recommends -y uncrustify
       - uses: actions/checkout@v7

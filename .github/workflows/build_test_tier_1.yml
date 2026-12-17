@@ -578,6 +578,8 @@ jobs:
           # A stalled mirror can outlast apt-get's own timeouts, so each attempt
           # is bounded, and a failed one is retried. The retries skip the Azure
           # mirror, since apt keeps a slow mirror for as long as data arrives.
+          # They also drop the image's Microsoft source, which no job needs,
+          # because a 403 from packages.microsoft.com fails the update.
           apt_install() {
             for attempt in 1 2 3; do
               if sudo timeout -k 10 300 apt-get update &&
@@ -588,6 +590,7 @@ jobs:
               if [ -f /etc/apt/apt-mirrors.txt ]; then
                 sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
               fi
+              sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
               sleep $((attempt * 15))
             done
             return 1
@@ -2090,6 +2093,8 @@ jobs:
           # A stalled mirror can outlast apt-get's own timeouts, so each attempt
           # is bounded, and a failed one is retried. The retries skip the Azure
           # mirror, since apt keeps a slow mirror for as long as data arrives.
+          # They also drop the image's Microsoft source, which no job needs,
+          # because a 403 from packages.microsoft.com fails the update.
           apt_install() {
             for attempt in 1 2 3; do
               if sudo timeout -k 10 300 apt-get update &&
@@ -2100,6 +2105,7 @@ jobs:
               if [ -f /etc/apt/apt-mirrors.txt ]; then
                 sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
               fi
+              sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
               sleep $((attempt * 15))
             done
             return 1
