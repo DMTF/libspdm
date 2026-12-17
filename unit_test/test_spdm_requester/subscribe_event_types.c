@@ -368,6 +368,34 @@ static void req_subscribe_event_types_case5(void **state)
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
 }
 
+/**
+ * Test 6: The subscribe list length is far larger than the sender buffer.
+ * Expected Behavior: Returns LIBSPDM_STATUS_BUFFER_TOO_SMALL.
+ *                    With a 32-bit size_t, the sum of the sizes wraps for 0xFFFFFFF8.
+ **/
+static void req_subscribe_event_types_case6(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x6;
+
+    set_standard_state(spdm_context, &session_id);
+    m_test_params.subscribe_event_group_count = 1;
+    m_test_params.subscribe_list_len = 0xFFFFFFF8;
+
+    status = libspdm_subscribe_event_types(spdm_context, session_id,
+                                           m_test_params.subscribe_event_group_count,
+                                           m_test_params.subscribe_list_len,
+                                           m_test_params.subscribe_list);
+
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+}
+
 int libspdm_req_subscribe_event_types_test(void)
 {
     libspdm_test_context_t test_context = {
@@ -383,6 +411,7 @@ int libspdm_req_subscribe_event_types_test(void)
         cmocka_unit_test(req_subscribe_event_types_case3),
         cmocka_unit_test(req_subscribe_event_types_case4),
         cmocka_unit_test_setup(req_subscribe_event_types_case5, libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(req_subscribe_event_types_case6, libspdm_unit_test_reset_context),
     };
 
     libspdm_setup_test_context(&test_context);
