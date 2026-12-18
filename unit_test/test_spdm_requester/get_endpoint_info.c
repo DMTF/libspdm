@@ -677,9 +677,11 @@ static libspdm_return_t receive_message(
 /**
  * Test 1: Successful response to get a endpoint info with signature
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_case1(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -764,15 +766,20 @@ static void req_get_endpoint_info_case1(void **state)
     assert_null(spdm_context->transcript.digest_context_il1il2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 2: Successful response to get a endpoint info with signature,
  *         after getting SPDM_ERROR_CODE_BUSY on first attempt
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -858,15 +865,20 @@ static void req_get_endpoint_info_case2(void **state)
     assert_null(spdm_context->transcript.digest_context_il1il2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 3: Successful response to get a endpoint info with signature,
  *         after getting SPDM_ERROR_CODE_RESPONSE_NOT_READY on first attempt
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_case3(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -956,14 +968,19 @@ static void req_get_endpoint_info_case3(void **state)
         assert_int_equal(status, LIBSPDM_STATUS_NOT_READY_PEER);
     }
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 4: Successful response to get a endpoint info with signature with slot_id = 1
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_case4(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1051,6 +1068,9 @@ static void req_get_endpoint_info_case4(void **state)
     assert_null(spdm_context->transcript.digest_context_il1il2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1172,11 +1192,12 @@ static void req_get_endpoint_info_case6(void **state)
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
  * uses AES-256-GCM.
+ * Also skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_case7(void **state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
-    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1292,10 +1313,12 @@ static void req_get_endpoint_info_case7(void **state)
  * Test 8: Successful response to get a endpoint info with signature, where the Responder's
  *         certificate chain in slot 0 carries an ML-DSA-44 key
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_ML_DSA_44_SUPPORT or LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case
+ * parses a certificate chain with an ML-DSA-44 key.
  **/
 static void req_get_endpoint_info_case8(void **state)
 {
-#if LIBSPDM_ML_DSA_44_SUPPORT
+#if (LIBSPDM_ML_DSA_44_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1380,7 +1403,7 @@ static void req_get_endpoint_info_case8(void **state)
     free(data);
 #else
     skip();
-#endif /* LIBSPDM_ML_DSA_44_SUPPORT */
+#endif /* (LIBSPDM_ML_DSA_44_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 }
 
 int libspdm_req_get_endpoint_info_test(void)

@@ -29,6 +29,7 @@ static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request1
     {0, 0, 0},
     /* nonce */
 };
+#if LIBSPDM_CERT_PARSE_SUPPORT
 static size_t m_libspdm_get_endpoint_info_request1_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
 
@@ -42,6 +43,7 @@ static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request2
 };
 static size_t m_libspdm_get_endpoint_info_request2_size =
     sizeof(spdm_get_endpoint_info_request_t) + SPDM_NONCE_SIZE;
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 /* request signature, correct, with slot_id == 0xF */
 static spdm_get_endpoint_info_request_max_t m_libspdm_get_endpoint_info_request3 = {
@@ -69,9 +71,11 @@ static size_t m_libspdm_get_endpoint_info_request4_size = sizeof(spdm_get_endpoi
  *                    correct transcript.message_encap_e size,
  *                    correct response message size and fields
  *                    correct signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_encap_endpoint_info_case1(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -183,6 +187,9 @@ static void req_encap_endpoint_info_case1(void **state)
                           spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
     spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key = NULL;
 #endif
+#else
+    skip();
+#endif
 }
 
 /**
@@ -191,9 +198,11 @@ static void req_encap_endpoint_info_case1(void **state)
  *                    correct transcript.message_encap_e size,
  *                    correct response message size and fields
  *                    correct signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_encap_endpoint_info_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -303,6 +312,9 @@ static void req_encap_endpoint_info_case2(void **state)
     libspdm_req_asym_free(spdm_context->connection_info.algorithm.req_base_asym_alg,
                           spdm_context->connection_info.peer_used_cert_chain[1].leaf_cert_public_key);
     spdm_context->connection_info.peer_used_cert_chain[1].leaf_cert_public_key = NULL;
+#endif
+#else
+    skip();
 #endif
 }
 
@@ -460,10 +472,12 @@ static void req_encap_endpoint_info_case4(void **state)
  *                    correct signature verification
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled.
+ * Also skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_encap_endpoint_info_case5(void **state)
 {
-#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -587,7 +601,7 @@ static void req_encap_endpoint_info_case5(void **state)
 #endif
 #else
     skip();
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+#endif /* ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && (..) */
 }
 
 int libspdm_req_encap_endpoint_info_test(void)

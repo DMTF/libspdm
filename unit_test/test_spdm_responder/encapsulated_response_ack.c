@@ -1541,9 +1541,11 @@ static void rsp_encapsulated_response_ack_case38(void **state)
  * is authenticated. The request that the handler produces and the error that it returns are
  * ignored: ENCAPSULATED_RESPONSE_ACK.Param2 is cleared and the flow is torn down. The certificate
  * chain that the flow recorded is kept.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_encapsulated_response_ack_case10(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1680,6 +1682,9 @@ static void rsp_encapsulated_response_ack_case10(void **state)
 #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
 
     free(data);
+#else
+    skip();
+#endif
 }
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT) */
 

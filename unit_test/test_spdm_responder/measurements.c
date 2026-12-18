@@ -395,9 +395,11 @@ static void rsp_measurements_case6(void **state)
 /**
  * Test 7: Successful response to get a number of measurements with signature
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, empty transcript.message_m, and correct response message size and fields
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case7(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -505,6 +507,9 @@ static void rsp_measurements_case7(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1712,9 +1717,11 @@ static void rsp_measurements_case28(void **state)
  * Signature test with signing in big endian but verification in little endian.
  *
  * Expected Behavior: Failing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case29(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -1825,6 +1832,9 @@ static void rsp_measurements_case29(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1833,9 +1843,11 @@ static void rsp_measurements_case29(void **state)
  * Signature test with signing in big endian but verification in little endian.
  *
  * Expected Behavior: Failing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case30(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -1949,6 +1961,9 @@ static void rsp_measurements_case30(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1957,9 +1972,11 @@ static void rsp_measurements_case30(void **state)
  * Signature test with signing in big endian but verification in big or little endian.
  *
  * Expected Behavior: Passing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case31(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2073,6 +2090,9 @@ static void rsp_measurements_case31(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2081,9 +2101,11 @@ static void rsp_measurements_case31(void **state)
  * Signature test with signing in little endian but verification in little endian.
  *
  * Expected Behavior: Failing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case32(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2202,6 +2224,9 @@ static void rsp_measurements_case32(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2210,9 +2235,11 @@ static void rsp_measurements_case32(void **state)
  * Signature test with signing in little endian but verification in big endian.
  *
  * Expected Behavior: Failing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case33(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2331,6 +2358,9 @@ static void rsp_measurements_case33(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 
@@ -2340,9 +2370,11 @@ static void rsp_measurements_case33(void **state)
  * Signature test with signing in little endian but verification in big or little endian.
  *
  * Expected Behavior: Passing signature verification
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_measurements_case34(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t* spdm_test_context;
     libspdm_context_t* spdm_context;
@@ -2460,6 +2492,9 @@ static void rsp_measurements_case34(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**

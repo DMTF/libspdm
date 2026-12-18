@@ -17,9 +17,9 @@ static uint8_t m_libspdm_opaque_data[SPDM_MAX_OPAQUE_DATA_SIZE];
 
 static uint8_t m_requester_context[SPDM_REQ_CONTEXT_SIZE];
 
-#if LIBSPDM_ENABLE_MSG_LOG
+#if (LIBSPDM_ENABLE_MSG_LOG) && (LIBSPDM_CERT_PARSE_SUPPORT)
 static uint8_t m_msg_log_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE * 2];
-#endif /* LIBSPDM_ENABLE_MSG_LOG */
+#endif /* (LIBSPDM_ENABLE_MSG_LOG) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 
 /* Number of CHALLENGE_AUTH responses sent in cases 0x1D to 0x1F. */
 static size_t m_libspdm_challenge_auth_count;
@@ -2341,9 +2341,11 @@ static void req_challenge_case1(void **state)
  * The received CHALLENGE_AUTH message correctly responds to the challenge, with
  * no opaque data and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2431,6 +2433,9 @@ static void req_challenge_case2(void **state)
     assert_null(spdm_context->transcript.digest_context_m1m2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2635,9 +2640,11 @@ static void req_challenge_case5(void **state)
  * receiving a Busy ERROR message, and on retry, receiving a correct CHALLENGE_AUTH
  * message to the challenge, with no opaque data and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case6(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2695,6 +2702,9 @@ static void req_challenge_case6(void **state)
         measurement_hash, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2832,9 +2842,11 @@ static void req_challenge_case8(void **state)
  * CHALLENGE_AUTH message to the challenge, with no opaque data and a signature
  * on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case9(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2895,6 +2907,9 @@ static void req_challenge_case9(void **state)
         assert_int_equal(status, LIBSPDM_STATUS_NOT_READY_PEER);
     }
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3210,8 +3225,10 @@ static void req_challenge_case15(void **state) {
  * The received CHALLENGE_AUTH message correctly responds to the challenge, opaque
  * data with bytes from the string "libspdm", and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case16(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -3275,6 +3292,9 @@ static void req_challenge_case16(void **state) {
     assert_int_equal(opaque_data_size, strlen("libspdm"));
     assert_memory_equal(opaque_data, "libspdm", opaque_data_size);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3289,8 +3309,10 @@ static void req_challenge_case16(void **state) {
  * The received CHALLENGE_AUTH message correctly responds to the challenge,
  * but with an invalid signature.
  * Expected behavior: client returns a status of RETURN_SECURITY_VIOLATION.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case17(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -3346,6 +3368,9 @@ static void req_challenge_case17(void **state) {
                                 measurement_hash, NULL);
     assert_int_equal (status, LIBSPDM_STATUS_VERIF_FAIL);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3360,8 +3385,10 @@ static void req_challenge_case17(void **state) {
  * The received CHALLENGE_AUTH message correctly responds to the challenge, with
  * no opaque data and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case18(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -3419,6 +3446,9 @@ static void req_challenge_case18(void **state) {
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3433,8 +3463,10 @@ static void req_challenge_case18(void **state) {
  * The received CHALLENGE_AUTH message correctly responds to the challenge, with
  * no opaque data and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case19(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -3492,6 +3524,9 @@ static void req_challenge_case19(void **state) {
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3581,8 +3616,10 @@ static void req_challenge_case20(void **state) {
 /**
  * Test 21: test correct CHALLENGE_AUTH message with multiple slot numbers
  * Expected behavior: success and slot_id is included in slot_mask.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case21(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -3641,6 +3678,9 @@ static void req_challenge_case21(void **state) {
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(1<<slot_id, slot_mask & (1<<slot_id));
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3648,9 +3688,11 @@ static void req_challenge_case21(void **state) {
  * Buffer C already has arbitrary data.
  * Expected Behavior: requester returns the status LIBSPDM_STATUS_SUCCESS and a CHALLENGE_AUTH message is
  * received, buffer C appends the exchanged CHALLENGE and CHALLENGE_AUTH messages.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case22(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3725,6 +3767,9 @@ static void req_challenge_case22(void **state)
     libspdm_dump_hex(m_libspdm_local_buffer, m_libspdm_local_buffer_size);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3739,9 +3784,11 @@ static void req_challenge_case22(void **state)
  * The received CHALLENGE_AUTH message correctly responds to the challenge, with
  * no opaque data and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case23(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3835,6 +3882,9 @@ static void req_challenge_case23(void **state)
     }
     free(data);
     free(data1);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3945,8 +3995,10 @@ static void req_challenge_case25(void **state) {
  * The received CHALLENGE_AUTH message correctly responds to the challenge, opaque
  * data with bytes from the string "libspdm", and a signature on the sent nonce.
  * Expected behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case26(void **state) {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t    *spdm_test_context;
     libspdm_context_t  *spdm_context;
@@ -4010,14 +4062,19 @@ static void req_challenge_case26(void **state) {
     assert_int_equal(opaque_data_size, m_libspdm_opaque_data_size);
     assert_memory_equal(opaque_data, m_libspdm_opaque_data, opaque_data_size);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 27: Successful case , With the correct challenge context field
  * Expected Behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case27(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4083,6 +4140,9 @@ static void req_challenge_case27(void **state)
     assert_null(spdm_context->transcript.digest_context_m1m2);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4147,6 +4207,7 @@ static void req_challenge_case28(void **state)
     free(data);
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 /* Sets up a CHALLENGE to slot 0 after VCA, for cases 29 to 31. */
 static void setup_challenge_after_vca(libspdm_context_t *spdm_context, uint8_t spdm_version)
 {
@@ -4192,6 +4253,7 @@ static void setup_challenge_after_vca(libspdm_context_t *spdm_context, uint8_t s
     libspdm_append_message_a(spdm_context, vca, sizeof(vca));
     m_libspdm_challenge_auth_count = 0;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 /**
  * Test 29: with SPDM 1.1, a CHALLENGE completes after VCA, which sets M1/M2 to null, and the
@@ -4199,9 +4261,11 @@ static void setup_challenge_after_vca(libspdm_context_t *spdm_context, uint8_t s
  * was last set to null, so the Responder signs the second CHALLENGE_AUTH over CHALLENGE and
  * CHALLENGE_AUTH alone.
  * Expected behavior: the second CHALLENGE returns LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case29(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4222,6 +4286,9 @@ static void req_challenge_case29(void **state)
                                SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH,
                                measurement_hash, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4229,9 +4296,11 @@ static void req_challenge_case29(void **state)
  * CHALLENGE. In SPDM 1.2 and later VCA is always part of M1/M2, so the Responder signs the second
  * CHALLENGE_AUTH over VCA, CHALLENGE and CHALLENGE_AUTH.
  * Expected behavior: the second CHALLENGE returns LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case30(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4252,6 +4321,9 @@ static void req_challenge_case30(void **state)
                                SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH,
                                measurement_hash, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4259,9 +4331,11 @@ static void req_challenge_case30(void **state)
  * sends CHALLENGE. VCA is part of M1/M2 only if it was sent after M1/M2 was last set to null, so
  * the Responder signs CHALLENGE_AUTH over CHALLENGE and CHALLENGE_AUTH alone.
  * Expected behavior: CHALLENGE returns LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case31(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4278,9 +4352,13 @@ static void req_challenge_case31(void **state)
                                SPDM_CHALLENGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH,
                                measurement_hash, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+#else
+    skip();
+#endif
 }
 
-#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
+#if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
 /* The Requester's certificate chain in slot 0 in cases 0x20 and 0x21. Its content does not matter,
  * as the Responder does not verify the Requester's responses. */
 static uint8_t m_basic_mut_auth_cert_chain[16];
@@ -4357,7 +4435,7 @@ static void clear_basic_mut_auth(libspdm_context_t *spdm_context)
     spdm_context->local_context.local_cert_chain_provision_size[0] = 0;
     spdm_context->local_context.capability.flags = 0;
 }
-#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (..) */
 
 /**
  * Test 32: with SPDM 1.3, CHALLENGE_AUTH requests basic mutual authentication, and the Responder
@@ -4366,11 +4444,13 @@ static void clear_basic_mut_auth(libspdm_context_t *spdm_context)
  * Expected behavior: the Requester answers each request, and CHALLENGE returns
  * LIBSPDM_STATUS_SUCCESS.
  * Skipped when MUT_AUTH_CAP, ENCAP_CAP, CERT_CAP or CHAL_CAP support is compiled out.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case32(void **state)
 {
     #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
-    (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP)
+    (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CHAL_CAP) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4405,10 +4485,12 @@ static void req_challenge_case32(void **state)
  * Expected behavior: the Requester answers GET_ENDPOINT_INFO with ERROR(UnexpectedRequest), and
  * CHALLENGE returns LIBSPDM_STATUS_INVALID_MSG_FIELD.
  * Skipped when MUT_AUTH_CAP or ENCAP_CAP support is compiled out.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_challenge_case33(void **state)
 {
-    #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
+    #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
+    (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4435,7 +4517,7 @@ static void req_challenge_case33(void **state)
     clear_basic_mut_auth(spdm_context);
     #else
     skip();
-    #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (..) */
 }
 
 int libspdm_req_challenge_test(void)

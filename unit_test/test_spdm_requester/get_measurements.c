@@ -15,9 +15,9 @@
 
 static size_t m_libspdm_local_buffer_size;
 static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE];
-#if LIBSPDM_ENABLE_MSG_LOG
+#if (LIBSPDM_ENABLE_MSG_LOG) && (LIBSPDM_CERT_PARSE_SUPPORT)
 static uint8_t m_libspdm_msg_log_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE * 2];
-#endif /* LIBSPDM_ENABLE_MSG_LOG */
+#endif /* (LIBSPDM_ENABLE_MSG_LOG) && (LIBSPDM_CERT_PARSE_SUPPORT) */
 
 static size_t m_libspdm_opaque_data_size;
 static uint8_t m_libspdm_opaque_data[SPDM_MAX_OPAQUE_DATA_SIZE];
@@ -3112,9 +3112,11 @@ static void req_get_measurements_case1(void **state)
 /**
  * Test 2: Successful response to get a measurement with signature
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_m
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3189,14 +3191,19 @@ static void req_get_measurements_case2(void **state)
     #if LIBSPDM_ENABLE_MSG_LOG
     libspdm_reset_msg_log(spdm_context);
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 3: Exercise the libspdm_get_measurement_ex function.
  * Expected Behavior: Requester uses requester_nonce_in and returns responder_nonce.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case3(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3286,6 +3293,9 @@ static void req_get_measurements_case3(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3423,9 +3433,11 @@ static void req_get_measurements_case5(void **state)
 /**
  * Test 6: Successfully get one measurement block (signed), after getting SPDM_ERROR_CODE_BUSY on first attempt
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_m
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case6(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3491,6 +3503,9 @@ static void req_get_measurements_case6(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3627,9 +3642,11 @@ static void req_get_measurements_case8(void **state)
 /**
  * Test 9: Successfully get one measurement block (signed), after getting SPDM_ERROR_CODE_RESPONSE_NOT_READY on first attempt
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_m
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case9(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3698,6 +3715,9 @@ static void req_get_measurements_case9(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -3842,9 +3862,11 @@ static void req_get_measurements_case11(void **state)
 /**
  * Test 12: Error case, signature is invalid (all bytes are 0)
  * Expected Behavior: get a RETURN_SECURITY_VIOLATION return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case12(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3910,14 +3932,19 @@ static void req_get_measurements_case12(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 13: Error case, signature is invalid (random)
  * Expected Behavior: get a RETURN_SECURITY_VIOLATION return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case13(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3983,6 +4010,9 @@ static void req_get_measurements_case13(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4122,9 +4152,11 @@ static void req_get_measurements_case15(void **state)
 /**
  * Test 16: SlotID verificaton, the response's SlotID should match the request
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code if the fields match, RETURN_DEVICE_ERROR otherwise. Either way, transcript.message_m should be empty
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case16(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4206,6 +4238,9 @@ static void req_get_measurements_case16(void **state)
         }
     }
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4718,9 +4753,11 @@ static void req_get_measurements_case24(void **state)
 /**
  * Test 25: Successful response to get a measurement block, with signature. response contains opaque data
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, empty transcript.message_m.buffer_size
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case25(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4786,6 +4823,9 @@ static void req_get_measurements_case25(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4925,9 +4965,11 @@ static void req_get_measurements_case27(void **state)
 /**
  * Test 28: Error case, request with signature, but response opaque data is 1 byte longer than informed
  * Expected Behavior: get a RETURN_DEVICE_ERROR return code, correct transcript.message_m.buffer_size
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case28(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4996,6 +5038,9 @@ static void req_get_measurements_case28(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, ExpectedBufferSize);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -5255,11 +5300,12 @@ static void req_get_measurements_case33(void **state) {
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
  * uses AES-256-GCM.
+ * Also skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case34(void **state)
 {
 #if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
-    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -5434,8 +5480,12 @@ static void req_get_measurements_case35(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_get_measurements_case36(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -5500,6 +5550,9 @@ static void req_get_measurements_case36(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_get_measurements_case37(void **state)
@@ -5618,9 +5671,11 @@ static void req_get_measurements_case38(void **state)
 /**
  * Test 39: Exercise the libspdm_get_measurement_ex function.
  * Expected Behavior: client returns a status of LIBSPDM_STATUS_SUCCESS.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_case39(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -5711,6 +5766,9 @@ static void req_get_measurements_case39(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**

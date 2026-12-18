@@ -10,7 +10,7 @@
 #include "toolchain_harness.h"
 
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && \
-    (LIBSPDM_SEND_CHALLENGE_SUPPORT)
+    (LIBSPDM_SEND_CHALLENGE_SUPPORT) && (LIBSPDM_CERT_PARSE_SUPPORT)
 
 size_t libspdm_get_max_buffer_size(void)
 {

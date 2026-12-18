@@ -5486,8 +5486,12 @@ static void req_key_exchange_case1(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -5560,6 +5564,9 @@ static void req_key_exchange_case2(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case3(void **state)
@@ -5754,8 +5761,12 @@ static void req_key_exchange_case5(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case6(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -5829,6 +5840,9 @@ static void req_key_exchange_case6(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case7(void **state)
@@ -5963,8 +5977,12 @@ static void req_key_exchange_case8(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case9(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6042,6 +6060,9 @@ static void req_key_exchange_case9(void **state)
         assert_int_equal(status, LIBSPDM_STATUS_NOT_READY_PEER);
     }
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case10(void **state) {
@@ -6123,8 +6144,12 @@ static void req_key_exchange_case10(void **state) {
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case11(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6216,10 +6241,17 @@ static void req_key_exchange_case11(void **state)
     assert_int_equal(spdm_context->transcript.message_mut_c.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case12(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6300,10 +6332,17 @@ static void req_key_exchange_case12(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case13(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6384,10 +6423,17 @@ static void req_key_exchange_case13(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case14(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6468,6 +6514,9 @@ static void req_key_exchange_case14(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case15(void **state)
@@ -6677,8 +6726,12 @@ static void req_key_exchange_case17(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case18(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6750,10 +6803,17 @@ static void req_key_exchange_case18(void **state)
         measurement_hash);
     assert_int_equal(status, LIBSPDM_STATUS_VERIF_FAIL);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case19(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6835,6 +6895,9 @@ static void req_key_exchange_case19(void **state)
             spdm_context->session_info[0].secured_message_context),
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case20(void **state)
@@ -6907,8 +6970,12 @@ static void req_key_exchange_case20(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case21(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -6995,10 +7062,17 @@ static void req_key_exchange_case21(void **state)
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     assert_int_equal(heartbeat_period,5);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case22(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7087,10 +7161,17 @@ static void req_key_exchange_case22(void **state)
         LIBSPDM_SESSION_STATE_HANDSHAKING);
     assert_int_equal(heartbeat_period,0);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case23(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7181,10 +7262,17 @@ static void req_key_exchange_case23(void **state)
         spdm_context->session_info[0].mut_auth_requested,
         SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case24(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7278,10 +7366,17 @@ static void req_key_exchange_case24(void **state)
         spdm_context->session_info[0].mut_auth_requested,
         SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST);
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case25(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7375,6 +7470,9 @@ static void req_key_exchange_case25(void **state)
         spdm_context->session_info[0].mut_auth_requested,
         SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_GET_DIGESTS);
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case26(void **state)
@@ -7617,8 +7715,12 @@ static void req_key_exchange_case28(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case29(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7704,10 +7806,17 @@ static void req_key_exchange_case29(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case30(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7788,15 +7897,20 @@ static void req_key_exchange_case30(void **state)
     assert_int_equal(spdm_context->session_info[0].session_policy,
                      SPDM_KEY_EXCHANGE_REQUEST_SESSION_POLICY_TERMINATION_POLICY_RUNTIME_UPDATE);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 31: Exercise the libspdm_send_receive_key_exchange_ex path
  * Expected Behavior: requester_random_in is sent to Responder and correct responder_random is
  *                    returned to Requester.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_key_exchange_case31(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -7900,6 +8014,9 @@ static void req_key_exchange_case31(void **state)
     }
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 static void req_key_exchange_case32(void **state)
@@ -7971,8 +8088,12 @@ static void req_key_exchange_case32(void **state)
     free(data);
 }
 
+/**
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
+ **/
 static void req_key_exchange_case33(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -8053,6 +8174,9 @@ static void req_key_exchange_case33(void **state)
     assert_int_equal(spdm_context->session_info[0].session_policy,
                      SPDM_KEY_EXCHANGE_REQUEST_SESSION_POLICY_TERMINATION_POLICY_RUNTIME_UPDATE);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -8060,9 +8184,11 @@ static void req_key_exchange_case33(void **state)
  *          endianness to big-endian. After key exchange the session's endianness will be
  *          little-endian as 277 1.2 only supports little-endian.
  * Expected Behavior: A successful key exchange with the session's endianness set to little-endian.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_key_exchange_case34(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -8147,6 +8273,9 @@ static void req_key_exchange_case34(void **state)
                       secured_message_context)->sequence_number_endian,
                      LIBSPDM_DATA_SESSION_SEQ_NUM_ENC_LITTLE_DEC_LITTLE);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -8154,9 +8283,11 @@ static void req_key_exchange_case34(void **state)
  *          KEY_EXCHANGE_RSP has no OpaqueData, so the Responder selects no version.
  * Expected Behavior: A successful key exchange whose session uses secured message version 0,
  *                    which is also what the Responder uses when KEY_EXCHANGE has no OpaqueData.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_key_exchange_case35(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -8237,15 +8368,20 @@ static void req_key_exchange_case35(void **state)
     assert_int_equal(((libspdm_secured_message_context_t *)spdm_context->session_info[0].
                       secured_message_context)->secured_message_version, 0);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 36: KEY_EXCHANGE_RSP requests mutual authentication (MutAuthRequested = 1) with SlotID 0,
  *          but the Requester has no certificate chain provisioned in slot 0.
  * Expected Behavior: The Requester rejects the response with LIBSPDM_STATUS_INVALID_MSG_FIELD.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_key_exchange_case36(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -8339,15 +8475,20 @@ static void req_key_exchange_case36(void **state)
         ~SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MUT_AUTH_CAP;
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 37: KEY_EXCHANGE_RSP requests mutual authentication (MutAuthRequested = 1) with SlotID 0,
  *          and the Requester has a certificate chain provisioned in slot 0.
  * Expected Behavior: The Requester accepts the response and returns SlotID 0.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_key_exchange_case37(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -8444,6 +8585,9 @@ static void req_key_exchange_case37(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(slot_id_param, 0);
     free(data);
+#else
+    skip();
+#endif
 }
 
 int libspdm_req_key_exchange_test(void)
