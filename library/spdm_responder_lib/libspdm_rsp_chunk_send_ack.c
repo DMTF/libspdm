@@ -274,8 +274,11 @@ libspdm_return_t libspdm_get_response_chunk_send(libspdm_context_t *spdm_context
         libspdm_get_spdm_response_func response_func =
             libspdm_get_response_func_via_request_code(opcode);
 
+        /* GET_VERSION is never a large SPDM message. Its handler would also reset the context,
+         * which zeroes the large message that holds the request. */
         if ((response_func == NULL) ||
-            (opcode == SPDM_CHUNK_SEND) || (opcode == SPDM_CHUNK_GET)) {
+            (opcode == SPDM_CHUNK_SEND) || (opcode == SPDM_CHUNK_GET) ||
+            (opcode == SPDM_GET_VERSION)) {
             status = LIBSPDM_STATUS_SUCCESS;
             libspdm_generate_error_response(
                 spdm_context, SPDM_ERROR_CODE_INVALID_REQUEST, 0,
