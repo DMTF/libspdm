@@ -2446,6 +2446,107 @@ static void rsp_encapsulated_request_case23(void **state)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+/**
+ * Test 29 (GET_ENCAPSULATED_REQUEST) inside a session.
+ * Expected behavior: the request re-initializes the session's L1/L2 and leaves the connection's
+ *                    L1/L2 alone, as the request is not part of it.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
+static void rsp_encapsulated_request_case29(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    spdm_encapsulated_request_response_t *spdm_response_requester;
+    libspdm_context_t *spdm_context;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t data_size;
+    void *data;
+    size_t response_size;
+    uint32_t session_id;
+    libspdm_session_info_t *session_info;
+    const spdm_message_header_t get_measurements = {
+        SPDM_MESSAGE_VERSION_11, SPDM_GET_MEASUREMENTS, 0, 0
+    };
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    /* The encapsulated flow handler answers as in test 6, with an encapsulated KEY_UPDATE. */
+    spdm_test_context->case_id = 0x6;
+    m_case_id = spdm_test_context->case_id;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_KEY_UPD_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_KEY_UPD_CAP;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
+                                                         &data_size,
+                                                         NULL, NULL)) {
+        assert_true(false);
+        return;
+    }
+    spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
+    spdm_context->local_context.local_cert_chain_provision[0] = data;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+
+    session_id = 0xFFFFFFFF;
+    spdm_context->latest_session_id = session_id;
+    spdm_context->last_spdm_request_session_id_valid = true;
+    spdm_context->last_spdm_request_session_id = session_id;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(
+        session_info->secured_message_context,
+        LIBSPDM_SESSION_STATE_ESTABLISHED);
+    libspdm_register_encap_flow_handler(spdm_context, encap_flow_handler);
+    session_info->encap_context.request_id = 0;
+    session_info->encap_context.flow_type = LIBSPDM_ENCAP_FLOW_GENERAL;
+
+    /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
+    libspdm_reset_message_m(spdm_context, NULL);
+    status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    status = libspdm_append_message_m(spdm_context, session_info, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_encapsulated_request(spdm_context,
+                                                       m_libspdm_encapsulated_request_t1_size,
+                                                       &m_libspdm_encapsulated_request_t1,
+                                                       &response_size,
+                                                       response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response_requester = (void *)response;
+    assert_int_equal(spdm_response_requester->header.request_response_code,
+                     SPDM_ENCAPSULATED_REQUEST);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(session_info->session_transcript.message_m.buffer_size, 0);
+    assert_int_equal(spdm_context->transcript.message_m.buffer_size, sizeof(get_measurements));
+#else
+    assert_null(session_info->session_transcript.digest_context_l1l2);
+    assert_non_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+
+    libspdm_reset_message_m(spdm_context, NULL);
+    free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_rsp_encapsulated_request_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2529,6 +2630,8 @@ int libspdm_rsp_encapsulated_request_test(void)
         cmocka_unit_test(rsp_encapsulated_request_case24),
         /* Session mutual auth: the flow cannot end without a request */
         cmocka_unit_test(rsp_encapsulated_request_case25),
+        /* GET_ENCAPSULATED_REQUEST in a session re-initializes only the session's L1/L2 */
+        cmocka_unit_test(rsp_encapsulated_request_case29),
     };
 
     libspdm_test_context_t test_context = {

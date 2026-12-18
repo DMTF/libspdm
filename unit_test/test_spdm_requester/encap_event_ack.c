@@ -447,13 +447,94 @@ static void req_encap_event_ack_case4(void **state)
     assert_int_equal(m_event_counter, 4);
 }
 
+/* Send one event in the session, which re-initializes the session's L1/L2 and leaves the
+ * connection's L1/L2 alone, as the request is not part of it. */
+static void req_encap_event_ack_case5(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    libspdm_session_info_t *session_info;
+    spdm_send_event_request_t *send_event;
+    size_t request_size;
+    spdm_event_ack_response_t *event_ack;
+    size_t response_size =  sizeof(m_spdm_response_buffer);
+    uint8_t event_data_size;
+    spdm_dmtf_event_type_event_lost_t event_lost;
+    const spdm_message_header_t get_measurements = {
+        SPDM_MESSAGE_VERSION_13, SPDM_GET_MEASUREMENTS, 0, 0
+    };
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x05;
+
+    set_standard_state(spdm_context);
+    session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
+
+    /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
+    libspdm_reset_message_m(spdm_context, NULL);
+    status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    status = libspdm_append_message_m(spdm_context, session_info, &get_measurements,
+                                      sizeof(get_measurements));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    send_event = (spdm_send_event_request_t *)m_spdm_request_buffer;
+
+    send_event->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    send_event->header.request_response_code = SPDM_SEND_EVENT;
+    send_event->header.param1 = 0;
+    send_event->header.param2 = 0;
+    send_event->event_count = 1;
+
+    event_lost.last_acked_event_inst_id = 0xffeeddcc;
+    event_lost.last_lost_event_inst_id = 0x55667788;
+
+    generate_dmtf_event_data(send_event + 1, &event_data_size, 0x11223344,
+                             SPDM_DMTF_EVENT_TYPE_EVENT_LOST, &event_lost);
+
+    m_event_counter = 0;
+    m_expected_event[0].event_instance_id = 0x11223344;
+    m_expected_event[0].svh_id = SPDM_REGISTRY_ID_DMTF;
+    m_expected_event[0].svh_vendor_id_len = 0;
+    m_expected_event[0].event_type_id = SPDM_DMTF_EVENT_TYPE_EVENT_LOST;
+    m_expected_event[0].event_detail_len = SPDM_DMTF_EVENT_TYPE_EVENT_LOST_SIZE;
+    memcpy(m_expected_event[0].event_detail, &event_lost, SPDM_DMTF_EVENT_TYPE_EVENT_LOST_SIZE);
+
+    request_size = sizeof(spdm_send_event_request_t) + event_data_size;
+
+    status = libspdm_get_encap_response_event_ack(spdm_context,
+                                                  request_size,
+                                                  m_spdm_request_buffer,
+                                                  &response_size,
+                                                  m_spdm_response_buffer);
+
+    event_ack = (spdm_event_ack_response_t *)m_spdm_response_buffer;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(event_ack->header.request_response_code, SPDM_EVENT_ACK);
+    assert_int_equal(m_event_counter, 1);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(session_info->session_transcript.message_m.buffer_size, 0);
+    assert_int_equal(spdm_context->transcript.message_m.buffer_size, sizeof(get_measurements));
+#else
+    assert_null(session_info->session_transcript.digest_context_l1l2);
+    assert_non_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+
+    libspdm_reset_message_m(spdm_context, NULL);
+}
+
 int libspdm_req_encap_event_ack_test(void)
 {
     const struct CMUnitTest test_cases[] = {
         cmocka_unit_test(req_encap_event_ack_case1),
         cmocka_unit_test(req_encap_event_ack_case2),
         cmocka_unit_test(req_encap_event_ack_case3),
-        cmocka_unit_test(req_encap_event_ack_case4)
+        cmocka_unit_test(req_encap_event_ack_case4),
+        cmocka_unit_test(req_encap_event_ack_case5)
     };
 
     libspdm_test_context_t test_context = {

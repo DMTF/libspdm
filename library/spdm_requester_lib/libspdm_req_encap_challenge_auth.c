@@ -101,8 +101,12 @@ libspdm_return_t libspdm_get_encap_response_challenge_auth(
             response_size, response);
     }
 
-    libspdm_reset_message_buffer_via_request_code(context, NULL,
-                                                  spdm_request->header.request_response_code);
+    libspdm_reset_message_buffer_via_request_code(
+        context,
+        context->last_spdm_request_session_id_valid ?
+        libspdm_get_session_info_via_session_id(context, context->last_spdm_request_session_id) :
+        NULL,
+        spdm_request->header.request_response_code);
 
     if (context->connection_info.algorithm.req_pqc_asym_alg != 0) {
         signature_size = libspdm_get_req_pqc_asym_signature_size(

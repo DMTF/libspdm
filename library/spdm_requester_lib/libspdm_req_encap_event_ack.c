@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2025 DMTF. All rights reserved.
+ *  Copyright 2025-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -64,7 +64,7 @@ libspdm_return_t libspdm_get_encap_response_event_ack(void *spdm_context,
             context, SPDM_ERROR_CODE_INVALID_REQUEST, 0, response_size, response);
     }
 
-    libspdm_reset_message_buffer_via_request_code(context, NULL,
+    libspdm_reset_message_buffer_via_request_code(context, session_info,
                                                   spdm_request->header.request_response_code);
 
     if (!libspdm_check_for_space((uint8_t *)request, end_ptr, sizeof(spdm_send_event_request_t))) {

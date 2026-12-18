@@ -431,8 +431,15 @@ libspdm_return_t libspdm_get_response_encapsulated_request(
         }
     }
 
-    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
-                                                  spdm_request->header.request_response_code);
+    /* This is the session the flow belongs to, which is not necessarily the session the message
+     * arrived on. See libspdm_get_encap_session_id_via_last_request. */
+    session_id = libspdm_get_encap_session_id_via_last_request(spdm_context);
+
+    libspdm_reset_message_buffer_via_request_code(
+        spdm_context,
+        (session_id == NULL) ? NULL :
+        libspdm_get_session_info_via_session_id(spdm_context, *session_id),
+        spdm_request->header.request_response_code);
 
     LIBSPDM_ASSERT(*response_size > sizeof(spdm_encapsulated_request_response_t));
     libspdm_zero_mem(response, *response_size);
@@ -446,10 +453,6 @@ libspdm_return_t libspdm_get_response_encapsulated_request(
     encap_request_size = *response_size - sizeof(spdm_encapsulated_request_response_t);
     encap_request = spdm_response + 1;
     terminate_flow = false;
-
-    /* This is the session the flow belongs to, which is not necessarily the session the message
-     * arrived on. See libspdm_get_encap_session_id_via_last_request. */
-    session_id = libspdm_get_encap_session_id_via_last_request(spdm_context);
 
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     if (recovering) {
@@ -669,8 +672,15 @@ libspdm_return_t libspdm_get_response_encapsulated_response_ack(
                                                response_size, response);
     }
 
-    libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
-                                                  spdm_request->header.request_response_code);
+    /* This is the session the flow belongs to, which is not necessarily the session the message
+     * arrived on. See libspdm_get_encap_session_id_via_last_request. */
+    session_id = libspdm_get_encap_session_id_via_last_request(spdm_context);
+
+    libspdm_reset_message_buffer_via_request_code(
+        spdm_context,
+        (session_id == NULL) ? NULL :
+        libspdm_get_session_info_via_session_id(spdm_context, *session_id),
+        spdm_request->header.request_response_code);
 
     terminate_flow = false;
     need_continue = false;
@@ -681,9 +691,6 @@ libspdm_return_t libspdm_get_response_encapsulated_response_ack(
     encap_response_status = LIBSPDM_STATUS_SUCCESS;
     flow_type = encap_context->flow_type;
     last_request_code = encap_context->last_encap_request_header.request_response_code;
-    /* This is the session the flow belongs to, which is not necessarily the session the message
-     * arrived on. See libspdm_get_encap_session_id_via_last_request. */
-    session_id = libspdm_get_encap_session_id_via_last_request(spdm_context);
 
     if (last_request_code != 0) {
         const spdm_error_response_t *encap_error = encap_response;
