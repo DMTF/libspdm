@@ -571,6 +571,138 @@ static void libspdm_test_transport_storage_case14(void **state)
     assert_int_equal(response->response_length, 0x100);
 }
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+static uint8_t libspdm_test_storage_get_sequence_number(uint64_t sequence_number,
+                                                        uint8_t *sequence_number_buffer)
+{
+    libspdm_copy_mem(sequence_number_buffer, sizeof(uint64_t),
+                     &sequence_number, sizeof(uint64_t));
+    return SPDM_STORAGE_SEQUENCE_NUMBER_COUNT;
+}
+
+static uint32_t libspdm_test_storage_get_max_random_number_count(void)
+{
+    return LIBSPDM_STORAGE_MAX_RANDOM_NUMBER_COUNT;
+}
+
+static spdm_version_number_t libspdm_test_storage_get_secured_spdm_version(
+    spdm_version_number_t secured_message_version)
+{
+    return secured_message_version;
+}
+
+/* Builds a secured response whose descriptor has the given length and which has trailing bytes
+ * after the SPDM message, and decodes it. */
+static libspdm_return_t decode_crafted_response(libspdm_context_t *spdm_context,
+                                                uint32_t descriptor_length,
+                                                size_t trailing_size, size_t *message_size)
+{
+    libspdm_return_t status;
+    libspdm_secured_message_callbacks_t callbacks;
+    spdm_storage_secured_message_descriptor *descriptor;
+    uint8_t *plain;
+    size_t plain_size;
+    size_t secured_message_size;
+    uint32_t session_id_value;
+    uint32_t *session_id;
+    bool is_app_message;
+    uint8_t *message;
+
+    callbacks.version = LIBSPDM_SECURED_MESSAGE_CALLBACKS_VERSION;
+    callbacks.get_sequence_number = libspdm_test_storage_get_sequence_number;
+    callbacks.get_max_random_number_count = libspdm_test_storage_get_max_random_number_count;
+    callbacks.get_secured_spdm_version = libspdm_test_storage_get_secured_spdm_version;
+
+    /* libspdm_encode_secured_message writes its cipher header before the message. */
+    plain = m_scratch_buffer + LIBSPDM_STORAGE_TRANSPORT_HEADER_SIZE;
+    libspdm_zero_mem(plain, LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE);
+    plain[0] = 1;
+    descriptor = (void *)(plain + 3);
+    descriptor->desc_type = SPDM_STORAGE_SECURED_MSG_DESCRIPTOR_SPDM;
+    descriptor->length = descriptor_length;
+    descriptor->offset = LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET +
+                         LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE;
+    libspdm_copy_mem(plain + LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE,
+                     sizeof(m_scratch_buffer) - LIBSPDM_STORAGE_TRANSPORT_HEADER_SIZE -
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE,
+                     m_spdm_message, sizeof(m_spdm_message));
+    libspdm_zero_mem(plain + LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE +
+                     sizeof(m_spdm_message), trailing_size);
+    plain_size = LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message) +
+                 trailing_size;
+
+    libspdm_zero_mem(m_transport_buffer, sizeof(m_transport_buffer));
+    secured_message_size = sizeof(m_transport_buffer) -
+                           LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES;
+    status = libspdm_encode_secured_message(
+        spdm_context->session_info[0].secured_message_context, m_session_id, false,
+        plain_size, plain, &secured_message_size,
+        m_transport_buffer + LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES, &callbacks);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    rewind_sequence_number(spdm_context, false);
+    session_id_value = 0;
+    session_id = &session_id_value;
+    return decode_message(spdm_context, &session_id, &is_app_message, false,
+                          secured_message_size + LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES,
+                          m_transport_buffer, message_size, &message);
+}
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+
+/**
+ * Test 15: Decode a secured response whose descriptor length is shorter than the data after its
+ * offset.
+ * Expected Behavior: the size of the SPDM message is the descriptor length.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
+static void libspdm_test_transport_storage_case15(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    size_t message_size;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0xF;
+    set_session(spdm_test_context->spdm_context);
+
+    status = decode_crafted_response(spdm_test_context->spdm_context,
+                                     sizeof(m_spdm_message), 8, &message_size);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(message_size, sizeof(m_spdm_message));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
+/**
+ * Test 16: Decode a secured response whose descriptor length is longer than the data after its
+ * offset.
+ * Expected Behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_SIZE.
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled.
+ **/
+static void libspdm_test_transport_storage_case16(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    size_t message_size;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0x10;
+    set_session(spdm_test_context->spdm_context);
+
+    /* The length is within the decrypted message, but not within the data after the offset. */
+    status = decode_crafted_response(spdm_test_context->spdm_context,
+                                     sizeof(m_spdm_message) + 8, 0, &message_size);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_transport_storage_test_main(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -594,6 +726,10 @@ int libspdm_transport_storage_test_main(void)
         cmocka_unit_test(libspdm_test_transport_storage_case12),
         cmocka_unit_test(libspdm_test_transport_storage_case13),
         cmocka_unit_test(libspdm_test_transport_storage_case14),
+        cmocka_unit_test_setup(libspdm_test_transport_storage_case15,
+                               libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(libspdm_test_transport_storage_case16,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
