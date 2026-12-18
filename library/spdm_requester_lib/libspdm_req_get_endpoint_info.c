@@ -241,9 +241,11 @@ static libspdm_return_t libspdm_try_get_endpoint_info(libspdm_context_t *spdm_co
 
         ptr += SPDM_NONCE_SIZE;
         ep_info_data_len = libspdm_read_uint32(ptr);
-        if (spdm_response_size !=
-            sizeof(spdm_endpoint_info_response_t) + SPDM_NONCE_SIZE +
-            signature_size + ep_info_data_len + sizeof(uint32_t)) {
+        if ((spdm_response_size < sizeof(spdm_endpoint_info_response_t) + SPDM_NONCE_SIZE +
+             signature_size + sizeof(uint32_t)) ||
+            (ep_info_data_len != spdm_response_size -
+             (sizeof(spdm_endpoint_info_response_t) + SPDM_NONCE_SIZE +
+              signature_size + sizeof(uint32_t)))) {
             status = LIBSPDM_STATUS_INVALID_MSG_SIZE;
             goto receive_done;
         }
@@ -287,8 +289,8 @@ static libspdm_return_t libspdm_try_get_endpoint_info(libspdm_context_t *spdm_co
         /* nonce and signature not present */
         ptr = (uint8_t *)(spdm_response + 1);
         ep_info_data_len = libspdm_read_uint32(ptr);
-        if (spdm_response_size <
-            sizeof(spdm_endpoint_info_response_t) + ep_info_data_len + sizeof(uint32_t)) {
+        if (ep_info_data_len > spdm_response_size -
+            (sizeof(spdm_endpoint_info_response_t) + sizeof(uint32_t))) {
             status = LIBSPDM_STATUS_INVALID_MSG_SIZE;
             goto receive_done;
         }
