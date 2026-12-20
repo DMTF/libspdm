@@ -37,6 +37,8 @@ void libspdm_test_responder_digests_case1(void **State)
         m_local_certificate_chain;
     spdm_context->local_context.local_cert_chain_provision_size[0] =
         sizeof(m_local_certificate_chain);
+    /* SupportedSlotMask shall cover the populated slot. */
+    spdm_context->local_context.local_supported_slot_mask = 0x01;
     libspdm_set_mem(m_local_certificate_chain, sizeof(m_local_certificate_chain),
                     (uint8_t)(0xFF));
 
