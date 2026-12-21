@@ -1793,15 +1793,15 @@ static void libspdm_test_process_opaque_data_case22(void **state)
     assert_int_equal (status, true);
 }
 
-#if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
 /**
  * Test 23: libspdm_reset_context empties the peer certificate chain slots.
- * Expected Behavior: a slot that holds a chain as GET_CERTIFICATE leaves it, with the hash of the
- * chain and its parsed leaf public key, is emptied by reset_context. The key is freed rather than
- * orphaned, and the hash is cleared so that the slot does not look populated without a key when the
- * connection is re-established (reset_context runs on every GET_VERSION).
+ * Expected Behavior: a slot that holds a chain as GET_CERTIFICATE leaves it is
+ * emptied by reset_context so that the slot does not retain certificate data
+ * from a prior connection. When LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT is
+ * disabled, the leaf public key is freed and the hash cleared; when enabled,
+ * the certificate chain buffer and size are zeroed.
  **/
-static void libspdm_test_reset_context_leaf_key_case23(void **state)
+static void libspdm_test_reset_context_peer_cert_chain_case23(void **state)
 {
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1809,7 +1809,9 @@ static void libspdm_test_reset_context_leaf_key_case23(void **state)
     size_t data_size;
     void *hash;
     size_t hash_size;
+#if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
     bool result;
+#endif
 
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
@@ -1824,7 +1826,15 @@ static void libspdm_test_reset_context_leaf_key_case23(void **state)
                                                          &data_size, &hash, &hash_size)) {
         assert(false);
     }
+    assert(data_size > 0);
+    assert(hash_size > 0);
 
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+                     data, data_size);
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = data_size;
+#else
     result = libspdm_get_leaf_cert_public_key_from_cert_chain(
         g_libspdm_use_hash_algo, g_libspdm_use_asym_algo, data, data_size,
         &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
@@ -1836,15 +1846,20 @@ static void libspdm_test_reset_context_leaf_key_case23(void **state)
     assert_true(result);
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
         libspdm_get_hash_size(g_libspdm_use_hash_algo);
+#endif
 
     libspdm_reset_context(spdm_context);
 
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer_size, 0);
+    assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer[0], 0);
+#else
     assert_null(spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key);
     assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size, 0);
+#endif
 
     free(data);
 }
-#endif /* !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
 
 /* DSP0277 1.3 AEAD limit: build the supported-version opaque data then append AEADlimitOE, and
  * verify the round-trip parse recovers the advertised exponent. */
@@ -5536,10 +5551,8 @@ int libspdm_common_context_data_test_main(void)
         /* Successful response V1.2 for multi element */
         cmocka_unit_test(libspdm_test_process_opaque_data_case22),
 
-#if !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
         /* reset_context empties the peer certificate chain slots */
-        cmocka_unit_test(libspdm_test_reset_context_leaf_key_case23),
-#endif
+        cmocka_unit_test(libspdm_test_reset_context_peer_cert_chain_case23),
 
         /* DSP0277 1.3 AEAD limit: build + append AEADlimitOE then parse it back. */
         cmocka_unit_test(libspdm_test_aead_limit_build_parse_case24),
