@@ -34,6 +34,11 @@ static const uint8_t m_app_response[] = {
 static const uint8_t m_app_response_decrypt_error[] = {
     0xB1, SPDM_ERROR, SPDM_ERROR_CODE_DECRYPT_ERROR, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8
 };
+/* An ERROR with ErrorCode=DecryptError that has no Param2, so is shorter than the SPDM message
+ * header. */
+static const uint8_t m_short_response[] = {
+    SPDM_MESSAGE_VERSION_12, SPDM_ERROR, SPDM_ERROR_CODE_DECRYPT_ERROR
+};
 
 static void set_standard_state(libspdm_context_t *spdm_context)
 {
@@ -651,7 +656,11 @@ static libspdm_return_t receive_message(
         spdm_response = (void *)((uint8_t *)*response + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE);
     }
 
-    if (m_request_is_app_message && (spdm_test_context->case_id == 0x22)) {
+    if (!m_request_is_app_message && (spdm_test_context->case_id == 0x27)) {
+        libspdm_copy_mem(spdm_response, sizeof(m_short_response),
+                         m_short_response, sizeof(m_short_response));
+        spdm_response_size = sizeof(m_short_response);
+    } else if (m_request_is_app_message && (spdm_test_context->case_id == 0x22)) {
         libspdm_copy_mem(spdm_response, sizeof(m_app_response_decrypt_error),
                          m_app_response_decrypt_error, sizeof(m_app_response_decrypt_error));
         spdm_response_size = sizeof(m_app_response_decrypt_error);
@@ -2055,6 +2064,51 @@ static void req_communication_case38(void **state)
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 }
 
+/**
+ * Test 39: In an established session, libspdm_send_receive_data and libspdm_receive_data receive
+ *          an ERROR with ErrorCode=DecryptError that is shorter than the SPDM message header.
+ * Expected Behavior: Both return LIBSPDM_STATUS_INVALID_MSG_SIZE, and the session is not freed.
+ *                    Skipped when KEY_EX_CAP and PSK_CAP support are both compiled out.
+ **/
+static void req_communication_case39(void **state)
+{
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    spdm_heartbeat_request_t spdm_request;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t response_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x27;
+
+    set_session_state(spdm_context, LIBSPDM_SESSION_STATE_ESTABLISHED, false);
+
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_HEARTBEAT;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 = 0;
+
+    session_id = m_session_id;
+    response_size = sizeof(response);
+    status = libspdm_send_receive_data(spdm_context, &session_id, false,
+                                       &spdm_request, sizeof(spdm_request),
+                                       response, &response_size);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+    assert_non_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    response_size = sizeof(response);
+    status = libspdm_receive_data(spdm_context, &session_id, false, response, &response_size);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+    assert_non_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+#else
+    skip();
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_req_communication_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2106,6 +2160,7 @@ int libspdm_req_communication_test(void)
         cmocka_unit_test(req_communication_case36),
         cmocka_unit_test(req_communication_case37),
         cmocka_unit_test(req_communication_case38),
+        cmocka_unit_test(req_communication_case39),
     };
 
     libspdm_test_context_t test_context = {
