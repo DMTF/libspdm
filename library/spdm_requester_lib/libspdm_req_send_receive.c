@@ -299,6 +299,11 @@ libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *se
                        "libspdm_receive_spdm_response[%x] app msg, size (0x%zx): \n",
                        (session_id != NULL) ? *session_id : 0x0, *response_size));
         LIBSPDM_INTERNAL_DUMP_HEX(*response, *response_size);
+    } else if (*response_size < sizeof(spdm_message_header_t)) {
+        LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
+                       "libspdm_receive_spdm_response[%x] msg size (0x%zx) is too small\n",
+                       (session_id != NULL) ? *session_id : 0x0, *response_size));
+        status = LIBSPDM_STATUS_INVALID_MSG_SIZE;
     } else {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
                        "libspdm_receive_spdm_response[%x] msg %s(0x%x), size (0x%zx): \n",
