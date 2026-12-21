@@ -3085,6 +3085,23 @@ void libspdm_reset_context(void *spdm_context)
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++)
     {
+        if (!context->local_context.is_requester &&
+            (context->session_info[index].session_id != INVALID_SESSION_ID) &&
+            (context->session_info[index].secured_message_context != NULL) &&
+            (context->spdm_session_state_callback != NULL)) {
+            libspdm_session_state_t session_state;
+
+            session_state = libspdm_secured_message_get_session_state(
+                context->session_info[index].secured_message_context);
+            if (session_state != LIBSPDM_SESSION_STATE_NOT_STARTED) {
+                ((libspdm_session_state_callback_func)
+                 context->spdm_session_state_callback)(
+                    context,
+                    context->session_info[index].session_id,
+                    LIBSPDM_SESSION_STATE_NOT_STARTED);
+            }
+        }
+
         libspdm_session_info_init(context,
                                   &context->session_info[index],
                                   INVALID_SESSION_ID,
