@@ -3111,9 +3111,9 @@ void libspdm_reset_context(void *spdm_context)
     for (slot_index = 0; slot_index < SPDM_MAX_SLOT_COUNT; slot_index++) {
         libspdm_free_peer_leaf_cert_public_key(context, slot_index);
     }
+#endif
     libspdm_zero_mem(context->connection_info.peer_used_cert_chain,
                      sizeof(context->connection_info.peer_used_cert_chain));
-#endif
 
     context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NOT_STARTED;
     libspdm_zero_mem(&context->connection_info.version, sizeof(spdm_version_number_t));
