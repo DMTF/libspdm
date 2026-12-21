@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2024 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -184,6 +184,7 @@ libspdm_return_t libspdm_requester_get_certificate_test_send_message(
     case 0x1D:
     case 0x1E:
     case 0x1F:
+    case 0x20:
         return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -2305,6 +2306,34 @@ libspdm_return_t libspdm_requester_get_certificate_test_receive_message(
             m_libspdm_local_certificate_chain = NULL;
             m_libspdm_local_certificate_chain_size = 0;
         }
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0x20: {
+        /* RemainderLength makes the certificate chain one byte larger than
+         * LIBSPDM_MAX_CERT_CHAIN_SIZE. */
+        spdm_certificate_response_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        uint16_t portion_length;
+
+        portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
+        spdm_response_size = sizeof(spdm_certificate_response_t) + portion_length;
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
+        spdm_response->header.request_response_code = SPDM_CERTIFICATE;
+        spdm_response->header.param1 = 0;
+        spdm_response->header.param2 = 0;
+        spdm_response->portion_length = portion_length;
+        spdm_response->remainder_length =
+            (uint16_t)(LIBSPDM_MAX_CERT_CHAIN_SIZE + 1 - portion_length);
+        libspdm_zero_mem(spdm_response + 1, portion_length);
+
+        libspdm_transport_test_encode_message(spdm_context, NULL, false,
+                                              false, spdm_response_size,
+                                              spdm_response, response_size,
+                                              response);
     }
         return LIBSPDM_STATUS_SUCCESS;
     default:
@@ -4487,6 +4516,45 @@ void libspdm_test_requester_get_certificate_case31(void **state)
     free(data);
 }
 
+/**
+ * Test 32: With LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT, the Requester records the certificate chain
+ *          in a buffer of LIBSPDM_MAX_CERT_CHAIN_SIZE bytes. The first CERTIFICATE response gives a
+ *          certificate chain one byte larger than that, which the Integrator's buffer can hold.
+ * Expected Behavior: Returns LIBSPDM_STATUS_BUFFER_FULL without recording the response or the
+ *                    certificate chain. Skipped without LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT.
+ **/
+void libspdm_test_requester_get_certificate_case32(void **state)
+{
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    static uint8_t cert_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE + 1];
+    size_t cert_chain_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x20;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = m_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = m_libspdm_use_asym_algo;
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = 0;
+    libspdm_reset_message_b(spdm_context);
+
+    cert_chain_size = sizeof(cert_chain);
+    status = libspdm_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain);
+    assert_int_equal(status, LIBSPDM_STATUS_BUFFER_FULL);
+    assert_int_equal(spdm_context->transcript.message_b.buffer_size, 0);
+    assert_int_equal(spdm_context->connection_info.peer_used_cert_chain[0].buffer_size, 0);
+#else
+    skip();
+#endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+}
+
 int libspdm_requester_get_certificate_test_main(void)
 {
     const struct CMUnitTest spdm_requester_get_certificate_tests[] = {
@@ -4555,6 +4623,8 @@ int libspdm_requester_get_certificate_test_main(void)
         cmocka_unit_test(libspdm_test_requester_get_certificate_case30),
         /* Fail response: input buffer size too small for holding cert chain */
         cmocka_unit_test(libspdm_test_requester_get_certificate_case31),
+        /* Fail response: cert chain larger than LIBSPDM_MAX_CERT_CHAIN_SIZE */
+        cmocka_unit_test(libspdm_test_requester_get_certificate_case32),
     };
 
     libspdm_test_context_t test_context = {
