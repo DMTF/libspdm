@@ -3138,6 +3138,7 @@ void libspdm_reset_context(void *spdm_context)
                      sizeof(context->connection_info.peer_cert_info));
     libspdm_zero_mem(context->connection_info.peer_key_usage_bit_mask,
                      sizeof(context->connection_info.peer_key_usage_bit_mask));
+    context->connection_info.end_session_attributes = 0;
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     context->cache_spdm_request_size = 0;
     context->cache_spdm_request_session_id_valid = false;
@@ -3158,9 +3159,6 @@ void libspdm_reset_context(void *spdm_context)
     context->last_spdm_request_session_id = INVALID_SESSION_ID;
     context->last_spdm_request_session_id_valid = false;
     context->last_spdm_request_size = 0;
-#if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
-    context->encap_context.payload_buffer_size = 0;
-#endif /* LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP */
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
     context->current_dhe_session_count = 0;
     context->current_psk_session_count = 0;
