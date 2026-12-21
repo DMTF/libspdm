@@ -111,9 +111,11 @@ static void rsp_encap_get_endpoint_info_err_case1(void **state)
  * Test 2: Error case, get incorrect response
  * Expected Behavior: get a RETURN_DEVICE_ERROR return code
  *                    with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void rsp_encap_get_endpoint_info_err_case2(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -282,6 +284,9 @@ static void rsp_encap_get_endpoint_info_err_case2(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**

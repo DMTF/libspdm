@@ -1683,9 +1683,11 @@ static void req_get_endpoint_info_err_case10(void **state)
 /**
  * Test 11: Error case, response with invalid signature (random)
  * Expected Behavior: get a RETURN_DEVICE_ERROR return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_err_case11(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1764,14 +1766,19 @@ static void req_get_endpoint_info_err_case11(void **state)
     assert_int_equal(spdm_context->transcript.message_e.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 12: Error case, response with invalid signature (all bytes are 0)
  * Expected Behavior: get a RETURN_DEVICE_ERROR return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_err_case12(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -1850,6 +1857,9 @@ static void req_get_endpoint_info_err_case12(void **state)
     assert_int_equal(spdm_context->transcript.message_e.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -2247,9 +2257,11 @@ static void req_get_endpoint_info_err_case19(void **state)
 /**
  * Test 20: Error case, input buffer ep_info_length too small.
  * Expected Behavior: get a LIBSPDM_STATUS_SUCCESS return code, with an empty transcript.message_e
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_endpoint_info_err_case20(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -2329,6 +2341,9 @@ static void req_get_endpoint_info_err_case20(void **state)
 #endif
 
     free(data);
+#else
+    skip();
+#endif
 }
 
 int libspdm_req_get_endpoint_info_error_test(void)

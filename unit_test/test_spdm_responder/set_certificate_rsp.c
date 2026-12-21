@@ -531,9 +531,12 @@ static void rsp_set_certificate_rsp_case6(void **state)
 /**
  * Test 7: receives a valid SET_CERTIFICATE request message from Requester to set cert in slot_id:0 with alias_cert model
  * Expected Behavior: produces a valid SET_CERTIFICATE_RSP response message
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then installs no alias
+ * certificate chain.
  **/
 static void rsp_set_certificate_rsp_case7(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -599,6 +602,9 @@ static void rsp_set_certificate_rsp_case7(void **state)
 
     free(cert_chain);
     free(m_libspdm_set_certificate_request);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -1140,6 +1146,7 @@ static void rsp_set_certificate_rsp_case13(void **state)
     free(m_libspdm_set_certificate_request);
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 static size_t rsp_set_certificate_nvm_file_size(uint8_t slot_id)
 {
     char file_name[] = "slot_id_0_cert_chain.der";
@@ -1156,14 +1163,18 @@ static size_t rsp_set_certificate_nvm_file_size(uint8_t slot_id)
     fclose(fp);
     return (size_t)size;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 /**
  * Test 14: directly exercises libspdm_update_local_cert_chain to verify the
  * HAL replaces the in-memory local cert chain for both DEVICE_CERT and
  * ALIAS_CERT models.
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the sample then installs no alias
+ * certificate chain.
  **/
 static void rsp_set_certificate_rsp_case14(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
     size_t hash_size;
@@ -1373,6 +1384,9 @@ static void rsp_set_certificate_rsp_case14(void **state)
 
     free(cert_chain_a);
     free(cert_chain_b);
+#else
+    skip();
+#endif
 }
 
 /**

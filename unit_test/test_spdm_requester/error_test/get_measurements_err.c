@@ -3071,9 +3071,11 @@ static void req_get_measurements_err_case11(void **state)
 /**
  * Test 12: Error case, signature is invalid (all bytes are 0)
  * Expected Behavior: get a RETURN_SECURITY_VIOLATION return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_err_case12(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3139,14 +3141,19 @@ static void req_get_measurements_err_case12(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
  * Test 13: Error case, signature is invalid (random)
  * Expected Behavior: get a RETURN_SECURITY_VIOLATION return code
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_err_case13(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -3212,6 +3219,9 @@ static void req_get_measurements_err_case13(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**
@@ -4033,9 +4043,11 @@ static void req_get_measurements_err_case27(void **state)
 /**
  * Test 28: Error case, request with signature, but response opaque data is 1 byte longer than informed
  * Expected Behavior: get a RETURN_DEVICE_ERROR return code, correct transcript.message_m.buffer_size
+ * Skipped if LIBSPDM_CERT_PARSE_SUPPORT is disabled, as the case parses a certificate chain.
  **/
 static void req_get_measurements_err_case28(void **state)
 {
+#if LIBSPDM_CERT_PARSE_SUPPORT
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
@@ -4104,6 +4116,9 @@ static void req_get_measurements_err_case28(void **state)
     assert_int_equal(spdm_context->transcript.message_m.buffer_size, ExpectedBufferSize);
 #endif
     free(data);
+#else
+    skip();
+#endif
 }
 
 /**

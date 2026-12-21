@@ -351,6 +351,7 @@ void libspdm_test_responder_finish_case7(void **State)
     free(data1);
 }
 
+#if LIBSPDM_CERT_PARSE_SUPPORT
 void libspdm_test_responder_finish_case8(void **State)
 {
     libspdm_test_context_t *spdm_test_context;
@@ -521,6 +522,7 @@ void libspdm_test_responder_finish_case8(void **State)
 #endif
     g_key_exchange_start_mut_auth = 0;
 }
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 
 void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
 {
@@ -567,10 +569,12 @@ void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size)
     libspdm_unit_test_group_setup(&State);
     libspdm_test_responder_finish_case7(&State);
     libspdm_unit_test_group_teardown(&State);
+#if LIBSPDM_CERT_PARSE_SUPPORT
     /* Success Case */
     libspdm_unit_test_group_setup(&State);
     libspdm_test_responder_finish_case8(&State);
     libspdm_unit_test_group_teardown(&State);
+#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
 }
 #else
 size_t libspdm_get_max_buffer_size(void)

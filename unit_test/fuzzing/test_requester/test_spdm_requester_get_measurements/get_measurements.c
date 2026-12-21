@@ -9,7 +9,7 @@
 #include "spdm_unit_fuzzing.h"
 #include "toolchain_harness.h"
 
-#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+#if (LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT)
 
 bool m_secured_on_off;
 static uint8_t m_libspdm_local_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE];
@@ -599,4 +599,4 @@ size_t libspdm_get_max_buffer_size(void)
 void libspdm_run_test_harness(void *test_buffer, size_t test_buffer_size){
 
 }
-#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP) && (LIBSPDM_CERT_PARSE_SUPPORT) */
