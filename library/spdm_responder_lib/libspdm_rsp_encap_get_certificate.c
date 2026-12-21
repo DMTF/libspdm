@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2025 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -123,6 +123,12 @@ libspdm_return_t libspdm_process_encap_response_certificate(
     if ((spdm_response->header.param1 & SPDM_CERTIFICATE_RESPONSE_SLOT_ID_MASK) != slot_id) {
         return LIBSPDM_STATUS_INVALID_MSG_FIELD;
     }
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    if (spdm_context->encap_context.cert_chain_total_len >
+        sizeof(spdm_context->connection_info.peer_used_cert_chain[slot_id].buffer)) {
+        return LIBSPDM_STATUS_BUFFER_FULL;
+    }
+#endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
     if (spdm_response->header.spdm_version >= SPDM_MESSAGE_VERSION_13) {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "cert_info - 0x%02x\n",
                        spdm_response->header.param2));
