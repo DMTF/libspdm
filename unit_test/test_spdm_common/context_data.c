@@ -9,6 +9,17 @@
 #include "internal/libspdm_responder_lib.h"
 #include "internal/libspdm_secured_message_lib.h"
 
+#if defined(__SANITIZE_ADDRESS__)
+#define LIBSPDM_TEST_ASAN
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define LIBSPDM_TEST_ASAN
+#endif
+#endif
+#if defined(LIBSPDM_TEST_ASAN)
+#include <sanitizer/asan_interface.h>
+#endif
+
 libspdm_return_t spdm_device_acquire_sender_buffer (
     void *context, void **msg_buf_ptr);
 
@@ -5440,6 +5451,44 @@ static void libspdm_test_session_limits_without_sessions_case90(void **state)
 #endif
 }
 
+/**
+ * Test 91: The test harness guards the regions of the scratch buffer in an AddressSanitizer build.
+ * Expected Behavior: AddressSanitizer accepts an access to a region's space for a message, and
+ * reports an access to the bytes around that space.
+ * Skipped without AddressSanitizer.
+ **/
+static void libspdm_test_scratch_guard_case91(void **state)
+{
+#if defined(LIBSPDM_TEST_ASAN)
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t *region;
+    size_t region_size;
+    size_t message_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5B;
+
+    region = (uint8_t *)spdm_context->scratch_buffer +
+             libspdm_get_scratch_buffer_sender_receiver_offset(spdm_context);
+    region_size = libspdm_get_scratch_buffer_sender_receiver_capacity(spdm_context);
+    message_size = region_size - LIBSPDM_TRANSPORT_ADDITIONAL_SIZE;
+    assert_true(__asan_address_is_poisoned(region));
+    assert_null(__asan_region_is_poisoned(region + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE,
+                                          message_size));
+    assert_true(__asan_address_is_poisoned(region + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE +
+                                           message_size));
+
+    region = spdm_context->last_spdm_request;
+    region_size = libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context);
+    assert_null(__asan_region_is_poisoned(region, region_size));
+    assert_true(__asan_address_is_poisoned(region + region_size));
+#else
+    skip();
+#endif /* defined(LIBSPDM_TEST_ASAN) */
+}
+
 int libspdm_common_context_data_test_main(void)
 {
     const struct CMUnitTest spdm_common_context_data_tests[] = {
@@ -5678,6 +5727,9 @@ int libspdm_common_context_data_test_main(void)
         cmocka_unit_test_setup(libspdm_test_reset_m1m2_get_certificate_13_case88,
                                libspdm_unit_test_reset_context),
         cmocka_unit_test_setup(libspdm_test_reset_m1m2_after_challenge_13_case89,
+                               libspdm_unit_test_reset_context),
+        /* the harness guards the regions of the scratch buffer */
+        cmocka_unit_test_setup(libspdm_test_scratch_guard_case91,
                                libspdm_unit_test_reset_context),
     };
 

@@ -11,6 +11,7 @@
 #endif /* __linux__ */
 
 #include "spdm_unit_fuzzing.h"
+#include "scratch_guard.h"
 
 libspdm_test_context_t *m_libspdm_test_context;
 
@@ -97,11 +98,12 @@ size_t libspdm_unit_test_group_setup(void **State)
                                         spdm_device_release_receiver_buffer);
 
     spdm_test_context->scratch_buffer_size =
-        libspdm_get_sizeof_required_scratch_buffer(spdm_context);
+        libspdm_get_sizeof_required_scratch_buffer(spdm_context) + SCRATCH_GUARD_EXTRA_SIZE;
     spdm_test_context->scratch_buffer = (void *)malloc(spdm_test_context->scratch_buffer_size);
     libspdm_set_scratch_buffer (spdm_context,
                                 spdm_test_context->scratch_buffer,
                                 spdm_test_context->scratch_buffer_size);
+    scratch_guard_install(spdm_context);
 
     *State = spdm_test_context;
     return 0;
@@ -114,6 +116,7 @@ size_t libspdm_unit_test_group_teardown(void **State)
     spdm_test_context = *State;
 
     libspdm_deinit_context(spdm_test_context->spdm_context);
+    scratch_guard_remove();
 
     free(spdm_test_context->spdm_context);
     free(spdm_test_context->scratch_buffer);

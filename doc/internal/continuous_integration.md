@@ -114,6 +114,11 @@ integration, they should produce a pass / fail signal when illegal behavior is d
 of UBSAN, this may be accomplished by adding `UBSAN_OPTIONS=halt_on_error=1` so that the test exits
 with a non-zero return code to alert the runner of a test failure.
 
+libspdm divides the scratch buffer into regions, and ASAN by itself only sees one block. In an ASAN
+build the unit tests and the fuzzing harnesses therefore poison the space around the messages in the
+regions, so that ASAN reports an access that leaves its region. See
+`unit_test/include/scratch_guard.h`.
+
 ### Reproducers
 
 For all jobs, it is essential to be able to reproduce the results of a test, regardless of the
