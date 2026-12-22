@@ -5,6 +5,7 @@
  **/
 
 #include "spdm_unit_test.h"
+#include "scratch_guard.h"
 
 static libspdm_test_context_t *m_spdm_test_context;
 
@@ -80,14 +81,17 @@ void libspdm_setup_test_context(libspdm_test_context_t *spdm_test_context)
 
 void libspdm_unit_test_resize_scratch_buffer(libspdm_test_context_t *spdm_test_context)
 {
+    scratch_guard_remove();
     free(spdm_test_context->scratch_buffer);
 
     spdm_test_context->scratch_buffer_size =
-        libspdm_get_sizeof_required_scratch_buffer(spdm_test_context->spdm_context);
+        libspdm_get_sizeof_required_scratch_buffer(spdm_test_context->spdm_context) +
+        SCRATCH_GUARD_EXTRA_SIZE;
     spdm_test_context->scratch_buffer = (void *)malloc(spdm_test_context->scratch_buffer_size);
     libspdm_set_scratch_buffer (spdm_test_context->spdm_context,
                                 spdm_test_context->scratch_buffer,
                                 spdm_test_context->scratch_buffer_size);
+    scratch_guard_install(spdm_test_context->spdm_context);
 }
 
 int libspdm_unit_test_group_setup(void **state)
@@ -156,6 +160,7 @@ int libspdm_unit_test_group_teardown(void **state)
     spdm_test_context = *state;
 
     libspdm_deinit_context(spdm_test_context->spdm_context);
+    scratch_guard_remove();
 
     free(spdm_test_context->spdm_context);
     free(spdm_test_context->scratch_buffer);
