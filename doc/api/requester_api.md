@@ -393,9 +393,9 @@ The session to be terminated.
 Specifies actions to be performed by the Responder at the end of the session. It is a bitmask and
 its value can contain
 - `SPDM_END_SESSION_REQUEST_ATTRIBUTES_PRESERVE_NEGOTIATED_STATE_CLEAR`
-    - Only used if the Responder supports caching its negotiated state.
-    - If set then Responder will clear its negotiated state.
-    - If not set then Responder's negotiated state is preserved.
+    - Only used if the Responder supports caching its negotiated state (`CACHE_CAP`).
+    - If set then the Responder will clear its cached negotiated state.
+    - If not set then the Responder's cached negotiated state is preserved.
 
 ### Details
 TBD
