@@ -375,8 +375,7 @@ static void rsp_chunk_response_case7(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     chunk_handle = (uint8_t) spdm_test_context->case_id;
@@ -443,8 +442,7 @@ static void rsp_chunk_response_case8(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     chunk_handle = (uint8_t) spdm_test_context->case_id;
@@ -511,8 +509,7 @@ static void rsp_chunk_response_case9(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     chunk_handle = (uint8_t) spdm_test_context->case_id;
@@ -589,8 +586,7 @@ static void rsp_chunk_response_case10(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -691,8 +687,7 @@ static void rsp_chunk_response_case11(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -791,8 +786,7 @@ static void rsp_chunk_response_case12(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -906,8 +900,7 @@ static void rsp_chunk_response_case13(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3, 4th chunk with 4 */
@@ -1014,8 +1007,7 @@ static void rsp_chunk_response_case14(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* a huge chunk size to cause the chunk seq no wrap */
@@ -1098,8 +1090,7 @@ static void rsp_chunk_response_case15(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -1200,8 +1191,7 @@ static void rsp_chunk_response_case16(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -1300,8 +1290,7 @@ static void rsp_chunk_response_case17(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3 */
@@ -1402,8 +1391,7 @@ static void rsp_chunk_response_case18(void **state)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     /* Fill 1st chunk with 1, 2nd chunk with 2, 3rd chunk with 3, 4th chunk with 4 */

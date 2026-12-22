@@ -368,7 +368,8 @@ static void req_vendor_defined_request_case2(void **state)
     assert_int_equal(libspdm_acquire_sender_buffer(spdm_context, &sender_buffer_size,
                                                    (void **)&sender_buffer),
                      LIBSPDM_STATUS_SUCCESS);
-    libspdm_set_mem(sender_buffer, sender_buffer_size, 0xA5);
+    libspdm_set_mem(sender_buffer + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE,
+                    sender_buffer_size - LIBSPDM_TRANSPORT_ADDITIONAL_SIZE, 0xA5);
     libspdm_release_sender_buffer(spdm_context);
 
     status = libspdm_vendor_send_request_receive_response(spdm_context, NULL,
