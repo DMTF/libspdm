@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2024 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -16,6 +16,7 @@ libspdm_return_t libspdm_get_response_end_session(libspdm_context_t *spdm_contex
     const spdm_end_session_request_t *spdm_request;
     libspdm_session_info_t *session_info;
     libspdm_session_state_t session_state;
+    uint8_t end_session_attributes;
 
     spdm_request = request;
 
@@ -86,12 +87,15 @@ libspdm_return_t libspdm_get_response_end_session(libspdm_context_t *spdm_contex
     libspdm_reset_message_buffer_via_request_code(spdm_context, session_info,
                                                   spdm_request->header.request_response_code);
 
-    session_info->end_session_attributes = spdm_request->header.param1;
-    if ((spdm_request->header.param1 &
-         SPDM_END_SESSION_REQUEST_ATTRIBUTES_PRESERVE_NEGOTIATED_STATE_CLEAR) != 0) {
-        spdm_context->connection_info.end_session_attributes |=
+    end_session_attributes = 0;
+    if (libspdm_is_capabilities_flag_supported(
+            spdm_context, false, 0, SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CACHE_CAP)) {
+        end_session_attributes =
+            spdm_request->header.param1 &
             SPDM_END_SESSION_REQUEST_ATTRIBUTES_PRESERVE_NEGOTIATED_STATE_CLEAR;
     }
+    session_info->end_session_attributes = end_session_attributes;
+    spdm_context->connection_info.end_session_attributes |= end_session_attributes;
 
     LIBSPDM_ASSERT(*response_size >= sizeof(spdm_end_session_response_t));
     *response_size = sizeof(spdm_end_session_response_t);

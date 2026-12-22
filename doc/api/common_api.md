@@ -365,9 +365,9 @@ Enumeration value used for the `libspdm_set_data` and/or `libspdm_get_data` func
     - This is a bitmask whose fields are defined by the `SPDM_END_SESSION_REQUEST_ATTRIBUTES_*`
       macros.
     - `SPDM_END_SESSION_REQUEST_ATTRIBUTES_PRESERVE_NEGOTIATED_STATE_CLEAR`
-        - If set then the Responder will clear its negotiated connection state derived from `VCA`.
-          If not set then Responder will maintain its negotiated connection state.
-        - Only valid if the Responder supports `VCA` caching (`CACHE_CAP` is set).
+        - If set then the Responder will clear its cached negotiated connection state derived from
+          `VCA`. If not set then the Responder will maintain its cached negotiated connection state.
+        - Always `0` if the Responder does not support `VCA` caching (`CACHE_CAP` is not set).
 - `LIBSPDM_DATA_SESSION_SEQUENCE_NUMBER_REQ_DIR`
     - For a given session ID, returns the number of application data messages that have been
       encrypted / decrypted in the request (Requester to Responder) direction.
