@@ -171,7 +171,7 @@ For other architectures, refer to [build](https://github.com/DMTF/libspdm/blob/m
 3) [Perl](https://www.perl.org/) (Version 5.10.0 or higher)
    - Required for building OpenSSL from source (OpenSSL's `Configure` script is written in Perl).
    - [Strawberry Perl](https://strawberryperl.com/) or [ActivePerl](https://www.activestate.com/products/perl/) is recommended for Windows.
-   - For MinGW/MSYS2 builds, Perl is included in the MSYS2 environment.
+   - For MinGW/MSYS2 builds, install Perl with `pacman -S perl`.
    - Use `perl -v` to check the installed Perl version.
 
 4) [TPM2](https://tpm2-software.github.io) (Version 4.1.x or higher)
