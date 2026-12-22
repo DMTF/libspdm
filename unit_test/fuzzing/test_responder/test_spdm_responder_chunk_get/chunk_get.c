@@ -57,8 +57,7 @@ void libspdm_test_responder_chunk_get_case1(void **State)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     first_chunk_size = data_transfer_size -
@@ -130,8 +129,7 @@ void libspdm_test_responder_chunk_get_case2(void **State)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     first_chunk_size = data_transfer_size -
@@ -198,8 +196,7 @@ void libspdm_test_responder_chunk_get_case3(void **State)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     first_chunk_size = data_transfer_size -
@@ -267,8 +264,7 @@ void libspdm_test_responder_chunk_get_case4(void **State)
 
     scratch_buffer = (uint8_t*)scratch_buffer +
                      libspdm_get_scratch_buffer_large_message_offset(spdm_context);
-    scratch_buffer_size = scratch_buffer_size -
-                          libspdm_get_scratch_buffer_large_message_offset(spdm_context);
+    scratch_buffer_size = libspdm_get_scratch_buffer_large_message_capacity(spdm_context);
     libspdm_zero_mem(scratch_buffer, scratch_buffer_size);
 
     first_chunk_size = data_transfer_size -

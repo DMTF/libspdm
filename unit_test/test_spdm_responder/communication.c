@@ -214,6 +214,7 @@ static void rsp_communication_case3(void **state)
     libspdm_session_info_t *session_info;
     uint32_t *session_id;
     bool is_app_message;
+    uint8_t response_buffer[LIBSPDM_RECEIVER_BUFFER_SIZE];
     uint8_t *response;
     size_t response_size;
 
@@ -254,7 +255,8 @@ static void rsp_communication_case3(void **state)
 
     assert_int_equal(m_response_count, 1);
     rewind_sequence_number(spdm_context, false);
-    libspdm_get_scratch_buffer(spdm_context, (void **)&response, &response_size);
+    response = response_buffer;
+    response_size = sizeof(response_buffer);
     status = libspdm_transport_test_decode_message(spdm_context, &session_id, &is_app_message,
                                                    false, m_response_size, m_response,
                                                    &response_size, (void **)&response);
