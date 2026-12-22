@@ -2266,7 +2266,8 @@ jobs:
         with:
           msystem: ${{ matrix.msystem }}
           update: true
-          install: git make
+          # OpenSSL's Configure is a Perl script.
+          install: git make perl
           pacboy: toolchain:p cmake:p
           # Each MSYS2 package update gives the package cache a new key. The
           # mingw jobs then race to save it, and all but one log "Unable to
