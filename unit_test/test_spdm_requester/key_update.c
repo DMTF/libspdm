@@ -124,7 +124,9 @@ static libspdm_return_t send_message(
     switch (spdm_test_context->case_id) {
     case 0x1:
         return LIBSPDM_STATUS_SEND_FAIL;
-    case 0x2: {
+    case 0x2:
+    case 0x25:
+    case 0x26: {
         libspdm_return_t status;
         uint8_t *decoded_message;
         size_t decoded_message_size;
@@ -3435,6 +3437,102 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
+    case 0x25: { /* ERROR(DecryptError) is shorter than the SPDM message header */
+        spdm_error_response_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        uint32_t session_id;
+        libspdm_session_info_t    *session_info;
+        uint8_t *scratch_buffer;
+        size_t scratch_buffer_size;
+
+        /* The ERROR has no Param2. */
+        spdm_response_size = sizeof(spdm_message_header_t) - 1;
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        session_id = 0xFFFFFFFF;
+        session_info = libspdm_get_session_info_via_session_id( spdm_context, session_id);
+        if (session_info == NULL) {
+            return LIBSPDM_STATUS_RECEIVE_FAIL;
+        }
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
+        spdm_response->header.request_response_code = SPDM_ERROR;
+        spdm_response->header.param1 = SPDM_ERROR_CODE_DECRYPT_ERROR;
+
+        /* For a secured message, copy the message from the sender buffer to the scratch buffer.
+         * transport_message is always in sender buffer. */
+        libspdm_get_scratch_buffer (spdm_context, (void **)&scratch_buffer, &scratch_buffer_size);
+        libspdm_copy_mem (scratch_buffer + transport_header_size,
+                          scratch_buffer_size - transport_header_size,
+                          spdm_response, spdm_response_size);
+        spdm_response = (void *)(scratch_buffer + transport_header_size);
+        libspdm_transport_test_encode_message(spdm_context, &session_id,
+                                              false, false, spdm_response_size,
+                                              spdm_response, response_size, response);
+        /* WALKAROUND: If just use single context to encode
+         * message and then decode message */
+        ((libspdm_secured_message_context_t
+          *)(session_info->secured_message_context))
+        ->application_secret.response_data_sequence_number--;
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
+    case 0x26: { /* a valid KEY_UPDATE_ACK, then ERROR(DecryptError) shorter than the header */
+        static size_t sub_index = 0;
+
+        spdm_key_update_response_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        uint32_t session_id;
+        libspdm_session_info_t        *session_info;
+        uint8_t *scratch_buffer;
+        size_t scratch_buffer_size;
+
+        spdm_response_size = sizeof(spdm_key_update_response_t);
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        session_id = 0xFFFFFFFF;
+
+        session_info = libspdm_get_session_info_via_session_id( spdm_context, session_id);
+        if (session_info == NULL) {
+            return LIBSPDM_STATUS_RECEIVE_FAIL;
+        }
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
+        if (sub_index == 0) {
+            spdm_response->header.request_response_code = SPDM_KEY_UPDATE_ACK;
+            spdm_response->header.param1 = SPDM_KEY_UPDATE_OPERATIONS_UPDATE_KEY;
+            spdm_response->header.param2 = m_libspdm_last_token;
+        } else if (sub_index == 1) {
+            /* The ERROR has no Param2. */
+            spdm_response->header.request_response_code = SPDM_ERROR;
+            spdm_response->header.param1 = SPDM_ERROR_CODE_DECRYPT_ERROR;
+            spdm_response_size = sizeof(spdm_message_header_t) - 1;
+        }
+
+        /* For a secured message, copy the message from the sender buffer to the scratch buffer.
+         * transport_message is always in sender buffer. */
+        libspdm_get_scratch_buffer (spdm_context, (void **)&scratch_buffer, &scratch_buffer_size);
+        libspdm_copy_mem (scratch_buffer + transport_header_size,
+                          scratch_buffer_size - transport_header_size,
+                          spdm_response, spdm_response_size);
+        spdm_response = (void *)(scratch_buffer + transport_header_size);
+        libspdm_transport_test_encode_message(spdm_context, &session_id,
+                                              false, false, spdm_response_size,
+                                              spdm_response, response_size, response);
+        /* WALKAROUND: If just use single context to encode
+         * message and then decode message */
+        ((libspdm_secured_message_context_t
+          *)(session_info->secured_message_context))
+        ->application_secret.response_data_sequence_number--;
+
+        sub_index++;
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
     default:
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
@@ -5472,6 +5570,82 @@ static void req_key_update_case36(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 }
 
+/**
+ * Test 37: the Responder returns an ERROR with ErrorCode=DecryptError that is shorter than the
+ *          SPDM message header.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_SIZE, and the session is not
+ *                    freed.
+ **/
+static void req_key_update_case37(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t    *spdm_test_context;
+    libspdm_context_t         *spdm_context;
+    uint32_t session_id;
+    libspdm_session_info_t    *session_info;
+
+    uint8_t m_req_secret_buffer[LIBSPDM_MAX_HASH_SIZE];
+    uint8_t m_rsp_secret_buffer[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x25;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    libspdm_set_standard_key_update_test_state(spdm_context, &session_id);
+
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_set_standard_key_update_test_secrets(
+        session_info->secured_message_context,
+        m_rsp_secret_buffer, (uint8_t)(0xFF),
+        m_req_secret_buffer, (uint8_t)(0xEE));
+
+    status = libspdm_key_update(spdm_context, session_id, true);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+    assert_int_not_equal(spdm_context->session_info->session_id, INVALID_SESSION_ID);
+}
+
+/**
+ * Test 38: the Responder returns a valid KEY_UPDATE_ACK, then, to VERIFY_NEW_KEY, an ERROR with
+ *          ErrorCode=DecryptError that is shorter than the SPDM message header.
+ * Expected behavior: returns with status LIBSPDM_STATUS_INVALID_MSG_SIZE, and the session is not
+ *                    freed.
+ **/
+static void req_key_update_case38(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t    *spdm_test_context;
+    libspdm_context_t         *spdm_context;
+    uint32_t session_id;
+    libspdm_session_info_t    *session_info;
+
+    uint8_t m_req_secret_buffer[LIBSPDM_MAX_HASH_SIZE];
+    uint8_t m_rsp_secret_buffer[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x26;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    libspdm_set_standard_key_update_test_state(spdm_context, &session_id);
+
+    session_info = &spdm_context->session_info[0];
+
+    libspdm_set_standard_key_update_test_secrets(
+        session_info->secured_message_context,
+        m_rsp_secret_buffer, (uint8_t)(0xFF),
+        m_req_secret_buffer, (uint8_t)(0xEE));
+
+    status = libspdm_key_update(spdm_context, session_id, true);
+
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
+    assert_int_not_equal(spdm_context->session_info->session_id, INVALID_SESSION_ID);
+}
+
 int libspdm_req_key_update_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -5546,6 +5720,10 @@ int libspdm_req_key_update_test(void)
         cmocka_unit_test(req_key_update_case35),
         /* Invalid session ID*/
         cmocka_unit_test(req_key_update_case36),
+        /* The KEY_UPDATE_ACK is shorter than the SPDM message header */
+        cmocka_unit_test(req_key_update_case37),
+        /* The response to VERIFY_NEW_KEY is shorter than the SPDM message header */
+        cmocka_unit_test(req_key_update_case38),
     };
 
     libspdm_test_context_t test_context = {
