@@ -158,7 +158,10 @@ TBD
 ---
 
 ### Description
-Is called whenever, for a given session ID, a session changes state.
+Is called whenever, for a given session ID, a session changes state. This
+function, if implemented, is also called by libspdm_reset_context(). Thus,
+the an implementation of libspdm_session_state_callback_funct must not call
+libspdm_reset_context().
 
 ### Parameters
 
