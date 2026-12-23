@@ -82,20 +82,28 @@ static size_t build_tcp_message(uint8_t message_type, const void *payload, size_
 #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 static const uint32_t m_session_id = 0x12345678;
 
-/* Establishes a session with m_session_id whose messages are encrypted and authenticated. */
-static void set_session(libspdm_context_t *spdm_context)
+/* The messages of a session are encrypted and authenticated, or only authenticated. */
+static const libspdm_session_type_t m_session_types[] = {
+    LIBSPDM_SESSION_TYPE_ENC_MAC, LIBSPDM_SESSION_TYPE_MAC_ONLY
+};
+
+/* Establishes a session of the given type with m_session_id. */
+static void set_session(libspdm_context_t *spdm_context, libspdm_session_type_t session_type)
 {
     libspdm_session_info_t *session_info;
+    libspdm_secured_message_context_t *secured_message_context;
 
     spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
-    spdm_context->connection_info.capability.flags =
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
-        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
-    spdm_context->local_context.capability.flags =
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
-        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    if (session_type == LIBSPDM_SESSION_TYPE_ENC_MAC) {
+        spdm_context->connection_info.capability.flags |=
+            SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
+        spdm_context->local_context.capability.flags |=
+            SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
+    }
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
     spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
     spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
@@ -104,7 +112,9 @@ static void set_session(libspdm_context_t *spdm_context)
     session_info = &spdm_context->session_info[0];
     libspdm_session_info_init(spdm_context, session_info, m_session_id,
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
-    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+    secured_message_context = session_info->secured_message_context;
+    assert_int_equal(secured_message_context->session_type, session_type);
+    libspdm_secured_message_set_session_state(secured_message_context,
                                               LIBSPDM_SESSION_STATE_ESTABLISHED);
 }
 
@@ -138,7 +148,8 @@ static libspdm_return_t build_secured_tcp_message(libspdm_context_t *spdm_contex
     size_t secured_message_size;
     spdm_tcp_binding_header_t *header;
 
-    /* The secured message library writes the Application Data Length in front of app_message. */
+    /* In an encrypted session, the secured message library writes the Application Data Length in
+     * front of app_message. */
     app_message = m_scratch_buffer + LIBSPDM_TCP_TRANSPORT_HEADER_SIZE;
     libspdm_copy_mem(app_message, sizeof(m_scratch_buffer) - LIBSPDM_TCP_TRANSPORT_HEADER_SIZE,
                      app_data, app_data_size);
@@ -230,7 +241,7 @@ static void libspdm_test_transport_tcp_case2(void **state)
 }
 
 /**
- * Test 3: Encode an SPDM message in a session, then decode it.
+ * Test 3: Encode an SPDM message in a session of each type, then decode it.
  * Expected Behavior: the TCP message is in-session, starts with the session ID and has the size of
  * the secured message as its payload length, and decoding it returns the SPDM message in that
  * session.
@@ -243,6 +254,7 @@ static void libspdm_test_transport_tcp_case3(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
+    size_t index;
     size_t transport_message_size;
     uint8_t *transport_message;
     spdm_tcp_binding_header_t *header;
@@ -254,29 +266,33 @@ static void libspdm_test_transport_tcp_case3(void **state)
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x3;
-    set_session(spdm_context);
 
-    status = encode_message(spdm_context, &m_session_id, false, m_spdm_message,
-                            sizeof(m_spdm_message), &transport_message_size, &transport_message);
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    header = (void *)transport_message;
-    assert_int_equal(header->payload_length,
-                     transport_message_size - sizeof(spdm_tcp_binding_header_t));
-    assert_int_equal(header->binding_version, 0x01);
-    assert_int_equal(header->message_type, SPDM_TCP_MESSAGE_TYPE_IN_SESSION);
-    assert_int_equal(libspdm_read_uint32(transport_message + sizeof(spdm_tcp_binding_header_t)),
-                     m_session_id);
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(m_session_types); index++) {
+        set_session(spdm_context, m_session_types[index]);
 
-    rewind_sequence_number(spdm_context);
-    status = decode_message(spdm_context, &session_id, &is_app_message, transport_message_size,
-                            transport_message, &message_size, &message);
+        status = encode_message(spdm_context, &m_session_id, false, m_spdm_message,
+                                sizeof(m_spdm_message), &transport_message_size,
+                                &transport_message);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        header = (void *)transport_message;
+        assert_int_equal(header->payload_length,
+                         transport_message_size - sizeof(spdm_tcp_binding_header_t));
+        assert_int_equal(header->binding_version, 0x01);
+        assert_int_equal(header->message_type, SPDM_TCP_MESSAGE_TYPE_IN_SESSION);
+        assert_int_equal(libspdm_read_uint32(transport_message + sizeof(spdm_tcp_binding_header_t)),
+                         m_session_id);
 
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_non_null(session_id);
-    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
-    assert_false(is_app_message);
-    assert_int_equal(message_size, sizeof(m_spdm_message));
-    assert_memory_equal(message, m_spdm_message, sizeof(m_spdm_message));
+        rewind_sequence_number(spdm_context);
+        status = decode_message(spdm_context, &session_id, &is_app_message, transport_message_size,
+                                transport_message, &message_size, &message);
+
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_non_null(session_id);
+        assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
+        assert_false(is_app_message);
+        assert_int_equal(message_size, sizeof(m_spdm_message));
+        assert_memory_equal(message, m_spdm_message, sizeof(m_spdm_message));
+    }
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
@@ -284,7 +300,7 @@ static void libspdm_test_transport_tcp_case3(void **state)
 
 /**
  * Test 4: Decode an in-session TCP message whose secured message carries an SPDM message as its
- * Application Data, as DSP0287 specifies.
+ * Application Data, as DSP0287 specifies, in a session of each type.
  * Expected Behavior: returns the SPDM message in that session.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
  * disabled.
@@ -295,6 +311,7 @@ static void libspdm_test_transport_tcp_case4(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
+    size_t index;
     size_t transport_message_size;
     uint8_t *transport_message;
     uint32_t *session_id;
@@ -305,22 +322,25 @@ static void libspdm_test_transport_tcp_case4(void **state)
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x4;
-    set_session(spdm_context);
 
-    status = build_secured_tcp_message(spdm_context, m_spdm_message, sizeof(m_spdm_message),
-                                       &transport_message_size, &transport_message);
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(m_session_types); index++) {
+        set_session(spdm_context, m_session_types[index]);
 
-    rewind_sequence_number(spdm_context);
-    status = decode_message(spdm_context, &session_id, &is_app_message, transport_message_size,
-                            transport_message, &message_size, &message);
+        status = build_secured_tcp_message(spdm_context, m_spdm_message, sizeof(m_spdm_message),
+                                           &transport_message_size, &transport_message);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_non_null(session_id);
-    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
-    assert_false(is_app_message);
-    assert_int_equal(message_size, sizeof(m_spdm_message));
-    assert_memory_equal(message, m_spdm_message, sizeof(m_spdm_message));
+        rewind_sequence_number(spdm_context);
+        status = decode_message(spdm_context, &session_id, &is_app_message, transport_message_size,
+                                transport_message, &message_size, &message);
+
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_non_null(session_id);
+        assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
+        assert_false(is_app_message);
+        assert_int_equal(message_size, sizeof(m_spdm_message));
+        assert_memory_equal(message, m_spdm_message, sizeof(m_spdm_message));
+    }
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
@@ -448,7 +468,7 @@ static void libspdm_test_transport_tcp_case11(void **state)
 }
 
 /**
- * Test 12: Encode an SPDM message in a session.
+ * Test 12: Encode an SPDM message in a session of each type.
  * Expected Behavior: the Application Data of the secured message is the SPDM message, as DSP0287
  * specifies.
  * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
@@ -460,6 +480,7 @@ static void libspdm_test_transport_tcp_case12(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
+    size_t index;
     size_t transport_message_size;
     uint8_t *transport_message;
     size_t app_message_size;
@@ -468,25 +489,29 @@ static void libspdm_test_transport_tcp_case12(void **state)
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC;
-    set_session(spdm_context);
 
-    status = encode_message(spdm_context, &m_session_id, false, m_spdm_message,
-                            sizeof(m_spdm_message), &transport_message_size, &transport_message);
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(m_session_types); index++) {
+        set_session(spdm_context, m_session_types[index]);
 
-    /* Decrypt the secured message without the TCP transport. */
-    rewind_sequence_number(spdm_context);
-    app_message = m_message_buffer;
-    app_message_size = sizeof(m_message_buffer);
-    status = libspdm_decode_secured_message(
-        spdm_context->session_info[0].secured_message_context, m_session_id, true,
-        transport_message_size - sizeof(spdm_tcp_binding_header_t),
-        transport_message + sizeof(spdm_tcp_binding_header_t), &app_message_size,
-        (void **)&app_message, &m_secured_message_callbacks);
+        status = encode_message(spdm_context, &m_session_id, false, m_spdm_message,
+                                sizeof(m_spdm_message), &transport_message_size,
+                                &transport_message);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 
-    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
-    assert_int_equal(app_message_size, sizeof(m_spdm_message));
-    assert_memory_equal(app_message, m_spdm_message, sizeof(m_spdm_message));
+        /* Decode the secured message without the TCP transport. */
+        rewind_sequence_number(spdm_context);
+        app_message = m_message_buffer;
+        app_message_size = sizeof(m_message_buffer);
+        status = libspdm_decode_secured_message(
+            spdm_context->session_info[0].secured_message_context, m_session_id, true,
+            transport_message_size - sizeof(spdm_tcp_binding_header_t),
+            transport_message + sizeof(spdm_tcp_binding_header_t), &app_message_size,
+            (void **)&app_message, &m_secured_message_callbacks);
+
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_int_equal(app_message_size, sizeof(m_spdm_message));
+        assert_memory_equal(app_message, m_spdm_message, sizeof(m_spdm_message));
+    }
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
