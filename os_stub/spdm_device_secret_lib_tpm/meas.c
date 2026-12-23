@@ -393,8 +393,10 @@ libspdm_return_t libspdm_measurement_collection(
     spdm_measurement_block_dmtf_t *measurement_block;
     size_t hash_size;
     uint8_t index;
+    uint8_t block_number;
     size_t total_size_needed;
     bool use_bit_stream;
+    bool use_hem;
     size_t measurement_block_size;
 
     if ((measurement_specification != SPDM_MEASUREMENT_SPECIFICATION_DMTF) ||
@@ -422,9 +424,17 @@ libspdm_return_t libspdm_measurement_collection(
         use_bit_stream = true;
     }
 
+    /* HEM is always digest data, so there is no HEM if the algorithm is raw bitstream only.*/
+    use_hem = true;
+    block_number = LIBSPDM_MEASUREMENT_BLOCK_NUMBER;
+    if (measurement_hash_algo == SPDM_ALGORITHMS_MEASUREMENT_HASH_ALGO_RAW_BIT_STREAM_ONLY) {
+        use_hem = false;
+        block_number--;
+    }
+
     if (measurements_index ==
         SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_TOTAL_NUMBER_OF_MEASUREMENTS) {
-        *measurements_count = LIBSPDM_MEASUREMENT_BLOCK_NUMBER;
+        *measurements_count = block_number;
         goto successful_return;
     } else if (measurements_index ==
                SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS) {
@@ -446,8 +456,10 @@ libspdm_return_t libspdm_measurement_collection(
             (sizeof(spdm_measurement_block_dmtf_t) +
              sizeof(spdm_measurements_secure_version_number_t));
         /* Next one - HEM is always digest data.*/
-        total_size_needed +=
-            (sizeof(spdm_measurement_block_dmtf_t) + hash_size);
+        if (use_hem) {
+            total_size_needed +=
+                (sizeof(spdm_measurement_block_dmtf_t) + hash_size);
+        }
         /* Next one - manifest is always raw bitstream data.*/
         total_size_needed +=
             (sizeof(spdm_measurement_block_dmtf_t) + LIBSPDM_MEASUREMENT_MANIFEST_SIZE);
@@ -461,7 +473,7 @@ libspdm_return_t libspdm_measurement_collection(
         }
 
         *measurements_size = total_size_needed;
-        *measurements_count = LIBSPDM_MEASUREMENT_BLOCK_NUMBER;
+        *measurements_count = block_number;
         measurement_block = measurements;
 
         /* The first HASH_NUMBER blocks may be hash values or raw bitstream*/
@@ -481,9 +493,12 @@ libspdm_return_t libspdm_measurement_collection(
             measurement_block = (void *)((uint8_t *)measurement_block + measurement_block_size);
         }
         /* Next one - HEM is always digest data.*/
-        {
+        if (use_hem) {
             measurement_block_size = libspdm_fill_measurement_hem_block (measurement_block,
                                                                          measurement_hash_algo);
+            if (measurement_block_size == 0) {
+                return LIBSPDM_STATUS_MEAS_INTERNAL_ERROR;
+            }
             measurement_block = (void *)((uint8_t *)measurement_block + measurement_block_size);
         }
         /* Next one - manifest is always raw bitstream data.*/
@@ -543,7 +558,7 @@ libspdm_return_t libspdm_measurement_collection(
             if (measurement_block_size == 0) {
                 return LIBSPDM_STATUS_MEAS_INTERNAL_ERROR;
             }
-        } else if (measurements_index == LIBSPDM_MEASUREMENT_INDEX_HEM) {
+        } else if ((measurements_index == LIBSPDM_MEASUREMENT_INDEX_HEM) && use_hem) {
             total_size_needed =
                 sizeof(spdm_measurement_block_dmtf_t) + hash_size;
             LIBSPDM_ASSERT(total_size_needed <= *measurements_size);
