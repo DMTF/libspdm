@@ -885,7 +885,7 @@ static void rsp_respond_if_ready_case7(void **state) {
         libspdm_get_opaque_data_supported_version_data_size (spdm_context);
     m_libspdm_psk_exchange_request.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
