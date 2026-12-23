@@ -167,7 +167,7 @@ static void rsp_psk_exchange_rsp_case1(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -245,7 +245,7 @@ static void rsp_psk_exchange_rsp_case2(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request2.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request2.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request2.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request2 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request2.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -315,7 +315,7 @@ static void rsp_psk_exchange_rsp_case3(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -386,7 +386,7 @@ static void rsp_psk_exchange_rsp_case4(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -459,7 +459,7 @@ static void rsp_psk_exchange_rsp_case5(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -536,7 +536,7 @@ static void rsp_psk_exchange_rsp_case6(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -608,7 +608,7 @@ static void rsp_psk_exchange_rsp_case7(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -706,7 +706,7 @@ static void rsp_psk_exchange_rsp_case8(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -796,7 +796,7 @@ static void rsp_psk_exchange_rsp_case9(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request3.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request3.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request3.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request3 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request3.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -890,7 +890,7 @@ static void rsp_psk_exchange_rsp_case10(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request4.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request4.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request4.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request4 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request4.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1003,7 +1003,7 @@ static void rsp_psk_exchange_rsp_case11(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request5.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request5.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request5.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request5 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request5.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1109,7 +1109,7 @@ static void rsp_psk_exchange_rsp_case12(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request6.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request6.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request6.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request6 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request6.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1197,7 +1197,7 @@ static void rsp_psk_exchange_rsp_case13(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request4.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request4.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request4.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request4 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request4.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1275,7 +1275,7 @@ static void rsp_psk_exchange_rsp_case14(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request7.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request7.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request7.context;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request7 + sizeof(spdm_psk_exchange_request_t);
     libspdm_get_random_number(LIBSPDM_PSK_CONTEXT_LENGTH, ptr);
     ptr += m_libspdm_psk_exchange_request7.context_length;
     libspdm_build_opaque_data_supported_version_data(
@@ -1354,7 +1354,7 @@ static void rsp_psk_exchange_rsp_case15(void **state)
     opaque_psk_exchange_req_size = 0;
     m_libspdm_psk_exchange_request8.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request8.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request8.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request8 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request8.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1435,7 +1435,7 @@ static void rsp_psk_exchange_rsp_case16(void **state)
     opaque_psk_exchange_req_size = 0;
     m_libspdm_psk_exchange_request9.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request9.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request9.context;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request9 + sizeof(spdm_psk_exchange_request_t);
     libspdm_get_random_number(LIBSPDM_PSK_CONTEXT_LENGTH, ptr);
     ptr += m_libspdm_psk_exchange_request9.context_length;
 
@@ -1514,7 +1514,7 @@ static void rsp_psk_exchange_rsp_case17(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request3.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request3.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request3.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request3 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request3.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1618,7 +1618,7 @@ static void rsp_psk_exchange_rsp_case18(void **state)
     m_libspdm_psk_exchange_request3.opaque_length =
         (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request3.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request3.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request3 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request3.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1721,7 +1721,7 @@ static void rsp_psk_exchange_rsp_case19(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1823,7 +1823,7 @@ static void rsp_psk_exchange_rsp_case20(void **state)
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -1905,7 +1905,7 @@ static uint8_t rsp_psk_exchange_rsp_send_with_heartbeat(libspdm_context_t *spdm_
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     m_libspdm_psk_exchange_request1.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
     m_libspdm_psk_exchange_request1.req_session_id = 0xFFFF;
-    ptr = m_libspdm_psk_exchange_request1.psk_hint;
+    ptr = (uint8_t *)&m_libspdm_psk_exchange_request1 + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(m_libspdm_psk_exchange_request1.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -2039,7 +2039,7 @@ static void rsp_psk_exchange_rsp_case23(void **state)
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
     spdm_request.opaque_length = (uint16_t)opaque_psk_exchange_req_size;
-    ptr = spdm_request.psk_hint;
+    ptr = (uint8_t *)&spdm_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_request.psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING, sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
     ptr += spdm_request.psk_hint_length;

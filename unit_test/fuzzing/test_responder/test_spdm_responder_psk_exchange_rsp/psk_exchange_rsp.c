@@ -84,7 +84,7 @@ void libspdm_test_responder_psk_exchange_case1(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -211,7 +211,7 @@ void libspdm_test_responder_psk_exchange_case3(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -292,7 +292,7 @@ void libspdm_test_responder_psk_exchange_case4(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -375,7 +375,7 @@ void libspdm_test_responder_psk_exchange_case5(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -455,7 +455,7 @@ void libspdm_test_responder_psk_exchange_case6(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
@@ -537,7 +537,7 @@ void libspdm_test_responder_psk_exchange_case7(void **State)
 
     opaque_psk_exchange_req_size =
         libspdm_get_opaque_data_supported_version_data_size(spdm_context);
-    ptr = spdm_test_psk_exchange_request->psk_hint;
+    ptr = (uint8_t *)spdm_test_psk_exchange_request + sizeof(spdm_psk_exchange_request_t);
     libspdm_copy_mem(ptr, sizeof(spdm_test_psk_exchange_request->psk_hint),
                      LIBSPDM_TEST_PSK_HINT_STRING,
                      sizeof(LIBSPDM_TEST_PSK_HINT_STRING));
