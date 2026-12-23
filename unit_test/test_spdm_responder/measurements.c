@@ -2681,6 +2681,143 @@ static void rsp_measurements_case37(void **state)
     libspdm_register_meas_log_reset_callback(spdm_context, NULL);
 }
 
+/**
+ * Test 38: Request the number of measurements and then all measurements, when the measurement hash
+ * algorithm is raw bitstream only.
+ * Expected Behavior: the hash-extend measurement (HEM) is neither counted nor returned, because it
+ * is always a digest. Every other measurement is returned as a raw bitstream.
+ **/
+static void rsp_measurements_case38(void **state)
+{
+    const uint8_t expected_index[] = {
+        1, 2, 3, 4,
+        LIBSPDM_MEASUREMENT_INDEX_SVN,
+        SPDM_MEASUREMENT_BLOCK_MEASUREMENT_INDEX_MEASUREMENT_MANIFEST,
+        SPDM_MEASUREMENT_BLOCK_MEASUREMENT_INDEX_DEVICE_MODE
+    };
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_get_measurements_request_t spdm_request;
+    spdm_measurements_response_t *spdm_response;
+    spdm_measurement_block_dmtf_t *measurement_block;
+    size_t measurement_record_size;
+    size_t index;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 38;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->last_spdm_request_session_id_valid = false;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        SPDM_ALGORITHMS_MEASUREMENT_HASH_ALGO_RAW_BIT_STREAM_ONLY;
+    libspdm_reset_message_m(spdm_context, NULL);
+    libspdm_secret_lib_meas_opaque_data_size = 0;
+
+    libspdm_zero_mem(&spdm_request, sizeof(spdm_request));
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_GET_MEASUREMENTS;
+    spdm_request.header.param1 = 0;
+    spdm_request.header.param2 =
+        SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_TOTAL_NUMBER_OF_MEASUREMENTS;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_measurements(spdm_context, sizeof(spdm_message_header_t),
+                                               &spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_MEASUREMENTS);
+    assert_int_equal(spdm_response->header.param1, LIBSPDM_ARRAY_SIZE(expected_index));
+
+    spdm_request.header.param2 =
+        SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_measurements(spdm_context, sizeof(spdm_message_header_t),
+                                               &spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_MEASUREMENTS);
+    assert_int_equal(spdm_response->number_of_blocks, LIBSPDM_ARRAY_SIZE(expected_index));
+
+    measurement_record_size = 0;
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(expected_index); index++) {
+        measurement_block =
+            (void *)((uint8_t *)(spdm_response + 1) + measurement_record_size);
+        assert_int_equal(measurement_block->measurement_block_common_header.index,
+                         expected_index[index]);
+        assert_int_not_equal(measurement_block->measurement_block_dmtf_header
+                             .dmtf_spec_measurement_value_type &
+                             SPDM_MEASUREMENT_BLOCK_MEASUREMENT_TYPE_RAW_BIT_STREAM, 0);
+        measurement_record_size +=
+            sizeof(spdm_measurement_block_common_header_t) +
+            measurement_block->measurement_block_common_header.measurement_size;
+    }
+    assert_int_equal(libspdm_read_uint24(spdm_response->measurement_record_length),
+                     measurement_record_size);
+    assert_int_equal(response_size,
+                     sizeof(spdm_measurements_response_t) + measurement_record_size +
+                     SPDM_NONCE_SIZE + sizeof(uint16_t));
+}
+
+/**
+ * Test 39: Request the hash-extend measurement (HEM) when the measurement hash algorithm is raw
+ * bitstream only.
+ * Expected Behavior: the Responder returns ERROR(InvalidRequest), because there is no HEM.
+ **/
+static void rsp_measurements_case39(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_get_measurements_request_t spdm_request;
+    spdm_error_response_t *spdm_response;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 39;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->last_spdm_request_session_id_valid = false;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        SPDM_ALGORITHMS_MEASUREMENT_HASH_ALGO_RAW_BIT_STREAM_ONLY;
+    libspdm_reset_message_m(spdm_context, NULL);
+    libspdm_secret_lib_meas_opaque_data_size = 0;
+
+    libspdm_zero_mem(&spdm_request, sizeof(spdm_request));
+    spdm_request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request.header.request_response_code = SPDM_GET_MEASUREMENTS;
+    spdm_request.header.param1 = 0;
+    /* {ERROR} The HEM is a digest, which raw bitstream only excludes. */
+    spdm_request.header.param2 = LIBSPDM_MEASUREMENT_INDEX_HEM;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_measurements(spdm_context, sizeof(spdm_message_header_t),
+                                               &spdm_request, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
+    assert_int_equal(spdm_response->header.param2, 0);
+}
+
 int libspdm_rsp_measurements_test(void)
 {
     m_libspdm_get_measurements_request11.slot_id_param = SPDM_MAX_SLOT_COUNT - 1;
@@ -2761,6 +2898,10 @@ int libspdm_rsp_measurements_test(void)
         cmocka_unit_test(rsp_measurements_case36),
         /* A registered measurement log reset callback is called when L1/L2 is reset. */
         cmocka_unit_test(rsp_measurements_case37),
+        /* Success Case: raw bitstream only, so all measurements except the HEM */
+        cmocka_unit_test(rsp_measurements_case38),
+        /* Error Case: raw bitstream only, request the HEM */
+        cmocka_unit_test(rsp_measurements_case39),
     };
 
     libspdm_test_context_t test_context = {
