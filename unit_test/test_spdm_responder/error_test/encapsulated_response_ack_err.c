@@ -9,6 +9,9 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) || \
+    (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) || (LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT) || \
+    ((LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT))
 /* The calls that the Integrator's handler has received since reset_handler_calls(). */
 static uint32_t m_handler_calls;
 static uint8_t m_handler_last_request_code;
@@ -32,7 +35,11 @@ static libspdm_return_t encap_flow_handler(
 
     return LIBSPDM_STATUS_SUCCESS;
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (...) */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) || \
+    (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) || \
+    ((LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT))
 static void reset_handler_calls(void)
 {
     m_handler_calls = 0;
@@ -50,6 +57,7 @@ static void assert_handler_told(uint8_t last_request_code, libspdm_return_t enca
     assert_int_equal(m_handler_encap_response_status, encap_response_status);
     assert_int_equal(m_handler_error_code, error_code);
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (...) */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 static void set_standard_state(libspdm_context_t *spdm_context)
@@ -435,6 +443,9 @@ static size_t m_deliver_encapsulated_response_12_size = sizeof(m_deliver_encapsu
 static uint8_t m_endpoint_info[0x20];
 #endif /* LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT */
 
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) || \
+    (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) || \
+    ((LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_SEND_CHALLENGE_SUPPORT))
 /* Deliver an encapsulated ERROR for an outstanding request of the given code, so that the
  * response-processing dispatch arm for that code is exercised. */
 static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_request_code,
@@ -480,6 +491,7 @@ static void deliver_encap_error(libspdm_context_t *spdm_context, uint8_t last_re
         spdm_request, response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (...) */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 /**
