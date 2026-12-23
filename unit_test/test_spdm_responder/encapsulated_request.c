@@ -821,6 +821,7 @@ static void rsp_encapsulated_request_case7(void **state)
     spdm_context->local_context.local_cert_chain_provision_size[0] =
         sizeof(m_local_certificate_chain);
     libspdm_set_mem(m_local_certificate_chain, sizeof(m_local_certificate_chain), 0xFF);
+    libspdm_register_encap_flow_handler(spdm_context, encap_flow_handler);
 
     response_size = sizeof(response);
     status = libspdm_get_response_encapsulated_request(spdm_context,
