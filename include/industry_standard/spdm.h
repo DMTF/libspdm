@@ -1795,12 +1795,14 @@ typedef struct {
 #define SPDM_DMTF_EVENT_TYPE_MEASUREMENT_CHANGED 2
 #define SPDM_DMTF_EVENT_TYPE_MEASUREMENT_PRE_UPDATE 3
 #define SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED 4
+#define SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED 5
 
 /* DMTF Event sizes in bytes. */
 #define SPDM_DMTF_EVENT_TYPE_EVENT_LOST_SIZE 8
 #define SPDM_DMTF_EVENT_TYPE_MEASUREMENT_CHANGED_SIZE 32
 #define SPDM_DMTF_EVENT_TYPE_MEASUREMENT_PRE_UPDATE_SIZE 32
 #define SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED_SIZE 1
+#define SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED_SIZE 2
 
 typedef struct {
     uint32_t last_acked_event_inst_id;
@@ -1818,6 +1820,11 @@ typedef struct {
 typedef struct {
     uint8_t certificate_changed;
 } spdm_dmtf_event_type_certificate_changed_t;
+
+typedef struct {
+    uint8_t bank_changed;
+    uint8_t slot_changed;
+} spdm_dmtf_event_type_certificate_mgmt_changed_t;
 
 /*SPDM SET_KEY_PAIR_INFO operation*/
 #define SPDM_SET_KEY_PAIR_INFO_CHANGE_OPERATION 0
