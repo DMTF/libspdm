@@ -173,7 +173,9 @@ libspdm_return_t libspdm_get_response_event_ack(libspdm_context_t *spdm_context,
         ptr += sizeof(uint16_t);
 
         if (svh_id == SPDM_REGISTRY_ID_DMTF) {
-            if (!libspdm_validate_dmtf_event_type(event_type_id, event_detail_len)) {
+            if (!libspdm_validate_dmtf_event_type(
+                    libspdm_get_connection_version(spdm_context), event_type_id,
+                    event_detail_len)) {
                 return libspdm_generate_error_response(
                     spdm_context, SPDM_ERROR_CODE_INVALID_REQUEST, 0, response_size, response);
             }

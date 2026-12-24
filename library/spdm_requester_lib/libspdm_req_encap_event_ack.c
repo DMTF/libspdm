@@ -140,7 +140,9 @@ libspdm_return_t libspdm_get_encap_response_event_ack(void *spdm_context,
         ptr += sizeof(uint16_t);
 
         if (svh_id == SPDM_REGISTRY_ID_DMTF) {
-            if (!libspdm_validate_dmtf_event_type(event_type_id, event_detail_len)) {
+            if (!libspdm_validate_dmtf_event_type(
+                    libspdm_get_connection_version(context), event_type_id,
+                    event_detail_len)) {
                 return libspdm_generate_encap_error_response(
                     context, SPDM_ERROR_CODE_INVALID_REQUEST, 0, response_size, response);
             }

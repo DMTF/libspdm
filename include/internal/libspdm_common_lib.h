@@ -2224,13 +2224,15 @@ uint8_t libspdm_slot_id_to_key_pair_id (
 /**
  * Check if the combination of DMTF EventTypeId and EventDetailLen is legal in a SEND_EVENT message.
  *
+ * @param  spdm_version      Negotiated SPDM version of the connection.
  * @param  event_type_id     Value of the DMTF EventTypeId.
  * @param  event_detail_len  Size, in bytes, of EventDetail.
  *
  * @retval true  The EventTypeId and EventDetailLen are legal.
  * @retval false The EventTypeId and EventDetailLen are illegal.
  */
-bool libspdm_validate_dmtf_event_type(uint16_t event_type_id, uint16_t event_detail_len);
+bool libspdm_validate_dmtf_event_type(uint8_t spdm_version, uint16_t event_type_id,
+                                      uint16_t event_detail_len);
 
 /**
  * Given a list of events, finds the event identified by the target EventInstanceID.

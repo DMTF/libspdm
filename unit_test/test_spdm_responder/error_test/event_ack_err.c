@@ -584,6 +584,61 @@ static void rsp_event_ack_err_case8(void **state)
     assert_int_equal(m_event_counter, 0);
 }
 
+/**
+ * Test 9: Send one CertificateMgmtChanged event when the negotiated SPDM version is 1.3.
+ * Expected behavior: InvalidRequest error response.
+ **/
+static void rsp_event_ack_err_case9(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_send_event_request_t *send_event;
+    size_t request_size;
+    spdm_error_response_t *spdm_response;
+    size_t response_size = sizeof(m_spdm_response_buffer);
+    uint8_t event_data_size;
+    spdm_dmtf_event_type_certificate_mgmt_changed_t certificate_mgmt_changed;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x09;
+
+    set_standard_state(spdm_context);
+
+    send_event = (spdm_send_event_request_t *)m_spdm_request_buffer;
+    send_event->header.spdm_version = SPDM_MESSAGE_VERSION_13;
+    send_event->header.request_response_code = SPDM_SEND_EVENT;
+    send_event->header.param1 = 0;
+    send_event->header.param2 = 0;
+    send_event->event_count = 1;
+
+    certificate_mgmt_changed.bank_changed = 1;
+    certificate_mgmt_changed.slot_changed = 0x05;
+
+    generate_dmtf_event_data(send_event + 1, &event_data_size, 0x11223344,
+                             SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED,
+                             &certificate_mgmt_changed);
+
+    m_event_counter = 0;
+
+    request_size = sizeof(spdm_send_event_request_t) + event_data_size;
+
+    status = libspdm_get_response_event_ack(
+        spdm_context, request_size, m_spdm_request_buffer,
+        &response_size, m_spdm_response_buffer);
+
+    spdm_response = (spdm_error_response_t *)m_spdm_response_buffer;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_13);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
+    assert_int_equal(spdm_response->header.param2, 0);
+    assert_int_equal(m_event_counter, 0);
+}
+
 int libspdm_rsp_event_ack_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -595,6 +650,7 @@ int libspdm_rsp_event_ack_error_test(void)
         cmocka_unit_test(rsp_event_ack_err_case6),
         cmocka_unit_test(rsp_event_ack_err_case7),
         cmocka_unit_test(rsp_event_ack_err_case8),
+        cmocka_unit_test(rsp_event_ack_err_case9),
     };
 
     libspdm_test_context_t test_context = {

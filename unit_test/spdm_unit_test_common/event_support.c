@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2023-2025 DMTF. All rights reserved.
+ *  Copyright 2023-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -135,6 +135,9 @@ void generate_dmtf_event_data(void *buffer, uint8_t *total_bytes, uint32_t event
         break;
     case SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED:
         event_detail_len = SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED_SIZE;
+        break;
+    case SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED:
+        event_detail_len = SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED_SIZE;
         break;
     default:
         event_detail_len = 0;
