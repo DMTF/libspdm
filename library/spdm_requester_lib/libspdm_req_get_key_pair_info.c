@@ -260,7 +260,7 @@ static libspdm_return_t libspdm_try_get_key_pair_info(libspdm_context_t *spdm_co
 
     *asym_algo_capabilities = (spdm_response->asym_algo_capabilities) &
                               SPDM_KEY_PAIR_ASYM_ALGO_CAP_MASK;
-    if (*asym_algo_capabilities == 0) {
+    if ((*asym_algo_capabilities == 0) && (rsp_pqc_asym_algo_capabilities == 0)) {
         status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
         goto receive_done;
     }
