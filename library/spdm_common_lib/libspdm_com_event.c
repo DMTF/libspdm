@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2025 DMTF. All rights reserved.
+ *  Copyright 2025-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -20,7 +20,10 @@ bool libspdm_validate_dmtf_event_type(uint16_t event_type_id, uint16_t event_det
     case SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED:
         return (event_detail_len == SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED_SIZE);
     default:
-        return false;
+        /* An Event Recipient can receive an event type that it does not understand, for example
+         * one that a later version of the specification defines. It shall still respond with
+         * EVENT_ACK, so there is nothing to check for such an event type. */
+        return true;
     }
 }
 

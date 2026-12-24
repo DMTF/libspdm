@@ -518,6 +518,75 @@ static void rsp_event_ack_case5(void **state)
     assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
 }
 
+/**
+ * Test 6: Send one event of the DMTF event group whose EventTypeId the Event Recipient does not
+ * know. 0x0005 is CertificateMgmtChanged in DSP0274 1.4 (EventDetail is 2 bytes) and 0x7fff is
+ * not defined at all.
+ * Expected behavior: DSP0274 "Event Instance ID" clause: an Event Recipient that receives an event
+ * type it does not understand "shall respond with an EVENT_ACK message ... and stop processing the
+ * unknown event type". So the response is EVENT_ACK, not ERROR.
+ **/
+static void rsp_event_ack_case6(void **state)
+{
+    static const uint16_t event_type_id[] = { 0x0005, 0x7fff };
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_send_event_request_t *send_event;
+    size_t request_size;
+    spdm_event_ack_response_t *event_ack;
+    size_t response_size;
+    uint8_t *event_data;
+    size_t index;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x6;
+
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(event_type_id); index++) {
+        set_standard_state(spdm_context);
+        spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                                SPDM_VERSION_NUMBER_SHIFT_BIT;
+        /* The Integrator is not expected to interpret an event type that libspdm does not know. */
+        libspdm_register_event_callback(spdm_context, NULL);
+
+        send_event = (spdm_send_event_request_t *)m_spdm_request_buffer;
+
+        send_event->header.spdm_version = SPDM_MESSAGE_VERSION_14;
+        send_event->header.request_response_code = SPDM_SEND_EVENT;
+        send_event->header.param1 = 0;
+        send_event->header.param2 = 0;
+        send_event->event_count = 1;
+
+        event_data = (uint8_t *)(send_event + 1);
+        /* EventInstanceId and Reserved */
+        libspdm_write_uint32(event_data, 0x11223344);
+        libspdm_write_uint32(event_data + 4, 0);
+        /* EventGroupId: SVH with ID = DMTF and VendorIDLen = 0 */
+        event_data[8] = SPDM_REGISTRY_ID_DMTF;
+        event_data[9] = 0;
+        /* EventTypeId and EventDetailLen */
+        libspdm_write_uint16(event_data + 10, event_type_id[index]);
+        libspdm_write_uint16(event_data + 12, 2);
+        /* EventDetail: BankChanged and SlotChanged of CertificateMgmtChanged. */
+        event_data[14] = 0x01;
+        event_data[15] = 0x02;
+
+        request_size = sizeof(spdm_send_event_request_t) + 16;
+        response_size = sizeof(m_spdm_response_buffer);
+
+        status = libspdm_get_response_event_ack(
+            spdm_context, request_size, m_spdm_request_buffer,
+            &response_size, m_spdm_response_buffer);
+
+        event_ack = (spdm_event_ack_response_t *)m_spdm_response_buffer;
+
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_int_equal(event_ack->header.request_response_code, SPDM_EVENT_ACK);
+        assert_int_equal(response_size, sizeof(spdm_event_ack_response_t));
+    }
+}
+
 int libspdm_rsp_event_ack_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -526,6 +595,7 @@ int libspdm_rsp_event_ack_test(void)
         cmocka_unit_test(rsp_event_ack_case3),
         cmocka_unit_test(rsp_event_ack_case4),
         cmocka_unit_test_setup(rsp_event_ack_case5, libspdm_unit_test_reset_context),
+        cmocka_unit_test_setup(rsp_event_ack_case6, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
