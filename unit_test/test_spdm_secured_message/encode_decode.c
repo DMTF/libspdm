@@ -1099,6 +1099,48 @@ static void libspdm_test_secured_message_decode_case17(void **state)
     assert_int_equal(LIBSPDM_STATUS_UNSUPPORTED_CAP, status);
 }
 
+/**
+ * Test 18: The application data does not fit in the 16-bit Length field of a secured message.
+ * Expected behavior: libspdm_encode_secured_message returns an error, rather than a record whose
+ * Length and ApplicationDataLength fields are truncated to 16 bits.
+ **/
+static void libspdm_test_secured_message_encode_case18(void **state)
+{
+    libspdm_return_t status;
+    const size_t app_message_size = 0x10000;
+    uint8_t *app_message_buffer;
+    uint8_t *secured_message;
+    size_t secured_message_size;
+    const uint32_t session_id = 0x00112233;
+    uint16_t length;
+
+    initialize_secured_message_context();
+
+    app_message_buffer = malloc(sizeof(spdm_secured_message_cipher_header_t) + app_message_size);
+    assert_non_null(app_message_buffer);
+    libspdm_zero_mem(app_message_buffer,
+                     sizeof(spdm_secured_message_cipher_header_t) + app_message_size);
+    secured_message_size = app_message_size + 0x100;
+    secured_message = malloc(secured_message_size);
+    assert_non_null(secured_message);
+    libspdm_zero_mem(secured_message, secured_message_size);
+
+    status = libspdm_encode_secured_message(
+        &m_secured_message_context, session_id, true, app_message_size,
+        app_message_buffer + sizeof(spdm_secured_message_cipher_header_t),
+        &secured_message_size, secured_message, &m_secured_message_callbacks);
+
+    length = libspdm_read_uint16(secured_message + 4 + PARTIAL_SEQ_NUM_SIZE);
+    free(app_message_buffer);
+    free(secured_message);
+
+    if (!LIBSPDM_STATUS_IS_ERROR(status)) {
+        printf("secured message of 0x%zx bytes was encoded with Length = 0x%04x\n",
+               secured_message_size, length);
+    }
+    assert_true(LIBSPDM_STATUS_IS_ERROR(status));
+}
+
 static libspdm_test_context_t m_libspdm_common_context_data_test_context = {
     LIBSPDM_TEST_CONTEXT_VERSION,
     true,
@@ -1126,6 +1168,7 @@ int libspdm_secured_message_encode_decode_test_main(void)
         cmocka_unit_test(libspdm_test_secured_message_encode_case15),
         cmocka_unit_test(libspdm_test_secured_message_decode_case16),
         cmocka_unit_test(libspdm_test_secured_message_decode_case17),
+        cmocka_unit_test(libspdm_test_secured_message_encode_case18),
     };
 
     libspdm_setup_test_context(&m_libspdm_common_context_data_test_context);
