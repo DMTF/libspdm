@@ -16,9 +16,9 @@
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
-                                                               size_t *request_size,
-                                                               void **request)
+libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
+                                                        size_t *request_size,
+                                                        void **request)
 {
     libspdm_return_t status;
     spdm_response_if_ready_request_t *spdm_request;
@@ -60,7 +60,7 @@ static libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t
  * @param  response                The SPDM response message.
  * @param  expected_response_code  Indicate the expected response code.
  **/
-static libspdm_return_t libspdm_respond_if_ready_process_response(
+libspdm_return_t libspdm_respond_if_ready_process_response(
     libspdm_context_t *spdm_context, size_t *response_size, void **response,
     uint8_t expected_response_code)
 {
@@ -249,7 +249,11 @@ static libspdm_return_t libspdm_handle_response_not_ready(libspdm_context_t *spd
 
     #if LIBSPDM_ENABLE_ASYNC_REQUESTER
     if (spdm_context->async_context.running) {
-        /* An asynchronous operation does not wait here and does not send RESPOND_IF_READY. */
+        /* The Integrator waits. libspdm_async_continue sends RESPOND_IF_READY. */
+        spdm_context->async_context.pending = LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY;
+        spdm_context->async_context.expected_response_code = expected_response_code;
+        spdm_context->async_context.respond_if_ready_due = true;
+        spdm_context->async_context.response_deferred = true;
         return LIBSPDM_STATUS_NOT_READY_PEER;
     }
     #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */

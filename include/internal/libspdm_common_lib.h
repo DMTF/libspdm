@@ -562,6 +562,11 @@ typedef struct {
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+/* What the next call does for an asynchronous operation. */
+#define LIBSPDM_ASYNC_PENDING_RESPONSE 0
+#define LIBSPDM_ASYNC_PENDING_RESEND 1
+#define LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY 2
+
 /* The state of the asynchronous Requester operation of an SPDM context. It holds what the
  * synchronous function of the operation keeps in its parameters and in the order of its code
  * while it waits. The request that was sent last is last_spdm_request. */
@@ -573,13 +578,33 @@ typedef struct {
      * SPDM_GET_CAPABILITIES in the connection. */
     uint8_t step;
 
+    /* LIBSPDM_ASYNC_PENDING_*: the next call processes a response, sends the request again
+     * after Busy, or sends RESPOND_IF_READY. */
+    uint8_t pending;
+
+    /* Busy retries left for the current request. */
+    size_t busy_retry_left;
+
     /* The exchange with the Responder is not complete: a request was given to
-     * libspdm_device_send_message_func and its response is not processed. If the operation ends
-     * now, the Responder can still hold state for it. */
+     * libspdm_device_send_message_func and its response is not processed, RESPOND_IF_READY for
+     * it is due. If the operation ends now, the Responder can still hold state for it. */
     bool exchange_open;
 
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    /* RESPOND_IF_READY was sent for the current request, and the response code it expects. */
+    bool respond_if_ready_sent;
+    uint8_t expected_response_code;
+    /* ResponseNotReady was received, and RESPOND_IF_READY for it is not sent completely. */
+    bool respond_if_ready_due;
+    /* ResponseNotReady was received for the current request, and the response to the request has
+     * not arrived since. The Responder can still keep the response. It stays set when the request
+     * is sent again after Busy to RESPOND_IF_READY. */
+    bool response_deferred;
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
     /* libspdm_device_send_message_func returned LIBSPDM_STATUS_SEND_PENDING for send_message.
-     * The message is encoded. libspdm_async_continue gives it to the function again, unchanged. */
+     * The message is encoded. libspdm_async_continue gives it to the function again, unchanged.
+     * pending is what follows the send. */
     bool send_pending;
     size_t send_message_size;
     void *send_message;

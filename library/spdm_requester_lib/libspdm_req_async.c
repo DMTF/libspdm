@@ -16,8 +16,34 @@
 static void libspdm_async_wait_none(libspdm_async_wait_t *wait)
 {
     wait->kind = LIBSPDM_ASYNC_WAIT_NONE;
+    wait->deadline_valid = false;
     wait->time_us = 0;
+    wait->deadline_us = 0;
 }
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * This function fills the deadline of wait while RESPOND_IF_READY is due.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  wait          On output, deadline_valid is true and deadline_us is WTMax,
+ *                       (RDT * RDTM) - RTT, or 0 if that is not positive.
+ **/
+static void libspdm_async_get_deadline(const libspdm_context_t *spdm_context,
+                                       libspdm_async_wait_t *wait)
+{
+    uint64_t wt_max;
+
+    /* rd_exponent is at most LIBSPDM_MAX_RDT_EXPONENT and rd_tm is one byte. */
+    wt_max = ((uint64_t)1 << spdm_context->error_data.rd_exponent) *
+             spdm_context->error_data.rd_tm;
+
+    wait->deadline_valid = true;
+    if (wt_max > spdm_context->local_context.capability.rtt) {
+        wait->deadline_us = wt_max - spdm_context->local_context.capability.rtt;
+    }
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
 /**
  * This function fills wait with what the Integrator waits for, from the state of the operation.
@@ -40,8 +66,31 @@ static void libspdm_async_get_wait(const libspdm_context_t *spdm_context,
         /* The timeout that libspdm_device_send_message_func gets for the message. */
         wait->kind = LIBSPDM_ASYNC_WAIT_SEND;
         wait->time_us = spdm_context->local_context.capability.rtt;
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        if (spdm_context->async_context.respond_if_ready_due) {
+            /* The message is RESPOND_IF_READY. */
+            libspdm_async_get_deadline(spdm_context, wait);
+        }
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         return;
     }
+
+    if (spdm_context->async_context.pending == LIBSPDM_ASYNC_PENDING_RESEND) {
+        /* The request is sent again after Busy. */
+        wait->kind = LIBSPDM_ASYNC_WAIT_TIME;
+        wait->time_us = spdm_context->retry_delay_time;
+        return;
+    }
+
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if (spdm_context->async_context.pending == LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY) {
+        /* The time that libspdm_handle_response_not_ready sleeps in a synchronous function. */
+        wait->kind = LIBSPDM_ASYNC_WAIT_TIME;
+        wait->time_us = (uint64_t)1 << spdm_context->error_data.rd_exponent;
+        libspdm_async_get_deadline(spdm_context, wait);
+        return;
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
     wait->kind = LIBSPDM_ASYNC_WAIT_RESPONSE;
     wait->time_us = libspdm_get_response_timeout(spdm_context);
@@ -60,6 +109,9 @@ static void libspdm_async_send_done(libspdm_context_t *spdm_context)
         return;
     }
     spdm_context->async_context.send_pending = false;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    spdm_context->async_context.respond_if_ready_due = false;
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     if (spdm_context->sender_buffer != NULL) {
         libspdm_release_sender_buffer(spdm_context);
     }
@@ -142,27 +194,32 @@ static libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libsp
 }
 
 /**
- * This function builds and sends the request with this request code. The request becomes the
- * current step of the operation.
+ * This function builds and sends the request that the operation sends next: the request of the
+ * current step, or RESPOND_IF_READY for it.
  *
  * @param  spdm_context  A pointer to the SPDM context.
- * @param  step          The request code, for example SPDM_GET_VERSION.
  * @param  wait          On output, what the Integrator waits for.
  *
  * @retval LIBSPDM_STATUS_SUCCESS  The request was sent, or its send is pending.
  * @return Another status if the request could not be built or sent. The operation has ended.
  **/
-libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
-                                          libspdm_async_wait_t *wait)
+static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
+                                                libspdm_async_wait_t *wait)
 {
     libspdm_return_t status;
     libspdm_async_context_t async_context;
     void *request;
     size_t request_size;
+    uint8_t request_code;
 
-    spdm_context->async_context.step = step;
+    request_code = spdm_context->async_context.step;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if (spdm_context->async_context.pending == LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY) {
+        request_code = SPDM_RESPOND_IF_READY;
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
-    switch (step) {
+    switch (request_code) {
     case SPDM_GET_VERSION:
         /* Building GET_VERSION resets the SPDM context, as in libspdm_try_get_version, and the
          * reset clears async_context. The state of the operation is kept across the reset. */
@@ -180,6 +237,12 @@ libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8
         status = libspdm_negotiate_algorithms_build_request(spdm_context, &request_size,
                                                             &request);
         break;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    case SPDM_RESPOND_IF_READY:
+        status = libspdm_respond_if_ready_build_request(spdm_context, &request_size, &request);
+        spdm_context->async_context.respond_if_ready_sent = true;
+        break;
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     default:
         LIBSPDM_ASSERT(false);
         status = LIBSPDM_STATUS_INVALID_STATE_LOCAL;
@@ -194,14 +257,41 @@ libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8
     status = libspdm_send_spdm_request(spdm_context, NULL, request_size, request);
     if (!spdm_context->async_context.send_pending) {
         libspdm_release_sender_buffer(spdm_context);
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        spdm_context->async_context.respond_if_ready_due = false;
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     }
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         return libspdm_async_end(spdm_context, status, wait);
     }
 
+    spdm_context->async_context.pending = LIBSPDM_ASYNC_PENDING_RESPONSE;
     libspdm_async_get_wait(spdm_context, wait);
 
     return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function makes the request with this request code the current step of the operation,
+ * with a new count of Busy retries, and sends it.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  step          The request code, for example SPDM_GET_VERSION.
+ * @param  wait          On output, what the Integrator waits for.
+ *
+ * @return The status of libspdm_async_send_step.
+ **/
+libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
+                                          libspdm_async_wait_t *wait)
+{
+    spdm_context->async_context.step = step;
+    spdm_context->async_context.busy_retry_left = spdm_context->retry_times;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    spdm_context->async_context.respond_if_ready_sent = false;
+    spdm_context->async_context.response_deferred = false;
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    return libspdm_async_send_step(spdm_context, wait);
 }
 
 /**
@@ -211,6 +301,9 @@ libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8
  * It is if it is the response to the request, or ERROR. It need not be valid. After
  * ERROR(ResponseNotReady) the Responder keeps the response for RESPOND_IF_READY, and after
  * ERROR(LargeResponse) it keeps the large SPDM response for CHUNK_GET.
+ * After ResponseNotReady an ERROR is not the answer either, in answer to RESPOND_IF_READY or to
+ * the request when it is sent again after Busy: it does not show that the Responder has dropped
+ * the response that it keeps.
  *
  * @param  spdm_context   A pointer to the SPDM context.
  * @param  response_size  Size in bytes of the message.
@@ -230,6 +323,11 @@ static bool libspdm_async_is_answer(const libspdm_context_t *spdm_context,
     spdm_response = response;
 
     if (spdm_response->request_response_code == SPDM_ERROR) {
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        if (spdm_context->async_context.response_deferred) {
+            return false;
+        }
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         return (spdm_response->param1 != SPDM_ERROR_CODE_RESPONSE_NOT_READY) &&
                (spdm_response->param1 != SPDM_ERROR_CODE_LARGE_RESPONSE);
     }
@@ -262,6 +360,20 @@ static libspdm_return_t libspdm_async_process_response(libspdm_context_t *spdm_c
                                                        size_t response_size, void *response,
                                                        uint8_t *next_step)
 {
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if (spdm_context->async_context.respond_if_ready_sent) {
+        libspdm_return_t status;
+
+        /* This is the response to RESPOND_IF_READY. */
+        status = libspdm_respond_if_ready_process_response(
+            spdm_context, &response_size, &response,
+            spdm_context->async_context.expected_response_code);
+        if (LIBSPDM_STATUS_IS_ERROR(status)) {
+            return status;
+        }
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
     /* The sequence of libspdm_init_connection. */
     switch (spdm_context->async_context.step) {
     case SPDM_GET_VERSION:
@@ -311,7 +423,8 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
     if ((message == NULL) || (message_size == 0)) {
         return LIBSPDM_STATUS_INVALID_PARAMETER;
     }
-    if (!context->async_context.running || context->async_context.send_pending) {
+    if (!context->async_context.running || context->async_context.send_pending ||
+        (context->async_context.pending != LIBSPDM_ASYNC_PENDING_RESPONSE)) {
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
 
@@ -368,6 +481,27 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
     if (response_complete) {
         /* The Responder answered the request. */
         context->async_context.exchange_open = false;
+    }
+
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if ((status == LIBSPDM_STATUS_NOT_READY_PEER) &&
+        (context->async_context.pending == LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY)) {
+        /* libspdm_handle_response_not_ready validated ResponseNotReady.
+         * libspdm_async_continue sends RESPOND_IF_READY. */
+        libspdm_async_get_wait(context, wait);
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    if ((status == LIBSPDM_STATUS_BUSY_PEER) && (context->async_context.busy_retry_left != 0)) {
+        /* libspdm_async_continue sends the request again. */
+        context->async_context.busy_retry_left--;
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        context->async_context.respond_if_ready_sent = false;
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        context->async_context.pending = LIBSPDM_ASYNC_PENDING_RESEND;
+        libspdm_async_get_wait(context, wait);
+        return LIBSPDM_STATUS_SUCCESS;
     }
 
     if (LIBSPDM_STATUS_IS_ERROR(status) || (next_step == 0)) {
@@ -440,6 +574,11 @@ libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t
 
     if (context->async_context.running && context->async_context.send_pending) {
         return libspdm_async_resume_send(context, wait);
+    }
+    if (context->async_context.running &&
+        (context->async_context.pending != LIBSPDM_ASYNC_PENDING_RESPONSE)) {
+        /* The request is sent again after Busy, or RESPOND_IF_READY after ResponseNotReady. */
+        return libspdm_async_send_step(context, wait);
     }
 
     return LIBSPDM_STATUS_INVALID_STATE_LOCAL;

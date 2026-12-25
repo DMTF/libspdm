@@ -14,6 +14,7 @@
 #define LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT (LIBSPDM_ASYNC_ERR_TEST_RTT + SPDM_ST1_VALUE_US)
 #define LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT 2
 #define LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES 3
+#define LIBSPDM_ASYNC_ERR_TEST_RETRY_DELAY_TIME 700
 #define LIBSPDM_ASYNC_ERR_TEST_RD_EXPONENT 3
 #define LIBSPDM_ASYNC_ERR_TEST_RD_TM 2
 #define LIBSPDM_ASYNC_ERR_TEST_TOKEN 0x5A
@@ -50,6 +51,10 @@ typedef struct {
     uint8_t rd_tm;
     /* The transport message of each response has LIBSPDM_ASYNC_ERR_TEST_INVALID_MESSAGE_TYPE. */
     bool invalid_message_type;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    /* If not 0, RESPOND_IF_READY is answered with ERROR with this error code. */
+    uint8_t respond_if_ready_error_code;
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
     /* The mock Responder does not support chunks, and NEGOTIATE_ALGORITHMS of the Requester is
      * larger than its DataTransferSize. */
@@ -79,6 +84,8 @@ typedef struct {
     /* What libspdm told the Integrator to wait for. */
     size_t wait_response_count;
     size_t wait_send_count;
+    size_t wait_time_count;
+    uint64_t wait_time_us;
 } libspdm_async_err_test_state_t;
 
 /* What a synchronous function and its asynchronous operation are compared in. */
@@ -175,6 +182,20 @@ static size_t libspdm_async_err_test_build_response(void *response)
 
     spdm_request = (const void *)m_state.request;
     request_code = spdm_request->request_response_code;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if (request_code == SPDM_RESPOND_IF_READY) {
+        if (m_setting.respond_if_ready_error_code != 0) {
+            spdm_response = response;
+            libspdm_zero_mem(spdm_response, sizeof(spdm_error_response_data_response_not_ready_t));
+            spdm_response->header.spdm_version = spdm_request->spdm_version;
+            spdm_response->header.request_response_code = SPDM_ERROR;
+            spdm_response->header.param1 = m_setting.respond_if_ready_error_code;
+            return sizeof(spdm_message_header_t);
+        }
+        /* It is answered as the request that it names is answered. */
+        request_code = spdm_request->param1;
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
     if (request_code == m_setting.request_code) {
         spdm_response = response;
@@ -326,6 +347,11 @@ static libspdm_return_t libspdm_async_err_test_run(libspdm_context_t *spdm_conte
             assert_int_equal(wait->time_us, LIBSPDM_ASYNC_ERR_TEST_RTT);
             status = libspdm_async_continue(spdm_context, wait);
             break;
+        case LIBSPDM_ASYNC_WAIT_TIME:
+            m_state.wait_time_count++;
+            m_state.wait_time_us += wait->time_us;
+            status = libspdm_async_continue(spdm_context, wait);
+            break;
         default:
             assert_true(false);
             break;
@@ -344,6 +370,8 @@ static void libspdm_async_err_test_assert_ended(libspdm_context_t *spdm_context,
 {
     assert_int_equal(wait->kind, LIBSPDM_ASYNC_WAIT_NONE);
     assert_int_equal(wait->time_us, 0);
+    assert_false(wait->deadline_valid);
+    assert_int_equal(wait->deadline_us, 0);
     assert_false(spdm_context->async_context.running);
     assert_false(spdm_context->async_context.send_pending);
     assert_null(spdm_context->sender_buffer);
@@ -368,6 +396,7 @@ static libspdm_context_t *libspdm_async_err_test_new_context(void **state)
     g_libspdm_async_test_sleep_count = 0;
 
     spdm_context->retry_times = LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES;
+    spdm_context->retry_delay_time = LIBSPDM_ASYNC_ERR_TEST_RETRY_DELAY_TIME;
     spdm_context->local_context.capability.rtt = LIBSPDM_ASYNC_ERR_TEST_RTT;
     /* A request with cryptographic processing, sent before this connection, leaves it set. A
      * request of VCA has the timeout of a request without cryptographic processing. */
@@ -729,9 +758,11 @@ static void req_async_err_case7(void **state)
 }
 
 /**
- * Test 8: the Responder answers GET_VERSION with Busy.
- * Expected behavior: the operation ends with LIBSPDM_STATUS_BUSY_PEER. It does not send
- * GET_VERSION again, though the Requester has retries, and libspdm_sleep is not called.
+ * Test 8: the Responder answers GET_VERSION with Busy each time.
+ * Expected behavior: after Busy the operation tells the Integrator to wait for the retry delay
+ * time, and libspdm_async_continue sends GET_VERSION again, until no retry is left. Then the
+ * operation ends with LIBSPDM_STATUS_BUSY_PEER, after as many requests as libspdm_init_connection
+ * sends.
  **/
 static void req_async_err_case8(void **state)
 {
@@ -740,37 +771,62 @@ static void req_async_err_case8(void **state)
     m_setting.response_code = SPDM_ERROR;
     m_setting.error_code = SPDM_ERROR_CODE_BUSY;
 
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_BUSY_PEER);
+    assert_int_equal(m_synchronous_result.request_count, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+
     libspdm_async_err_test_init_connection(state, true, &m_async_result);
-    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_BUSY_PEER);
-    assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
-    assert_int_equal(m_async_result.request_count, 1);
-    assert_int_equal(m_state.wait_response_count, 1);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.wait_response_count, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+    assert_int_equal(m_state.wait_time_count, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES);
+    assert_int_equal(m_state.wait_time_us,
+                     LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES * LIBSPDM_ASYNC_ERR_TEST_RETRY_DELAY_TIME);
 }
 
 /**
- * Test 9: the Responder answers GET_CAPABILITIES with ResponseNotReady.
- * Expected behavior: the operation ends with LIBSPDM_STATUS_NOT_READY_PEER. libspdm_sleep is not
- * called, and RESPOND_IF_READY is not sent. The Responder can still keep the response, so the
- * connection state is that before GET_VERSION.
+ * Test 9: the Responder answers GET_CAPABILITIES with ResponseNotReady, and then
+ * RESPOND_IF_READY with ResponseNotReady.
+ * Expected behavior: after the first ResponseNotReady the operation tells the Integrator to wait
+ * for the time that the Responder asked for, and libspdm_async_continue sends RESPOND_IF_READY.
+ * After the second ResponseNotReady the operation ends with LIBSPDM_STATUS_NOT_READY_PEER, as
+ * libspdm_init_connection does. If libspdm does not support RESPOND_IF_READY, the operation ends
+ * after the first ResponseNotReady.
  **/
 static void req_async_err_case9(void **state)
 {
     const spdm_message_header_t *spdm_request;
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* After ResponseNotReady the Responder can still keep the response. */
+    m_setting.restart = true;
     m_setting.request_code = SPDM_GET_CAPABILITIES;
     m_setting.response_code = SPDM_ERROR;
     m_setting.error_code = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
     m_setting.rd_tm = LIBSPDM_ASYNC_ERR_TEST_RD_TM;
 
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_NOT_READY_PEER);
+
     libspdm_async_err_test_init_connection(state, true, &m_async_result);
-    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_NOT_READY_PEER);
-    assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
 
     spdm_request = (const void *)m_state.request;
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    /* GET_VERSION, GET_CAPABILITIES and RESPOND_IF_READY. */
+    assert_int_equal(m_async_result.request_count, 3);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.wait_time_us, (uint64_t)1 << LIBSPDM_ASYNC_ERR_TEST_RD_EXPONENT);
+    assert_int_equal(spdm_request->request_response_code, SPDM_RESPOND_IF_READY);
+    assert_int_equal(spdm_request->param1, SPDM_GET_CAPABILITIES);
+    assert_int_equal(spdm_request->param2, LIBSPDM_ASYNC_ERR_TEST_TOKEN);
+    #else
     /* GET_VERSION and GET_CAPABILITIES. */
     assert_int_equal(m_async_result.request_count, 2);
+    assert_int_equal(m_state.wait_time_count, 0);
     assert_int_equal(spdm_request->request_response_code, SPDM_GET_CAPABILITIES);
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 }
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
@@ -1027,6 +1083,148 @@ static void req_async_err_case16(void **state)
                      LIBSPDM_CONNECTION_STATE_NOT_STARTED);
 }
 
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 17: the Responder answers GET_CAPABILITIES with ResponseNotReady whose RDTM is 1, which
+ * libspdm does not accept.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_INVALID_MSG_FIELD, as
+ * libspdm_init_connection does. It does not tell the Integrator to wait, and RESPOND_IF_READY is
+ * not sent.
+ **/
+static void req_async_err_case17(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* After ResponseNotReady the Responder can still keep the response. */
+    m_setting.restart = true;
+    m_setting.request_code = SPDM_GET_CAPABILITIES;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+    m_setting.rd_tm = 1;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_int_equal(m_synchronous_result.request_count, 2);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.wait_time_count, 0);
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+/**
+ * Test 18: the Responder answers GET_VERSION with ResponseNotReady, which SPDM does not allow.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_ERROR_PEER, as
+ * libspdm_init_connection does. It does not tell the Integrator to wait, and RESPOND_IF_READY is
+ * not sent.
+ **/
+static void req_async_err_case18(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.request_code = SPDM_GET_VERSION;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+    m_setting.rd_tm = LIBSPDM_ASYNC_ERR_TEST_RD_TM;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_ERROR_PEER);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.wait_time_count, 0);
+}
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 27: the Responder answers GET_CAPABILITIES with ResponseNotReady, and then
+ * RESPOND_IF_READY with ERROR(Unspecified), or with Busy each time.
+ * Expected behavior: the operation ends with the status of libspdm_init_connection, after the
+ * same requests. After Busy to RESPOND_IF_READY it sends GET_CAPABILITIES again, until no retry
+ * is left. An ERROR in answer to RESPOND_IF_READY does not show that the Responder has dropped
+ * the response that it keeps, so libspdm requires a new connection.
+ **/
+static void req_async_err_case27(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.restart = true;
+    m_setting.request_code = SPDM_GET_CAPABILITIES;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+    m_setting.rd_tm = LIBSPDM_ASYNC_ERR_TEST_RD_TM;
+
+    m_setting.respond_if_ready_error_code = SPDM_ERROR_CODE_UNSPECIFIED;
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_ERROR_PEER);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
+    /* GET_VERSION, GET_CAPABILITIES and RESPOND_IF_READY. */
+    assert_int_equal(m_synchronous_result.request_count, 3);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.wait_time_count, 1);
+
+    m_setting.respond_if_ready_error_code = SPDM_ERROR_CODE_BUSY;
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_BUSY_PEER);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
+    /* GET_VERSION, and GET_CAPABILITIES and RESPOND_IF_READY each time. */
+    assert_int_equal(m_synchronous_result.request_count,
+                     1 + 2 * (LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1));
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    /* The wait after each ResponseNotReady, and the wait before each retry. */
+    assert_int_equal(m_state.wait_time_count, 2 * LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+/**
+ * Test 19: the Responder answers GET_VERSION with Busy each time, and a message arrives while
+ * the Integrator waits to send GET_VERSION again.
+ * Expected behavior: libspdm_async_process_message returns LIBSPDM_STATUS_INVALID_STATE_LOCAL and
+ * wait still says that the operation waits for the retry delay time. The operation is not
+ * disturbed: it has the same number of retries as in test 8.
+ **/
+static void req_async_err_case19(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint8_t message[sizeof(spdm_message_header_t)];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.request_code = SPDM_GET_VERSION;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_BUSY;
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_zero_mem(message, sizeof(message));
+
+    status = libspdm_async_init_connection(spdm_context, true, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    status = libspdm_async_err_test_process_message(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_TIME);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RETRY_DELAY_TIME);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_process_message(spdm_context, sizeof(message), message, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_TIME);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RETRY_DELAY_TIME);
+    assert_true(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+    assert_int_equal(m_state.send_call_count, 1);
+
+    status = libspdm_async_err_test_run(spdm_context, LIBSPDM_STATUS_SUCCESS, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER);
+    libspdm_async_err_test_assert_ended(spdm_context, &wait);
+    assert_int_equal(m_state.request_count, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+}
+
 int libspdm_req_async_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1049,6 +1247,14 @@ int libspdm_req_async_error_test(void)
         cmocka_unit_test(req_async_err_case14),
         cmocka_unit_test(req_async_err_case15),
         cmocka_unit_test(req_async_err_case16),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_err_case17),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        cmocka_unit_test(req_async_err_case18),
+        cmocka_unit_test(req_async_err_case19),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_err_case27),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     };
 
     libspdm_test_context_t test_context = {

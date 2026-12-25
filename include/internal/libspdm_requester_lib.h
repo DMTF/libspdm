@@ -705,12 +705,22 @@ libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *s
 libspdm_return_t libspdm_negotiate_algorithms_process_response(
     libspdm_context_t *spdm_context, size_t spdm_response_size, void *response);
 
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/* The two halves of RESPOND_IF_READY, as for the requests above. */
+libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
+                                                        size_t *request_size,
+                                                        void **request);
+libspdm_return_t libspdm_respond_if_ready_process_response(
+    libspdm_context_t *spdm_context, size_t *response_size, void **response,
+    uint8_t expected_response_code);
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
 /* Start an asynchronous operation. On error no operation was started. */
 libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, libspdm_async_wait_t *wait);
 
 /* Build and send the request with this request code. It becomes the current step of the
- * operation. */
+ * operation, with a new count of Busy retries. */
 libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
                                           libspdm_async_wait_t *wait);
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
