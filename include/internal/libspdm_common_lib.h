@@ -559,7 +559,158 @@ typedef struct {
     libspdm_chunk_info_t send;
     libspdm_chunk_info_t get;
 } libspdm_chunk_context_t;
+
+/* What libspdm_handle_error_large_response keeps from one CHUNK_GET to the next: its parameters
+ * response_capacity and response_from_chunk, and its local variables that are used for more
+ * than one CHUNK_GET. */
+typedef struct {
+    size_t response_capacity;
+    bool response_from_chunk;
+
+    uint8_t chunk_handle;
+    uint32_t chunk_seq_no;
+    uint8_t *large_response;
+    size_t large_response_size;
+    size_t large_response_size_so_far;
+    bool is_last_chunk;
+} libspdm_large_response_progress_t;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/* What libspdm_try_get_large_certificate keeps from one portion of the certificate chain to the
+ * next: its parameters, and its local variables that are used for more than one portion. */
+typedef struct {
+    uint8_t slot_id;
+    uint32_t length;
+    size_t *cert_chain_size;
+    void *cert_chain;
+    const void **trust_anchor;
+    size_t *trust_anchor_size;
+    bool slot_storage_size_requested;
+    uint32_t *slot_storage_size;
+
+    uint32_t total_responder_cert_chain_buffer_length;
+    size_t cert_chain_capacity;
+    size_t cert_chain_size_internal;
+    uint32_t remainder_length;
+    bool chunk_enabled;
+    uint32_t req_msg_length;
+    uint32_t req_msg_offset;
+    bool use_large_cert_chain;
+    uint32_t req_msg_header_size;
+    uint32_t rsp_msg_header_size;
+    uint32_t max_cert_chain_size;
+} libspdm_get_certificate_progress_t;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+/* What the next call does for an asynchronous operation. */
+#define LIBSPDM_ASYNC_PENDING_RESPONSE 0
+#define LIBSPDM_ASYNC_PENDING_RESEND 1
+#define LIBSPDM_ASYNC_PENDING_RESPOND_IF_READY 2
+
+/* The state of the asynchronous Requester operation of an SPDM context. It holds what the
+ * synchronous function of the operation keeps in its parameters and in the order of its code
+ * while it waits. The request that was sent last is last_spdm_request. */
+typedef struct {
+    /* An operation is running. */
+    bool running;
+
+    /* The request of the operation whose response is awaited, as its request code, for example
+     * SPDM_GET_CAPABILITIES in the connection. */
+    uint8_t step;
+
+    /* LIBSPDM_ASYNC_PENDING_*: the next call processes a response, sends the request again
+     * after Busy, or sends RESPOND_IF_READY. */
+    uint8_t pending;
+
+    /* Busy retries left for the current request. */
+    size_t busy_retry_left;
+
+    /* The exchange with the Responder is not complete: a request was given to
+     * libspdm_device_send_message_func and its response is not processed, RESPOND_IF_READY for
+     * it is due, or a CHUNK_SEND or CHUNK_GET transfer has not ended. If the operation ends
+     * now, the Responder can still hold state for it. */
+    bool exchange_open;
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    /* RESPOND_IF_READY was sent for the current request, and the response code it expects. */
+    bool respond_if_ready_sent;
+    uint8_t expected_response_code;
+    /* ResponseNotReady was received, and RESPOND_IF_READY for it is not sent completely. */
+    bool respond_if_ready_due;
+    /* ResponseNotReady was received for the current request, and the response to the request has
+     * not arrived since. The Responder can still keep the response. It stays set when the request
+     * is sent again after Busy to RESPOND_IF_READY. */
+    bool response_deferred;
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    /* libspdm_device_send_message_func returned LIBSPDM_STATUS_SEND_PENDING for send_message.
+     * The message is encoded. libspdm_async_continue gives it to the function again, unchanged.
+     * pending is what follows the send. */
+    bool send_pending;
+    size_t send_message_size;
+    void *send_message;
+#if LIBSPDM_ENABLE_MSG_LOG
+    /* The size of the message log before the request of the pending send was appended to it. */
+    bool send_msg_log_size_valid;
+    size_t send_msg_log_size;
+#endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+    /* The secure session of the operation: its requests are sent and its responses are received
+     * as secured messages. The session is established before the operation starts. */
+    bool session_id_valid;
+    uint32_t session_id;
+
+    /* libspdm_async_init_connection: GET_VERSION only. */
+    bool get_version_only;
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    /* libspdm_async_get_digest: the Integrator's buffers for the results. */
+    uint8_t *slot_mask;
+    void *total_digest_buffer;
+
+    /* libspdm_async_get_certificate: the parameters and the progress of the certificate chain. */
+    libspdm_get_certificate_progress_t get_certificate;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    /* libspdm_async_get_measurement_ex2: its parameters. requester_context and requester_nonce_in
+     * are copied, because GET_MEASUREMENTS is built again after Busy. requester_context is zero
+     * if the parameter is NULL, which gives the same request. */
+    uint8_t request_attribute;
+    uint8_t measurement_operation;
+    uint8_t slot_id_param;
+    uint8_t requester_context[SPDM_REQ_CONTEXT_SIZE];
+    uint8_t *content_changed;
+    uint8_t *number_of_blocks;
+    uint32_t *measurement_record_length;
+    void *measurement_record;
+    bool requester_nonce_in_valid;
+    uint8_t requester_nonce_in[SPDM_NONCE_SIZE];
+    void *requester_nonce;
+    void *responder_nonce;
+    void *opaque_data;
+    size_t *opaque_data_size;
+
+    /* The session of the operation as libspdm_get_measurement_build_request returned it, or
+     * NULL. Its measurement transcript is the one that GET_MEASUREMENTS uses. */
+    libspdm_session_info_t *session_info;
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+#if LIBSPDM_ENABLE_MSG_LOG
+    /* The size of the message log before the large SPDM request was appended to it, which is
+     * being sent with CHUNK_SEND. */
+    size_t large_request_msg_log_size;
+#endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+    /* The progress of the large SPDM response that is being received with CHUNK_GET. The
+     * progress of a large SPDM request is in chunk_context.send, as in a synchronous function. */
+    libspdm_large_response_progress_t large_response;
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+} libspdm_async_context_t;
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #if LIBSPDM_ENABLE_MSG_LOG
 typedef struct {
@@ -752,6 +903,10 @@ typedef struct {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     libspdm_meas_log_reset_callback_func spdm_meas_log_reset_callback;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    libspdm_async_context_t async_context;
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 } libspdm_context_t;
 
 #define LIBSPDM_CONTEXT_SIZE_WITHOUT_SECURED_CONTEXT (sizeof(libspdm_context_t))
@@ -885,6 +1040,9 @@ void libspdm_internal_dump_hex(const uint8_t *data, size_t size);
  * |<-Secure msg ->|<-Large msg ->|<-Snd/Rcv buf for chunk ->|<-Snd/Rcv buf for large msg ->|<-last request ->|<-cache request->|
  *
  * The cache request section is present only if LIBSPDM_RESPOND_IF_READY_SUPPORT is set.
+ * If chunking is not supported and LIBSPDM_ENABLE_ASYNC_REQUESTER is set, a section of the size
+ * of SENDER_RECEIVER is between the last request and the cache request. It holds the message
+ * that libspdm_async_process_message processes.
  *
  * The value is configurable based on max_spdm_msg_size.
  * The value MAY be changed in different libspdm version.
@@ -919,6 +1077,12 @@ uint32_t libspdm_get_scratch_buffer_last_spdm_request_capacity(libspdm_context_t
 uint32_t libspdm_get_scratch_buffer_cache_spdm_request_offset(libspdm_context_t *spdm_context);
 uint32_t libspdm_get_scratch_buffer_cache_spdm_request_capacity(libspdm_context_t *spdm_context);
 #endif
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/* The message that libspdm_async_process_message processes. */
+uint32_t libspdm_get_scratch_buffer_async_message_offset(libspdm_context_t *spdm_context);
+uint32_t libspdm_get_scratch_buffer_async_message_capacity(libspdm_context_t *spdm_context);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
 /* combination */
 uint32_t libspdm_get_scratch_buffer_capacity(libspdm_context_t *spdm_context);

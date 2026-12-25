@@ -118,7 +118,7 @@ jobs:
   # runners, not GitHub's, but they count against posix's 5 all the same. If
   # every job took that document's worst case of 20 minutes, mingw would finish
   # in at most five rounds, or 100 minutes, within Tier 2's two hours.
-  # windows-msvc, at 34 jobs, configs followed by configs-release, at 228, and
+  # windows-msvc, at 34 jobs, configs followed by configs-release, at 232, and
   # posix followed by versions and then sanitizers, at 98, cannot meet that
   # worst case. Their jobs take about 2 to 10 minutes, and the riscv64 jobs up
   # to about 20, so windows-msvc finishes within about 45 minutes, configs'
@@ -2629,8 +2629,8 @@ jobs:
   # are built, as the test_size images link with -nostdlib and cannot carry a
   # sanitizer runtime.
   #
-  # Tier 1 runs its configurations without sanitizers, so the ten of them that
-  # build tests are swept here too. Two configurations are left out, and a
+  # Tier 1 runs its configurations without sanitizers, so the twelve of them
+  # that build tests are swept here too. Two configurations are left out, and a
   # third builds only the libraries, until their tests pass:
   #   config-cert-parse-off   does not build.
   #   config-version-count-1  fails version negotiation.
@@ -2675,6 +2675,27 @@ jobs:
 
           - name: config-record-transcript
             cflags: -DLIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT=1
+
+          - name: config-async-requester
+            cflags: -DLIBSPDM_ENABLE_ASYNC_REQUESTER=1
+
+          - name: config-async-requester-minimal-caps
+            cflags: >-
+              -DLIBSPDM_ENABLE_ASYNC_REQUESTER=1
+              -DLIBSPDM_ENABLE_CAPABILITY_PSK_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_CSR_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_MEL_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_EVENT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_GET_KEY_PAIR_INFO_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_SET_KEY_PAIR_INFO_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_ENDPOINT_INFO_CAP=0
+              -DLIBSPDM_EVENT_RECIPIENT_SUPPORT=0
+              -DLIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT=0
 
           - name: config-minimal-caps
             cflags: >-

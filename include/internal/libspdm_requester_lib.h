@@ -674,4 +674,139 @@ bool libspdm_verify_measurement_signature(libspdm_context_t *spdm_context,
                                           size_t sign_data_size);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/
 
+/* The timeout that libspdm_receive_response passes to libspdm_device_receive_message_func. */
+uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_context);
+
+/* What libspdm_receive_response does with the transport message that it received. */
+libspdm_return_t libspdm_decode_response(void *spdm_context, const uint32_t *session_id,
+                                         bool is_app_message,
+                                         size_t message_size, void *message,
+                                         size_t *response_size,
+                                         void **response);
+
+/* The two halves of each request of the connection. The build half builds the request in the
+ * sender buffer and does not send it. The process half validates the response and does not
+ * receive it. The synchronous function and the asynchronous operation both call them. */
+libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spdm_context,
+                                                   size_t *request_size, void **request);
+libspdm_return_t libspdm_get_version_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response,
+    uint8_t *version_number_entry_count, spdm_version_number_t *version_number_entry);
+libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t *spdm_context,
+                                                        void *supported_algs,
+                                                        size_t *request_size, void **request);
+libspdm_return_t libspdm_get_capabilities_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size,
+    spdm_capabilities_response_t *spdm_response, size_t *supported_algs_length,
+    void *supported_algs);
+libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *spdm_context,
+                                                            size_t *request_size,
+                                                            void **request);
+libspdm_return_t libspdm_negotiate_algorithms_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response);
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/* The two halves of GET_DIGESTS, as for the requests above. */
+libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_context,
+                                                  const uint32_t *session_id,
+                                                  size_t *request_size, void **request);
+libspdm_return_t libspdm_get_digest_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
+    void *response, uint8_t *slot_mask, void *total_digest_buffer);
+
+/* The two halves of GET_CERTIFICATE for one portion of the certificate chain, and what
+ * libspdm_try_get_large_certificate does after the last portion. */
+libspdm_return_t libspdm_get_certificate_build_request(
+    libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress,
+    size_t *request_size, void **request);
+libspdm_return_t libspdm_get_certificate_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
+    spdm_certificate_large_response_t *spdm_response,
+    libspdm_get_certificate_progress_t *progress);
+libspdm_return_t libspdm_get_certificate_complete(
+    libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress);
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+/* The two halves of GET_MEASUREMENTS, as for the requests above. */
+libspdm_return_t libspdm_get_measurement_build_request(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, const void *requester_context,
+    const void *requester_nonce_in, void *requester_nonce,
+    libspdm_session_info_t **session_info_ptr, size_t *request_size, void **request);
+libspdm_return_t libspdm_get_measurement_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id,
+    libspdm_session_info_t *session_info, size_t spdm_response_size,
+    spdm_measurements_response_t *spdm_response, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, uint8_t *content_changed,
+    uint8_t *number_of_blocks, uint32_t *measurement_record_length, void *measurement_record,
+    void *responder_nonce, void *opaque_data, size_t *opaque_data_size);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/* The two halves of RESPOND_IF_READY, as for the requests above. */
+libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
+                                                        size_t *request_size,
+                                                        void **request);
+libspdm_return_t libspdm_respond_if_ready_process_response(
+    libspdm_context_t *spdm_context, size_t *response_size, void **response,
+    uint8_t expected_response_code);
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/* The parts of libspdm_handle_large_request: the two halves of CHUNK_SEND, as for the requests
+ * above, and the end of a CHUNK_SEND transfer that failed. */
+void libspdm_chunk_send_build_request(libspdm_context_t *spdm_context,
+                                      size_t *request_size, void **request);
+libspdm_return_t libspdm_chunk_send_process_response(libspdm_context_t *spdm_context,
+                                                     size_t response_size, void *response,
+                                                     bool *response_ready);
+void libspdm_large_request_reset(libspdm_context_t *spdm_context);
+
+/* What libspdm_receive_spdm_response does for a large SPDM message: it takes the response to a
+ * large SPDM request, it tells if a response is ERROR(LargeResponse) that is received with
+ * CHUNK_GET, and it validates the response that was received with CHUNK_GET. */
+void libspdm_large_request_get_response(libspdm_context_t *spdm_context,
+                                        size_t *response_size, void *response,
+                                        size_t *response_capacity);
+libspdm_return_t libspdm_check_error_large_response(
+    const libspdm_context_t *spdm_context, size_t response_size,
+    const spdm_message_header_t *spdm_response, bool *large_response);
+libspdm_return_t libspdm_validate_large_response(
+    size_t response_size, const spdm_message_header_t *spdm_response);
+
+/* The parts of libspdm_handle_error_large_response: the start of a CHUNK_GET transfer, the two
+ * halves of CHUNK_GET, as for the requests above, and what follows the last CHUNK_RESPONSE. */
+libspdm_return_t libspdm_large_response_begin(
+    libspdm_context_t *spdm_context, size_t *inout_response_size, void *inout_response,
+    size_t response_capacity, bool response_from_chunk,
+    libspdm_large_response_progress_t *progress);
+libspdm_return_t libspdm_chunk_get_build_request(
+    libspdm_context_t *spdm_context, const libspdm_large_response_progress_t *progress,
+    size_t *request_size, void **request);
+libspdm_return_t libspdm_chunk_get_process_response(
+    libspdm_context_t *spdm_context, libspdm_large_response_progress_t *progress,
+    size_t response_size, void *response);
+libspdm_return_t libspdm_large_response_complete(
+    const libspdm_large_response_progress_t *progress, size_t *inout_response_size,
+    void *inout_response);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+/* Start an asynchronous operation. session_id is the secure session of the operation, or NULL.
+ * On error no operation was started. */
+libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, const uint32_t *session_id,
+                                     libspdm_async_wait_t *wait);
+
+/* Build and send the request with this request code. It becomes the current step of the
+ * operation, with a new count of Busy retries. */
+libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
+                                          libspdm_async_wait_t *wait);
+
+/* End the operation with this status, which is returned. wait then says that no operation is
+ * running. */
+libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_return_t status,
+                                   libspdm_async_wait_t *wait);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 #endif /* SPDM_REQUESTER_LIB_INTERNAL_H */

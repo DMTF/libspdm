@@ -146,61 +146,26 @@ bool libspdm_verify_measurement_signature(libspdm_context_t *spdm_context,
 }
 
 /**
- * This function sends GET_MEASUREMENTS to get measurements from the device.
- * If the signature is requested this function verifies the signature of the measurement.
+ * This function builds the GET_MEASUREMENTS request in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context               A pointer to the SPDM context.
- * @param  session_id                 Indicates if it is a secured message protected via SPDM session.
- *                                    If session_id is NULL, it is a normal message.
- *                                    If session_id is not NULL, it is a secured message.
- * @param  request_attribute          The request attribute of the request message.
- * @param  measurement_operation      The measurement operation of the request message.
- * @param  slot_id_param              The number of slot for the certificate chain.
- * @param  requester_context          If not NULL, a buffer to hold the requester context (8 bytes).
- *                                    It is used only if the negotiated version >= 1.3.
- * @param  content_changed            The measurement content changed output param.
- * @param  number_of_blocks           The number of blocks of the measurement record.
- * @param  measurement_record_length  On input, indicate the size in bytes of the destination buffer
- *                                    to store the measurement record.
- *                                    On output, indicate the size in bytes of the measurement record.
- * @param  measurement_record         A pointer to a destination buffer to store the measurement record.
- * @param  requester_nonce_in         If not NULL, a buffer that holds the requester nonce (32 bytes)
- * @param  requester_nonce            If not NULL, a buffer to hold the requester nonce (32 bytes).
- * @param  responder_nonce            If not NULL, a buffer to hold the responder nonce (32 bytes).
+ * @param  spdm_context      A pointer to the SPDM context.
+ * @param  session_info_ptr  On output, the session of session_id, or NULL.
+ * @param  request_size      On output, the size in bytes of the request.
+ * @param  request           On output, a pointer to the request.
  *
+ * The other parameters are those of libspdm_try_get_measurement.
  **/
-static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_context,
-                                                    const uint32_t *session_id,
-                                                    uint8_t request_attribute,
-                                                    uint8_t measurement_operation,
-                                                    uint8_t slot_id_param,
-                                                    const void *requester_context,
-                                                    uint8_t *content_changed,
-                                                    uint8_t *number_of_blocks,
-                                                    uint32_t *measurement_record_length,
-                                                    void *measurement_record,
-                                                    const void *requester_nonce_in,
-                                                    void *requester_nonce,
-                                                    void *responder_nonce,
-                                                    void *opaque_data,
-                                                    size_t *opaque_data_size)
+libspdm_return_t libspdm_get_measurement_build_request(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, const void *requester_context,
+    const void *requester_nonce_in, void *requester_nonce,
+    libspdm_session_info_t **session_info_ptr, size_t *request_size, void **request)
 {
-    bool result;
     libspdm_return_t status;
     spdm_get_measurements_request_t *spdm_request;
     size_t spdm_request_size;
-    spdm_measurements_response_t *spdm_response;
-    size_t spdm_response_size;
-    uint32_t measurement_record_data_length;
-    uint8_t *measurement_record_data;
-    spdm_measurement_block_common_header_t *measurement_block_header;
-    uint32_t measurement_block_size;
-    uint8_t measurement_block_count;
-    uint8_t *ptr;
-    void *nonce;
-    uint16_t opaque_length;
-    void *signature;
-    size_t signature_size;
     libspdm_session_info_t *session_info;
     libspdm_session_state_t session_state;
     uint8_t *message;
@@ -244,18 +209,6 @@ static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_cont
             SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_NO_SIG) &&
         ((request_attribute & SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE) != 0)) {
         return LIBSPDM_STATUS_INVALID_PARAMETER;
-    }
-
-    if ((request_attribute & SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE) != 0) {
-        if (spdm_context->connection_info.algorithm.pqc_asym_algo != 0) {
-            signature_size = libspdm_get_pqc_asym_signature_size(
-                spdm_context->connection_info.algorithm.pqc_asym_algo);
-        } else {
-            signature_size = libspdm_get_asym_signature_size(
-                spdm_context->connection_info.algorithm.base_asym_algo);
-        }
-    } else {
-        signature_size = 0;
     }
 
     libspdm_reset_message_buffer_via_request_code(spdm_context, NULL, SPDM_GET_MEASUREMENTS);
@@ -339,28 +292,60 @@ static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_cont
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
     }
 
-    /* -=[Send Request Phase]=- */
-    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+    *session_info_ptr = session_info;
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates and processes the MEASUREMENTS response. It does not receive it.
+ * The request that it belongs to is taken from last_spdm_request.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  session_info        The session of session_id, or NULL.
+ * @param  spdm_response_size  The size in bytes of the response.
+ * @param  spdm_response       A pointer to the response.
+ *
+ * The other parameters are those of libspdm_try_get_measurement.
+ **/
+libspdm_return_t libspdm_get_measurement_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id,
+    libspdm_session_info_t *session_info, size_t spdm_response_size,
+    spdm_measurements_response_t *spdm_response, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, uint8_t *content_changed,
+    uint8_t *number_of_blocks, uint32_t *measurement_record_length, void *measurement_record,
+    void *responder_nonce, void *opaque_data, size_t *opaque_data_size)
+{
+    bool result;
+    libspdm_return_t status;
+    spdm_get_measurements_request_t *spdm_request;
+    size_t spdm_request_size;
+    uint32_t measurement_record_data_length;
+    uint8_t *measurement_record_data;
+    spdm_measurement_block_common_header_t *measurement_block_header;
+    uint32_t measurement_block_size;
+    uint8_t measurement_block_count;
+    uint8_t *ptr;
+    void *nonce;
+    uint16_t opaque_length;
+    void *signature;
+    size_t signature_size;
+
     spdm_request = (void *)spdm_context->last_spdm_request;
+    spdm_request_size = spdm_context->last_spdm_request_size;
 
-    /* -=[Receive Response Phase]=- */
-    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (message_size >= transport_header_size);
-    spdm_response = (void *)(message);
-    spdm_response_size = message_size;
-
-    status = libspdm_receive_spdm_response(
-        spdm_context, session_id, &spdm_response_size, (void **)&spdm_response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        goto receive_done;
+    if ((request_attribute & SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE) != 0) {
+        if (spdm_context->connection_info.algorithm.pqc_asym_algo != 0) {
+            signature_size = libspdm_get_pqc_asym_signature_size(
+                spdm_context->connection_info.algorithm.pqc_asym_algo);
+        } else {
+            signature_size = libspdm_get_asym_signature_size(
+                spdm_context->connection_info.algorithm.base_asym_algo);
+        }
+    } else {
+        signature_size = 0;
     }
 
     /* -=[Validate Response Phase]=- */
@@ -759,6 +744,100 @@ static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_cont
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
 receive_done:
+    return status;
+}
+
+/**
+ * This function sends GET_MEASUREMENTS to get measurements from the device.
+ * If the signature is requested this function verifies the signature of the measurement.
+ *
+ * @param  spdm_context               A pointer to the SPDM context.
+ * @param  session_id                 Indicates if it is a secured message protected via SPDM session.
+ *                                    If session_id is NULL, it is a normal message.
+ *                                    If session_id is not NULL, it is a secured message.
+ * @param  request_attribute          The request attribute of the request message.
+ * @param  measurement_operation      The measurement operation of the request message.
+ * @param  slot_id_param              The number of slot for the certificate chain.
+ * @param  requester_context          If not NULL, a buffer to hold the requester context (8 bytes).
+ *                                    It is used only if the negotiated version >= 1.3.
+ * @param  content_changed            The measurement content changed output param.
+ * @param  number_of_blocks           The number of blocks of the measurement record.
+ * @param  measurement_record_length  On input, indicate the size in bytes of the destination buffer
+ *                                    to store the measurement record.
+ *                                    On output, indicate the size in bytes of the measurement record.
+ * @param  measurement_record         A pointer to a destination buffer to store the measurement record.
+ * @param  requester_nonce_in         If not NULL, a buffer that holds the requester nonce (32 bytes)
+ * @param  requester_nonce            If not NULL, a buffer to hold the requester nonce (32 bytes).
+ * @param  responder_nonce            If not NULL, a buffer to hold the responder nonce (32 bytes).
+ *
+ **/
+static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_context,
+                                                    const uint32_t *session_id,
+                                                    uint8_t request_attribute,
+                                                    uint8_t measurement_operation,
+                                                    uint8_t slot_id_param,
+                                                    const void *requester_context,
+                                                    uint8_t *content_changed,
+                                                    uint8_t *number_of_blocks,
+                                                    uint32_t *measurement_record_length,
+                                                    void *measurement_record,
+                                                    const void *requester_nonce_in,
+                                                    void *requester_nonce,
+                                                    void *responder_nonce,
+                                                    void *opaque_data,
+                                                    size_t *opaque_data_size)
+{
+    libspdm_return_t status;
+    spdm_get_measurements_request_t *spdm_request;
+    size_t spdm_request_size;
+    spdm_measurements_response_t *spdm_response;
+    size_t spdm_response_size;
+    libspdm_session_info_t *session_info;
+    uint8_t *message;
+    size_t message_size;
+
+    status = libspdm_get_measurement_build_request(spdm_context, session_id, request_attribute,
+                                                   measurement_operation, slot_id_param,
+                                                   requester_context, requester_nonce_in,
+                                                   requester_nonce, &session_info,
+                                                   &spdm_request_size, (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* -=[Send Request Phase]=- */
+    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* -=[Receive Response Phase]=- */
+    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (message_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+    spdm_response = (void *)(message);
+    spdm_response_size = message_size;
+
+    status = libspdm_receive_spdm_response(
+        spdm_context, session_id, &spdm_response_size, (void **)&spdm_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        goto receive_done;
+    }
+
+    status = libspdm_get_measurement_process_response(spdm_context, session_id, session_info,
+                                                      spdm_response_size, spdm_response,
+                                                      request_attribute, measurement_operation,
+                                                      slot_id_param, content_changed,
+                                                      number_of_blocks, measurement_record_length,
+                                                      measurement_record, responder_nonce,
+                                                      opaque_data, opaque_data_size);
+
+receive_done:
     if ((status != LIBSPDM_STATUS_SUCCESS) &&
         (status != LIBSPDM_STATUS_NOT_READY_PEER)) {
         libspdm_reset_message_m(spdm_context, session_info);
@@ -884,5 +963,104 @@ libspdm_return_t libspdm_get_measurement_ex2(void *spdm_context, const uint32_t 
 
     return status;
 }
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_get_measurement_ex2(void *spdm_context, const uint32_t *session_id,
+                                                   uint8_t request_attribute,
+                                                   uint8_t measurement_operation,
+                                                   uint8_t slot_id_param,
+                                                   const void *requester_context,
+                                                   uint8_t *content_changed,
+                                                   uint8_t *number_of_blocks,
+                                                   uint32_t *measurement_record_length,
+                                                   void *measurement_record,
+                                                   const void *requester_nonce_in,
+                                                   void *requester_nonce,
+                                                   void *responder_nonce,
+                                                   void *opaque_data,
+                                                   size_t *opaque_data_size,
+                                                   libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_async_context_t *async_context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, session_id, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    async_context = &context->async_context;
+    async_context->request_attribute = request_attribute;
+    async_context->measurement_operation = measurement_operation;
+    async_context->slot_id_param = slot_id_param;
+    if (requester_context != NULL) {
+        libspdm_copy_mem(async_context->requester_context,
+                         sizeof(async_context->requester_context),
+                         requester_context, SPDM_REQ_CONTEXT_SIZE);
+    }
+    async_context->content_changed = content_changed;
+    async_context->number_of_blocks = number_of_blocks;
+    async_context->measurement_record_length = measurement_record_length;
+    async_context->measurement_record = measurement_record;
+    if (requester_nonce_in != NULL) {
+        async_context->requester_nonce_in_valid = true;
+        libspdm_copy_mem(async_context->requester_nonce_in,
+                         sizeof(async_context->requester_nonce_in),
+                         requester_nonce_in, SPDM_NONCE_SIZE);
+    }
+    async_context->requester_nonce = requester_nonce;
+    async_context->responder_nonce = responder_nonce;
+    async_context->opaque_data = opaque_data;
+    async_context->opaque_data_size = opaque_data_size;
+    /* As libspdm_get_measurement_ex2 does. */
+    context->crypto_request = true;
+
+    return libspdm_async_start_step(context, SPDM_GET_MEASUREMENTS, wait);
+}
+
+libspdm_return_t libspdm_async_get_measurement(void *spdm_context, const uint32_t *session_id,
+                                               uint8_t request_attribute,
+                                               uint8_t measurement_operation,
+                                               uint8_t slot_id_param,
+                                               uint8_t *content_changed,
+                                               uint8_t *number_of_blocks,
+                                               uint32_t *measurement_record_length,
+                                               void *measurement_record,
+                                               libspdm_async_wait_t *wait)
+{
+    return libspdm_async_get_measurement_ex2(spdm_context, session_id, request_attribute,
+                                             measurement_operation, slot_id_param, NULL,
+                                             content_changed, number_of_blocks,
+                                             measurement_record_length, measurement_record,
+                                             NULL, NULL, NULL, NULL, NULL, wait);
+}
+
+libspdm_return_t libspdm_async_get_measurement_ex(void *spdm_context, const uint32_t *session_id,
+                                                  uint8_t request_attribute,
+                                                  uint8_t measurement_operation,
+                                                  uint8_t slot_id_param,
+                                                  uint8_t *content_changed,
+                                                  uint8_t *number_of_blocks,
+                                                  uint32_t *measurement_record_length,
+                                                  void *measurement_record,
+                                                  const void *requester_nonce_in,
+                                                  void *requester_nonce,
+                                                  void *responder_nonce,
+                                                  void *opaque_data,
+                                                  size_t *opaque_data_size,
+                                                  libspdm_async_wait_t *wait)
+{
+    return libspdm_async_get_measurement_ex2(spdm_context, session_id, request_attribute,
+                                             measurement_operation, slot_id_param, NULL,
+                                             content_changed, number_of_blocks,
+                                             measurement_record_length, measurement_record,
+                                             requester_nonce_in, requester_nonce,
+                                             responder_nonce, opaque_data, opaque_data_size,
+                                             wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/

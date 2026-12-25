@@ -244,6 +244,42 @@ jobs:
             target: Debug
             cflags: -DLIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT=1
 
+          # The asynchronous Requester is off by default, so only these two
+          # jobs build it and run its unit tests.
+          - name: config-async-requester
+            os: ubuntu-latest
+            arch: x64
+            toolchain: GCC
+            crypto: mbedtls
+            target: Debug
+            cflags: -DLIBSPDM_ENABLE_ASYNC_REQUESTER=1
+
+          # config-minimal-caps with the asynchronous Requester. Without
+          # CHUNK_CAP it processes a message in a section of the scratch buffer
+          # that only such a build has.
+          - name: config-async-requester-minimal-caps
+            os: ubuntu-latest
+            arch: x64
+            toolchain: GCC
+            crypto: mbedtls
+            target: Debug
+            cflags: >-
+              -DLIBSPDM_ENABLE_ASYNC_REQUESTER=1
+              -DLIBSPDM_ENABLE_CAPABILITY_PSK_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_CSR_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_MEL_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_EVENT_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_GET_KEY_PAIR_INFO_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_SET_KEY_PAIR_INFO_CAP=0
+              -DLIBSPDM_ENABLE_CAPABILITY_ENDPOINT_INFO_CAP=0
+              -DLIBSPDM_EVENT_RECIPIENT_SUPPORT=0
+              -DLIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT=0
+
           # Keeps CERT/CHAL/MEAS/KEY_EX, drops the optional capabilities.
           # EVENT_RECIPIENT_SUPPORT must go off with ENCAP_CAP or the macro
           # check rejects the configuration.
@@ -2469,16 +2505,18 @@ jobs:
 #     CLANG         x Mbed TLS 4   CLANG         x OpenSSL 6
 #     MinGW GCC     x Mbed TLS 1   MinGW GCC     x OpenSSL 1
 #
-#   Configuration sweep, 12 jobs on a reference platform except
+#   Configuration sweep, 14 jobs on a reference platform except
 #   config-fips-openssl and config-classical-crypto, whose macro domains
 #   depend on CRYPTO, and config-binary-build, as libspdm supports binary
 #   builds only with OpenSSL:
 #     config-fips                  config-fips-openssl
 #     config-respond-if-ready-off  config-msg-log-off
-#     config-record-transcript     config-minimal-caps
-#     config-all-off               config-x509-relaxed
-#     config-shared-lib            config-classical-crypto
-#     config-binary-build          config-disable-tests
+#     config-record-transcript     config-async-requester
+#     config-async-requester-minimal-caps
+#     config-minimal-caps          config-all-off
+#     config-x509-relaxed          config-shared-lib
+#     config-classical-crypto      config-binary-build
+#     config-disable-tests
 #
 #   Newer OpenSSL releases, 2 jobs, otherwise config-binary-build:
 #     openssl-4.0-binary-build     OpenSSL 4.0

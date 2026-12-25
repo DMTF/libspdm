@@ -19,56 +19,28 @@ typedef struct {
 #pragma pack()
 
 /**
- * This function sends GET_DIGESTS and receives DIGESTS *
+ * This function builds the GET_DIGESTS request in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context        A pointer to the SPDM context.
- * @param  slot_mask           Bitmask of the slots that contain certificates.
- * @param  total_digest_buffer A pointer to a destination buffer to store the digests.
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  request_size  On output, the size in bytes of the request.
+ * @param  request       On output, a pointer to the request.
  *
- * @retval LIBSPDM_STATUS_SUCCESS
- *         GET_DIGESTS was sent and DIGESTS was received.
- * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
- *         Cannot send GET_DIGESTS due to Requester's state.
- * @retval LIBSPDM_STATUS_UNSUPPORTED_CAP
- *         Cannot send GET_DIGESTS because the Requester's and/or Responder's CERT_CAP = 0.
- * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
- *         The size of the DIGESTS response is invalid.
- * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
- *         The DIGESTS response contains one or more invalid fields.
- * @retval LIBSPDM_STATUS_ERROR_PEER
- *         The Responder returned an unexpected error.
- * @retval LIBSPDM_STATUS_BUSY_PEER
- *         The Responder continually returned Busy error messages.
- * @retval LIBSPDM_STATUS_RESYNCH_PEER
- *         The Responder returned a RequestResynch error message.
- * @retval LIBSPDM_STATUS_BUFFER_FULL
- *         The buffer used to store transcripts is exhausted.
+ * The other parameters are those of libspdm_try_get_digest.
  **/
-static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
-                                               const uint32_t *session_id,
-                                               uint8_t *slot_mask,
-                                               void *total_digest_buffer)
+libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_context,
+                                                  const uint32_t *session_id,
+                                                  size_t *request_size, void **request)
 {
     libspdm_return_t status;
     spdm_get_digest_request_t *spdm_request;
     size_t spdm_request_size;
-    libspdm_digests_response_max_t *spdm_response;
-    size_t spdm_response_size;
-    size_t digest_size;
-    size_t digest_count;
-    size_t index;
     uint8_t *message;
     size_t message_size;
     size_t transport_header_size;
     libspdm_session_info_t *session_info;
     libspdm_session_state_t session_state;
-    size_t additional_size;
-    spdm_key_pair_id_t *key_pair_id;
-    spdm_certificate_info_t *cert_info;
-    spdm_key_usage_bit_mask_t *key_usage_bit_mask;
-    size_t slot_index;
-    uint8_t cert_model;
-    uint8_t zero_digest[LIBSPDM_MAX_HASH_SIZE] = {0};
 
     /* -=[Verify State Phase]=- */
     if (!libspdm_is_capabilities_flag_supported(
@@ -114,29 +86,44 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
     spdm_request->header.param2 = 0;
     spdm_request_size = sizeof(spdm_get_digest_request_t);
 
-    /* -=[Send Request Phase]=- */
-    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates and processes the DIGESTS response. It does not receive it.
+ * The request that it belongs to is taken from last_spdm_request.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  spdm_response_size  The size in bytes of the response.
+ * @param  response            A pointer to the response.
+ *
+ * The other parameters are those of libspdm_try_get_digest.
+ **/
+libspdm_return_t libspdm_get_digest_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
+    void *response, uint8_t *slot_mask, void *total_digest_buffer)
+{
+    libspdm_return_t status;
+    libspdm_digests_response_max_t *spdm_response;
+    spdm_get_digest_request_t *spdm_request;
+    size_t spdm_request_size;
+    size_t digest_size;
+    size_t digest_count;
+    size_t index;
+    size_t additional_size;
+    spdm_key_pair_id_t *key_pair_id;
+    spdm_certificate_info_t *cert_info;
+    spdm_key_usage_bit_mask_t *key_usage_bit_mask;
+    size_t slot_index;
+    uint8_t cert_model;
+    uint8_t zero_digest[LIBSPDM_MAX_HASH_SIZE] = {0};
+
     spdm_request = (void *)spdm_context->last_spdm_request;
-
-    /* -=[Receive Response Phase]=- */
-    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (message_size >= transport_header_size);
-    spdm_response = (void *)(message);
-    spdm_response_size = message_size;
-
-    status = libspdm_receive_spdm_response(
-        spdm_context, session_id, &spdm_response_size, (void **)&spdm_response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        goto receive_done;
-    }
+    spdm_request_size = spdm_context->last_spdm_request_size;
+    spdm_response = response;
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {
@@ -324,6 +311,82 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
 receive_done:
+    return status;
+}
+
+/**
+ * This function sends GET_DIGESTS and receives DIGESTS *
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  slot_mask           Bitmask of the slots that contain certificates.
+ * @param  total_digest_buffer A pointer to a destination buffer to store the digests.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS
+ *         GET_DIGESTS was sent and DIGESTS was received.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
+ *         Cannot send GET_DIGESTS due to Requester's state.
+ * @retval LIBSPDM_STATUS_UNSUPPORTED_CAP
+ *         Cannot send GET_DIGESTS because the Requester's and/or Responder's CERT_CAP = 0.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
+ *         The size of the DIGESTS response is invalid.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
+ *         The DIGESTS response contains one or more invalid fields.
+ * @retval LIBSPDM_STATUS_ERROR_PEER
+ *         The Responder returned an unexpected error.
+ * @retval LIBSPDM_STATUS_BUSY_PEER
+ *         The Responder continually returned Busy error messages.
+ * @retval LIBSPDM_STATUS_RESYNCH_PEER
+ *         The Responder returned a RequestResynch error message.
+ * @retval LIBSPDM_STATUS_BUFFER_FULL
+ *         The buffer used to store transcripts is exhausted.
+ **/
+static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
+                                               const uint32_t *session_id,
+                                               uint8_t *slot_mask,
+                                               void *total_digest_buffer)
+{
+    libspdm_return_t status;
+    spdm_get_digest_request_t *spdm_request;
+    size_t spdm_request_size;
+    libspdm_digests_response_max_t *spdm_response;
+    size_t spdm_response_size;
+    uint8_t *message;
+    size_t message_size;
+
+    status = libspdm_get_digest_build_request(spdm_context, session_id, &spdm_request_size,
+                                              (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* -=[Send Request Phase]=- */
+    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* -=[Receive Response Phase]=- */
+    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (message_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+    spdm_response = (void *)(message);
+    spdm_response_size = message_size;
+
+    status = libspdm_receive_spdm_response(
+        spdm_context, session_id, &spdm_response_size, (void **)&spdm_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        goto receive_done;
+    }
+
+    status = libspdm_get_digest_process_response(spdm_context, session_id, spdm_response_size,
+                                                 spdm_response, slot_mask, total_digest_buffer);
+
+receive_done:
     libspdm_release_receiver_buffer (spdm_context);
     return status;
 }
@@ -351,5 +414,29 @@ libspdm_return_t libspdm_get_digest(void *spdm_context, const uint32_t *session_
 
     return status;
 }
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_get_digest(void *spdm_context, const uint32_t *session_id,
+                                          uint8_t *slot_mask, void *total_digest_buffer,
+                                          libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, session_id, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    context->async_context.slot_mask = slot_mask;
+    context->async_context.total_digest_buffer = total_digest_buffer;
+    /* As libspdm_get_digest does. */
+    context->crypto_request = true;
+
+    return libspdm_async_start_step(context, SPDM_GET_DIGESTS, wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */

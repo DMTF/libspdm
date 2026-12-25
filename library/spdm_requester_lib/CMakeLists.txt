@@ -32,6 +32,7 @@ target_sources(spdm_requester_lib
         libspdm_req_subscribe_event_types.c
         libspdm_req_get_measurements.c
         libspdm_req_get_version.c
+        libspdm_req_async.c
         libspdm_req_handle_error_response.c
         libspdm_req_heartbeat.c
         libspdm_req_key_exchange.c

@@ -17,6 +17,8 @@ static size_t m_libspdm_local_certificate_chain_size;
 
 static bool m_get_digest;
 
+static size_t m_send_message_count;
+
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
@@ -67,6 +69,15 @@ static libspdm_return_t send_message(
     case 0x18:
         return LIBSPDM_STATUS_SUCCESS;
     case 0x19:
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0x1A:
+        /* GET_DIGESTS is sent. RESPOND_IF_READY is not. */
+        m_send_message_count++;
+        if (m_send_message_count == 1) {
+            return LIBSPDM_STATUS_SUCCESS;
+        }
+        return LIBSPDM_STATUS_SEND_FAIL;
+    case 0x1B:
         return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -738,6 +749,36 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
+    case 0x1A:
+    case 0x1B: {
+        spdm_error_response_data_response_not_ready_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+
+        spdm_response_size = sizeof(spdm_error_response_data_response_not_ready_t);
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)((uint8_t *)*response + transport_header_size);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
+        spdm_response->header.request_response_code = SPDM_ERROR;
+        spdm_response->header.param1 = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+        spdm_response->header.param2 = 0;
+        spdm_response->extend_error_data.rd_exponent = 1;
+        spdm_response->extend_error_data.rd_tm = 2;
+        spdm_response->extend_error_data.request_code = SPDM_GET_DIGESTS;
+        spdm_response->extend_error_data.token = 0;
+
+        libspdm_transport_test_encode_message(spdm_context, NULL, false,
+                                              false, spdm_response_size,
+                                              spdm_response,
+                                              response_size, response);
+        if (spdm_test_context->case_id == 0x1B) {
+            /* The sender buffer cannot be acquired for RESPOND_IF_READY. */
+            libspdm_force_error (LIBSPDM_ERR_ACQUIRE_SENDER_BUFFER);
+        }
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
     default:
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
@@ -1371,6 +1412,73 @@ static void req_get_digests_err_case25(void **state)
 {
 }
 
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 26: the Responder answers GET_DIGESTS with ERROR(ResponseNotReady), and RESPOND_IF_READY
+ * cannot be sent.
+ * Expected Behavior: returns the status of the send, LIBSPDM_STATUS_SEND_FAIL. The
+ * ERROR(ResponseNotReady) is not processed as the response to RESPOND_IF_READY.
+ **/
+static void req_get_digests_err_case26(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x1A;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    libspdm_reset_message_b(spdm_context);
+    m_send_message_count = 0;
+
+    libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
+    status = libspdm_get_digest(spdm_context, NULL, &slot_mask, &total_digest_buffer);
+    assert_int_equal(status, LIBSPDM_STATUS_SEND_FAIL);
+    assert_int_equal(m_send_message_count, 2);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+}
+
+/**
+ * Test 27: the Responder answers GET_DIGESTS with ERROR(ResponseNotReady), and the sender buffer
+ * cannot be acquired for RESPOND_IF_READY.
+ * Expected Behavior: returns LIBSPDM_STATUS_ACQUIRE_FAIL, and the receiver buffer is released
+ * once.
+ **/
+static void req_get_digests_err_case27(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x1B;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_10 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    libspdm_reset_message_b(spdm_context);
+
+    libspdm_zero_mem(total_digest_buffer, sizeof(total_digest_buffer));
+    status = libspdm_get_digest(spdm_context, NULL, &slot_mask, &total_digest_buffer);
+    libspdm_release_error (LIBSPDM_ERR_ACQUIRE_SENDER_BUFFER);
+    assert_int_equal(status, LIBSPDM_STATUS_ACQUIRE_FAIL);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
 int libspdm_req_get_digests_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1396,6 +1504,10 @@ int libspdm_req_get_digests_error_test(void)
         cmocka_unit_test(req_get_digests_err_case23),
         cmocka_unit_test(req_get_digests_err_case24),
         cmocka_unit_test(req_get_digests_err_case25),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_get_digests_err_case26),
+        cmocka_unit_test(req_get_digests_err_case27),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     };
 
     libspdm_test_context_t test_context = {

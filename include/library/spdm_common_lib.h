@@ -516,6 +516,12 @@ size_t libspdm_get_context_size_without_secured_context(void);
  *
  * @retval LIBSPDM_STATUS_SUCCESS   The message was successfully sent to the receiving endpoint.
  * @retval LIBSPDM_STATUS_SEND_FAIL Unable to send message to the receiving endpoint.
+ * @retval LIBSPDM_STATUS_SEND_PENDING
+ *         In an asynchronous Requester operation only: the send is not complete. When the
+ *         Integrator calls libspdm_async_continue the function is called again with the same
+ *         message, until it returns another value. As after any return value, the function does
+ *         not use message after it has returned: a transport that needs the bytes later keeps a
+ *         copy of its own.
  **/
 typedef libspdm_return_t (*libspdm_device_send_message_func)(void *spdm_context,
                                                              size_t message_size,
@@ -791,6 +797,8 @@ void libspdm_register_transport_layer_func(
  * to libspdm_register_transport_layer_func, so this function must be called after that function.
  * It also depends on whether LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP and
  * LIBSPDM_RESPOND_IF_READY_SUPPORT are set.
+ * If LIBSPDM_ENABLE_ASYNC_REQUESTER is set and LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP is not, it is
+ * larger by max_spdm_msg_size + transport_header_size + transport_tail_size.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  *

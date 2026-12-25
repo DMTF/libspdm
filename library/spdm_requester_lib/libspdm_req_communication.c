@@ -31,6 +31,28 @@ libspdm_return_t libspdm_init_connection(void *spdm_context, bool get_version_on
     return LIBSPDM_STATUS_SUCCESS;
 }
 
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_init_connection(void *spdm_context, bool get_version_only,
+                                               libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, NULL, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    context->async_context.get_version_only = get_version_only;
+    /* As libspdm_get_version, libspdm_get_capabilities and libspdm_negotiate_algorithms do. */
+    context->crypto_request = false;
+
+    return libspdm_async_start_step(context, SPDM_GET_VERSION, wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
 libspdm_return_t libspdm_get_supported_algorithms(void *spdm_context,
                                                   size_t *responder_supported_algorithms_length,

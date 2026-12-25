@@ -80,6 +80,24 @@ uint32_t libspdm_get_scratch_buffer_last_spdm_request_capacity(libspdm_context_t
     return spdm_context->local_context.capability.max_spdm_msg_size;
 }
 
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/* section between the fifth and the sixth: the message that libspdm_async_process_message
+ * processes. With CHUNK_CAP the message is in the fourth section, where a synchronous function
+ * receives it. */
+uint32_t libspdm_get_scratch_buffer_async_message_offset(libspdm_context_t *spdm_context) {
+    return 0 +
+           libspdm_get_scratch_buffer_sender_receiver_capacity(spdm_context) +
+           libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context) +
+           0;
+}
+
+uint32_t libspdm_get_scratch_buffer_async_message_capacity(libspdm_context_t *spdm_context) {
+    return spdm_context->local_context.capability.max_spdm_msg_size +
+           spdm_context->local_context.capability.transport_header_size +
+           spdm_context->local_context.capability.transport_tail_size;
+}
+#endif
+
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /* sixth section */
 uint32_t libspdm_get_scratch_buffer_cache_spdm_request_offset(libspdm_context_t *spdm_context) {
@@ -93,6 +111,9 @@ uint32_t libspdm_get_scratch_buffer_cache_spdm_request_offset(libspdm_context_t 
            libspdm_get_scratch_buffer_large_sender_receiver_capacity(spdm_context) +
 #endif
            libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context) +
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+           libspdm_get_scratch_buffer_async_message_capacity(spdm_context) +
+#endif
            0;
 }
 
@@ -115,6 +136,9 @@ uint32_t libspdm_get_scratch_buffer_capacity(libspdm_context_t *spdm_context) {
            libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context) +
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
            libspdm_get_scratch_buffer_cache_spdm_request_capacity(spdm_context) +
+#endif
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+           libspdm_get_scratch_buffer_async_message_capacity(spdm_context) +
 #endif
            0;
 }
@@ -3165,6 +3189,14 @@ void libspdm_reset_context(void *spdm_context)
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
     context->spdm_10_11_verify_signature_endian =
         context->spdm_10_11_verify_signature_endian_setting;
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    /* An asynchronous operation belongs to the connection that is cleared here. A pending send
+     * is given up, and its sender buffer is released. */
+    if (context->async_context.send_pending && (context->sender_buffer != NULL)) {
+        libspdm_release_sender_buffer(context);
+    }
+    libspdm_zero_mem(&context->async_context, sizeof(context->async_context));
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 }
 
 void libspdm_deinit_context(void *spdm_context)
@@ -3206,6 +3238,12 @@ void libspdm_deinit_context(void *spdm_context)
         libspdm_reset_message_f(context, session_info);
     }
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (context->async_context.send_pending && (context->sender_buffer != NULL)) {
+        libspdm_release_sender_buffer(context);
+    }
+    libspdm_zero_mem(&context->async_context, sizeof(context->async_context));
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 }
 
 size_t libspdm_get_context_size(void)
