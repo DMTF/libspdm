@@ -129,20 +129,37 @@ libspdm_return_t libspdm_send_request(void *spdm_context, const uint32_t *sessio
     return status;
 }
 
-libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *session_id,
-                                          bool is_app_message,
-                                          size_t *response_size,
-                                          void **response)
+/**
+ * This function returns the timeout that libspdm_receive_response passes to
+ * libspdm_device_receive_message_func.
+ **/
+static uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_context)
+{
+    if (spdm_context->crypto_request) {
+        return spdm_context->local_context.capability.rtt +
+               ((uint64_t)1 << spdm_context->connection_info.capability.ct_exponent);
+    } else {
+        return spdm_context->local_context.capability.rtt +
+               spdm_context->local_context.capability.st1;
+    }
+}
+
+/**
+ * This function does what libspdm_receive_response does with the transport message that it
+ * received.
+ **/
+static libspdm_return_t libspdm_decode_response(void *spdm_context, const uint32_t *session_id,
+                                                bool is_app_message,
+                                                size_t message_size, void *message,
+                                                size_t *response_size,
+                                                void **response)
 {
     libspdm_context_t *context;
     void *temp_session_context;
     libspdm_return_t status;
-    uint8_t *message;
-    size_t message_size;
     uint32_t *message_session_id;
     uint32_t message_id;
     bool is_message_app_message;
-    uint64_t timeout;
     size_t transport_header_size;
     uint8_t *scratch_buffer;
     size_t scratch_buffer_size;
@@ -152,23 +169,6 @@ libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *se
     bool result;
 
     context = spdm_context;
-
-    if (context->crypto_request) {
-        timeout = context->local_context.capability.rtt +
-                  ((uint64_t)1 << context->connection_info.capability.ct_exponent);
-    } else {
-        timeout = context->local_context.capability.rtt + context->local_context.capability.st1;
-    }
-
-    message = *response;
-    message_size = *response_size;
-    status = context->receive_message(context, &message_size, (void **)&message, timeout);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
-                       "libspdm_receive_spdm_response[%x] status - %x\n",
-                       (session_id != NULL) ? *session_id : 0x0, status));
-        return status;
-    }
 
     /*
      * The storage transport encoding, defined by DSP0286, does not indicate
@@ -336,6 +336,35 @@ error:
     } else {
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
+}
+
+libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *session_id,
+                                          bool is_app_message,
+                                          size_t *response_size,
+                                          void **response)
+{
+    libspdm_context_t *context;
+    libspdm_return_t status;
+    uint8_t *message;
+    size_t message_size;
+    uint64_t timeout;
+
+    context = spdm_context;
+
+    timeout = libspdm_get_response_timeout(context);
+
+    message = *response;
+    message_size = *response_size;
+    status = context->receive_message(context, &message_size, (void **)&message, timeout);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
+                       "libspdm_receive_spdm_response[%x] status - %x\n",
+                       (session_id != NULL) ? *session_id : 0x0, status));
+        return status;
+    }
+
+    return libspdm_decode_response(context, session_id, is_app_message, message_size, message,
+                                   response_size, response);
 }
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP

@@ -198,36 +198,23 @@ static bool validate_responder_capability(uint32_t capabilities_flag, uint8_t ve
 }
 
 /**
- * This function sends GET_CAPABILITIES and receives CAPABILITIES.
+ * This function builds the GET_CAPABILITIES request in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context A pointer to the SPDM context.
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  request_size  On output, the size in bytes of the request.
+ * @param  request       On output, a pointer to the request.
  *
- * @retval LIBSPDM_STATUS_SUCCESS
- *         GET_CAPABILITIES was sent and CAPABILITIES was received.
- * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
- *         Cannot send GET_CAPABILITIES due to Requester's state. Send GET_VERSION first.
- * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
- *         The size of the CAPABILITIES response is invalid.
- * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
- *         The CAPABILITIES response contains one or more invalid fields.
- * @retval LIBSPDM_STATUS_ERROR_PEER
- *         The Responder returned an unexpected error.
- * @retval LIBSPDM_STATUS_BUSY_PEER
- *         The Responder continually returned Busy error messages.
- * @retval LIBSPDM_STATUS_RESYNCH_PEER
- *         The Responder returned a RequestResynch error message.
- * @retval LIBSPDM_STATUS_BUFFER_FULL
- *         The buffer used to store transcripts is exhausted.
+ * The other parameters are those of libspdm_try_get_capabilities.
  **/
-static libspdm_return_t libspdm_try_get_capabilities(libspdm_context_t *spdm_context,
-                                                     size_t *supported_algs_length,
-                                                     void *supported_algs)
+static libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t *spdm_context,
+                                                               void *supported_algs,
+                                                               size_t *request_size, void **request)
 {
     libspdm_return_t status;
     spdm_get_capabilities_request_t *spdm_request;
     size_t spdm_request_size;
-    spdm_capabilities_response_t *spdm_response;
-    size_t spdm_response_size;
     uint8_t *message;
     size_t message_size;
     size_t transport_header_size;
@@ -298,29 +285,33 @@ static libspdm_return_t libspdm_try_get_capabilities(libspdm_context_t *spdm_con
         spdm_request->ext_flags = 0;
     }
 
-    /* -=[Send Request Phase]=- */
-    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates and processes the CAPABILITIES response. It does not receive it.
+ * The request that it belongs to is taken from last_spdm_request.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  spdm_response_size  The size in bytes of the response.
+ * @param  spdm_response       A pointer to the response.
+ *
+ * The other parameters are those of libspdm_try_get_capabilities.
+ **/
+static libspdm_return_t libspdm_get_capabilities_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size,
+    spdm_capabilities_response_t *spdm_response, size_t *supported_algs_length,
+    void *supported_algs)
+{
+    libspdm_return_t status;
+    spdm_get_capabilities_request_t *spdm_request;
+    size_t spdm_request_size;
+
     spdm_request = (void *)spdm_context->last_spdm_request;
-
-    /* -=[Receive Response Phase]=- */
-    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (message_size >= transport_header_size);
-    spdm_response = (void *)(message);
-    spdm_response_size = message_size;
-
-    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
-                                           (void **)&spdm_response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        goto receive_done;
-    }
+    spdm_request_size = spdm_context->last_spdm_request_size;
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {
@@ -506,6 +497,78 @@ static libspdm_return_t libspdm_try_get_capabilities(libspdm_context_t *spdm_con
     #if LIBSPDM_ENABLE_MSG_LOG
     libspdm_append_msg_log(spdm_context, spdm_response, spdm_response_size);
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+receive_done:
+    return status;
+}
+
+/**
+ * This function sends GET_CAPABILITIES and receives CAPABILITIES.
+ *
+ * @param  spdm_context A pointer to the SPDM context.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS
+ *         GET_CAPABILITIES was sent and CAPABILITIES was received.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
+ *         Cannot send GET_CAPABILITIES due to Requester's state. Send GET_VERSION first.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
+ *         The size of the CAPABILITIES response is invalid.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
+ *         The CAPABILITIES response contains one or more invalid fields.
+ * @retval LIBSPDM_STATUS_ERROR_PEER
+ *         The Responder returned an unexpected error.
+ * @retval LIBSPDM_STATUS_BUSY_PEER
+ *         The Responder continually returned Busy error messages.
+ * @retval LIBSPDM_STATUS_RESYNCH_PEER
+ *         The Responder returned a RequestResynch error message.
+ * @retval LIBSPDM_STATUS_BUFFER_FULL
+ *         The buffer used to store transcripts is exhausted.
+ **/
+static libspdm_return_t libspdm_try_get_capabilities(libspdm_context_t *spdm_context,
+                                                     size_t *supported_algs_length,
+                                                     void *supported_algs)
+{
+    libspdm_return_t status;
+    spdm_get_capabilities_request_t *spdm_request;
+    size_t spdm_request_size;
+    spdm_capabilities_response_t *spdm_response;
+    size_t spdm_response_size;
+    uint8_t *message;
+    size_t message_size;
+
+    status = libspdm_get_capabilities_build_request(spdm_context, supported_algs,
+                                                    &spdm_request_size, (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* -=[Send Request Phase]=- */
+    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* -=[Receive Response Phase]=- */
+    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (message_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+    spdm_response = (void *)(message);
+    spdm_response_size = message_size;
+
+    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
+                                           (void **)&spdm_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        goto receive_done;
+    }
+
+    status = libspdm_get_capabilities_process_response(spdm_context, spdm_response_size,
+                                                       spdm_response, supported_algs_length,
+                                                       supported_algs);
 
 receive_done:
     libspdm_release_receiver_buffer (spdm_context);

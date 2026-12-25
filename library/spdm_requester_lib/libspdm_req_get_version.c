@@ -16,38 +16,20 @@ typedef struct {
 #pragma pack()
 
 /**
- * This function sends GET_VERSION and receives VERSION.
+ * This function builds the GET_VERSION request in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context                A pointer to the SPDM context.
- * @param  version_number_entry_count  The number of SPDM versions that the Responder supports.
- * @param  version_number_entry        The list of SPDM versions that the Responder supports.
- *
- * @retval LIBSPDM_STATUS_SUCCESS
- *         GET_VERSION was sent and VERSION was received.
- * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
- *         The size of the VERSION response is invalid.
- * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
- *         The VERSION response contains one or more invalid fields.
- * @retval LIBSPDM_STATUS_ERROR_PEER
- *         The Responder returned an unexpected error.
- * @retval LIBSPDM_STATUS_BUSY_PEER
- *         The Responder continually returned Busy error messages.
- * @retval LIBSPDM_STATUS_RESYNCH_PEER
- *         The Responder returned a RequestResynch error message.
- * @retval LIBSPDM_STATUS_NEGOTIATION_FAIL
- *         The Requester and Responder do not support a common SPDM version.
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  request_size  On output, the size in bytes of the request.
+ * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_try_get_version(libspdm_context_t *spdm_context,
-                                                uint8_t *version_number_entry_count,
-                                                spdm_version_number_t *version_number_entry)
+static libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spdm_context,
+                                                          size_t *request_size, void **request)
 {
     libspdm_return_t status;
-    bool result;
     spdm_get_version_request_t *spdm_request;
     size_t spdm_request_size;
-    libspdm_version_response_max_t *spdm_response;
-    size_t spdm_response_size;
-    spdm_version_number_t common_version;
     uint8_t *message;
     size_t message_size;
     size_t transport_header_size;
@@ -74,29 +56,35 @@ static libspdm_return_t libspdm_try_get_version(libspdm_context_t *spdm_context,
     spdm_request->header.param2 = 0;
     spdm_request_size = sizeof(spdm_get_version_request_t);
 
-    /* -=[Send Request Phase]=- */
-    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates and processes the VERSION response. It does not receive it.
+ * The request that it belongs to is taken from last_spdm_request.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  spdm_response_size  The size in bytes of the response.
+ * @param  spdm_response       A pointer to the response.
+ *
+ * The other parameters are those of libspdm_try_get_version.
+ **/
+static libspdm_return_t libspdm_get_version_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size,
+    libspdm_version_response_max_t *spdm_response, uint8_t *version_number_entry_count,
+    spdm_version_number_t *version_number_entry)
+{
+    libspdm_return_t status;
+    bool result;
+    spdm_get_version_request_t *spdm_request;
+    size_t spdm_request_size;
+    spdm_version_number_t common_version;
+
     spdm_request = (void *)spdm_context->last_spdm_request;
-
-    /* -=[Receive Response Phase]=- */
-    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (message_size >= transport_header_size);
-    spdm_response = (void *)(message);
-    spdm_response_size = message_size;
-
-    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
-                                           (void **)&spdm_response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        goto receive_done;
-    }
+    spdm_request_size = spdm_context->last_spdm_request_size;
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {
@@ -199,6 +187,77 @@ static libspdm_return_t libspdm_try_get_version(libspdm_context_t *spdm_context,
 
     /*Set the role of device*/
     spdm_context->local_context.is_requester = true;
+
+receive_done:
+    return status;
+}
+
+/**
+ * This function sends GET_VERSION and receives VERSION.
+ *
+ * @param  spdm_context                A pointer to the SPDM context.
+ * @param  version_number_entry_count  The number of SPDM versions that the Responder supports.
+ * @param  version_number_entry        The list of SPDM versions that the Responder supports.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS
+ *         GET_VERSION was sent and VERSION was received.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
+ *         The size of the VERSION response is invalid.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
+ *         The VERSION response contains one or more invalid fields.
+ * @retval LIBSPDM_STATUS_ERROR_PEER
+ *         The Responder returned an unexpected error.
+ * @retval LIBSPDM_STATUS_BUSY_PEER
+ *         The Responder continually returned Busy error messages.
+ * @retval LIBSPDM_STATUS_RESYNCH_PEER
+ *         The Responder returned a RequestResynch error message.
+ * @retval LIBSPDM_STATUS_NEGOTIATION_FAIL
+ *         The Requester and Responder do not support a common SPDM version.
+ **/
+static libspdm_return_t libspdm_try_get_version(libspdm_context_t *spdm_context,
+                                                uint8_t *version_number_entry_count,
+                                                spdm_version_number_t *version_number_entry)
+{
+    libspdm_return_t status;
+    spdm_get_version_request_t *spdm_request;
+    size_t spdm_request_size;
+    libspdm_version_response_max_t *spdm_response;
+    size_t spdm_response_size;
+    uint8_t *message;
+    size_t message_size;
+
+    status = libspdm_get_version_build_request(spdm_context, &spdm_request_size,
+                                               (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* -=[Send Request Phase]=- */
+    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* -=[Receive Response Phase]=- */
+    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (message_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+    spdm_response = (void *)(message);
+    spdm_response_size = message_size;
+
+    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
+                                           (void **)&spdm_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        goto receive_done;
+    }
+
+    status = libspdm_get_version_process_response(spdm_context, spdm_response_size, spdm_response,
+                                                  version_number_entry_count, version_number_entry);
 
 receive_done:
     libspdm_release_receiver_buffer (spdm_context);

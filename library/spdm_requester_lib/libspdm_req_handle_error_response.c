@@ -8,34 +8,24 @@
 
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /**
- * This function sends RESPOND_IF_READY and receives an expected SPDM response.
+ * This function builds RESPOND_IF_READY in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context            A pointer to the SPDM context.
- * @param  response_size           The size of the response.
- *                                 On input, it means the size in bytes of response data buffer.
- *                                 On output, it means the size in bytes of copied response data
- *                                 buffer if LIBSPDM_STATUS_SUCCESS is returned.
- * @param  response                The SPDM response message.
- * @param  expected_response_code  Indicate the expected response code.
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  request_size  On output, the size in bytes of the request.
+ * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *spdm_context,
-                                                           const uint32_t *session_id,
-                                                           size_t *response_size,
-                                                           void **response,
-                                                           uint8_t expected_response_code)
+static libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
+                                                               size_t *request_size,
+                                                               void **request)
 {
     libspdm_return_t status;
     spdm_response_if_ready_request_t *spdm_request;
     size_t spdm_request_size;
-    spdm_message_header_t *spdm_response;
     uint8_t *message;
     size_t message_size;
     size_t transport_header_size;
-
-    /* the response might be in response buffer in normal SPDM message
-     * or it is in scratch buffer in case of secure SPDM message
-     * the response buffer is in acquired state, so release it*/
-    libspdm_release_receiver_buffer (spdm_context);
 
     /* now acquire the sender buffer */
     transport_header_size = spdm_context->local_context.capability.transport_header_size;
@@ -55,30 +45,30 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
     spdm_request->header.param1 = spdm_context->error_data.request_code;
     spdm_request->header.param2 = spdm_context->error_data.token;
     spdm_request_size = sizeof(spdm_response_if_ready_request_t);
-    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        /* need acquire response buffer, so that the caller can release it */
-        status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates the response to RESPOND_IF_READY. It does not receive it.
+ *
+ * @param  spdm_context            A pointer to the SPDM context.
+ * @param  response_size           The size in bytes of the response.
+ * @param  response                The SPDM response message.
+ * @param  expected_response_code  Indicate the expected response code.
+ **/
+static libspdm_return_t libspdm_respond_if_ready_process_response(
+    libspdm_context_t *spdm_context, size_t *response_size, void **response,
+    uint8_t expected_response_code)
+{
+    libspdm_return_t status;
+    spdm_response_if_ready_request_t *spdm_request;
+    spdm_message_header_t *spdm_response;
+
     spdm_request = (void *)spdm_context->last_spdm_request;
-
-    /* receive
-     * do not release response buffer in case of error, because caller will release it*/
-
-    status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (*response_size >= transport_header_size);
-
-    status = libspdm_receive_spdm_response(spdm_context, session_id,
-                                           response_size, response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
     spdm_response = (void *)(*response);
     if (*response_size < sizeof(spdm_message_header_t)) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
@@ -96,6 +86,67 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
 
     return LIBSPDM_STATUS_SUCCESS;
 }
+
+/**
+ * This function sends RESPOND_IF_READY and receives an expected SPDM response.
+ *
+ * @param  spdm_context            A pointer to the SPDM context.
+ * @param  response_size           The size of the response.
+ *                                 On input, it means the size in bytes of response data buffer.
+ *                                 On output, it means the size in bytes of copied response data
+ *                                 buffer if LIBSPDM_STATUS_SUCCESS is returned.
+ * @param  response                The SPDM response message.
+ * @param  expected_response_code  Indicate the expected response code.
+ **/
+static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *spdm_context,
+                                                           const uint32_t *session_id,
+                                                           size_t *response_size,
+                                                           void **response,
+                                                           uint8_t expected_response_code)
+{
+    libspdm_return_t status;
+    spdm_response_if_ready_request_t *spdm_request;
+    size_t spdm_request_size;
+
+    /* the response might be in response buffer in normal SPDM message
+     * or it is in scratch buffer in case of secure SPDM message
+     * the response buffer is in acquired state, so release it*/
+    libspdm_release_receiver_buffer (spdm_context);
+
+    status = libspdm_respond_if_ready_build_request(spdm_context, &spdm_request_size,
+                                                    (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        /* need acquire response buffer, so that the caller can release it */
+        status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* receive
+     * do not release response buffer in case of error, because caller will release it*/
+
+    status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (*response_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+
+    status = libspdm_receive_spdm_response(spdm_context, session_id,
+                                           response_size, response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    return libspdm_respond_if_ready_process_response(spdm_context, response_size, response,
+                                                     expected_response_code);
+}
+
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
 libspdm_return_t libspdm_handle_simple_error_response(libspdm_context_t *spdm_context,

@@ -46,61 +46,32 @@ typedef struct {
 #pragma pack()
 
 /**
- * This function sends NEGOTIATE_ALGORITHMS and receives ALGORITHMS.
+ * This function builds the NEGOTIATE_ALGORITHMS request in the sender buffer. It does not send it.
+ * On success the sender buffer is still acquired. The caller sends the request and then
+ * releases the sender buffer.
  *
- * @param  spdm_context A pointer to the SPDM context.
- *
- * @retval LIBSPDM_STATUS_SUCCESS
- *         NEGOTIATE_ALGORITHMS was sent and ALGORITHMS was received.
- * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
- *         Cannot send NEGOTIATE_ALGORITHMS due to Requester's state.
- * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
- *         The size of the ALGORITHMS response is invalid.
- * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
- *         The ALGORITHMS response contains one or more invalid fields.
- * @retval LIBSPDM_STATUS_ERROR_PEER
- *         The Responder returned an unexpected error.
- * @retval LIBSPDM_STATUS_BUSY_PEER
- *         The Responder continually returned Busy error messages.
- * @retval LIBSPDM_STATUS_RESYNCH_PEER
- *         The Responder returned a RequestResynch error message.
- * @retval LIBSPDM_STATUS_BUFFER_FULL
- *         The buffer used to store transcripts is exhausted.
- * @retval LIBSPDM_STATUS_NEGOTIATION_FAIL
- *         The Requester and Responder could not agree on mutual algorithms.
- *         Note: This return value may be removed in the future.
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  request_size  On output, the size in bytes of the request.
+ * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm_context)
+static libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *spdm_context,
+                                                                   size_t *request_size,
+                                                                   void **request)
 {
     libspdm_return_t status;
     libspdm_negotiate_algorithms_request_mine_t *spdm_request;
     size_t spdm_request_size;
-    libspdm_algorithms_response_max_t *spdm_response;
-    size_t spdm_response_size;
-    uint32_t algo_size;
-    uint32_t pqc_algo_size;
     size_t index = 0;
-    spdm_negotiate_algorithms_common_struct_table_t *struct_table;
-    uint8_t fixed_alg_size;
-    uint8_t ext_alg_count;
     uint8_t *message;
     size_t message_size;
     size_t transport_header_size;
-    uint8_t alg_type_pre;
     uint8_t req_param1 = 0;
-    libspdm_device_algorithm_t algorithm_before;
 
     /* -=[Verify State Phase]=- */
     if (spdm_context->connection_info.connection_state !=
         LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES) {
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
-
-    /* The selected algorithms are written into connection_info.algorithm before
-    * they are validated. Keep a copy to restore if the response is rejected. */
-    libspdm_copy_mem(&algorithm_before, sizeof(algorithm_before),
-                     &spdm_context->connection_info.algorithm,
-                     sizeof(spdm_context->connection_info.algorithm));
 
     libspdm_reset_message_buffer_via_request_code(spdm_context, NULL, SPDM_NEGOTIATE_ALGORITHMS);
 
@@ -267,29 +238,44 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
     }
     spdm_request_size = spdm_request->length;
 
-    /* -=[Send Request Phase]=- */
-    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        libspdm_release_sender_buffer (spdm_context);
-        return status;
-    }
-    libspdm_release_sender_buffer (spdm_context);
+    *request_size = spdm_request_size;
+    *request = spdm_request;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * This function validates and processes the ALGORITHMS response. It does not receive it.
+ * The request that it belongs to is taken from last_spdm_request.
+ *
+ * @param  spdm_context        A pointer to the SPDM context.
+ * @param  spdm_response_size  The size in bytes of the response.
+ * @param  spdm_response       A pointer to the response.
+ **/
+static libspdm_return_t libspdm_negotiate_algorithms_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size,
+    libspdm_algorithms_response_max_t *spdm_response)
+{
+    libspdm_return_t status;
+    libspdm_negotiate_algorithms_request_mine_t *spdm_request;
+    size_t spdm_request_size;
+    uint32_t algo_size;
+    uint32_t pqc_algo_size;
+    size_t index = 0;
+    spdm_negotiate_algorithms_common_struct_table_t *struct_table;
+    uint8_t fixed_alg_size;
+    uint8_t ext_alg_count;
+    uint8_t alg_type_pre;
+    libspdm_device_algorithm_t algorithm_before;
+
     spdm_request = (void *)spdm_context->last_spdm_request;
+    spdm_request_size = spdm_context->last_spdm_request_size;
 
-    /* -=[Receive Response Phase]=- */
-    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    LIBSPDM_ASSERT (message_size >= transport_header_size);
-    spdm_response = (void *)(message);
-    spdm_response_size = message_size;
-
-    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
-                                           (void **)&spdm_response);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        goto receive_done;
-    }
+    /* The selected algorithms are written into connection_info.algorithm before
+    * they are validated. Keep a copy to restore if the response is rejected. */
+    libspdm_copy_mem(&algorithm_before, sizeof(algorithm_before),
+                     &spdm_context->connection_info.algorithm,
+                     sizeof(spdm_context->connection_info.algorithm));
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {
@@ -794,12 +780,84 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
     status = LIBSPDM_STATUS_SUCCESS;
 
 receive_done:
-    libspdm_release_receiver_buffer (spdm_context);
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         libspdm_copy_mem(&spdm_context->connection_info.algorithm,
                          sizeof(spdm_context->connection_info.algorithm),
                          &algorithm_before, sizeof(algorithm_before));
     }
+    return status;
+}
+
+/**
+ * This function sends NEGOTIATE_ALGORITHMS and receives ALGORITHMS.
+ *
+ * @param  spdm_context A pointer to the SPDM context.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS
+ *         NEGOTIATE_ALGORITHMS was sent and ALGORITHMS was received.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL
+ *         Cannot send NEGOTIATE_ALGORITHMS due to Requester's state.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_SIZE
+ *         The size of the ALGORITHMS response is invalid.
+ * @retval LIBSPDM_STATUS_INVALID_MSG_FIELD
+ *         The ALGORITHMS response contains one or more invalid fields.
+ * @retval LIBSPDM_STATUS_ERROR_PEER
+ *         The Responder returned an unexpected error.
+ * @retval LIBSPDM_STATUS_BUSY_PEER
+ *         The Responder continually returned Busy error messages.
+ * @retval LIBSPDM_STATUS_RESYNCH_PEER
+ *         The Responder returned a RequestResynch error message.
+ * @retval LIBSPDM_STATUS_BUFFER_FULL
+ *         The buffer used to store transcripts is exhausted.
+ * @retval LIBSPDM_STATUS_NEGOTIATION_FAIL
+ *         The Requester and Responder could not agree on mutual algorithms.
+ *         Note: This return value may be removed in the future.
+ **/
+static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm_context)
+{
+    libspdm_return_t status;
+    libspdm_negotiate_algorithms_request_mine_t *spdm_request;
+    size_t spdm_request_size;
+    libspdm_algorithms_response_max_t *spdm_response;
+    size_t spdm_response_size;
+    uint8_t *message;
+    size_t message_size;
+
+    status = libspdm_negotiate_algorithms_build_request(spdm_context, &spdm_request_size,
+                                                        (void **)&spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* -=[Send Request Phase]=- */
+    status = libspdm_send_spdm_request(spdm_context, NULL, spdm_request_size, spdm_request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        libspdm_release_sender_buffer (spdm_context);
+        return status;
+    }
+    libspdm_release_sender_buffer (spdm_context);
+
+    /* -=[Receive Response Phase]=- */
+    status = libspdm_acquire_receiver_buffer (spdm_context, &message_size, (void **)&message);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    LIBSPDM_ASSERT (message_size >=
+                    spdm_context->local_context.capability.transport_header_size);
+    spdm_response = (void *)(message);
+    spdm_response_size = message_size;
+
+    status = libspdm_receive_spdm_response(spdm_context, NULL, &spdm_response_size,
+                                           (void **)&spdm_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        goto receive_done;
+    }
+
+    status = libspdm_negotiate_algorithms_process_response(spdm_context, spdm_response_size,
+                                                           spdm_response);
+
+receive_done:
+    libspdm_release_receiver_buffer (spdm_context);
     return status;
 }
 
