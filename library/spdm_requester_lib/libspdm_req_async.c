@@ -213,8 +213,8 @@ static void libspdm_async_check_exchange(libspdm_context_t *spdm_context)
  *
  * @return status.
  **/
-static libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_return_t status,
-                                          libspdm_async_wait_t *wait)
+libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_return_t status,
+                                   libspdm_async_wait_t *wait)
 {
     libspdm_async_check_exchange(spdm_context);
     libspdm_async_send_done(spdm_context);
@@ -223,6 +223,31 @@ static libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libsp
 
     return status;
 }
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/**
+ * This function tells if the request that the operation sent last is GET_CERTIFICATE.
+ *
+ * libspdm_try_get_large_certificate returns LIBSPDM_STATUS_SEND_FAIL if GET_CERTIFICATE cannot
+ * be sent, and LIBSPDM_STATUS_RECEIVE_FAIL if its response cannot be received, whatever the
+ * status of the send or of the receive is. The operation returns the same.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ *
+ * @retval true   The request is GET_CERTIFICATE.
+ * @retval false  It is another request, or RESPOND_IF_READY for GET_CERTIFICATE.
+ **/
+static bool libspdm_async_is_get_certificate(const libspdm_context_t *spdm_context)
+{
+    #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+    if (spdm_context->async_context.respond_if_ready_sent) {
+        return false;
+    }
+    #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    return spdm_context->async_context.step == SPDM_GET_CERTIFICATE;
+}
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /**
  * This function builds and sends the request that the operation sends next: the request of the
@@ -274,6 +299,12 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
                                                   libspdm_async_get_session_id(spdm_context),
                                                   &request_size, &request);
         break;
+    case SPDM_GET_CERTIFICATE:
+        /* The request for the next portion of the certificate chain. */
+        status = libspdm_get_certificate_build_request(
+            spdm_context, &spdm_context->async_context.get_certificate, &request_size,
+            &request);
+        break;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     case SPDM_RESPOND_IF_READY:
@@ -301,6 +332,12 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     }
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+        if (libspdm_async_is_get_certificate(spdm_context)) {
+            /* The same as libspdm_try_get_large_certificate does. */
+            status = LIBSPDM_STATUS_SEND_FAIL;
+        }
+        #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
         return libspdm_async_end(spdm_context, status, wait);
     }
 
@@ -381,6 +418,8 @@ static bool libspdm_async_is_answer(const libspdm_context_t *spdm_context,
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     case SPDM_GET_DIGESTS:
         return spdm_response->request_response_code == SPDM_DIGESTS;
+    case SPDM_GET_CERTIFICATE:
+        return spdm_response->request_response_code == SPDM_CERTIFICATE;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         return false;
@@ -438,6 +477,13 @@ static libspdm_return_t libspdm_async_process_response(libspdm_context_t *spdm_c
             spdm_context, libspdm_async_get_session_id(spdm_context), response_size, response,
             spdm_context->async_context.slot_mask,
             spdm_context->async_context.total_digest_buffer);
+    case SPDM_GET_CERTIFICATE:
+        /* GET_CERTIFICATE follows for the next portion of the certificate chain. After the
+         * last portion libspdm_async_process_message ends the operation instead. */
+        *next_step = SPDM_GET_CERTIFICATE;
+        return libspdm_get_certificate_process_response(
+            spdm_context, libspdm_async_get_session_id(spdm_context), response_size, response,
+            &spdm_context->async_context.get_certificate);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         LIBSPDM_ASSERT(false);
@@ -521,6 +567,12 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
         status = libspdm_decode_response(context, libspdm_async_get_session_id(context), false,
                                          message_size, transport_message,
                                          &response_size, &response);
+        #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+        if (LIBSPDM_STATUS_IS_ERROR(status) && libspdm_async_is_get_certificate(context)) {
+            /* The same as libspdm_try_get_large_certificate does. */
+            status = LIBSPDM_STATUS_RECEIVE_FAIL;
+        }
+        #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
         if (!LIBSPDM_STATUS_IS_ERROR(status)) {
             /* A message that cannot be decoded does not show that the Responder answered the
              * request. */
@@ -557,6 +609,18 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
         libspdm_async_get_wait(context, wait);
         return LIBSPDM_STATUS_SUCCESS;
     }
+
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    if (!LIBSPDM_STATUS_IS_ERROR(status) && (next_step == SPDM_GET_CERTIFICATE) &&
+        (context->async_context.get_certificate.remainder_length == 0)) {
+        /* That was the last portion. The certificate chain is verified as
+         * libspdm_try_get_large_certificate does after its loop, when the receiver buffer is
+         * released. */
+        next_step = 0;
+        status = libspdm_get_certificate_complete(context,
+                                                  &context->async_context.get_certificate);
+    }
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     if (LIBSPDM_STATUS_IS_ERROR(status) || (next_step == 0)) {
         return libspdm_async_end(context, status, wait);
@@ -602,6 +666,12 @@ static libspdm_return_t libspdm_async_resume_send(libspdm_context_t *spdm_contex
             spdm_context->msg_log.buffer_size = async_context->send_msg_log_size;
         }
         #endif /* LIBSPDM_ENABLE_MSG_LOG */
+        #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+        if (libspdm_async_is_get_certificate(spdm_context)) {
+            /* The same as libspdm_async_send_step does. */
+            status = LIBSPDM_STATUS_SEND_FAIL;
+        }
+        #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
         return libspdm_async_end(spdm_context, status, wait);
     }
 

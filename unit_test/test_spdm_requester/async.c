@@ -44,6 +44,16 @@
 #define LIBSPDM_ASYNC_TEST_SESSION \
     ((LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
      ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)))
+/* The largest portion of the certificate chain that the mock Responder returns in one
+ * CERTIFICATE. Its certificate chain needs more than two GET_CERTIFICATE. */
+#define LIBSPDM_ASYNC_TEST_PORTION_LENGTH 0x200
+/* What libspdm_device_send_message_func of these tests returns for a request that it cannot
+ * send. It is not LIBSPDM_STATUS_SEND_FAIL. */
+#define LIBSPDM_ASYNC_TEST_SEND_STATUS LIBSPDM_STATUS_INVALID_STATE_PEER
+/* A message type that the transport layer of the unit tests does not know. */
+#define LIBSPDM_ASYNC_TEST_INVALID_MESSAGE_TYPE 0xFF
+/* The handle of a large SPDM response of the mock Responder. */
+#define LIBSPDM_ASYNC_TEST_CHUNK_HANDLE 0x33
 
 #pragma pack(1)
 typedef struct {
@@ -58,6 +68,9 @@ typedef struct {
 typedef struct {
     /* How often send_message returns LIBSPDM_STATUS_SEND_PENDING for each message. */
     size_t send_pending_count;
+    /* The asynchronous operation ends while its exchange with the Responder is not complete.
+     * libspdm then requires a new connection, which the synchronous function does not. */
+    bool restart;
     /* The request that is answered with Busy, or 0 for each request. */
     uint8_t busy_code;
     /* How often a request is answered with Busy before it is answered. */
@@ -70,6 +83,25 @@ typedef struct {
     uint8_t rd_exponent;
     uint8_t rd_tm;
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    /* The first GET_CERTIFICATE for a portion after the first one is answered with Busy. */
+    bool busy_portion;
+    /* The request that send_message cannot send, or 0 for none. */
+    uint8_t send_fail_code;
+    /* The request whose response has LIBSPDM_ASYNC_TEST_INVALID_MESSAGE_TYPE in its transport
+     * message, or 0 for none. */
+    uint8_t invalid_message_type_code;
+    /* The Integrator verifies the certificate chain with its own function, which does not
+     * accept it. */
+    bool verify_function;
+    /* The length that the Requester asks for in one GET_CERTIFICATE, or 0 for its default. */
+    uint32_t length;
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    /* If not 0, the Requester and the Responder support chunks, and this is the DataTransferSize
+     * of the Requester. A CERTIFICATE that is larger is a large SPDM response. */
+    uint32_t data_transfer_size;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 } libspdm_async_test_setting_t;
 
 /* What the mock Responder and the mock transport keep for one Requester context. */
@@ -115,6 +147,17 @@ typedef struct {
     /* How many of these waits had a deadline for RESPOND_IF_READY. */
     size_t wait_send_deadline_count;
     size_t wait_time_deadline_count;
+
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    /* The GET_CERTIFICATE that was sent last. RESPOND_IF_READY for it is answered with the
+     * portion that it asks for. */
+    spdm_get_certificate_request_t get_certificate_request;
+    /* A GET_CERTIFICATE was answered with Busy for busy_portion. */
+    bool busy_portion_done;
+    /* How often libspdm called the function of the Integrator that verifies the certificate
+     * chain. */
+    size_t verify_call_count;
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 } libspdm_async_test_state_t;
 
 /* What a synchronous function and its asynchronous operation are compared in. */
@@ -163,6 +206,18 @@ typedef struct {
     uint8_t slot_mask;
     uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
 } libspdm_async_test_digest_t;
+
+/* What libspdm_get_certificate_ex and libspdm_async_get_certificate_ex return, and what they
+ * leave in the SPDM context. */
+typedef struct {
+    size_t cert_chain_size;
+    uint8_t cert_chain[LIBSPDM_MAX_CERT_CHAIN_SIZE];
+    const void *trust_anchor;
+    size_t trust_anchor_size;
+    /* The hash of the certificate chain that the Requester keeps for the slot. It is all zero
+     * if the Requester keeps none. */
+    uint8_t kept_hash[LIBSPDM_MAX_HASH_SIZE];
+} libspdm_async_test_certificate_t;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /* How often libspdm_sleep was called. The error tests of the asynchronous Requester use it
@@ -178,6 +233,13 @@ static libspdm_async_test_result_t m_async_result;
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 static libspdm_async_test_digest_t m_synchronous_digest;
 static libspdm_async_test_digest_t m_async_digest;
+static libspdm_async_test_certificate_t m_synchronous_certificate;
+static libspdm_async_test_certificate_t m_async_certificate;
+/* The buffers of an operation that a test case cancels, or that libspdm does not start. */
+static libspdm_async_test_certificate_t m_other_certificate;
+/* The certificate chain of the mock Responder, which is in slot 0. */
+static void *m_cert_chain;
+static size_t m_cert_chain_size;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /* The SPDM response, with room for the transport header before it. */
@@ -301,6 +363,15 @@ static libspdm_return_t send_message(
 
     m_state.send_in_progress = false;
 
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    if ((m_setting.send_fail_code != 0) &&
+        (((const spdm_message_header_t *)((const uint8_t *)request +
+                                          sizeof(libspdm_test_message_header_t)))->
+         request_response_code == m_setting.send_fail_code)) {
+        return LIBSPDM_ASYNC_TEST_SEND_STATUS;
+    }
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
     #if LIBSPDM_ASYNC_TEST_SESSION
     if (((const libspdm_test_message_header_t *)request)->message_type ==
         LIBSPDM_TEST_MESSAGE_TYPE_SECURED_TEST) {
@@ -401,6 +472,53 @@ static size_t libspdm_async_test_build_digests(void *response)
 
     return sizeof(spdm_digest_response_t) + LIBSPDM_ASYNC_TEST_SLOT_COUNT * hash_size;
 }
+
+/**
+ * Build CERTIFICATE for the portion of the certificate chain that the GET_CERTIFICATE asks for
+ * which the Requester sent last.
+ **/
+static size_t libspdm_async_test_build_certificate(void *response)
+{
+    const spdm_get_certificate_request_t *spdm_request;
+    spdm_certificate_response_t *spdm_response;
+    size_t portion_length;
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    spdm_error_response_large_response_t *large_response;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+    spdm_request = &m_state.get_certificate_request;
+    assert_int_equal(spdm_request->header.param1, 0);
+    assert_true(spdm_request->offset < m_cert_chain_size);
+
+    portion_length = LIBSPDM_MIN((size_t)spdm_request->length,
+                                 m_cert_chain_size - spdm_request->offset);
+    portion_length = LIBSPDM_MIN(portion_length, LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if ((m_setting.data_transfer_size != 0) &&
+        (sizeof(spdm_certificate_response_t) + portion_length > m_setting.data_transfer_size)) {
+        /* The Responder keeps CERTIFICATE for CHUNK_GET. */
+        large_response = response;
+        libspdm_async_test_build_error(spdm_request->header.spdm_version,
+                                       SPDM_ERROR_CODE_LARGE_RESPONSE, response);
+        large_response->extend_error_data.handle = LIBSPDM_ASYNC_TEST_CHUNK_HANDLE;
+        return sizeof(spdm_error_response_large_response_t);
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(spdm_certificate_response_t));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_CERTIFICATE;
+    spdm_response->portion_length = (uint16_t)portion_length;
+    spdm_response->remainder_length =
+        (uint16_t)(m_cert_chain_size - spdm_request->offset - portion_length);
+    libspdm_copy_mem(spdm_response + 1,
+                     LIBSPDM_MAX_SPDM_MSG_SIZE - sizeof(spdm_certificate_response_t),
+                     (const uint8_t *)m_cert_chain + spdm_request->offset, portion_length);
+
+    return sizeof(spdm_certificate_response_t) + portion_length;
+}
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
@@ -449,6 +567,20 @@ static size_t libspdm_async_test_build_response(void *response)
     spdm_request = (const void *)m_state.request;
     request_code = spdm_request->request_response_code;
 
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    if (request_code == SPDM_GET_CERTIFICATE) {
+        libspdm_copy_mem(&m_state.get_certificate_request,
+                         sizeof(m_state.get_certificate_request),
+                         m_state.request, sizeof(spdm_get_certificate_request_t));
+        if (m_setting.busy_portion && !m_state.busy_portion_done &&
+            (m_state.get_certificate_request.offset != 0)) {
+            m_state.busy_portion_done = true;
+            return libspdm_async_test_build_error(spdm_request->spdm_version,
+                                                  SPDM_ERROR_CODE_BUSY, response);
+        }
+    }
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
     if ((m_state.busy_done < m_setting.busy_count) &&
         ((m_setting.busy_code == 0) || (m_setting.busy_code == request_code))) {
         m_state.busy_done++;
@@ -488,6 +620,8 @@ static size_t libspdm_async_test_build_response(void *response)
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     case SPDM_GET_DIGESTS:
         return libspdm_async_test_build_digests(response);
+    case SPDM_GET_CERTIFICATE:
+        return libspdm_async_test_build_certificate(response);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         assert_true(false);
@@ -531,6 +665,15 @@ static void libspdm_async_test_get_message(libspdm_context_t *spdm_context,
                                                    spdm_response_size, spdm_response,
                                                    message_size, message);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    if ((m_setting.invalid_message_type_code != 0) &&
+        (((const spdm_message_header_t *)m_state.request)->request_response_code ==
+         m_setting.invalid_message_type_code)) {
+        ((libspdm_test_message_header_t *)*message)->message_type =
+            LIBSPDM_ASYNC_TEST_INVALID_MESSAGE_TYPE;
+    }
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 }
 
 /**
@@ -781,8 +924,18 @@ static void libspdm_async_test_get_result(libspdm_context_t *spdm_context, libsp
 static void libspdm_async_test_assert_same_result(void)
 {
     assert_int_equal(m_async_result.status, m_synchronous_result.status);
-    assert_int_equal(m_async_result.connection_state, m_synchronous_result.connection_state);
-    assert_int_equal(m_async_result.session_found, m_synchronous_result.session_found);
+    if (m_setting.restart) {
+        /* The Responder can still hold state for the operation: the connection has to start
+         * again with GET_VERSION, and the sessions are freed. */
+        assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+        assert_int_not_equal(m_synchronous_result.connection_state,
+                             LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+        assert_false(m_async_result.session_found);
+    } else {
+        assert_int_equal(m_async_result.connection_state,
+                         m_synchronous_result.connection_state);
+        assert_int_equal(m_async_result.session_found, m_synchronous_result.session_found);
+    }
     assert_int_equal(m_async_result.version, m_synchronous_result.version);
     assert_memory_equal(&m_async_result.capability, &m_synchronous_result.capability,
                         sizeof(m_synchronous_result.capability));
@@ -815,12 +968,32 @@ static void libspdm_async_test_assert_same_result(void)
     #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     #if LIBSPDM_ASYNC_TEST_SESSION
-    assert_int_equal(m_async_result.request_sequence_number,
-                     m_synchronous_result.request_sequence_number);
-    assert_int_equal(m_async_result.response_sequence_number,
-                     m_synchronous_result.response_sequence_number);
+    if (!m_setting.restart) {
+        assert_int_equal(m_async_result.request_sequence_number,
+                         m_synchronous_result.request_sequence_number);
+        assert_int_equal(m_async_result.response_sequence_number,
+                         m_synchronous_result.response_sequence_number);
+    }
     #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 }
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/**
+ * The asynchronous operation ended while its exchange with the Responder was not complete.
+ * libspdm requires a new connection, and has freed the sessions. This sets the connection state
+ * that the new connection would give, without the messages of that connection. Tests 3 and 19
+ * make the new connection with its messages.
+ **/
+static void libspdm_async_test_reconnect(libspdm_context_t *spdm_context,
+                                         libspdm_connection_state_t connection_state)
+{
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context,
+                                                        LIBSPDM_ASYNC_TEST_SESSION_ID));
+    spdm_context->connection_info.connection_state = connection_state;
+}
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /**
  * Run VCA with the synchronous function or with the asynchronous operation.
@@ -1820,6 +1993,799 @@ static void req_async_case86(void **state)
     assert_int_equal(m_state.receive_call_count, 0);
 }
 #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+/**
+ * Read the certificate chain of the mock Responder, and make its root certificate the trust
+ * anchor of the Requester.
+ **/
+static void libspdm_async_test_set_cert_chain(libspdm_context_t *spdm_context)
+{
+    const uint8_t *root_cert;
+    size_t root_cert_size;
+    size_t hash_size;
+
+    if (m_cert_chain == NULL) {
+        assert_true(libspdm_read_responder_public_certificate_chain(
+                        g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
+                        &m_cert_chain, &m_cert_chain_size, NULL, NULL));
+    }
+    /* The mock Responder returns it in more than two portions. */
+    assert_true(m_cert_chain_size > 2 * LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    assert_true(libspdm_x509_get_cert_from_cert_chain(
+                    (uint8_t *)m_cert_chain + sizeof(spdm_cert_chain_t) + hash_size,
+                    m_cert_chain_size - sizeof(spdm_cert_chain_t) - hash_size, 0,
+                    &root_cert, &root_cert_size));
+    spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
+    spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+}
+
+static void libspdm_async_test_free_cert_chain(void)
+{
+    free(m_cert_chain);
+    m_cert_chain = NULL;
+    m_cert_chain_size = 0;
+}
+
+/**
+ * The number of GET_CERTIFICATE that the certificate chain of the mock Responder needs.
+ **/
+static size_t libspdm_async_test_get_portion_count(void)
+{
+    return (m_cert_chain_size + LIBSPDM_ASYNC_TEST_PORTION_LENGTH - 1) /
+           LIBSPDM_ASYNC_TEST_PORTION_LENGTH;
+}
+
+/**
+ * Get a GET_CERTIFICATE from the requests that the mock Responder recorded.
+ *
+ * @param  log    Each request that was sent: its size, then its bytes.
+ * @param  index  The number of the request, from 0. It and each request before it is a
+ *                GET_CERTIFICATE.
+ **/
+static const spdm_get_certificate_request_t *libspdm_async_test_get_certificate_request(
+    const uint8_t *log, size_t index)
+{
+    return (const void *)(log + index * (sizeof(uint32_t) +
+                                         sizeof(spdm_get_certificate_request_t)) +
+                          sizeof(uint32_t));
+}
+
+/**
+ * Get the hash of the certificate chain that the Requester keeps for slot 0. It is all zero if
+ * the Requester keeps none.
+ **/
+static void libspdm_async_test_get_kept_hash(libspdm_context_t *spdm_context, uint8_t *hash)
+{
+    libspdm_zero_mem(hash, LIBSPDM_MAX_HASH_SIZE);
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    if (spdm_context->connection_info.peer_used_cert_chain[0].buffer_size != 0) {
+        assert_true(libspdm_hash_all(
+                        g_libspdm_use_hash_algo,
+                        spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                        spdm_context->connection_info.peer_used_cert_chain[0].buffer_size,
+                        hash));
+    }
+    #else
+    libspdm_copy_mem(hash, LIBSPDM_MAX_HASH_SIZE,
+                     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash,
+                     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size);
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+}
+
+/**
+ * The function of the Integrator that verifies the certificate chain. libspdm calls it when it
+ * has the whole certificate chain and has released the sender buffer and the receiver buffer.
+ * It does not accept the certificate chain.
+ **/
+static bool libspdm_async_test_verify_cert_chain(void *spdm_context, uint8_t slot_id,
+                                                 size_t cert_chain_size, const void *cert_chain,
+                                                 const void **trust_anchor,
+                                                 size_t *trust_anchor_size)
+{
+    libspdm_context_t *context;
+
+    context = spdm_context;
+    m_state.verify_call_count++;
+
+    assert_null(context->sender_buffer);
+    assert_null(context->receiver_buffer);
+    assert_int_equal(slot_id, 0);
+    assert_int_equal(cert_chain_size, m_cert_chain_size);
+    assert_memory_equal(cert_chain, m_cert_chain, m_cert_chain_size);
+    assert_non_null(trust_anchor);
+    assert_non_null(trust_anchor_size);
+
+    return false;
+}
+
+/**
+ * Fill the buffers of a certificate chain with what libspdm must not leave in them.
+ *
+ * @param  cert_chain_size  The size of the buffer that libspdm gets for the certificate chain.
+ **/
+static void libspdm_async_test_init_certificate(libspdm_async_test_certificate_t *certificate,
+                                                size_t cert_chain_size)
+{
+    libspdm_set_mem(certificate, sizeof(libspdm_async_test_certificate_t),
+                    LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    certificate->cert_chain_size = cert_chain_size;
+    certificate->trust_anchor = NULL;
+    certificate->trust_anchor_size = 0;
+}
+
+/**
+ * Get the certificate chain of slot 0 with the synchronous function or with the asynchronous
+ * operation.
+ *
+ * @param  session_id       If not NULL, GET_CERTIFICATE is sent in this session, which is
+ *                          established here.
+ * @param  cert_chain_size  The size of the buffer that libspdm gets for the certificate chain.
+ **/
+static void libspdm_async_test_get_certificate(void **state, bool is_async,
+                                               const uint32_t *session_id, size_t cert_chain_size,
+                                               libspdm_async_test_certificate_t *certificate,
+                                               libspdm_async_test_result_t *result)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_async_test_set_cert_chain(spdm_context);
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    if (session_id != NULL) {
+        libspdm_async_test_set_session(spdm_context);
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if (m_setting.data_transfer_size != 0) {
+        spdm_context->local_context.capability.flags |=
+            SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+        spdm_context->local_context.capability.data_transfer_size = m_setting.data_transfer_size;
+        spdm_context->connection_info.capability.flags |=
+            SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+    if (m_setting.verify_function) {
+        libspdm_register_verify_spdm_cert_chain_func(spdm_context,
+                                                     libspdm_async_test_verify_cert_chain);
+    }
+
+    libspdm_async_test_init_certificate(certificate, cert_chain_size);
+
+    if (is_async) {
+        status = libspdm_async_get_certificate_ex(spdm_context, session_id, 0,
+                                                  m_setting.length,
+                                                  &certificate->cert_chain_size,
+                                                  certificate->cert_chain,
+                                                  &certificate->trust_anchor,
+                                                  &certificate->trust_anchor_size, &wait);
+        status = libspdm_async_test_run(spdm_context, status, &wait);
+        assert_int_equal(m_state.receive_call_count, 0);
+        assert_int_equal(g_libspdm_async_test_sleep_count, 0);
+    } else {
+        status = libspdm_get_certificate_ex(spdm_context, session_id, 0, m_setting.length,
+                                            &certificate->cert_chain_size,
+                                            certificate->cert_chain,
+                                            &certificate->trust_anchor,
+                                            &certificate->trust_anchor_size);
+    }
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    assert_int_equal(m_state.secured, (session_id != NULL) && (m_state.request_count != 0));
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+    libspdm_async_test_get_kept_hash(spdm_context, certificate->kept_hash);
+    libspdm_async_test_get_result(spdm_context, status, result);
+}
+
+/**
+ * Get the certificate chain both ways, and compare: the requests and the result as for the
+ * other operations, and the certificate chain, its size, the trust anchor and the certificate
+ * chain that the Requester keeps.
+ *
+ * @param  send_pending_count  How often the transport of the asynchronous operation does not
+ *                             send a message at once.
+ **/
+static void libspdm_async_test_compare_certificate(void **state, const uint32_t *session_id,
+                                                   size_t cert_chain_size,
+                                                   size_t send_pending_count)
+{
+    libspdm_async_test_get_certificate(state, false, session_id, cert_chain_size,
+                                       &m_synchronous_certificate, &m_synchronous_result);
+
+    m_setting.send_pending_count = send_pending_count;
+    libspdm_async_test_get_certificate(state, true, session_id, cert_chain_size,
+                                       &m_async_certificate, &m_async_result);
+    libspdm_async_test_assert_same_result();
+    assert_memory_equal(&m_async_certificate, &m_synchronous_certificate,
+                        sizeof(m_synchronous_certificate));
+}
+
+/**
+ * libspdm returned the certificate chain of the mock Responder, verified it and keeps it, and
+ * wrote nothing after it.
+ **/
+static void libspdm_async_test_assert_cert_chain(
+    const libspdm_async_test_certificate_t *certificate)
+{
+    uint8_t hash[LIBSPDM_MAX_HASH_SIZE];
+
+    assert_int_equal(certificate->cert_chain_size, m_cert_chain_size);
+    assert_memory_equal(certificate->cert_chain, m_cert_chain, m_cert_chain_size);
+    assert_int_equal(certificate->cert_chain[m_cert_chain_size], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_non_null(certificate->trust_anchor);
+    assert_int_not_equal(certificate->trust_anchor_size, 0);
+
+    libspdm_zero_mem(hash, sizeof(hash));
+    assert_true(libspdm_hash_all(g_libspdm_use_hash_algo, m_cert_chain, m_cert_chain_size, hash));
+    assert_memory_equal(certificate->kept_hash, hash, sizeof(hash));
+}
+
+/**
+ * Test 20: libspdm_async_get_certificate_ex outside a session, for a certificate chain that the
+ * Responder returns in more than two portions.
+ * Expected behavior: the operation sends GET_CERTIFICATE for one portion, waits for CERTIFICATE
+ * as long as a request with cryptographic processing waits, and then sends GET_CERTIFICATE for
+ * the next portion, until no portion is left. Then it verifies the certificate chain and ends
+ * with LIBSPDM_STATUS_SUCCESS. libspdm does not call libspdm_device_receive_message_func or
+ * libspdm_sleep. The requests and the result are the same as with libspdm_get_certificate_ex.
+ **/
+static void req_async_case20(void **state)
+{
+    size_t portion_count;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_CERTIFICATE);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+
+    portion_count = libspdm_async_test_get_portion_count();
+    assert_int_equal(m_synchronous_result.request_count, portion_count);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     portion_count * LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.wait_response_count, portion_count);
+    assert_int_equal(m_state.send_call_count, portion_count);
+    /* The second request asks for the portion after the first one. */
+    assert_int_equal(libspdm_async_test_get_certificate_request(m_async_result.log, 0)->offset,
+                     0);
+    assert_int_equal(libspdm_async_test_get_certificate_request(m_async_result.log, 1)->offset,
+                     LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 21: as test 20, and the transport does not send a message at once.
+ * libspdm_device_send_message_func returns LIBSPDM_STATUS_SEND_PENDING twice for each
+ * GET_CERTIFICATE.
+ * Expected behavior: as test 20, and the operation tells the Integrator to wait for each send.
+ * A GET_CERTIFICATE is built once and given to the transport again.
+ **/
+static void req_async_case21(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain),
+                                           LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+    assert_int_equal(m_state.wait_send_count,
+                     m_state.request_count * LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count,
+                     m_state.request_count * (LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1));
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 22: the Responder answers the GET_CERTIFICATE for the second portion with Busy once.
+ * Expected behavior: the operation tells the Integrator to wait for the retry delay time, and
+ * libspdm_async_continue sends the same GET_CERTIFICATE again. The operation returns the
+ * certificate chain. This is not what libspdm_get_certificate_ex does: after Busy it starts
+ * the certificate chain again with the first portion. It returns the same certificate chain
+ * and waits as long, with one request more.
+ **/
+static void req_async_case22(void **state)
+{
+    size_t portion_count;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_portion = true;
+
+    libspdm_async_test_get_certificate(state, false, NULL,
+                                       sizeof(m_synchronous_certificate.cert_chain),
+                                       &m_synchronous_certificate, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+    portion_count = libspdm_async_test_get_portion_count();
+    /* The first portion, Busy, and then each portion. */
+    assert_int_equal(m_synchronous_result.request_count, 2 + portion_count);
+    assert_int_equal(
+        libspdm_async_test_get_certificate_request(m_synchronous_result.log, 2)->offset, 0);
+
+    libspdm_async_test_get_certificate(state, true, NULL,
+                                       sizeof(m_async_certificate.cert_chain),
+                                       &m_async_certificate, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_memory_equal(&m_async_certificate, &m_synchronous_certificate,
+                        sizeof(m_synchronous_certificate));
+    assert_int_equal(m_async_result.connection_state, m_synchronous_result.connection_state);
+    /* Each portion, and the second one again after Busy. */
+    assert_int_equal(m_async_result.request_count, 1 + portion_count);
+    assert_int_equal(libspdm_async_test_get_certificate_request(m_async_result.log, 1)->offset,
+                     LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+    assert_memory_equal(libspdm_async_test_get_certificate_request(m_async_result.log, 2),
+                        libspdm_async_test_get_certificate_request(m_async_result.log, 1),
+                        sizeof(spdm_get_certificate_request_t));
+    assert_int_equal(libspdm_async_test_get_certificate_request(m_async_result.log, 3)->offset,
+                     2 * LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.wait_time_us, LIBSPDM_ASYNC_TEST_RETRY_DELAY_TIME);
+    assert_int_equal(m_async_result.wait_time_count, m_synchronous_result.wait_time_count);
+    assert_int_equal(m_async_result.wait_time_us, m_synchronous_result.wait_time_us);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 23: the Responder answers each GET_CERTIFICATE with Busy as often as the Requester sends
+ * a request again.
+ * Expected behavior: the operation has that number of retries for each portion. It sends each
+ * GET_CERTIFICATE again until it is answered, and returns the certificate chain.
+ * libspdm_get_certificate_ex has that number of retries for the whole certificate chain.
+ **/
+static void req_async_case23(void **state)
+{
+    size_t portion_count;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_code = SPDM_GET_CERTIFICATE;
+    m_setting.busy_count = LIBSPDM_ASYNC_TEST_RETRY_TIMES;
+
+    libspdm_async_test_get_certificate(state, true, NULL,
+                                       sizeof(m_async_certificate.cert_chain),
+                                       &m_async_certificate, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_async_certificate);
+
+    portion_count = libspdm_async_test_get_portion_count();
+    assert_int_equal(m_async_result.request_count,
+                     portion_count * (LIBSPDM_ASYNC_TEST_RETRY_TIMES + 1));
+    assert_int_equal(m_state.wait_time_count, portion_count * LIBSPDM_ASYNC_TEST_RETRY_TIMES);
+    assert_int_equal(m_state.wait_time_us,
+                     portion_count * LIBSPDM_ASYNC_TEST_RETRY_TIMES *
+                     LIBSPDM_ASYNC_TEST_RETRY_DELAY_TIME);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 24: the Responder answers the first GET_CERTIFICATE with ResponseNotReady, and then
+ * RESPOND_IF_READY with CERTIFICATE.
+ * Expected behavior: after ResponseNotReady the operation tells the Integrator to wait for the
+ * time that the Responder asked for, and libspdm_async_continue sends RESPOND_IF_READY. Its
+ * response is processed as the first portion, and the operation goes on with GET_CERTIFICATE
+ * for the next portion. The requests and the result are the same as with
+ * libspdm_get_certificate_ex.
+ **/
+static void req_async_case24(void **state)
+{
+    size_t portion_count;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.not_ready = true;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+
+    portion_count = libspdm_async_test_get_portion_count();
+    /* GET_CERTIFICATE for each portion, and RESPOND_IF_READY. */
+    assert_int_equal(m_synchronous_result.request_count, portion_count + 1);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     (portion_count + 1) * LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.wait_time_us, (uint64_t)1 << LIBSPDM_ASYNC_TEST_RD_EXPONENT);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Test 25: libspdm_async_get_certificate_ex in a session.
+ * Expected behavior: each GET_CERTIFICATE and each CERTIFICATE is a secured message of the
+ * session. The requests and the result are the same as with libspdm_get_certificate_ex, and so
+ * are the sequence numbers of the session.
+ **/
+static void req_async_case25(void **state)
+{
+    uint32_t session_id;
+    size_t portion_count;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_certificate(state, &session_id,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+
+    portion_count = libspdm_async_test_get_portion_count();
+    assert_int_equal(m_synchronous_result.request_count, portion_count);
+    /* One secured request and one secured response for each portion. */
+    assert_int_equal(m_async_result.request_sequence_number, portion_count);
+    assert_int_equal(m_async_result.response_sequence_number, portion_count);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+/**
+ * Test 26: the Integrator cancels libspdm_async_get_certificate while it waits for the
+ * CERTIFICATE of the second portion.
+ * Expected behavior: libspdm_async_cancel ends the operation. The CERTIFICATE, which arrives
+ * later, is not accepted: nothing is added to the buffer of the canceled operation, its size
+ * is not written, and the Requester keeps no certificate chain. A new operation reads the
+ * certificate chain from its first portion into its own buffer only.
+ **/
+static void req_async_case26(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint8_t kept_hash[LIBSPDM_MAX_HASH_SIZE];
+    uint8_t no_hash[LIBSPDM_MAX_HASH_SIZE];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_async_test_set_cert_chain(spdm_context);
+    libspdm_async_test_init_certificate(&m_other_certificate,
+                                        sizeof(m_other_certificate.cert_chain));
+    libspdm_zero_mem(no_hash, sizeof(no_hash));
+
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0,
+                                           &m_other_certificate.cert_chain_size,
+                                           m_other_certificate.cert_chain, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    /* The CERTIFICATE of the first portion. */
+    status = libspdm_async_test_step(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(m_state.request_count, 2);
+    assert_memory_equal(m_other_certificate.cert_chain, m_cert_chain,
+                        LIBSPDM_ASYNC_TEST_PORTION_LENGTH);
+
+    /* The CERTIFICATE of the second portion does not arrive in time. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+
+    /* It arrives late. */
+    status = libspdm_async_test_process_message(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(m_other_certificate.cert_chain[LIBSPDM_ASYNC_TEST_PORTION_LENGTH],
+                     LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_other_certificate.cert_chain_size,
+                     sizeof(m_other_certificate.cert_chain));
+    libspdm_async_test_get_kept_hash(spdm_context, kept_hash);
+    assert_memory_equal(kept_hash, no_hash, sizeof(no_hash));
+    assert_int_equal(m_state.request_count, 2);
+
+    /* GET_CERTIFICATE is outstanding: a new connection comes first. */
+    libspdm_async_test_reconnect(spdm_context, LIBSPDM_CONNECTION_STATE_NEGOTIATED);
+
+    libspdm_async_test_init_certificate(&m_async_certificate,
+                                        sizeof(m_async_certificate.cert_chain));
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0,
+                                           &m_async_certificate.cert_chain_size,
+                                           m_async_certificate.cert_chain, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_async_certificate.cert_chain_size, m_cert_chain_size);
+    assert_memory_equal(m_async_certificate.cert_chain, m_cert_chain, m_cert_chain_size);
+    libspdm_async_test_get_kept_hash(spdm_context, kept_hash);
+    assert_memory_not_equal(kept_hash, no_hash, sizeof(no_hash));
+    /* The two requests of the canceled operation, and each portion from the first one. */
+    assert_int_equal(m_state.request_count, 2 + libspdm_async_test_get_portion_count());
+    assert_int_equal(libspdm_async_test_get_certificate_request(m_state.log, 2)->offset, 0);
+    assert_int_equal(m_other_certificate.cert_chain[LIBSPDM_ASYNC_TEST_PORTION_LENGTH],
+                     LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_other_certificate.cert_chain_size,
+                     sizeof(m_other_certificate.cert_chain));
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 27: libspdm_async_get_certificate is called again while the operation waits for the
+ * CERTIFICATE of the second portion.
+ * Expected behavior: the second call returns LIBSPDM_STATUS_INVALID_STATE_LOCAL. wait still
+ * says what the running operation waits for, nothing is sent, and the buffer of the second call
+ * is not written. The running operation is not disturbed: it reads the other portions and
+ * returns the certificate chain.
+ **/
+static void req_async_case27(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_async_test_set_cert_chain(spdm_context);
+    libspdm_async_test_init_certificate(&m_async_certificate,
+                                        sizeof(m_async_certificate.cert_chain));
+    libspdm_async_test_init_certificate(&m_other_certificate,
+                                        sizeof(m_other_certificate.cert_chain));
+
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0,
+                                           &m_async_certificate.cert_chain_size,
+                                           m_async_certificate.cert_chain, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    /* The CERTIFICATE of the first portion. */
+    status = libspdm_async_test_step(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0,
+                                           &m_other_certificate.cert_chain_size,
+                                           m_other_certificate.cert_chain, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_true(spdm_context->async_context.running);
+    assert_int_equal(m_state.send_call_count, 2);
+
+    status = libspdm_async_test_run(spdm_context, LIBSPDM_STATUS_SUCCESS, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_async_certificate.cert_chain_size, m_cert_chain_size);
+    assert_memory_equal(m_async_certificate.cert_chain, m_cert_chain, m_cert_chain_size);
+    assert_int_equal(m_state.request_count, libspdm_async_test_get_portion_count());
+    assert_int_equal(m_other_certificate.cert_chain[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_other_certificate.cert_chain_size,
+                     sizeof(m_other_certificate.cert_chain));
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 28: the buffer for the certificate chain is smaller than the certificate chain of the
+ * Responder.
+ * Expected behavior: the operation ends after the first CERTIFICATE with
+ * LIBSPDM_STATUS_BUFFER_TOO_SMALL, and the size of the certificate chain is returned in
+ * cert_chain_size, as libspdm_get_certificate_ex does. Nothing is written to the buffer.
+ **/
+static void req_async_case28(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_certificate(state, NULL, LIBSPDM_ASYNC_TEST_PORTION_LENGTH, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_synchronous_certificate.cert_chain_size, m_cert_chain_size);
+    assert_int_equal(m_async_certificate.cert_chain[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 29: the Integrator verifies the certificate chain with its own function, which does not
+ * accept it.
+ * Expected behavior: after the last CERTIFICATE the operation calls the function once, with the
+ * whole certificate chain and with no buffer acquired, and ends with LIBSPDM_STATUS_VERIF_FAIL.
+ * The result is the same as with libspdm_get_certificate_ex.
+ **/
+static void req_async_case29(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.verify_function = true;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_VERIF_FAIL);
+    assert_int_equal(m_synchronous_result.request_count,
+                     libspdm_async_test_get_portion_count());
+    assert_int_equal(m_state.verify_call_count, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/**
+ * Test 30: the Requester and the Responder support chunks, and the Requester has the smallest
+ * DataTransferSize of SPDM 1.2. The portion that GET_CERTIFICATE asks for is then not limited
+ * to DataTransferSize, and the Responder answers with ERROR(LargeResponse).
+ * Expected behavior: an asynchronous operation does not read a large SPDM response. The
+ * operation ends with LIBSPDM_STATUS_ERROR_PEER. CHUNK_GET is not sent, and libspdm does not
+ * call libspdm_device_receive_message_func or libspdm_sleep. The Responder keeps the large SPDM
+ * response, so libspdm requires a new connection.
+ * If the Integrator gives a length that fits DataTransferSize, no CERTIFICATE is a large SPDM
+ * response, and the operation returns the certificate chain as libspdm_get_certificate_ex does.
+ **/
+static void req_async_case30(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    const spdm_get_certificate_request_t *spdm_request;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.data_transfer_size = SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12;
+
+    libspdm_async_test_get_certificate(state, true, NULL,
+                                       sizeof(m_async_certificate.cert_chain),
+                                       &m_async_certificate, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_ERROR_PEER);
+    assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    assert_int_equal(m_async_certificate.cert_chain[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    /* GET_CERTIFICATE was sent, and nothing after it. */
+    assert_int_equal(m_state.wait_response_count, 1);
+    assert_int_equal(m_state.send_call_count, 1);
+    assert_int_equal(m_state.request_count, 1);
+    spdm_request = libspdm_async_test_get_certificate_request(m_async_result.log, 0);
+    assert_int_equal(spdm_request->header.request_response_code, SPDM_GET_CERTIFICATE);
+    assert_true(spdm_request->length >
+                SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12 - sizeof(spdm_certificate_response_t));
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    assert_false(spdm_context->chunk_context.get.chunk_in_use);
+
+    m_setting.length = SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12 -
+                       sizeof(spdm_certificate_response_t);
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_cert_chain(&m_synchronous_certificate);
+    assert_int_equal(m_synchronous_result.request_count,
+                     (m_cert_chain_size + m_setting.length - 1) / m_setting.length);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+/**
+ * Test 31: the transport cannot send GET_CERTIFICATE, and returns a status that is not
+ * LIBSPDM_STATUS_SEND_FAIL.
+ * Expected behavior: libspdm_async_get_certificate_ex returns LIBSPDM_STATUS_SEND_FAIL, as
+ * libspdm_get_certificate_ex does, and no operation is running.
+ **/
+static void req_async_case31(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* The request was given to the transport, and what the Responder got of it is not known. */
+    m_setting.restart = true;
+    m_setting.send_fail_code = SPDM_GET_CERTIFICATE;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SEND_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 0);
+    assert_int_equal(m_state.send_call_count, 1);
+    assert_int_equal(m_state.wait_response_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 32: as test 31, and the transport does not fail at once: it returns
+ * LIBSPDM_STATUS_SEND_PENDING twice before.
+ * Expected behavior: libspdm_async_continue returns LIBSPDM_STATUS_SEND_FAIL and the operation
+ * has ended. The result, with the message log, is the same as with libspdm_get_certificate_ex
+ * and a transport that fails at once.
+ **/
+static void req_async_case32(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* The request was given to the transport, and what the Responder got of it is not known. */
+    m_setting.restart = true;
+    m_setting.send_fail_code = SPDM_GET_CERTIFICATE;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain),
+                                           LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SEND_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 0);
+    assert_int_equal(m_state.wait_send_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 33: the Responder answers GET_CERTIFICATE with a message that the transport layer cannot
+ * decode.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_RECEIVE_FAIL, not with the status
+ * of libspdm_transport_decode_message_func, as libspdm_get_certificate_ex does.
+ **/
+static void req_async_case33(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* No response to GET_CERTIFICATE was decoded. */
+    m_setting.restart = true;
+    m_setting.invalid_message_type_code = SPDM_GET_CERTIFICATE;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_RECEIVE_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_state.wait_response_count, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 34: the Responder answers GET_CERTIFICATE with ResponseNotReady, and the transport
+ * cannot send RESPOND_IF_READY.
+ * Expected behavior: libspdm_async_continue returns the status of
+ * libspdm_device_send_message_func, as it does in the other operations, and the operation has
+ * ended. LIBSPDM_STATUS_SEND_FAIL is for a GET_CERTIFICATE that cannot be sent.
+ **/
+static void req_async_case34(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.not_ready = true;
+    m_setting.send_fail_code = SPDM_RESPOND_IF_READY;
+
+    libspdm_async_test_get_certificate(state, true, NULL,
+                                       sizeof(m_async_certificate.cert_chain),
+                                       &m_async_certificate, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
+    assert_int_equal(m_async_result.request_count, 1);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.send_call_count, 2);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 35: the Responder answers GET_CERTIFICATE with ResponseNotReady, and then
+ * RESPOND_IF_READY with a message that the transport layer cannot decode.
+ * Expected behavior: the operation ends with the status of
+ * libspdm_transport_decode_message_func, not with LIBSPDM_STATUS_RECEIVE_FAIL, as
+ * libspdm_get_certificate_ex does.
+ **/
+static void req_async_case35(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* No response to RESPOND_IF_READY was decoded. */
+    m_setting.restart = true;
+    m_setting.not_ready = true;
+    m_setting.invalid_message_type_code = SPDM_RESPOND_IF_READY;
+
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    /* The status of the transport layer of the unit tests for such a message. */
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_UNSUPPORTED_CAP);
+    assert_int_equal(m_synchronous_result.request_count, 2);
+    assert_int_equal(m_state.wait_response_count, 2);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 int libspdm_req_async_test(void)
@@ -1858,6 +2824,30 @@ int libspdm_req_async_test(void)
         #if LIBSPDM_ASYNC_TEST_SESSION
         cmocka_unit_test(req_async_case86),
         #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        cmocka_unit_test(req_async_case20),
+        cmocka_unit_test(req_async_case21),
+        cmocka_unit_test(req_async_case22),
+        cmocka_unit_test(req_async_case23),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_case24),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        #if LIBSPDM_ASYNC_TEST_SESSION
+        cmocka_unit_test(req_async_case25),
+        #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        cmocka_unit_test(req_async_case26),
+        cmocka_unit_test(req_async_case27),
+        cmocka_unit_test(req_async_case28),
+        cmocka_unit_test(req_async_case29),
+        #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+        cmocka_unit_test(req_async_case30),
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+        cmocka_unit_test(req_async_case31),
+        cmocka_unit_test(req_async_case32),
+        cmocka_unit_test(req_async_case33),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_case34),
+        cmocka_unit_test(req_async_case35),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     };
 

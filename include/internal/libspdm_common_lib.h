@@ -561,6 +561,33 @@ typedef struct {
 } libspdm_chunk_context_t;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/* What libspdm_try_get_large_certificate keeps from one portion of the certificate chain to the
+ * next: its parameters, and its local variables that are used for more than one portion. */
+typedef struct {
+    uint8_t slot_id;
+    uint32_t length;
+    size_t *cert_chain_size;
+    void *cert_chain;
+    const void **trust_anchor;
+    size_t *trust_anchor_size;
+    bool slot_storage_size_requested;
+    uint32_t *slot_storage_size;
+
+    uint32_t total_responder_cert_chain_buffer_length;
+    size_t cert_chain_capacity;
+    size_t cert_chain_size_internal;
+    uint32_t remainder_length;
+    bool chunk_enabled;
+    uint32_t req_msg_length;
+    uint32_t req_msg_offset;
+    bool use_large_cert_chain;
+    uint32_t req_msg_header_size;
+    uint32_t rsp_msg_header_size;
+    uint32_t max_cert_chain_size;
+} libspdm_get_certificate_progress_t;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
 /* What the next call does for an asynchronous operation. */
 #define LIBSPDM_ASYNC_PENDING_RESPONSE 0
@@ -626,6 +653,9 @@ typedef struct {
     /* libspdm_async_get_digest: the Integrator's buffers for the results. */
     uint8_t *slot_mask;
     void *total_digest_buffer;
+
+    /* libspdm_async_get_certificate: the parameters and the progress of the certificate chain. */
+    libspdm_get_certificate_progress_t get_certificate;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 } libspdm_async_context_t;
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */

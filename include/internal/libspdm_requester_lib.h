@@ -713,6 +713,18 @@ libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_contex
 libspdm_return_t libspdm_get_digest_process_response(
     libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
     void *response, uint8_t *slot_mask, void *total_digest_buffer);
+
+/* The two halves of GET_CERTIFICATE for one portion of the certificate chain, and what
+ * libspdm_try_get_large_certificate does after the last portion. */
+libspdm_return_t libspdm_get_certificate_build_request(
+    libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress,
+    size_t *request_size, void **request);
+libspdm_return_t libspdm_get_certificate_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
+    spdm_certificate_large_response_t *spdm_response,
+    libspdm_get_certificate_progress_t *progress);
+libspdm_return_t libspdm_get_certificate_complete(
+    libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress);
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
@@ -735,6 +747,11 @@ libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, const uint
  * operation, with a new count of Busy retries. */
 libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
                                           libspdm_async_wait_t *wait);
+
+/* End the operation with this status, which is returned. wait then says that no operation is
+ * running. */
+libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_return_t status,
+                                   libspdm_async_wait_t *wait);
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* SPDM_REQUESTER_LIB_INTERNAL_H */

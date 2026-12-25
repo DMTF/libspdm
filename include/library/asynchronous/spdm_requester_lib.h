@@ -110,6 +110,49 @@ libspdm_return_t libspdm_async_init_connection(void *spdm_context, bool get_vers
 libspdm_return_t libspdm_async_get_digest(void *spdm_context, const uint32_t *session_id,
                                           uint8_t *slot_mask, void *total_digest_buffer,
                                           libspdm_async_wait_t *wait);
+
+/**
+ * Start the operation of libspdm_get_certificate.
+ *
+ * cert_chain_size and cert_chain must remain valid until the operation has ended or is
+ * canceled. cert_chain holds a verified certificate chain only if the operation ended without
+ * an error.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_certificate.
+ **/
+libspdm_return_t libspdm_async_get_certificate(void *spdm_context, const uint32_t *session_id,
+                                               uint8_t slot_id,
+                                               size_t *cert_chain_size,
+                                               void *cert_chain,
+                                               libspdm_async_wait_t *wait);
+
+/**
+ * Start the operation of libspdm_get_certificate_ex.
+ *
+ * cert_chain_size, cert_chain, trust_anchor and trust_anchor_size must remain valid until the
+ * operation has ended or is canceled. cert_chain holds a verified certificate chain only if
+ * the operation ended without an error.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_certificate_ex.
+ **/
+libspdm_return_t libspdm_async_get_certificate_ex(void *spdm_context, const uint32_t *session_id,
+                                                  uint8_t slot_id,
+                                                  uint32_t length,
+                                                  size_t *cert_chain_size,
+                                                  void *cert_chain,
+                                                  const void **trust_anchor,
+                                                  size_t *trust_anchor_size,
+                                                  libspdm_async_wait_t *wait);
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /**

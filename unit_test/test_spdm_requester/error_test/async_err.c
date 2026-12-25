@@ -22,6 +22,8 @@
 #define LIBSPDM_ASYNC_ERR_TEST_INVALID_MESSAGE_TYPE 0xFF
 #define LIBSPDM_ASYNC_ERR_TEST_NO_SESSION_ID 0x12345678
 #define LIBSPDM_ASYNC_ERR_TEST_LOG_SIZE 0x400
+/* The size of a buffer for a certificate chain that libspdm must not write. */
+#define LIBSPDM_ASYNC_ERR_TEST_CERT_CHAIN_SIZE 0x100
 /* More steps than an operation of these tests takes. An operation that does not end fails. */
 #define LIBSPDM_ASYNC_ERR_TEST_MAX_STEP_COUNT 0x100
 #define LIBSPDM_ASYNC_ERR_TEST_MESSAGE_SIZE (LIBSPDM_TEST_TRANSPORT_HEADER_SIZE + \
@@ -512,6 +514,10 @@ static void req_async_err_case1(void **state)
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     uint8_t slot_mask;
     uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+    size_t cert_chain_size;
+    uint8_t cert_chain[LIBSPDM_ASYNC_ERR_TEST_CERT_CHAIN_SIZE];
+    const void *trust_anchor;
+    size_t trust_anchor_size;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
@@ -533,6 +539,27 @@ static void req_async_err_case1(void **state)
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
     assert_int_equal(wait.time_us, 0);
     status = libspdm_async_get_digest(spdm_context, NULL, &slot_mask, total_digest_buffer, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+
+    cert_chain_size = sizeof(cert_chain);
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_certificate(NULL, NULL, 0, &cert_chain_size, cert_chain, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain,
+                                           NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_certificate_ex(NULL, NULL, 0, 0, &cert_chain_size, cert_chain,
+                                              &trust_anchor, &trust_anchor_size, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+    status = libspdm_async_get_certificate_ex(spdm_context, NULL, 0, 0, &cert_chain_size,
+                                              cert_chain, &trust_anchor, &trust_anchor_size,
+                                              NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
@@ -613,6 +640,10 @@ static void req_async_err_case3(void **state)
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     uint8_t slot_mask;
     uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+    size_t cert_chain_size;
+    uint8_t cert_chain[LIBSPDM_ASYNC_ERR_TEST_CERT_CHAIN_SIZE];
+    const void *trust_anchor;
+    size_t trust_anchor_size;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
@@ -633,6 +664,22 @@ static void req_async_err_case3(void **state)
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_get_digest(spdm_context, NULL, &slot_mask, total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+
+    cert_chain_size = sizeof(cert_chain);
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain,
+                                           &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_certificate_ex(spdm_context, NULL, 0, 0, &cert_chain_size,
+                                              cert_chain, &trust_anchor, &trust_anchor_size,
+                                              &wait);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
     assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
@@ -1297,6 +1344,42 @@ static void req_async_err_case20(void **state)
     libspdm_async_err_test_assert_same_result();
     assert_int_equal(m_state.send_call_count, 0);
 }
+
+/**
+ * Test 21: GET_CERTIFICATE is to be sent in a session that does not exist.
+ * Expected behavior: libspdm_async_get_certificate returns LIBSPDM_STATUS_INVALID_STATE_LOCAL,
+ * as libspdm_get_certificate does. Nothing is sent, no operation is running, and the size of
+ * the buffer for the certificate chain is not written.
+ **/
+static void req_async_err_case21(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint32_t session_id;
+    size_t cert_chain_size;
+    uint8_t cert_chain[LIBSPDM_ASYNC_ERR_TEST_CERT_CHAIN_SIZE];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_ERR_TEST_NO_SESSION_ID;
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_negotiated(spdm_context);
+    cert_chain_size = sizeof(cert_chain);
+    status = libspdm_get_certificate(spdm_context, &session_id, 0, &cert_chain_size, cert_chain);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_negotiated(spdm_context);
+    status = libspdm_async_get_certificate(spdm_context, &session_id, 0, &cert_chain_size,
+                                           cert_chain, &wait);
+    libspdm_async_err_test_assert_ended(spdm_context, &wait);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.send_call_count, 0);
+    assert_int_equal(cert_chain_size, sizeof(cert_chain));
+}
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 int libspdm_req_async_error_test(void)
@@ -1331,6 +1414,7 @@ int libspdm_req_async_error_test(void)
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
         cmocka_unit_test(req_async_err_case20),
+        cmocka_unit_test(req_async_err_case21),
         #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     };
 

@@ -8,31 +8,6 @@
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
 
-/* What libspdm_try_get_large_certificate keeps from one portion of the certificate chain to the
- * next: its parameters, and its local variables that are used for more than one portion. */
-typedef struct {
-    uint8_t slot_id;
-    uint32_t length;
-    size_t *cert_chain_size;
-    void *cert_chain;
-    const void **trust_anchor;
-    size_t *trust_anchor_size;
-    bool slot_storage_size_requested;
-    uint32_t *slot_storage_size;
-
-    uint32_t total_responder_cert_chain_buffer_length;
-    size_t cert_chain_capacity;
-    size_t cert_chain_size_internal;
-    uint32_t remainder_length;
-    bool chunk_enabled;
-    uint32_t req_msg_length;
-    uint32_t req_msg_offset;
-    bool use_large_cert_chain;
-    uint32_t req_msg_header_size;
-    uint32_t rsp_msg_header_size;
-    uint32_t max_cert_chain_size;
-} libspdm_get_certificate_progress_t;
-
 /**
  * This function checks the parameters and the state for GET_CERTIFICATE, and starts the progress
  * of the certificate chain. It does not build or send a request.
@@ -202,7 +177,7 @@ static libspdm_return_t libspdm_get_certificate_begin(
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_get_certificate_build_request(
+libspdm_return_t libspdm_get_certificate_build_request(
     libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress,
     size_t *request_size, void **request)
 {
@@ -297,7 +272,7 @@ static libspdm_return_t libspdm_get_certificate_build_request(
  *
  * The other parameter is that of libspdm_try_get_large_certificate.
  **/
-static libspdm_return_t libspdm_get_certificate_process_response(
+libspdm_return_t libspdm_get_certificate_process_response(
     libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
     spdm_certificate_large_response_t *spdm_response,
     libspdm_get_certificate_progress_t *progress)
@@ -540,7 +515,7 @@ done:
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  progress      The parameters and the progress of the certificate chain.
  **/
-static libspdm_return_t libspdm_get_certificate_complete(
+libspdm_return_t libspdm_get_certificate_complete(
     libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress)
 {
     bool result;
@@ -825,5 +800,50 @@ libspdm_return_t libspdm_get_slot_storage_size(void *spdm_context, const uint32_
 
     return status;
 }
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_get_certificate_ex(void *spdm_context, const uint32_t *session_id,
+                                                  uint8_t slot_id,
+                                                  uint32_t length,
+                                                  size_t *cert_chain_size,
+                                                  void *cert_chain,
+                                                  const void **trust_anchor,
+                                                  size_t *trust_anchor_size,
+                                                  libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, session_id, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    /* As libspdm_get_certificate_ex does. */
+    context->crypto_request = true;
+
+    status = libspdm_get_certificate_begin(context, session_id, slot_id, length, cert_chain_size,
+                                           cert_chain, trust_anchor, trust_anchor_size, false,
+                                           NULL, &context->async_context.get_certificate);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return libspdm_async_end(context, status, wait);
+    }
+
+    return libspdm_async_start_step(context, SPDM_GET_CERTIFICATE, wait);
+}
+
+libspdm_return_t libspdm_async_get_certificate(void *spdm_context, const uint32_t *session_id,
+                                               uint8_t slot_id,
+                                               size_t *cert_chain_size,
+                                               void *cert_chain,
+                                               libspdm_async_wait_t *wait)
+{
+    return libspdm_async_get_certificate_ex(spdm_context, session_id, slot_id, 0,
+                                            cert_chain_size, cert_chain,
+                                            NULL, NULL, wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
