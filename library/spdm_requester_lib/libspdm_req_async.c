@@ -36,8 +36,33 @@ static void libspdm_async_get_wait(const libspdm_context_t *spdm_context,
         return;
     }
 
+    if (spdm_context->async_context.send_pending) {
+        /* The timeout that libspdm_device_send_message_func gets for the message. */
+        wait->kind = LIBSPDM_ASYNC_WAIT_SEND;
+        wait->time_us = spdm_context->local_context.capability.rtt;
+        return;
+    }
+
     wait->kind = LIBSPDM_ASYNC_WAIT_RESPONSE;
     wait->time_us = libspdm_get_response_timeout(spdm_context);
+}
+
+/**
+ * This function is called when a send is not pending any more: it is complete, it failed, or
+ * the operation ends. The sender buffer, which stays acquired while a send is pending, is
+ * released.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ **/
+static void libspdm_async_send_done(libspdm_context_t *spdm_context)
+{
+    if (!spdm_context->async_context.send_pending) {
+        return;
+    }
+    spdm_context->async_context.send_pending = false;
+    if (spdm_context->sender_buffer != NULL) {
+        libspdm_release_sender_buffer(spdm_context);
+    }
 }
 
 /**
@@ -109,6 +134,7 @@ static libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libsp
                                           libspdm_async_wait_t *wait)
 {
     libspdm_async_check_exchange(spdm_context);
+    libspdm_async_send_done(spdm_context);
     spdm_context->async_context.running = false;
     libspdm_async_get_wait(spdm_context, wait);
 
@@ -123,7 +149,7 @@ static libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libsp
  * @param  step          The request code, for example SPDM_GET_VERSION.
  * @param  wait          On output, what the Integrator waits for.
  *
- * @retval LIBSPDM_STATUS_SUCCESS  The request was sent.
+ * @retval LIBSPDM_STATUS_SUCCESS  The request was sent, or its send is pending.
  * @return Another status if the request could not be built or sent. The operation has ended.
  **/
 libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
@@ -163,9 +189,12 @@ libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8
         return libspdm_async_end(spdm_context, status, wait);
     }
 
-    /* Send the request and release the sender buffer, as libspdm_try_<request> does. */
+    /* Send the request and release the sender buffer, as libspdm_try_<request> does. If the
+     * send is pending the sender buffer stays acquired until the send is complete. */
     status = libspdm_send_spdm_request(spdm_context, NULL, request_size, request);
-    libspdm_release_sender_buffer(spdm_context);
+    if (!spdm_context->async_context.send_pending) {
+        libspdm_release_sender_buffer(spdm_context);
+    }
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         return libspdm_async_end(spdm_context, status, wait);
     }
@@ -282,7 +311,7 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
     if ((message == NULL) || (message_size == 0)) {
         return LIBSPDM_STATUS_INVALID_PARAMETER;
     }
-    if (!context->async_context.running) {
+    if (!context->async_context.running || context->async_context.send_pending) {
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
 
@@ -348,6 +377,74 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
     return libspdm_async_start_step(context, next_step, wait);
 }
 
+/**
+ * This function gives the message of a pending send to libspdm_device_send_message_func again.
+ *
+ * The message is not built or encoded again. If the send fails, the operation ends as it does
+ * when the request cannot be sent at once.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  wait          On output, what the Integrator waits for.
+ *
+ * @retval LIBSPDM_STATUS_SUCCESS  The send is complete, or it is still pending.
+ * @return Another status if the send failed. The operation has ended.
+ **/
+static libspdm_return_t libspdm_async_resume_send(libspdm_context_t *spdm_context,
+                                                  libspdm_async_wait_t *wait)
+{
+    libspdm_async_context_t *async_context;
+    libspdm_return_t status;
+
+    async_context = &spdm_context->async_context;
+
+    status = spdm_context->send_message(spdm_context, async_context->send_message_size,
+                                        async_context->send_message,
+                                        spdm_context->local_context.capability.rtt);
+    if (status == LIBSPDM_STATUS_SEND_PENDING) {
+        libspdm_async_get_wait(spdm_context, wait);
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+
+    libspdm_async_send_done(spdm_context);
+
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        #if LIBSPDM_ENABLE_MSG_LOG
+        /* The same as libspdm_send_spdm_request does when the request cannot be sent. */
+        if (async_context->send_msg_log_size_valid) {
+            spdm_context->msg_log.buffer_size = async_context->send_msg_log_size;
+        }
+        #endif /* LIBSPDM_ENABLE_MSG_LOG */
+        return libspdm_async_end(spdm_context, status, wait);
+    }
+
+    libspdm_async_get_wait(spdm_context, wait);
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+
+    context = spdm_context;
+
+    if (wait == NULL) {
+        return LIBSPDM_STATUS_INVALID_PARAMETER;
+    }
+    if (context == NULL) {
+        libspdm_async_wait_none(wait);
+        return LIBSPDM_STATUS_INVALID_PARAMETER;
+    }
+
+    libspdm_async_get_wait(context, wait);
+
+    if (context->async_context.running && context->async_context.send_pending) {
+        return libspdm_async_resume_send(context, wait);
+    }
+
+    return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
+}
+
 libspdm_return_t libspdm_async_cancel(void *spdm_context)
 {
     libspdm_context_t *context;
@@ -362,6 +459,7 @@ libspdm_return_t libspdm_async_cancel(void *spdm_context)
     }
 
     libspdm_async_check_exchange(context);
+    libspdm_async_send_done(context);
     context->async_context.running = false;
 
     return LIBSPDM_STATUS_SUCCESS;

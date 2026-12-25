@@ -516,6 +516,12 @@ size_t libspdm_get_context_size_without_secured_context(void);
  *
  * @retval LIBSPDM_STATUS_SUCCESS   The message was successfully sent to the receiving endpoint.
  * @retval LIBSPDM_STATUS_SEND_FAIL Unable to send message to the receiving endpoint.
+ * @retval LIBSPDM_STATUS_SEND_PENDING
+ *         In an asynchronous Requester operation only: the send is not complete. When the
+ *         Integrator calls libspdm_async_continue the function is called again with the same
+ *         message, until it returns another value. As after any return value, the function does
+ *         not use message after it has returned: a transport that needs the bytes later keeps a
+ *         copy of its own.
  **/
 typedef libspdm_return_t (*libspdm_device_send_message_func)(void *spdm_context,
                                                              size_t message_size,

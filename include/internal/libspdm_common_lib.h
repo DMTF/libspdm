@@ -578,6 +578,17 @@ typedef struct {
      * now, the Responder can still hold state for it. */
     bool exchange_open;
 
+    /* libspdm_device_send_message_func returned LIBSPDM_STATUS_SEND_PENDING for send_message.
+     * The message is encoded. libspdm_async_continue gives it to the function again, unchanged. */
+    bool send_pending;
+    size_t send_message_size;
+    void *send_message;
+#if LIBSPDM_ENABLE_MSG_LOG
+    /* The size of the message log before the request of the pending send was appended to it. */
+    bool send_msg_log_size_valid;
+    size_t send_msg_log_size;
+#endif /* LIBSPDM_ENABLE_MSG_LOG */
+
     /* libspdm_async_init_connection: GET_VERSION only. */
     bool get_version_only;
 } libspdm_async_context_t;

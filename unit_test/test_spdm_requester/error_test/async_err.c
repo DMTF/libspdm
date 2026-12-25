@@ -12,6 +12,7 @@
 #define LIBSPDM_ASYNC_ERR_TEST_RTT 5000
 /* The time that the Requester waits for the response to a request of VCA. */
 #define LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT (LIBSPDM_ASYNC_ERR_TEST_RTT + SPDM_ST1_VALUE_US)
+#define LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT 2
 #define LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES 3
 #define LIBSPDM_ASYNC_ERR_TEST_RD_EXPONENT 3
 #define LIBSPDM_ASYNC_ERR_TEST_RD_TM 2
@@ -36,6 +37,8 @@ typedef struct {
 
 /* How the mock Responder and the mock transport behave. A test case sets it. */
 typedef struct {
+    /* How often send_message returns LIBSPDM_STATUS_SEND_PENDING for each message. */
+    size_t send_pending_count;
     /* The request that send_message cannot send, or 0 for none. */
     uint8_t send_fail_code;
     /* The request that the mock Responder does not answer with its response, or 0 for none. It
@@ -60,6 +63,12 @@ typedef struct {
 
 /* What the mock Responder and the mock transport keep for one Requester context. */
 typedef struct {
+    /* The message that send_message has returned LIBSPDM_STATUS_SEND_PENDING for. */
+    bool send_in_progress;
+    size_t send_pending_left;
+    size_t send_size;
+    uint8_t send_copy[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
+
     size_t send_call_count;
     size_t receive_call_count;
 
@@ -69,6 +78,7 @@ typedef struct {
 
     /* What libspdm told the Integrator to wait for. */
     size_t wait_response_count;
+    size_t wait_send_count;
 } libspdm_async_err_test_state_t;
 
 /* What a synchronous function and its asynchronous operation are compared in. */
@@ -102,6 +112,8 @@ static uint8_t m_msg_log_buffer[LIBSPDM_ASYNC_ERR_TEST_LOG_SIZE];
 /**
  * The mock transport. It can fail to send a request. The mock Responder gets a request that it
  * sends.
+ * It can tell libspdm that it has not sent the message yet. libspdm must then give it the same
+ * message again.
  **/
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
@@ -112,6 +124,24 @@ static libspdm_return_t send_message(
     m_state.send_call_count++;
 
     assert_int_equal(timeout, LIBSPDM_ASYNC_ERR_TEST_RTT);
+
+    if (m_state.send_in_progress) {
+        assert_int_equal(request_size, m_state.send_size);
+        assert_memory_equal(request, m_state.send_copy, request_size);
+    } else {
+        assert_true(request_size <= sizeof(m_state.send_copy));
+        m_state.send_in_progress = true;
+        m_state.send_pending_left = m_setting.send_pending_count;
+        m_state.send_size = request_size;
+        libspdm_copy_mem(m_state.send_copy, sizeof(m_state.send_copy), request, request_size);
+    }
+
+    if (m_state.send_pending_left != 0) {
+        m_state.send_pending_left--;
+        return LIBSPDM_STATUS_SEND_PENDING;
+    }
+
+    m_state.send_in_progress = false;
 
     assert_true(request_size >= sizeof(libspdm_test_message_header_t) +
                 sizeof(spdm_message_header_t));
@@ -291,6 +321,11 @@ static libspdm_return_t libspdm_async_err_test_run(libspdm_context_t *spdm_conte
             assert_int_equal(wait->time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
             status = libspdm_async_err_test_process_message(spdm_context, wait);
             break;
+        case LIBSPDM_ASYNC_WAIT_SEND:
+            m_state.wait_send_count++;
+            assert_int_equal(wait->time_us, LIBSPDM_ASYNC_ERR_TEST_RTT);
+            status = libspdm_async_continue(spdm_context, wait);
+            break;
         default:
             assert_true(false);
             break;
@@ -310,6 +345,7 @@ static void libspdm_async_err_test_assert_ended(libspdm_context_t *spdm_context,
     assert_int_equal(wait->kind, LIBSPDM_ASYNC_WAIT_NONE);
     assert_int_equal(wait->time_us, 0);
     assert_false(spdm_context->async_context.running);
+    assert_false(spdm_context->async_context.send_pending);
     assert_null(spdm_context->sender_buffer);
     assert_null(spdm_context->receiver_buffer);
     assert_int_equal(m_state.receive_call_count, 0);
@@ -464,6 +500,14 @@ static void req_async_err_case1(void **state)
     status = libspdm_async_process_message(spdm_context, sizeof(message), message, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
 
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_continue(NULL, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+    status = libspdm_async_continue(spdm_context, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+
     status = libspdm_async_cancel(NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
 
@@ -494,6 +538,12 @@ static void req_async_err_case2(void **state)
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
     assert_int_equal(wait.time_us, 0);
 
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_continue(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+
     status = libspdm_async_cancel(spdm_context);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
 
@@ -504,6 +554,7 @@ static void req_async_err_case2(void **state)
 /**
  * Test 3: while an operation waits for a response, a second operation is started, and
  * libspdm_async_process_message is called without a message.
+ * libspdm_async_continue is called too.
  * Expected behavior: the calls return LIBSPDM_STATUS_INVALID_STATE_LOCAL, or
  * LIBSPDM_STATUS_INVALID_PARAMETER for the missing message. wait still says what the running
  * operation waits for, nothing is sent, and the running operation then ends with
@@ -527,6 +578,12 @@ static void req_async_err_case3(void **state)
 
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_init_connection(spdm_context, false, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_continue(spdm_context, &wait);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
     assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
@@ -870,6 +927,106 @@ static void req_async_err_case13(void **state)
     assert_int_equal(m_state.wait_response_count, 1);
 }
 
+/**
+ * Test 14: the transport does not send GET_CAPABILITIES at once, and then fails to send it.
+ * Expected behavior: libspdm_async_continue returns the status of
+ * libspdm_device_send_message_func, the operation has ended, and the sender buffer is released.
+ * The result, with the message log, is the same as with libspdm_init_connection and a transport
+ * that fails at once.
+ **/
+static void req_async_err_case14(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* libspdm gave GET_CAPABILITIES to the transport, and cannot tell what the transport did
+     * with it. */
+    m_setting.restart = true;
+    m_setting.send_fail_code = SPDM_GET_CAPABILITIES;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SEND_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    m_setting.send_pending_count = LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT;
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.wait_response_count, 1);
+    assert_int_equal(m_state.wait_send_count, 2 * LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count,
+                     2 * (LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT + 1));
+}
+
+/**
+ * Test 15: a message arrives while the transport has not yet sent the request.
+ * Expected behavior: libspdm_async_process_message returns LIBSPDM_STATUS_INVALID_STATE_LOCAL and
+ * wait still says that the operation waits for the send. The send is not disturbed:
+ * libspdm_async_continue completes it, and the operation ends with LIBSPDM_STATUS_SUCCESS.
+ **/
+static void req_async_err_case15(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint8_t message[sizeof(spdm_message_header_t)];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.send_pending_count = LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT;
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_zero_mem(message, sizeof(message));
+
+    status = libspdm_async_init_connection(spdm_context, true, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_SEND);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RTT);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_process_message(spdm_context, sizeof(message), message, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_SEND);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RTT);
+    assert_true(spdm_context->async_context.running);
+    assert_true(spdm_context->async_context.send_pending);
+    assert_non_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+    assert_int_equal(m_state.send_call_count, 1);
+
+    status = libspdm_async_err_test_run(spdm_context, LIBSPDM_STATUS_SUCCESS, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_err_test_assert_ended(spdm_context, &wait);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT + 1);
+    assert_int_equal(m_state.request_count, 1);
+}
+
+/**
+ * Test 16: a synchronous function is called, and libspdm_device_send_message_func returns
+ * LIBSPDM_STATUS_SEND_PENDING, which only an asynchronous operation can handle.
+ * Expected behavior: the synchronous function fails with LIBSPDM_STATUS_SEND_PENDING. It does not
+ * call libspdm_device_send_message_func again or wait for a response, and it leaves no operation
+ * running and no buffer acquired.
+ **/
+static void req_async_err_case16(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.send_pending_count = LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT;
+    spdm_context = libspdm_async_err_test_new_context(state);
+
+    status = libspdm_init_connection(spdm_context, false);
+    assert_int_equal(status, LIBSPDM_STATUS_SEND_PENDING);
+    assert_true(LIBSPDM_STATUS_IS_ERROR(status));
+    assert_int_equal(m_state.send_call_count, 1);
+    assert_int_equal(m_state.receive_call_count, 0);
+    assert_false(spdm_context->async_context.running);
+    assert_false(spdm_context->async_context.send_pending);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+}
+
 int libspdm_req_async_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -889,6 +1046,9 @@ int libspdm_req_async_error_test(void)
         cmocka_unit_test(req_async_err_case11),
         cmocka_unit_test(req_async_err_case12),
         cmocka_unit_test(req_async_err_case13),
+        cmocka_unit_test(req_async_err_case14),
+        cmocka_unit_test(req_async_err_case15),
+        cmocka_unit_test(req_async_err_case16),
     };
 
     libspdm_test_context_t test_context = {

@@ -16,7 +16,9 @@ extern "C" {
 
 /* Asynchronous Requester operations. libspdm does not wait for a response: it does not call
  * libspdm_device_receive_message_func. The Integrator waits for and receives each response, and
- * passes it to libspdm_async_process_message. See doc/internal/async_requester.md. */
+ * passes it to libspdm_async_process_message. libspdm does not wait for the transport either:
+ * libspdm_device_send_message_func can return LIBSPDM_STATUS_SEND_PENDING.
+ * See doc/internal/async_requester.md. */
 
 /* Large SPDM messages are not handled in an asynchronous operation. A request that needs
  * CHUNK_SEND ends the operation with LIBSPDM_STATUS_UNSUPPORTED_CAP, and ERROR(LargeResponse)
@@ -39,6 +41,13 @@ extern "C" {
 /* A request was sent. Wait at most time_us for its response, then call
  * libspdm_async_process_message. If no response arrives, call libspdm_async_cancel. */
 #define LIBSPDM_ASYNC_WAIT_RESPONSE 1
+/* libspdm_device_send_message_func returned LIBSPDM_STATUS_SEND_PENDING. Call
+ * libspdm_async_continue when that function can make progress: the transport can take more of
+ * the message, or it has reported the result of the send. time_us is the time for the whole send
+ * of this message: it is reported again, unchanged, each time the function returns
+ * LIBSPDM_STATUS_SEND_PENDING, and counts from the first time. If the send is not complete by
+ * then, call libspdm_async_cancel. */
+#define LIBSPDM_ASYNC_WAIT_SEND 2
 
 /* What the Integrator waits for after a call. */
 typedef struct {
@@ -83,7 +92,8 @@ libspdm_return_t libspdm_async_init_connection(void *spdm_context, bool get_vers
  *                       operation has ended and the return value is its result, as the synchronous
  *                       function returns it.
  *
- * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  No operation is running.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  No operation is running, or a send is pending. A
+ *                                             running operation is not changed.
  * @retval LIBSPDM_STATUS_INVALID_PARAMETER    spdm_context, message or wait is NULL, or
  *                                             message_size is 0. A running operation is not
  *                                             changed.
@@ -93,13 +103,30 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
                                                libspdm_async_wait_t *wait);
 
 /**
+ * Continue the running operation when the send can make progress after a
+ * LIBSPDM_ASYNC_WAIT_SEND.
+ *
+ * libspdm gives the same message to libspdm_device_send_message_func again.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  wait          On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                       does not use it after this function has returned.
+ *
+ * @retval LIBSPDM_STATUS_INVALID_PARAMETER    spdm_context or wait is NULL.
+ * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  No send is pending. A running operation is not
+ *                                             changed.
+ **/
+libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t *wait);
+
+/**
  * End the running operation, for example when no response arrived in time.
  *
+ * If a send is pending, its sender buffer is released.
  * If the exchange with the Responder is not complete, the connection state is
  * LIBSPDM_CONNECTION_STATE_NOT_STARTED: the next request is
- * GET_VERSION. This is the case while the response to a request is awaited.
- * The Integrator also drops its own timer for the operation, and discards a response that
- * arrives later.
+ * GET_VERSION. This is the case while a request is being sent or its response is awaited.
+ * The Integrator also drops its own timer and transport notifications for the operation, and
+ * discards a response that arrives later.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  *

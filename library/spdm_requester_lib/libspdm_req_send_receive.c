@@ -128,6 +128,20 @@ libspdm_return_t libspdm_send_request(void *spdm_context, const uint32_t *sessio
     timeout = context->local_context.capability.rtt;
     status = context->send_message(context, message_size, message, timeout);
 
+    #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if ((status == LIBSPDM_STATUS_SEND_PENDING) && context->async_context.running) {
+        /* The message is encoded once. libspdm_async_continue gives the same message to
+         * libspdm_device_send_message_func again. */
+        context->async_context.send_pending = true;
+        context->async_context.send_message_size = message_size;
+        context->async_context.send_message = message;
+        #if LIBSPDM_ENABLE_MSG_LOG
+        context->async_context.send_msg_log_size_valid = false;
+        #endif /* LIBSPDM_ENABLE_MSG_LOG */
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+    #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "libspdm_send_spdm_request[%x] status - %x\n",
                        (session_id != NULL) ? *session_id : 0x0, status));
@@ -773,6 +787,13 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         spdm_context->msg_log.buffer_size = msg_log_size;
     }
+    #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (spdm_context->async_context.running && spdm_context->async_context.send_pending) {
+        /* If the pending send fails later the request is reverted then. */
+        spdm_context->async_context.send_msg_log_size_valid = true;
+        spdm_context->async_context.send_msg_log_size = msg_log_size;
+    }
+    #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
     return status;

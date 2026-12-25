@@ -3190,7 +3190,11 @@ void libspdm_reset_context(void *spdm_context)
     context->spdm_10_11_verify_signature_endian =
         context->spdm_10_11_verify_signature_endian_setting;
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
-    /* An asynchronous operation belongs to the connection that is cleared here. */
+    /* An asynchronous operation belongs to the connection that is cleared here. A pending send
+     * is given up, and its sender buffer is released. */
+    if (context->async_context.send_pending && (context->sender_buffer != NULL)) {
+        libspdm_release_sender_buffer(context);
+    }
     libspdm_zero_mem(&context->async_context, sizeof(context->async_context));
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 }
@@ -3234,6 +3238,12 @@ void libspdm_deinit_context(void *spdm_context)
         libspdm_reset_message_f(context, session_info);
     }
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (context->async_context.send_pending && (context->sender_buffer != NULL)) {
+        libspdm_release_sender_buffer(context);
+    }
+    libspdm_zero_mem(&context->async_context, sizeof(context->async_context));
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 }
 
 size_t libspdm_get_context_size(void)
