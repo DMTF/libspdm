@@ -54,9 +54,9 @@ typedef struct {
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *spdm_context,
-                                                                   size_t *request_size,
-                                                                   void **request)
+libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *spdm_context,
+                                                            size_t *request_size,
+                                                            void **request)
 {
     libspdm_return_t status;
     libspdm_negotiate_algorithms_request_mine_t *spdm_request;
@@ -250,13 +250,13 @@ static libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_conte
  *
  * @param  spdm_context        A pointer to the SPDM context.
  * @param  spdm_response_size  The size in bytes of the response.
- * @param  spdm_response       A pointer to the response.
+ * @param  response            A pointer to the response.
  **/
-static libspdm_return_t libspdm_negotiate_algorithms_process_response(
-    libspdm_context_t *spdm_context, size_t spdm_response_size,
-    libspdm_algorithms_response_max_t *spdm_response)
+libspdm_return_t libspdm_negotiate_algorithms_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response)
 {
     libspdm_return_t status;
+    libspdm_algorithms_response_max_t *spdm_response;
     libspdm_negotiate_algorithms_request_mine_t *spdm_request;
     size_t spdm_request_size;
     uint32_t algo_size;
@@ -270,6 +270,7 @@ static libspdm_return_t libspdm_negotiate_algorithms_process_response(
 
     spdm_request = (void *)spdm_context->last_spdm_request;
     spdm_request_size = spdm_context->last_spdm_request_size;
+    spdm_response = response;
 
     /* The selected algorithms are written into connection_info.algorithm before
     * they are validated. Keep a copy to restore if the response is rejected. */

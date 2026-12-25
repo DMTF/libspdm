@@ -674,4 +674,45 @@ bool libspdm_verify_measurement_signature(libspdm_context_t *spdm_context,
                                           size_t sign_data_size);
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/
 
+/* The timeout that libspdm_receive_response passes to libspdm_device_receive_message_func. */
+uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_context);
+
+/* What libspdm_receive_response does with the transport message that it received. */
+libspdm_return_t libspdm_decode_response(void *spdm_context, const uint32_t *session_id,
+                                         bool is_app_message,
+                                         size_t message_size, void *message,
+                                         size_t *response_size,
+                                         void **response);
+
+/* The two halves of each request of the connection. The build half builds the request in the
+ * sender buffer and does not send it. The process half validates the response and does not
+ * receive it. The synchronous function and the asynchronous operation both call them. */
+libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spdm_context,
+                                                   size_t *request_size, void **request);
+libspdm_return_t libspdm_get_version_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response,
+    uint8_t *version_number_entry_count, spdm_version_number_t *version_number_entry);
+libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t *spdm_context,
+                                                        void *supported_algs,
+                                                        size_t *request_size, void **request);
+libspdm_return_t libspdm_get_capabilities_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size,
+    spdm_capabilities_response_t *spdm_response, size_t *supported_algs_length,
+    void *supported_algs);
+libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *spdm_context,
+                                                            size_t *request_size,
+                                                            void **request);
+libspdm_return_t libspdm_negotiate_algorithms_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response);
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+/* Start an asynchronous operation. On error no operation was started. */
+libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, libspdm_async_wait_t *wait);
+
+/* Build and send the request with this request code. It becomes the current step of the
+ * operation. */
+libspdm_return_t libspdm_async_start_step(libspdm_context_t *spdm_context, uint8_t step,
+                                          libspdm_async_wait_t *wait);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 #endif /* SPDM_REQUESTER_LIB_INTERNAL_H */

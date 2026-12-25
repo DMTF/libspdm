@@ -561,6 +561,28 @@ typedef struct {
 } libspdm_chunk_context_t;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+/* The state of the asynchronous Requester operation of an SPDM context. It holds what the
+ * synchronous function of the operation keeps in its parameters and in the order of its code
+ * while it waits. The request that was sent last is last_spdm_request. */
+typedef struct {
+    /* An operation is running. */
+    bool running;
+
+    /* The request of the operation whose response is awaited, as its request code, for example
+     * SPDM_GET_CAPABILITIES in the connection. */
+    uint8_t step;
+
+    /* The exchange with the Responder is not complete: a request was given to
+     * libspdm_device_send_message_func and its response is not processed. If the operation ends
+     * now, the Responder can still hold state for it. */
+    bool exchange_open;
+
+    /* libspdm_async_init_connection: GET_VERSION only. */
+    bool get_version_only;
+} libspdm_async_context_t;
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 #if LIBSPDM_ENABLE_MSG_LOG
 typedef struct {
     void *buffer;
@@ -752,6 +774,10 @@ typedef struct {
 #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     libspdm_meas_log_reset_callback_func spdm_meas_log_reset_callback;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    libspdm_async_context_t async_context;
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 } libspdm_context_t;
 
 #define LIBSPDM_CONTEXT_SIZE_WITHOUT_SECURED_CONTEXT (sizeof(libspdm_context_t))
@@ -885,6 +911,9 @@ void libspdm_internal_dump_hex(const uint8_t *data, size_t size);
  * |<-Secure msg ->|<-Large msg ->|<-Snd/Rcv buf for chunk ->|<-Snd/Rcv buf for large msg ->|<-last request ->|<-cache request->|
  *
  * The cache request section is present only if LIBSPDM_RESPOND_IF_READY_SUPPORT is set.
+ * If chunking is not supported and LIBSPDM_ENABLE_ASYNC_REQUESTER is set, a section of the size
+ * of SENDER_RECEIVER is between the last request and the cache request. It holds the message
+ * that libspdm_async_process_message processes.
  *
  * The value is configurable based on max_spdm_msg_size.
  * The value MAY be changed in different libspdm version.
@@ -919,6 +948,12 @@ uint32_t libspdm_get_scratch_buffer_last_spdm_request_capacity(libspdm_context_t
 uint32_t libspdm_get_scratch_buffer_cache_spdm_request_offset(libspdm_context_t *spdm_context);
 uint32_t libspdm_get_scratch_buffer_cache_spdm_request_capacity(libspdm_context_t *spdm_context);
 #endif
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/* The message that libspdm_async_process_message processes. */
+uint32_t libspdm_get_scratch_buffer_async_message_offset(libspdm_context_t *spdm_context);
+uint32_t libspdm_get_scratch_buffer_async_message_capacity(libspdm_context_t *spdm_context);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
 /* combination */
 uint32_t libspdm_get_scratch_buffer_capacity(libspdm_context_t *spdm_context);

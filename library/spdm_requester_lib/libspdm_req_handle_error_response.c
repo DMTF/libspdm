@@ -247,6 +247,13 @@ static libspdm_return_t libspdm_handle_response_not_ready(libspdm_context_t *spd
     spdm_context->error_data.token = extend_error_data->token;
     spdm_context->error_data.rd_tm = extend_error_data->rd_tm;
 
+    #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (spdm_context->async_context.running) {
+        /* An asynchronous operation does not wait here and does not send RESPOND_IF_READY. */
+        return LIBSPDM_STATUS_NOT_READY_PEER;
+    }
+    #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
     libspdm_sleep((uint64_t)1 << extend_error_data->rd_exponent);
 
     return libspdm_requester_respond_if_ready(spdm_context, session_id,

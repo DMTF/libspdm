@@ -208,9 +208,9 @@ static bool validate_responder_capability(uint32_t capabilities_flag, uint8_t ve
  *
  * The other parameters are those of libspdm_try_get_capabilities.
  **/
-static libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t *spdm_context,
-                                                               void *supported_algs,
-                                                               size_t *request_size, void **request)
+libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t *spdm_context,
+                                                        void *supported_algs,
+                                                        size_t *request_size, void **request)
 {
     libspdm_return_t status;
     spdm_get_capabilities_request_t *spdm_request;
@@ -301,7 +301,7 @@ static libspdm_return_t libspdm_get_capabilities_build_request(libspdm_context_t
  *
  * The other parameters are those of libspdm_try_get_capabilities.
  **/
-static libspdm_return_t libspdm_get_capabilities_process_response(
+libspdm_return_t libspdm_get_capabilities_process_response(
     libspdm_context_t *spdm_context, size_t spdm_response_size,
     spdm_capabilities_response_t *spdm_response, size_t *supported_algs_length,
     void *supported_algs)

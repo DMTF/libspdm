@@ -791,6 +791,8 @@ void libspdm_register_transport_layer_func(
  * to libspdm_register_transport_layer_func, so this function must be called after that function.
  * It also depends on whether LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP and
  * LIBSPDM_RESPOND_IF_READY_SUPPORT are set.
+ * If LIBSPDM_ENABLE_ASYNC_REQUESTER is set and LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP is not, it is
+ * larger by max_spdm_msg_size + transport_header_size + transport_tail_size.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  *

@@ -24,8 +24,8 @@ typedef struct {
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spdm_context,
-                                                          size_t *request_size, void **request)
+libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spdm_context,
+                                                   size_t *request_size, void **request)
 {
     libspdm_return_t status;
     spdm_get_version_request_t *spdm_request;
@@ -68,16 +68,16 @@ static libspdm_return_t libspdm_get_version_build_request(libspdm_context_t *spd
  *
  * @param  spdm_context        A pointer to the SPDM context.
  * @param  spdm_response_size  The size in bytes of the response.
- * @param  spdm_response       A pointer to the response.
+ * @param  response            A pointer to the response.
  *
  * The other parameters are those of libspdm_try_get_version.
  **/
-static libspdm_return_t libspdm_get_version_process_response(
-    libspdm_context_t *spdm_context, size_t spdm_response_size,
-    libspdm_version_response_max_t *spdm_response, uint8_t *version_number_entry_count,
-    spdm_version_number_t *version_number_entry)
+libspdm_return_t libspdm_get_version_process_response(
+    libspdm_context_t *spdm_context, size_t spdm_response_size, void *response,
+    uint8_t *version_number_entry_count, spdm_version_number_t *version_number_entry)
 {
     libspdm_return_t status;
+    libspdm_version_response_max_t *spdm_response;
     bool result;
     spdm_get_version_request_t *spdm_request;
     size_t spdm_request_size;
@@ -85,6 +85,7 @@ static libspdm_return_t libspdm_get_version_process_response(
 
     spdm_request = (void *)spdm_context->last_spdm_request;
     spdm_request_size = spdm_context->last_spdm_request_size;
+    spdm_response = response;
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {

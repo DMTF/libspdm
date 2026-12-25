@@ -1,0 +1,559 @@
+/**
+ *  Copyright Notice:
+ *  Copyright 2026 DMTF. All rights reserved.
+ *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
+ **/
+
+#include "spdm_unit_test.h"
+#include "internal/libspdm_requester_lib.h"
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+
+#define LIBSPDM_ASYNC_TEST_RTT 5000
+/* The time that the Requester waits for the response to a request of VCA. */
+#define LIBSPDM_ASYNC_TEST_RESPONSE_TIMEOUT (LIBSPDM_ASYNC_TEST_RTT + SPDM_ST1_VALUE_US)
+/* GET_VERSION, GET_CAPABILITIES and NEGOTIATE_ALGORITHMS. */
+#define LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT 3
+#define LIBSPDM_ASYNC_TEST_LOG_SIZE 0x1000
+/* More steps than an operation of these tests takes. An operation that does not end fails. */
+#define LIBSPDM_ASYNC_TEST_MAX_STEP_COUNT 0x100
+#define LIBSPDM_ASYNC_TEST_MESSAGE_SIZE (LIBSPDM_TEST_TRANSPORT_HEADER_SIZE + \
+                                         LIBSPDM_MAX_SPDM_MSG_SIZE + \
+                                         LIBSPDM_TEST_TRANSPORT_TAIL_SIZE)
+
+#pragma pack(1)
+typedef struct {
+    spdm_message_header_t header;
+    uint8_t reserved;
+    uint8_t version_number_entry_count;
+    spdm_version_number_t version_number_entry[1];
+} libspdm_async_test_version_response_t;
+#pragma pack()
+
+/* What the mock Responder and the mock transport keep for one Requester context. */
+typedef struct {
+    size_t send_call_count;
+    size_t receive_call_count;
+
+    /* The SPDM request that was sent last. */
+    uint8_t request[LIBSPDM_MAX_SPDM_MSG_SIZE];
+
+    /* Each SPDM request that was sent: its size, then its bytes. */
+    size_t request_count;
+    size_t log_size;
+    uint8_t log[LIBSPDM_ASYNC_TEST_LOG_SIZE];
+
+    /* The sum of the times that the Requester waited for a response: the timeouts that
+     * libspdm_device_receive_message_func got, or the times of LIBSPDM_ASYNC_WAIT_RESPONSE. */
+    uint64_t response_time_us;
+
+    /* What libspdm told the Integrator to wait for. */
+    size_t wait_response_count;
+} libspdm_async_test_state_t;
+
+/* What a synchronous function and its asynchronous operation are compared in. */
+typedef struct {
+    libspdm_return_t status;
+    libspdm_connection_state_t connection_state;
+    spdm_version_number_t version;
+    libspdm_device_capability_t capability;
+    libspdm_device_algorithm_t algorithm;
+    size_t request_count;
+    size_t log_size;
+    uint8_t log[LIBSPDM_ASYNC_TEST_LOG_SIZE];
+    uint64_t response_time_us;
+    size_t message_a_size;
+    uint8_t message_a[LIBSPDM_MAX_MESSAGE_VCA_BUFFER_SIZE];
+    #if LIBSPDM_ENABLE_MSG_LOG
+    size_t msg_log_size;
+    uint8_t msg_log[LIBSPDM_ASYNC_TEST_LOG_SIZE];
+    #endif /* LIBSPDM_ENABLE_MSG_LOG */
+} libspdm_async_test_result_t;
+
+/* How often libspdm_sleep was called. The error tests of the asynchronous Requester use it
+ * too. */
+size_t g_libspdm_async_test_sleep_count;
+
+static libspdm_async_test_state_t m_state;
+static libspdm_async_test_result_t m_synchronous_result;
+static libspdm_async_test_result_t m_async_result;
+
+/* The SPDM response, with room for the transport header before it. */
+static uint8_t m_response_buffer[LIBSPDM_ASYNC_TEST_MESSAGE_SIZE];
+#if LIBSPDM_ENABLE_MSG_LOG
+static uint8_t m_msg_log_buffer[LIBSPDM_ASYNC_TEST_LOG_SIZE];
+#endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+/**
+ * libspdm_sleep of this test program. It is used instead of the one in the platform library. It
+ * does not wait: it records the call, because an asynchronous operation must not call it.
+ **/
+void libspdm_sleep(uint64_t microseconds)
+{
+    g_libspdm_async_test_sleep_count++;
+}
+
+/**
+ * Take the SPDM request that the Requester sent as the request of the mock Responder.
+ **/
+static void libspdm_async_test_take_request(const void *spdm_request, size_t spdm_request_size)
+{
+    uint32_t log_entry_size;
+
+    assert_true(spdm_request_size >= sizeof(spdm_message_header_t));
+    assert_true(spdm_request_size <= sizeof(m_state.request));
+    libspdm_copy_mem(m_state.request, sizeof(m_state.request), spdm_request, spdm_request_size);
+
+    log_entry_size = (uint32_t)spdm_request_size;
+    assert_true(m_state.log_size + sizeof(log_entry_size) + spdm_request_size <=
+                sizeof(m_state.log));
+    libspdm_copy_mem(m_state.log + m_state.log_size, sizeof(m_state.log) - m_state.log_size,
+                     &log_entry_size, sizeof(log_entry_size));
+    m_state.log_size += sizeof(log_entry_size);
+    libspdm_copy_mem(m_state.log + m_state.log_size, sizeof(m_state.log) - m_state.log_size,
+                     spdm_request, spdm_request_size);
+    m_state.log_size += spdm_request_size;
+    m_state.request_count++;
+}
+
+/**
+ * The mock transport. The mock Responder gets the message that it sends.
+ **/
+static libspdm_return_t send_message(
+    void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
+{
+    m_state.send_call_count++;
+
+    assert_int_equal(timeout, LIBSPDM_ASYNC_TEST_RTT);
+    assert_true(request_size > sizeof(libspdm_test_message_header_t));
+
+    libspdm_async_test_take_request(
+        (const uint8_t *)request + sizeof(libspdm_test_message_header_t),
+        request_size - sizeof(libspdm_test_message_header_t));
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+static size_t libspdm_async_test_build_version(void *response)
+{
+    libspdm_async_test_version_response_t *spdm_response;
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(libspdm_async_test_version_response_t));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_10;
+    spdm_response->header.request_response_code = SPDM_VERSION;
+    spdm_response->version_number_entry_count = 1;
+    spdm_response->version_number_entry[0] = SPDM_MESSAGE_VERSION_12 <<
+                                             SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    return sizeof(libspdm_async_test_version_response_t);
+}
+
+static size_t libspdm_async_test_build_capabilities(void *response)
+{
+    spdm_capabilities_response_t *spdm_response;
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(spdm_capabilities_response_t));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_CAPABILITIES;
+    spdm_response->flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP |
+                           SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHAL_CAP |
+                           SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_response->data_transfer_size = LIBSPDM_DATA_TRANSFER_SIZE;
+    spdm_response->max_spdm_msg_size = LIBSPDM_DATA_TRANSFER_SIZE;
+
+    return sizeof(spdm_capabilities_response_t);
+}
+
+static size_t libspdm_async_test_build_algorithms(void *response)
+{
+    spdm_algorithms_response_t *spdm_response;
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(spdm_algorithms_response_t));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_ALGORITHMS;
+    spdm_response->length = sizeof(spdm_algorithms_response_t);
+    spdm_response->measurement_specification_sel = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+    spdm_response->measurement_hash_algo = g_libspdm_use_measurement_hash_algo;
+    spdm_response->base_asym_sel = g_libspdm_use_asym_algo;
+    spdm_response->base_hash_sel = g_libspdm_use_hash_algo;
+
+    return sizeof(spdm_algorithms_response_t);
+}
+
+/**
+ * The mock Responder. It builds the SPDM response to the request that the Requester sent last.
+ **/
+static size_t libspdm_async_test_build_response(void *response)
+{
+    const spdm_message_header_t *spdm_request;
+    uint8_t request_code;
+
+    spdm_request = (const void *)m_state.request;
+    request_code = spdm_request->request_response_code;
+
+    switch (request_code) {
+    case SPDM_GET_VERSION:
+        return libspdm_async_test_build_version(response);
+    case SPDM_GET_CAPABILITIES:
+        return libspdm_async_test_build_capabilities(response);
+    case SPDM_NEGOTIATE_ALGORITHMS:
+        return libspdm_async_test_build_algorithms(response);
+    default:
+        assert_true(false);
+        return 0;
+    }
+}
+
+/**
+ * Get the transport message that the mock Responder answers with.
+ **/
+static void libspdm_async_test_get_message(libspdm_context_t *spdm_context,
+                                           size_t *message_size, void **message)
+{
+    libspdm_return_t status;
+    uint8_t *spdm_response;
+    size_t spdm_response_size;
+
+    spdm_response = m_response_buffer + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+    spdm_response_size = libspdm_async_test_build_response(spdm_response);
+
+    *message = NULL;
+    *message_size = sizeof(m_response_buffer) - LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+    status = libspdm_transport_test_encode_message(spdm_context, NULL, false, false,
+                                                   spdm_response_size, spdm_response,
+                                                   message_size, message);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+}
+
+/**
+ * The receive function of the synchronous functions. An asynchronous operation must not call it.
+ **/
+static libspdm_return_t receive_message(
+    void *spdm_context, size_t *response_size, void **response, uint64_t timeout)
+{
+    void *message;
+    size_t message_size;
+
+    m_state.receive_call_count++;
+    m_state.response_time_us += timeout;
+
+    libspdm_async_test_get_message(spdm_context, &message_size, &message);
+    assert_true(message_size <= *response_size);
+    libspdm_copy_mem(*response, *response_size, message, message_size);
+    *response_size = message_size;
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
+
+/**
+ * Give libspdm the message that the mock Responder answers with.
+ *
+ * The message is in a block of exactly its size, so that a build with a memory checker finds a
+ * read or a write outside the message. libspdm must not change the message.
+ **/
+static libspdm_return_t libspdm_async_test_process_message(libspdm_context_t *spdm_context,
+                                                           libspdm_async_wait_t *wait)
+{
+    libspdm_return_t status;
+    void *message;
+    size_t message_size;
+    uint8_t *integrator_message;
+
+    libspdm_async_test_get_message(spdm_context, &message_size, &message);
+
+    integrator_message = malloc(message_size);
+    assert_non_null(integrator_message);
+    libspdm_copy_mem(integrator_message, message_size, message, message_size);
+
+    status = libspdm_async_process_message(spdm_context, message_size, integrator_message, wait);
+    assert_memory_equal(integrator_message, message, message_size);
+
+    free(integrator_message);
+
+    return status;
+}
+
+/**
+ * Do once what libspdm told the Integrator to wait for.
+ **/
+static libspdm_return_t libspdm_async_test_step(libspdm_context_t *spdm_context,
+                                                libspdm_async_wait_t *wait)
+{
+    switch (wait->kind) {
+    case LIBSPDM_ASYNC_WAIT_RESPONSE:
+        m_state.wait_response_count++;
+        m_state.response_time_us += wait->time_us;
+        return libspdm_async_test_process_message(spdm_context, wait);
+    default:
+        assert_true(false);
+        return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
+    }
+}
+
+/**
+ * Do what an Integrator does until the operation ends.
+ *
+ * @param  status  What the function that started the operation returned.
+ **/
+static libspdm_return_t libspdm_async_test_run(libspdm_context_t *spdm_context,
+                                               libspdm_return_t status,
+                                               libspdm_async_wait_t *wait)
+{
+    size_t step_count;
+
+    step_count = 0;
+    while (!LIBSPDM_STATUS_IS_ERROR(status) && (wait->kind != LIBSPDM_ASYNC_WAIT_NONE)) {
+        assert_true(step_count < LIBSPDM_ASYNC_TEST_MAX_STEP_COUNT);
+        step_count++;
+        status = libspdm_async_test_step(spdm_context, wait);
+    }
+
+    assert_int_equal(wait->kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait->time_us, 0);
+    assert_false(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+
+    return status;
+}
+
+/**
+ * Start with a new Requester context and a new mock Responder.
+ **/
+static libspdm_context_t *libspdm_async_test_new_context(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    assert_int_equal(libspdm_unit_test_reset_context(state), 0);
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+
+    libspdm_zero_mem(&m_state, sizeof(m_state));
+    g_libspdm_async_test_sleep_count = 0;
+
+    spdm_context->local_context.capability.rtt = LIBSPDM_ASYNC_TEST_RTT;
+    /* A request with cryptographic processing, sent before this connection, leaves it set. A
+     * request of VCA has the timeout of a request without cryptographic processing. */
+    spdm_context->crypto_request = true;
+    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
+                                                   SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP;
+    spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+    spdm_context->local_context.algorithm.measurement_hash_algo =
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->local_context.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+
+    #if LIBSPDM_ENABLE_MSG_LOG
+    libspdm_init_msg_log(spdm_context, m_msg_log_buffer, sizeof(m_msg_log_buffer));
+    libspdm_set_msg_log_mode(spdm_context, LIBSPDM_MSG_LOG_MODE_ENABLE);
+    #endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+    return spdm_context;
+}
+
+/**
+ * Record what the Requester and the mock Responder have when an operation ended.
+ **/
+static void libspdm_async_test_get_result(libspdm_context_t *spdm_context, libspdm_return_t status,
+                                          libspdm_async_test_result_t *result)
+{
+    libspdm_zero_mem(result, sizeof(libspdm_async_test_result_t));
+
+    result->status = status;
+    result->connection_state = spdm_context->connection_info.connection_state;
+    result->version = spdm_context->connection_info.version;
+    libspdm_copy_mem(&result->capability, sizeof(result->capability),
+                     &spdm_context->connection_info.capability,
+                     sizeof(spdm_context->connection_info.capability));
+    libspdm_copy_mem(&result->algorithm, sizeof(result->algorithm),
+                     &spdm_context->connection_info.algorithm,
+                     sizeof(spdm_context->connection_info.algorithm));
+    result->request_count = m_state.request_count;
+    result->log_size = m_state.log_size;
+    libspdm_copy_mem(result->log, sizeof(result->log), m_state.log, m_state.log_size);
+    result->response_time_us = m_state.response_time_us;
+    result->message_a_size = libspdm_get_managed_buffer_size(&spdm_context->transcript.message_a);
+    libspdm_copy_mem(result->message_a, sizeof(result->message_a),
+                     libspdm_get_managed_buffer(&spdm_context->transcript.message_a),
+                     result->message_a_size);
+    #if LIBSPDM_ENABLE_MSG_LOG
+    result->msg_log_size = libspdm_get_msg_log_size(spdm_context);
+    libspdm_copy_mem(result->msg_log, sizeof(result->msg_log),
+                     m_msg_log_buffer, result->msg_log_size);
+    #endif /* LIBSPDM_ENABLE_MSG_LOG */
+}
+
+/**
+ * The asynchronous operation must leave what the synchronous function leaves: the same requests
+ * were sent, and the Requester has the same status, connection, transcript and message log.
+ * The Integrator was told to wait as long for the responses as the synchronous function told
+ * libspdm_device_receive_message_func.
+ **/
+static void libspdm_async_test_assert_same_result(void)
+{
+    assert_int_equal(m_async_result.status, m_synchronous_result.status);
+    assert_int_equal(m_async_result.connection_state, m_synchronous_result.connection_state);
+    assert_int_equal(m_async_result.version, m_synchronous_result.version);
+    assert_memory_equal(&m_async_result.capability, &m_synchronous_result.capability,
+                        sizeof(m_synchronous_result.capability));
+    assert_memory_equal(&m_async_result.algorithm, &m_synchronous_result.algorithm,
+                        sizeof(m_synchronous_result.algorithm));
+    assert_int_equal(m_async_result.request_count, m_synchronous_result.request_count);
+    assert_int_equal(m_async_result.log_size, m_synchronous_result.log_size);
+    assert_memory_equal(m_async_result.log, m_synchronous_result.log,
+                        m_synchronous_result.log_size);
+    assert_int_equal(m_async_result.response_time_us, m_synchronous_result.response_time_us);
+    assert_int_equal(m_async_result.message_a_size, m_synchronous_result.message_a_size);
+    assert_memory_equal(m_async_result.message_a, m_synchronous_result.message_a,
+                        m_synchronous_result.message_a_size);
+    #if LIBSPDM_ENABLE_MSG_LOG
+    assert_int_equal(m_async_result.msg_log_size, m_synchronous_result.msg_log_size);
+    assert_memory_equal(m_async_result.msg_log, m_synchronous_result.msg_log,
+                        m_synchronous_result.msg_log_size);
+    #endif /* LIBSPDM_ENABLE_MSG_LOG */
+}
+
+/**
+ * Run VCA with the synchronous function or with the asynchronous operation.
+ **/
+static void libspdm_async_test_init_connection(void **state, bool is_async, bool get_version_only,
+                                               libspdm_async_test_result_t *result)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    spdm_context = libspdm_async_test_new_context(state);
+
+    if (is_async) {
+        status = libspdm_async_init_connection(spdm_context, get_version_only, &wait);
+        status = libspdm_async_test_run(spdm_context, status, &wait);
+        assert_int_equal(m_state.receive_call_count, 0);
+        assert_int_equal(g_libspdm_async_test_sleep_count, 0);
+    } else {
+        status = libspdm_init_connection(spdm_context, get_version_only);
+    }
+
+    libspdm_async_test_get_result(spdm_context, status, result);
+}
+
+/**
+ * Test 1: VCA with libspdm_async_init_connection.
+ * Expected behavior: the operation sends GET_VERSION, GET_CAPABILITIES and NEGOTIATE_ALGORITHMS,
+ * waits for one response after each, and ends with LIBSPDM_STATUS_SUCCESS. libspdm does not call
+ * libspdm_device_receive_message_func or libspdm_sleep. The result is the same as with
+ * libspdm_init_connection.
+ **/
+static void req_async_case1(void **state)
+{
+    libspdm_async_test_init_connection(state, false, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.connection_state, LIBSPDM_CONNECTION_STATE_NEGOTIATED);
+    assert_int_equal(m_synchronous_result.version,
+                     SPDM_MESSAGE_VERSION_12 << SPDM_VERSION_NUMBER_SHIFT_BIT);
+    assert_int_equal(m_synchronous_result.algorithm.base_hash_algo, g_libspdm_use_hash_algo);
+    assert_int_equal(m_synchronous_result.request_count, LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT * LIBSPDM_ASYNC_TEST_RESPONSE_TIMEOUT);
+
+    libspdm_async_test_init_connection(state, true, false, &m_async_result);
+    assert_int_equal(m_state.wait_response_count, LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    libspdm_async_test_assert_same_result();
+}
+
+/**
+ * Test 2: libspdm_async_init_connection with get_version_only set.
+ * Expected behavior: the operation ends after VERSION, as libspdm_init_connection does.
+ **/
+static void req_async_case2(void **state)
+{
+    libspdm_async_test_init_connection(state, false, true, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    libspdm_async_test_init_connection(state, true, true, &m_async_result);
+    assert_int_equal(m_state.wait_response_count, 1);
+    libspdm_async_test_assert_same_result();
+}
+
+/**
+ * Test 3: the Integrator stops waiting for a response and cancels the operation.
+ * Expected behavior: libspdm_async_cancel ends the operation. Its request is outstanding, so the
+ * connection state is that before GET_VERSION. A message that arrives for the operation later is
+ * not accepted. A new connection then runs to its end.
+ **/
+static void req_async_case3(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    spdm_context = libspdm_async_test_new_context(state);
+
+    status = libspdm_async_init_connection(spdm_context, false, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_RESPONSE_TIMEOUT);
+    status = libspdm_async_test_step(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_RESPONSE_TIMEOUT);
+    /* GET_VERSION and GET_CAPABILITIES were sent. */
+    assert_int_equal(m_state.request_count, 2);
+
+    /* CAPABILITIES does not arrive in time. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+
+    /* CAPABILITIES arrives late. */
+    status = libspdm_async_test_process_message(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    /* GET_CAPABILITIES is outstanding: the connection has to start again with GET_VERSION. */
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+
+    status = libspdm_async_init_connection(spdm_context, false, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NEGOTIATED);
+    assert_int_equal(m_state.request_count, 2 + LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_int_equal(m_state.receive_call_count, 0);
+}
+
+int libspdm_req_async_test(void)
+{
+    const struct CMUnitTest test_cases[] = {
+        cmocka_unit_test(req_async_case1),
+        cmocka_unit_test(req_async_case2),
+        cmocka_unit_test(req_async_case3),
+    };
+
+    libspdm_test_context_t test_context = {
+        LIBSPDM_TEST_CONTEXT_VERSION,
+        true,
+        send_message,
+        receive_message,
+    };
+
+    libspdm_setup_test_context(&test_context);
+
+    return cmocka_run_group_tests(test_cases,
+                                  libspdm_unit_test_group_setup,
+                                  libspdm_unit_test_group_teardown);
+}
+
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */

@@ -118,6 +118,13 @@ libspdm_return_t libspdm_send_request(void *spdm_context, const uint32_t *sessio
         return status;
     }
 
+    #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (context->async_context.running) {
+        /* From here on the transport can have sent the message, or a part of it. */
+        context->async_context.exchange_open = true;
+    }
+    #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
     timeout = context->local_context.capability.rtt;
     status = context->send_message(context, message_size, message, timeout);
 
@@ -133,7 +140,7 @@ libspdm_return_t libspdm_send_request(void *spdm_context, const uint32_t *sessio
  * This function returns the timeout that libspdm_receive_response passes to
  * libspdm_device_receive_message_func.
  **/
-static uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_context)
+uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_context)
 {
     if (spdm_context->crypto_request) {
         return spdm_context->local_context.capability.rtt +
@@ -148,11 +155,11 @@ static uint64_t libspdm_get_response_timeout(const libspdm_context_t *spdm_conte
  * This function does what libspdm_receive_response does with the transport message that it
  * received.
  **/
-static libspdm_return_t libspdm_decode_response(void *spdm_context, const uint32_t *session_id,
-                                                bool is_app_message,
-                                                size_t message_size, void *message,
-                                                size_t *response_size,
-                                                void **response)
+libspdm_return_t libspdm_decode_response(void *spdm_context, const uint32_t *session_id,
+                                         bool is_app_message,
+                                         size_t message_size, void *message,
+                                         size_t *response_size,
+                                         void **response)
 {
     libspdm_context_t *context;
     void *temp_session_context;
@@ -743,8 +750,17 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
             spdm_context->last_spdm_request_size = request_size;
         }
 
-        status = libspdm_handle_large_request(
-            spdm_context, session_id, request_size, request);
+        #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+        if (spdm_context->async_context.running) {
+            /* libspdm_handle_large_request waits for each CHUNK_SEND_ACK. An asynchronous
+             * operation does not send a large SPDM request. */
+            status = LIBSPDM_STATUS_UNSUPPORTED_CAP;
+        } else
+        #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+        {
+            status = libspdm_handle_large_request(
+                spdm_context, session_id, request_size, request);
+        }
         #else  /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP*/
         status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
         #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP*/
