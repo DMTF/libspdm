@@ -20,6 +20,7 @@
 #define LIBSPDM_ASYNC_ERR_TEST_TOKEN 0x5A
 /* A message type that the transport layer of the unit tests does not know. */
 #define LIBSPDM_ASYNC_ERR_TEST_INVALID_MESSAGE_TYPE 0xFF
+#define LIBSPDM_ASYNC_ERR_TEST_NO_SESSION_ID 0x12345678
 #define LIBSPDM_ASYNC_ERR_TEST_LOG_SIZE 0x400
 /* More steps than an operation of these tests takes. An operation that does not end fails. */
 #define LIBSPDM_ASYNC_ERR_TEST_MAX_STEP_COUNT 0x100
@@ -508,6 +509,10 @@ static void req_async_err_case1(void **state)
     libspdm_context_t *spdm_context;
     libspdm_async_wait_t wait;
     uint8_t message[sizeof(spdm_message_header_t)];
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
     spdm_context = libspdm_async_err_test_new_context(state);
@@ -520,6 +525,16 @@ static void req_async_err_case1(void **state)
     assert_int_equal(wait.time_us, 0);
     status = libspdm_async_init_connection(spdm_context, false, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_digest(NULL, NULL, &slot_mask, total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+    status = libspdm_async_get_digest(spdm_context, NULL, &slot_mask, total_digest_buffer, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_process_message(NULL, sizeof(message), message, &wait);
@@ -595,6 +610,10 @@ static void req_async_err_case3(void **state)
     libspdm_context_t *spdm_context;
     libspdm_async_wait_t wait;
     uint8_t message[sizeof(spdm_message_header_t)];
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
     spdm_context = libspdm_async_err_test_new_context(state);
@@ -610,6 +629,14 @@ static void req_async_err_case3(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
     assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_digest(spdm_context, NULL, &slot_mask, total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_continue(spdm_context, &wait);
@@ -1225,6 +1252,53 @@ static void req_async_err_case19(void **state)
     assert_int_equal(m_state.request_count, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
 }
 
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/**
+ * Put the Requester where it is after VCA with a Responder that has certificates.
+ **/
+static void libspdm_async_err_test_set_negotiated(libspdm_context_t *spdm_context)
+{
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+}
+
+/**
+ * Test 20: GET_DIGESTS is to be sent in a session that does not exist.
+ * Expected behavior: libspdm_async_get_digest returns LIBSPDM_STATUS_INVALID_STATE_LOCAL, as
+ * libspdm_get_digest does. Nothing is sent and no operation is running.
+ **/
+static void req_async_err_case20(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint32_t session_id;
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_ERR_TEST_NO_SESSION_ID;
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_negotiated(spdm_context);
+    status = libspdm_get_digest(spdm_context, &session_id, &slot_mask, total_digest_buffer);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_negotiated(spdm_context);
+    status = libspdm_async_get_digest(spdm_context, &session_id, &slot_mask, total_digest_buffer,
+                                      &wait);
+    libspdm_async_err_test_assert_ended(spdm_context, &wait);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.send_call_count, 0);
+}
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
 int libspdm_req_async_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1255,6 +1329,9 @@ int libspdm_req_async_error_test(void)
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         cmocka_unit_test(req_async_err_case27),
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+        cmocka_unit_test(req_async_err_case20),
+        #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     };
 
     libspdm_test_context_t test_context = {

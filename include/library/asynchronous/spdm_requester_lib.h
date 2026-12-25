@@ -30,8 +30,9 @@ extern "C" {
  * ResponseNotReady an ERROR does not complete the exchange. The Responder can then still keep
  * something for the request, and a response can still arrive.
  *
- * libspdm then sets the connection state to LIBSPDM_CONNECTION_STATE_NOT_STARTED, so that the
- * next request is GET_VERSION, with libspdm_async_init_connection or libspdm_init_connection.
+ * libspdm then sets the connection state to LIBSPDM_CONNECTION_STATE_NOT_STARTED and frees each
+ * session, so that the next request is GET_VERSION, with libspdm_async_init_connection or
+ * libspdm_init_connection.
  *
  * A start function and a synchronous function that check the connection state return an error
  * until then. libspdm_send_data, libspdm_receive_data and libspdm_send_receive_data do not check
@@ -92,6 +93,25 @@ typedef struct {
 libspdm_return_t libspdm_async_init_connection(void *spdm_context, bool get_version_only,
                                                libspdm_async_wait_t *wait);
 
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/**
+ * Start the operation of libspdm_get_digest.
+ *
+ * slot_mask and total_digest_buffer must remain valid until the operation has ended or is
+ * canceled. They hold results only if the operation ended without an error.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_digest.
+ **/
+libspdm_return_t libspdm_async_get_digest(void *spdm_context, const uint32_t *session_id,
+                                          uint8_t *slot_mask, void *total_digest_buffer,
+                                          libspdm_async_wait_t *wait);
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
 /**
  * Process a message that the Integrator received for the running operation.
  *
@@ -141,7 +161,7 @@ libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t
  *
  * If a send is pending, its sender buffer is released.
  * If the exchange with the Responder is not complete, the connection state is
- * LIBSPDM_CONNECTION_STATE_NOT_STARTED: the next request is
+ * LIBSPDM_CONNECTION_STATE_NOT_STARTED and each session is freed: the next request is
  * GET_VERSION. This is the case while a request or RESPOND_IF_READY is being sent or its
  * response is awaited, and from ResponseNotReady until the response to the request is
  * received, also in a wait after Busy. It is not in the wait after Busy otherwise: a start

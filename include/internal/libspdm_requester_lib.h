@@ -705,6 +705,16 @@ libspdm_return_t libspdm_negotiate_algorithms_build_request(libspdm_context_t *s
 libspdm_return_t libspdm_negotiate_algorithms_process_response(
     libspdm_context_t *spdm_context, size_t spdm_response_size, void *response);
 
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/* The two halves of GET_DIGESTS, as for the requests above. */
+libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_context,
+                                                  const uint32_t *session_id,
+                                                  size_t *request_size, void **request);
+libspdm_return_t libspdm_get_digest_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
+    void *response, uint8_t *slot_mask, void *total_digest_buffer);
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /* The two halves of RESPOND_IF_READY, as for the requests above. */
 libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,
@@ -716,8 +726,10 @@ libspdm_return_t libspdm_respond_if_ready_process_response(
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
-/* Start an asynchronous operation. On error no operation was started. */
-libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, libspdm_async_wait_t *wait);
+/* Start an asynchronous operation. session_id is the secure session of the operation, or NULL.
+ * On error no operation was started. */
+libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, const uint32_t *session_id,
+                                     libspdm_async_wait_t *wait);
 
 /* Build and send the request with this request code. It becomes the current step of the
  * operation, with a new count of Busy retries. */

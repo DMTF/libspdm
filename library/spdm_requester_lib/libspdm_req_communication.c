@@ -40,7 +40,7 @@ libspdm_return_t libspdm_async_init_connection(void *spdm_context, bool get_vers
 
     context = spdm_context;
 
-    status = libspdm_async_begin(context, wait);
+    status = libspdm_async_begin(context, NULL, wait);
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         return status;
     }

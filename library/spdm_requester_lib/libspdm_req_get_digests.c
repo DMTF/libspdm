@@ -29,9 +29,9 @@ typedef struct {
  *
  * The other parameters are those of libspdm_try_get_digest.
  **/
-static libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_context,
-                                                         const uint32_t *session_id,
-                                                         size_t *request_size, void **request)
+libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm_context,
+                                                  const uint32_t *session_id,
+                                                  size_t *request_size, void **request)
 {
     libspdm_return_t status;
     spdm_get_digest_request_t *spdm_request;
@@ -98,15 +98,16 @@ static libspdm_return_t libspdm_get_digest_build_request(libspdm_context_t *spdm
  *
  * @param  spdm_context        A pointer to the SPDM context.
  * @param  spdm_response_size  The size in bytes of the response.
- * @param  spdm_response       A pointer to the response.
+ * @param  response            A pointer to the response.
  *
  * The other parameters are those of libspdm_try_get_digest.
  **/
-static libspdm_return_t libspdm_get_digest_process_response(
+libspdm_return_t libspdm_get_digest_process_response(
     libspdm_context_t *spdm_context, const uint32_t *session_id, size_t spdm_response_size,
-    libspdm_digests_response_max_t *spdm_response, uint8_t *slot_mask, void *total_digest_buffer)
+    void *response, uint8_t *slot_mask, void *total_digest_buffer)
 {
     libspdm_return_t status;
+    libspdm_digests_response_max_t *spdm_response;
     spdm_get_digest_request_t *spdm_request;
     size_t spdm_request_size;
     size_t digest_size;
@@ -122,6 +123,7 @@ static libspdm_return_t libspdm_get_digest_process_response(
 
     spdm_request = (void *)spdm_context->last_spdm_request;
     spdm_request_size = spdm_context->last_spdm_request_size;
+    spdm_response = response;
 
     /* -=[Validate Response Phase]=- */
     if (spdm_response_size < sizeof(spdm_message_header_t)) {
@@ -412,5 +414,29 @@ libspdm_return_t libspdm_get_digest(void *spdm_context, const uint32_t *session_
 
     return status;
 }
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_get_digest(void *spdm_context, const uint32_t *session_id,
+                                          uint8_t *slot_mask, void *total_digest_buffer,
+                                          libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, session_id, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    context->async_context.slot_mask = slot_mask;
+    context->async_context.total_digest_buffer = total_digest_buffer;
+    /* As libspdm_get_digest does. */
+    context->crypto_request = true;
+
+    return libspdm_async_start_step(context, SPDM_GET_DIGESTS, wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */

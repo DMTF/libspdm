@@ -614,8 +614,19 @@ typedef struct {
     size_t send_msg_log_size;
 #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
+    /* The secure session of the operation: its requests are sent and its responses are received
+     * as secured messages. The session is established before the operation starts. */
+    bool session_id_valid;
+    uint32_t session_id;
+
     /* libspdm_async_init_connection: GET_VERSION only. */
     bool get_version_only;
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    /* libspdm_async_get_digest: the Integrator's buffers for the results. */
+    uint8_t *slot_mask;
+    void *total_digest_buffer;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 } libspdm_async_context_t;
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 

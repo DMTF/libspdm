@@ -121,6 +121,8 @@ static void libspdm_async_send_done(libspdm_context_t *spdm_context)
  * This function starts an asynchronous operation. Only one operation runs in an SPDM context.
  *
  * @param  spdm_context  A pointer to the SPDM context.
+ * @param  session_id    The secure session of the operation, or NULL. It is kept for the
+ *                       operation.
  * @param  wait          On output, what the Integrator waits for. If an operation is running,
  *                       it describes that operation.
  *
@@ -129,7 +131,8 @@ static void libspdm_async_send_done(libspdm_context_t *spdm_context)
  * @retval LIBSPDM_STATUS_INVALID_PARAMETER    spdm_context or wait is NULL.
  * @retval LIBSPDM_STATUS_INVALID_STATE_LOCAL  An operation is running. It is not changed.
  **/
-libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, libspdm_async_wait_t *wait)
+libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, const uint32_t *session_id,
+                                     libspdm_async_wait_t *wait)
 {
     if (wait == NULL) {
         return LIBSPDM_STATUS_INVALID_PARAMETER;
@@ -147,30 +150,58 @@ libspdm_return_t libspdm_async_begin(libspdm_context_t *spdm_context, libspdm_as
 
     libspdm_zero_mem(&spdm_context->async_context, sizeof(spdm_context->async_context));
     spdm_context->async_context.running = true;
+    if (session_id != NULL) {
+        spdm_context->async_context.session_id_valid = true;
+        spdm_context->async_context.session_id = *session_id;
+    }
 
     return LIBSPDM_STATUS_SUCCESS;
 }
 
 /**
+ * The session id of the running operation.
+ *
+ * @return A pointer to the session id, or NULL if the operation is not in a secure session.
+ **/
+static const uint32_t *libspdm_async_get_session_id(const libspdm_context_t *spdm_context)
+{
+    if (!spdm_context->async_context.session_id_valid) {
+        return NULL;
+    }
+    return &spdm_context->async_context.session_id;
+}
+
+/**
  * This function is called when the operation ends. If the exchange with the Responder is not
- * complete, the Responder can still hold state for the operation: an outstanding request, or a
- * response that it keeps for RESPOND_IF_READY or for CHUNK_GET. The connection then has to
- * start again with GET_VERSION, which a Requester can send at any time and which clears that
- * state in the Responder.
+ * complete, the Responder can still hold state for the operation: an outstanding request, a
+ * response that it keeps for RESPOND_IF_READY or for CHUNK_GET, or the
+ * sequence numbers of a secure session. The connection then has to start again with GET_VERSION,
+ * which a Requester can send at any time and which clears that state in the Responder.
  *
  * The connection state is set as libspdm_handle_simple_error_response sets it for
  * RequestResynch, so that a request function returns LIBSPDM_STATUS_INVALID_STATE_LOCAL until
- * GET_VERSION.
+ * GET_VERSION. The sessions of the connection are freed: GET_VERSION ends them in the Responder.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  **/
 static void libspdm_async_check_exchange(libspdm_context_t *spdm_context)
 {
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    size_t index;
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+
     if (!spdm_context->async_context.exchange_open) {
         return;
     }
 
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NOT_STARTED;
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    for (index = 0; index < LIBSPDM_MAX_SESSION_COUNT; index++) {
+        if (spdm_context->session_info[index].session_id != INVALID_SESSION_ID) {
+            libspdm_free_session_id(spdm_context, spdm_context->session_info[index].session_id);
+        }
+    }
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
 /**
@@ -237,6 +268,13 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
         status = libspdm_negotiate_algorithms_build_request(spdm_context, &request_size,
                                                             &request);
         break;
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    case SPDM_GET_DIGESTS:
+        status = libspdm_get_digest_build_request(spdm_context,
+                                                  libspdm_async_get_session_id(spdm_context),
+                                                  &request_size, &request);
+        break;
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     case SPDM_RESPOND_IF_READY:
         status = libspdm_respond_if_ready_build_request(spdm_context, &request_size, &request);
@@ -254,7 +292,8 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
 
     /* Send the request and release the sender buffer, as libspdm_try_<request> does. If the
      * send is pending the sender buffer stays acquired until the send is complete. */
-    status = libspdm_send_spdm_request(spdm_context, NULL, request_size, request);
+    status = libspdm_send_spdm_request(spdm_context, libspdm_async_get_session_id(spdm_context),
+                                       request_size, request);
     if (!spdm_context->async_context.send_pending) {
         libspdm_release_sender_buffer(spdm_context);
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
@@ -339,6 +378,10 @@ static bool libspdm_async_is_answer(const libspdm_context_t *spdm_context,
         return spdm_response->request_response_code == SPDM_CAPABILITIES;
     case SPDM_NEGOTIATE_ALGORITHMS:
         return spdm_response->request_response_code == SPDM_ALGORITHMS;
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    case SPDM_GET_DIGESTS:
+        return spdm_response->request_response_code == SPDM_DIGESTS;
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         return false;
     }
@@ -388,6 +431,14 @@ static libspdm_return_t libspdm_async_process_response(libspdm_context_t *spdm_c
         *next_step = 0;
         return libspdm_negotiate_algorithms_process_response(spdm_context, response_size,
                                                              response);
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    case SPDM_GET_DIGESTS:
+        *next_step = 0;
+        return libspdm_get_digest_process_response(
+            spdm_context, libspdm_async_get_session_id(spdm_context), response_size, response,
+            spdm_context->async_context.slot_mask,
+            spdm_context->async_context.total_digest_buffer);
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         LIBSPDM_ASSERT(false);
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
@@ -464,8 +515,11 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
                          message, message_size);
         #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
-        /* What libspdm_receive_response does after it has received the message. */
-        status = libspdm_decode_response(context, NULL, false, message_size, transport_message,
+        /* What libspdm_receive_response does after it has received the message. An operation
+         * that takes a session id needs an established session, so the handshake case of
+         * libspdm_receive_spdm_response does not occur. */
+        status = libspdm_decode_response(context, libspdm_async_get_session_id(context), false,
+                                         message_size, transport_message,
                                          &response_size, &response);
         if (!LIBSPDM_STATUS_IS_ERROR(status)) {
             /* A message that cannot be decoded does not show that the Responder answered the

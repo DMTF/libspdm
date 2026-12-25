@@ -19,6 +19,19 @@
 #define LIBSPDM_ASYNC_TEST_RD_EXPONENT 3
 #define LIBSPDM_ASYNC_TEST_RD_TM 2
 #define LIBSPDM_ASYNC_TEST_TOKEN 0x5A
+#define LIBSPDM_ASYNC_TEST_SESSION_ID 0xFFFFFFFF
+#define LIBSPDM_ASYNC_TEST_CT_EXPONENT 12
+/* The time that the Requester waits for the response to a request with cryptographic
+ * processing. */
+#define LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT \
+    (LIBSPDM_ASYNC_TEST_RTT + ((uint64_t)1 << LIBSPDM_ASYNC_TEST_CT_EXPONENT))
+/* The slots of the mock Responder that have a certificate chain. The digest of a slot is filled
+ * with one value, which is this value for the first slot. */
+#define LIBSPDM_ASYNC_TEST_SLOT_MASK 0x03
+#define LIBSPDM_ASYNC_TEST_SLOT_COUNT 2
+#define LIBSPDM_ASYNC_TEST_DIGEST_VALUE 0xD0
+/* What a test fills a buffer with that libspdm must not write. */
+#define LIBSPDM_ASYNC_TEST_NOT_WRITTEN 0xEE
 /* GET_VERSION, GET_CAPABILITIES and NEGOTIATE_ALGORITHMS. */
 #define LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT 3
 #define LIBSPDM_ASYNC_TEST_LOG_SIZE 0x1000
@@ -27,6 +40,10 @@
 #define LIBSPDM_ASYNC_TEST_MESSAGE_SIZE (LIBSPDM_TEST_TRANSPORT_HEADER_SIZE + \
                                          LIBSPDM_MAX_SPDM_MSG_SIZE + \
                                          LIBSPDM_TEST_TRANSPORT_TAIL_SIZE)
+/* The cases of GET_DIGESTS in a secure session are built. */
+#define LIBSPDM_ASYNC_TEST_SESSION \
+    ((LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && \
+     ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)))
 
 #pragma pack(1)
 typedef struct {
@@ -81,6 +98,11 @@ typedef struct {
     uint8_t not_ready_code;
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    /* The request that was sent last was a secured message. */
+    bool secured;
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
     /* The sum of the times that the Requester waited for a response: the timeouts that
      * libspdm_device_receive_message_func got, or the times of LIBSPDM_ASYNC_WAIT_RESPONSE. */
     uint64_t response_time_us;
@@ -116,7 +138,32 @@ typedef struct {
      * RESPOND_IF_READY. */
     size_t wait_time_count;
     uint64_t wait_time_us;
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    /* M1/M2 after GET_DIGESTS: its messages, or its hash. */
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    size_t message_b_size;
+    uint8_t message_b[LIBSPDM_MAX_MESSAGE_B_BUFFER_SIZE];
+    #else
+    bool m1m2_hash_valid;
+    uint8_t m1m2_hash[LIBSPDM_MAX_HASH_SIZE];
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    /* The Requester has the session of the tests. */
+    bool session_found;
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    /* The sequence numbers of the session, if the Requester has one. */
+    uint64_t request_sequence_number;
+    uint64_t response_sequence_number;
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 } libspdm_async_test_result_t;
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/* What libspdm_get_digest and libspdm_async_get_digest return. */
+typedef struct {
+    uint8_t slot_mask;
+    uint8_t total_digest_buffer[LIBSPDM_MAX_HASH_SIZE * SPDM_MAX_SLOT_COUNT];
+} libspdm_async_test_digest_t;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /* How often libspdm_sleep was called. The error tests of the asynchronous Requester use it
  * too. */
@@ -128,12 +175,22 @@ static libspdm_async_test_setting_t m_setting;
 static libspdm_async_test_state_t m_state;
 static libspdm_async_test_result_t m_synchronous_result;
 static libspdm_async_test_result_t m_async_result;
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+static libspdm_async_test_digest_t m_synchronous_digest;
+static libspdm_async_test_digest_t m_async_digest;
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 /* The SPDM response, with room for the transport header before it. */
 static uint8_t m_response_buffer[LIBSPDM_ASYNC_TEST_MESSAGE_SIZE];
 #if LIBSPDM_ENABLE_MSG_LOG
 static uint8_t m_msg_log_buffer[LIBSPDM_ASYNC_TEST_LOG_SIZE];
 #endif /* LIBSPDM_ENABLE_MSG_LOG */
+#if LIBSPDM_ASYNC_TEST_SESSION
+/* The transport message of a response in the session, and the request that the mock Responder
+ * decoded. */
+static uint8_t m_secured_buffer[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
+static uint8_t m_decode_buffer[LIBSPDM_MAX_SENDER_RECEIVER_BUFFER_SIZE];
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
 
 /**
  * libspdm_sleep of this test program. It is used instead of the one in the platform library. It
@@ -168,6 +225,51 @@ static void libspdm_async_test_take_request(const void *spdm_request, size_t spd
     m_state.request_count++;
 }
 
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * The mock Responder encodes and decodes with the secured message context of the Requester, as the
+ * other tests of secured messages do. The Requester has not yet counted the message that the mock
+ * Responder handled, so the count is put back.
+ **/
+static void libspdm_async_test_restore_sequence_number(libspdm_context_t *spdm_context)
+{
+    libspdm_session_info_t *session_info;
+    libspdm_secured_message_context_t *secured_message_context;
+
+    session_info = libspdm_get_session_info_via_session_id(spdm_context,
+                                                           LIBSPDM_ASYNC_TEST_SESSION_ID);
+    assert_non_null(session_info);
+    secured_message_context = session_info->secured_message_context;
+    secured_message_context->application_secret.response_data_sequence_number--;
+}
+
+/**
+ * Decode the secured message that the mock transport sent last, and take its SPDM request.
+ **/
+static void libspdm_async_test_take_secured_request(libspdm_context_t *spdm_context)
+{
+    libspdm_return_t status;
+    uint32_t *session_id;
+    bool is_app_message;
+    void *message;
+    size_t message_size;
+
+    session_id = NULL;
+    message = m_decode_buffer;
+    message_size = sizeof(m_decode_buffer);
+    status = libspdm_transport_test_decode_message(spdm_context, &session_id, &is_app_message,
+                                                   false, m_state.send_size, m_state.send_copy,
+                                                   &message_size, &message);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_non_null(session_id);
+    assert_false(is_app_message);
+    libspdm_async_test_restore_sequence_number(spdm_context);
+    m_state.secured = true;
+
+    libspdm_async_test_take_request(message, message_size);
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
 /**
  * The mock transport. The mock Responder gets the message that it sends.
  * It can tell libspdm that it has not sent the message yet. libspdm must then give it the same
@@ -198,6 +300,15 @@ static libspdm_return_t send_message(
     }
 
     m_state.send_in_progress = false;
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    if (((const libspdm_test_message_header_t *)request)->message_type ==
+        LIBSPDM_TEST_MESSAGE_TYPE_SECURED_TEST) {
+        libspdm_async_test_take_secured_request(spdm_context);
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+    m_state.secured = false;
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 
     libspdm_async_test_take_request(
         (const uint8_t *)request + sizeof(libspdm_test_message_header_t),
@@ -268,6 +379,29 @@ static size_t libspdm_async_test_build_algorithms(void *response)
 
     return sizeof(spdm_algorithms_response_t);
 }
+
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+static size_t libspdm_async_test_build_digests(void *response)
+{
+    spdm_digest_response_t *spdm_response;
+    size_t hash_size;
+    size_t index;
+
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(spdm_digest_response_t));
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_DIGESTS;
+    spdm_response->header.param2 = LIBSPDM_ASYNC_TEST_SLOT_MASK;
+    for (index = 0; index < LIBSPDM_ASYNC_TEST_SLOT_COUNT; index++) {
+        libspdm_set_mem((uint8_t *)(spdm_response + 1) + index * hash_size, hash_size,
+                        (uint8_t)(LIBSPDM_ASYNC_TEST_DIGEST_VALUE + index));
+    }
+
+    return sizeof(spdm_digest_response_t) + LIBSPDM_ASYNC_TEST_SLOT_COUNT * hash_size;
+}
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /**
@@ -351,6 +485,10 @@ static size_t libspdm_async_test_build_response(void *response)
         return libspdm_async_test_build_capabilities(response);
     case SPDM_NEGOTIATE_ALGORITHMS:
         return libspdm_async_test_build_algorithms(response);
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    case SPDM_GET_DIGESTS:
+        return libspdm_async_test_build_digests(response);
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
         assert_true(false);
         return 0;
@@ -366,9 +504,26 @@ static void libspdm_async_test_get_message(libspdm_context_t *spdm_context,
     libspdm_return_t status;
     uint8_t *spdm_response;
     size_t spdm_response_size;
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    uint32_t session_id;
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 
     spdm_response = m_response_buffer + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
     spdm_response_size = libspdm_async_test_build_response(spdm_response);
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    if (m_state.secured) {
+        session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+        *message = m_secured_buffer;
+        *message_size = sizeof(m_secured_buffer);
+        status = libspdm_transport_test_encode_message(spdm_context, &session_id, false, false,
+                                                       spdm_response_size, spdm_response,
+                                                       message_size, message);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        libspdm_async_test_restore_sequence_number(spdm_context);
+        return;
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 
     *message = NULL;
     *message_size = sizeof(m_response_buffer) - LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
@@ -544,6 +699,14 @@ static libspdm_context_t *libspdm_async_test_new_context(void **state)
 static void libspdm_async_test_get_result(libspdm_context_t *spdm_context, libspdm_return_t status,
                                           libspdm_async_test_result_t *result)
 {
+    #if (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT)
+    void *hash_context;
+    #endif /* (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT) && !(LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT) */
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    libspdm_session_info_t *session_info;
+    libspdm_secured_message_context_t *secured_message_context;
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
     libspdm_zero_mem(result, sizeof(libspdm_async_test_result_t));
 
     result->status = status;
@@ -572,6 +735,39 @@ static void libspdm_async_test_get_result(libspdm_context_t *spdm_context, libsp
      * Integrator to wait. */
     result->wait_time_count = g_libspdm_async_test_sleep_count + m_state.wait_time_count;
     result->wait_time_us = g_libspdm_async_test_sleep_time_us + m_state.wait_time_us;
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    result->message_b_size = libspdm_get_managed_buffer_size(&spdm_context->transcript.message_b);
+    libspdm_copy_mem(result->message_b, sizeof(result->message_b),
+                     libspdm_get_managed_buffer(&spdm_context->transcript.message_b),
+                     result->message_b_size);
+    #else
+    /* libspdm keeps a hash context for M1/M2. The hash is taken from a copy of it. */
+    if (spdm_context->transcript.digest_context_m1m2 != NULL) {
+        hash_context = libspdm_hash_new(spdm_context->connection_info.algorithm.base_hash_algo);
+        assert_non_null(hash_context);
+        assert_true(libspdm_hash_duplicate(spdm_context->connection_info.algorithm.base_hash_algo,
+                                           spdm_context->transcript.digest_context_m1m2,
+                                           hash_context));
+        assert_true(libspdm_hash_final(spdm_context->connection_info.algorithm.base_hash_algo,
+                                       hash_context, result->m1m2_hash));
+        libspdm_hash_free(spdm_context->connection_info.algorithm.base_hash_algo, hash_context);
+        result->m1m2_hash_valid = true;
+    }
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    session_info = libspdm_get_session_info_via_session_id(spdm_context,
+                                                           LIBSPDM_ASYNC_TEST_SESSION_ID);
+    if (session_info != NULL) {
+        result->session_found = true;
+        secured_message_context = session_info->secured_message_context;
+        result->request_sequence_number =
+            secured_message_context->application_secret.request_data_sequence_number;
+        result->response_sequence_number =
+            secured_message_context->application_secret.response_data_sequence_number;
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 }
 
 /**
@@ -580,11 +776,13 @@ static void libspdm_async_test_get_result(libspdm_context_t *spdm_context, libsp
  * The Integrator was told to wait as long for the responses as the synchronous function told
  * libspdm_device_receive_message_func.
  * The Integrator waited as often and as long as the synchronous function did in libspdm_sleep.
+ * In a session the sequence numbers are the same.
  **/
 static void libspdm_async_test_assert_same_result(void)
 {
     assert_int_equal(m_async_result.status, m_synchronous_result.status);
     assert_int_equal(m_async_result.connection_state, m_synchronous_result.connection_state);
+    assert_int_equal(m_async_result.session_found, m_synchronous_result.session_found);
     assert_int_equal(m_async_result.version, m_synchronous_result.version);
     assert_memory_equal(&m_async_result.capability, &m_synchronous_result.capability,
                         sizeof(m_synchronous_result.capability));
@@ -605,6 +803,23 @@ static void libspdm_async_test_assert_same_result(void)
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
     assert_int_equal(m_async_result.wait_time_count, m_synchronous_result.wait_time_count);
     assert_int_equal(m_async_result.wait_time_us, m_synchronous_result.wait_time_us);
+    #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(m_async_result.message_b_size, m_synchronous_result.message_b_size);
+    assert_memory_equal(m_async_result.message_b, m_synchronous_result.message_b,
+                        m_synchronous_result.message_b_size);
+    #else
+    assert_int_equal(m_async_result.m1m2_hash_valid, m_synchronous_result.m1m2_hash_valid);
+    assert_memory_equal(m_async_result.m1m2_hash, m_synchronous_result.m1m2_hash,
+                        sizeof(m_synchronous_result.m1m2_hash));
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+    #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    assert_int_equal(m_async_result.request_sequence_number,
+                     m_synchronous_result.request_sequence_number);
+    assert_int_equal(m_async_result.response_sequence_number,
+                     m_synchronous_result.response_sequence_number);
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
 }
 
 /**
@@ -1239,6 +1454,374 @@ static void req_async_case12(void **state)
     libspdm_async_test_assert_same_result();
 }
 
+#if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+/**
+ * Put the Requester where it is after VCA with a Responder that has certificates.
+ **/
+static void libspdm_async_test_set_negotiated(libspdm_context_t *spdm_context)
+{
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.ct_exponent = LIBSPDM_ASYNC_TEST_CT_EXPONENT;
+    spdm_context->connection_info.capability.flags = SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CERT_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    /* VCA leaves it clear. GET_DIGESTS has the timeout of a request with cryptographic
+     * processing. */
+    spdm_context->crypto_request = false;
+}
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Give the Requester an established session with the mock Responder.
+ **/
+static void libspdm_async_test_set_session(libspdm_context_t *spdm_context)
+{
+    libspdm_session_info_t *session_info;
+
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, LIBSPDM_ASYNC_TEST_SESSION_ID,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+/**
+ * Get the digests with the synchronous function or with the asynchronous operation.
+ *
+ * @param  session_id  If not NULL, GET_DIGESTS is sent in this session, which is established
+ *                     here.
+ **/
+static void libspdm_async_test_get_digest(void **state, bool is_async, const uint32_t *session_id,
+                                          libspdm_async_test_digest_t *digest,
+                                          libspdm_async_test_result_t *result)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    if (session_id != NULL) {
+        libspdm_async_test_set_session(spdm_context);
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+    libspdm_zero_mem(digest, sizeof(libspdm_async_test_digest_t));
+
+    if (is_async) {
+        status = libspdm_async_get_digest(spdm_context, session_id, &digest->slot_mask,
+                                          digest->total_digest_buffer, &wait);
+        status = libspdm_async_test_run(spdm_context, status, &wait);
+        assert_int_equal(m_state.receive_call_count, 0);
+        assert_int_equal(g_libspdm_async_test_sleep_count, 0);
+    } else {
+        status = libspdm_get_digest(spdm_context, session_id, &digest->slot_mask,
+                                    digest->total_digest_buffer);
+    }
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    assert_int_equal(m_state.secured, session_id != NULL);
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+    libspdm_async_test_get_result(spdm_context, status, result);
+}
+
+/**
+ * Get the digests both ways, and compare.
+ *
+ * @param  send_pending_count  How often the transport of the asynchronous operation does not
+ *                             send a message at once.
+ **/
+static void libspdm_async_test_compare_digest(void **state, const uint32_t *session_id,
+                                              size_t send_pending_count)
+{
+    size_t hash_size;
+
+    hash_size = libspdm_get_hash_size(g_libspdm_use_hash_algo);
+
+    libspdm_async_test_get_digest(state, false, session_id, &m_synchronous_digest,
+                                  &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS);
+    /* The digests of the mock Responder, and nothing after them. */
+    assert_int_equal(m_synchronous_digest.slot_mask, LIBSPDM_ASYNC_TEST_SLOT_MASK);
+    assert_int_equal(m_synchronous_digest.total_digest_buffer[0],
+                     LIBSPDM_ASYNC_TEST_DIGEST_VALUE);
+    assert_int_equal(
+        m_synchronous_digest.total_digest_buffer[LIBSPDM_ASYNC_TEST_SLOT_COUNT * hash_size - 1],
+        LIBSPDM_ASYNC_TEST_DIGEST_VALUE + LIBSPDM_ASYNC_TEST_SLOT_COUNT - 1);
+    assert_int_equal(
+        m_synchronous_digest.total_digest_buffer[LIBSPDM_ASYNC_TEST_SLOT_COUNT * hash_size], 0);
+
+    m_setting.send_pending_count = send_pending_count;
+    libspdm_async_test_get_digest(state, true, session_id, &m_async_digest, &m_async_result);
+    assert_int_equal(m_state.wait_send_count, m_state.request_count * send_pending_count);
+    libspdm_async_test_assert_same_result();
+    assert_memory_equal(&m_async_digest, &m_synchronous_digest, sizeof(m_synchronous_digest));
+}
+
+/**
+ * Test 13: libspdm_async_get_digest outside a session.
+ * Expected behavior: the operation sends GET_DIGESTS, waits for DIGESTS as long as a request with
+ * cryptographic processing waits, and returns the slot mask and the digests of the Responder.
+ * libspdm does not call libspdm_device_receive_message_func or libspdm_sleep. The request and
+ * the result are the same as with libspdm_get_digest.
+ **/
+static void req_async_case13(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_digest(state, NULL, 0);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+}
+
+/**
+ * Test 14: as test 13, and the transport does not send a message at once.
+ * Expected behavior: as test 13, and the operation tells the Integrator to wait for the send.
+ **/
+static void req_async_case14(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_digest(state, NULL, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+}
+
+/**
+ * Test 15: the Responder answers GET_DIGESTS with Busy twice, and then with DIGESTS.
+ * Expected behavior: after Busy the operation tells the Integrator to wait for the retry delay
+ * time, and libspdm_async_continue sends GET_DIGESTS again. The requests and the result are the
+ * same as with libspdm_get_digest.
+ **/
+static void req_async_case15(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_count = LIBSPDM_ASYNC_TEST_BUSY_COUNT;
+
+    libspdm_async_test_compare_digest(state, NULL, 0);
+    assert_int_equal(m_synchronous_result.request_count, LIBSPDM_ASYNC_TEST_BUSY_COUNT + 1);
+    assert_int_equal(m_state.wait_time_count, LIBSPDM_ASYNC_TEST_BUSY_COUNT);
+    assert_int_equal(m_state.wait_time_us,
+                     LIBSPDM_ASYNC_TEST_BUSY_COUNT * LIBSPDM_ASYNC_TEST_RETRY_DELAY_TIME);
+}
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 16: the Responder answers GET_DIGESTS with ResponseNotReady, and then RESPOND_IF_READY
+ * with DIGESTS.
+ * Expected behavior: after ResponseNotReady the operation tells the Integrator to wait for the
+ * time that the Responder asked for, and libspdm_async_continue sends RESPOND_IF_READY. The
+ * operation waits for each of the two responses as long as a request with cryptographic
+ * processing waits. The requests and the result are the same as with libspdm_get_digest.
+ **/
+static void req_async_case16(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.not_ready = true;
+
+    libspdm_async_test_compare_digest(state, NULL, 0);
+    /* GET_DIGESTS and RESPOND_IF_READY. */
+    assert_int_equal(m_synchronous_result.request_count, 2);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     2 * LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.wait_time_us, (uint64_t)1 << LIBSPDM_ASYNC_TEST_RD_EXPONENT);
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Test 17: libspdm_async_get_digest in a session.
+ * Expected behavior: GET_DIGESTS and DIGESTS are secured messages of the session. The request and
+ * the result are the same as with libspdm_get_digest, and so are the sequence numbers of the
+ * session.
+ **/
+static void req_async_case17(void **state)
+{
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_digest(state, &session_id, 0);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    /* One secured request and one secured response. */
+    assert_int_equal(m_async_result.request_sequence_number, 1);
+    assert_int_equal(m_async_result.response_sequence_number, 1);
+}
+
+/**
+ * Test 18: as test 17, and the transport does not send a message at once.
+ * Expected behavior: as test 17. The secured request is encoded once: libspdm_async_continue
+ * gives the transport the same message again, and the sequence number of the requests counts one
+ * message.
+ **/
+static void req_async_case18(void **state)
+{
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_digest(state, &session_id, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+    assert_int_equal(m_async_result.request_sequence_number, 1);
+    assert_int_equal(m_async_result.response_sequence_number, 1);
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+/**
+ * Test 19: the Integrator cancels libspdm_async_get_digest while it waits for DIGESTS.
+ * Expected behavior: libspdm_async_cancel ends the operation. DIGESTS, which arrives later, is not
+ * accepted, and the slot mask and the digest buffer of the canceled operation are not written.
+ * GET_DIGESTS is outstanding, so libspdm refuses a request until the connection has started
+ * again. After a new connection a new operation writes its own slot mask and digest buffer only.
+ **/
+static void req_async_case19(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    libspdm_async_test_digest_t canceled_digest;
+    libspdm_async_test_digest_t not_written;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_set_mem(&canceled_digest, sizeof(canceled_digest), LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    libspdm_set_mem(&not_written, sizeof(not_written), LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    status = libspdm_async_get_digest(spdm_context, NULL, &canceled_digest.slot_mask,
+                                      canceled_digest.total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.request_count, 1);
+
+    /* DIGESTS does not arrive in time. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* DIGESTS arrives late. */
+    status = libspdm_async_test_process_message(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_memory_equal(&canceled_digest, &not_written, sizeof(not_written));
+
+    /* GET_DIGESTS is outstanding. A request is refused until the connection has started again,
+     * by an asynchronous start function and by a synchronous function. */
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    status = libspdm_async_get_digest(spdm_context, NULL, &canceled_digest.slot_mask,
+                                      canceled_digest.total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_false(spdm_context->async_context.running);
+    status = libspdm_get_digest(spdm_context, NULL, &canceled_digest.slot_mask,
+                                canceled_digest.total_digest_buffer);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_memory_equal(&canceled_digest, &not_written, sizeof(not_written));
+    assert_int_equal(m_state.request_count, 1);
+
+    /* The new connection. */
+    status = libspdm_async_init_connection(spdm_context, false, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NEGOTIATED);
+    assert_int_equal(m_state.request_count, 1 + LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+
+    libspdm_zero_mem(&m_async_digest, sizeof(m_async_digest));
+    status = libspdm_async_get_digest(spdm_context, NULL, &m_async_digest.slot_mask,
+                                      m_async_digest.total_digest_buffer, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_async_digest.slot_mask, LIBSPDM_ASYNC_TEST_SLOT_MASK);
+    assert_int_equal(m_async_digest.total_digest_buffer[0], LIBSPDM_ASYNC_TEST_DIGEST_VALUE);
+    assert_memory_equal(&canceled_digest, &not_written, sizeof(not_written));
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_DIGESTS);
+    assert_int_equal(m_state.request_count, 2 + LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_int_equal(m_state.receive_call_count, 0);
+}
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Test 86: the Integrator cancels libspdm_async_get_digest in a session while it waits for
+ * DIGESTS, and makes the new connection that libspdm requires. It then uses the session ID of
+ * the session that the cancel freed.
+ * Expected behavior: libspdm_async_cancel frees the session. After the new connection
+ * libspdm_async_get_digest and libspdm_get_digest return LIBSPDM_STATUS_INVALID_STATE_LOCAL for
+ * that session ID. Nothing is sent and no operation is running.
+ **/
+static void req_async_case86(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_async_test_set_session(spdm_context);
+    assert_non_null(libspdm_get_session_info_via_session_id(spdm_context, session_id));
+
+    libspdm_zero_mem(&m_async_digest, sizeof(m_async_digest));
+    status = libspdm_async_get_digest(spdm_context, &session_id, &m_async_digest.slot_mask,
+                                      m_async_digest.total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(m_state.request_count, 1);
+
+    /* DIGESTS does not arrive in time. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, session_id));
+
+    /* The new connection. */
+    status = libspdm_async_init_connection(spdm_context, false, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NEGOTIATED);
+    assert_int_equal(m_state.request_count, 1 + LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, session_id));
+
+    status = libspdm_async_get_digest(spdm_context, &session_id, &m_async_digest.slot_mask,
+                                      m_async_digest.total_digest_buffer, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_false(spdm_context->async_context.running);
+    status = libspdm_get_digest(spdm_context, &session_id, &m_async_digest.slot_mask,
+                                m_async_digest.total_digest_buffer);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(m_async_digest.slot_mask, 0);
+    assert_int_equal(m_state.request_count, 1 + LIBSPDM_ASYNC_TEST_VCA_REQUEST_COUNT);
+    assert_int_equal(m_state.receive_call_count, 0);
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+#endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
 int libspdm_req_async_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1260,6 +1843,22 @@ int libspdm_req_async_test(void)
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         cmocka_unit_test(req_async_case11),
         cmocka_unit_test(req_async_case12),
+        #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+        cmocka_unit_test(req_async_case13),
+        cmocka_unit_test(req_async_case14),
+        cmocka_unit_test(req_async_case15),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_case16),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        #if LIBSPDM_ASYNC_TEST_SESSION
+        cmocka_unit_test(req_async_case17),
+        cmocka_unit_test(req_async_case18),
+        #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        cmocka_unit_test(req_async_case19),
+        #if LIBSPDM_ASYNC_TEST_SESSION
+        cmocka_unit_test(req_async_case86),
+        #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     };
 
     libspdm_test_context_t test_context = {
