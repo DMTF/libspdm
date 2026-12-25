@@ -211,6 +211,10 @@ libspdm_return_t libspdm_encode_secured_message(
         cipher_text_size = plain_text_size;
         total_secured_message_size = record_header_size + cipher_text_size + aead_tag_size;
 
+        if (cipher_text_size + aead_tag_size > UINT16_MAX) {
+            return LIBSPDM_STATUS_INVALID_MSG_SIZE;
+        }
+
         LIBSPDM_ASSERT(*secured_message_size >= total_secured_message_size);
         if (*secured_message_size < total_secured_message_size) {
             *secured_message_size = total_secured_message_size;
@@ -257,6 +261,10 @@ libspdm_return_t libspdm_encode_secured_message(
     case LIBSPDM_SESSION_TYPE_MAC_ONLY:
         total_secured_message_size =
             record_header_size + app_message_size + aead_tag_size;
+
+        if (app_message_size + aead_tag_size > UINT16_MAX) {
+            return LIBSPDM_STATUS_INVALID_MSG_SIZE;
+        }
 
         LIBSPDM_ASSERT(*secured_message_size >= total_secured_message_size);
         if (*secured_message_size < total_secured_message_size) {
