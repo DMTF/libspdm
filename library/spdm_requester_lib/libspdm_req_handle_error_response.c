@@ -105,6 +105,7 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
                                                            uint8_t expected_response_code)
 {
     libspdm_return_t status;
+    libspdm_return_t send_status;
     spdm_response_if_ready_request_t *spdm_request;
     size_t spdm_request_size;
 
@@ -113,27 +114,25 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
      * the response buffer is in acquired state, so release it*/
     libspdm_release_receiver_buffer (spdm_context);
 
-    status = libspdm_respond_if_ready_build_request(spdm_context, &spdm_request_size,
-                                                    (void **)&spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
-        return status;
-    }
-    status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size, spdm_request);
-    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+    send_status = libspdm_respond_if_ready_build_request(spdm_context, &spdm_request_size,
+                                                         (void **)&spdm_request);
+    if (!LIBSPDM_STATUS_IS_ERROR(send_status)) {
+        send_status = libspdm_send_spdm_request(spdm_context, session_id, spdm_request_size,
+                                                spdm_request);
         libspdm_release_sender_buffer (spdm_context);
-        /* need acquire response buffer, so that the caller can release it */
-        status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
-        return status;
     }
-    libspdm_release_sender_buffer (spdm_context);
 
-    /* receive
-     * do not release response buffer in case of error, because caller will release it*/
-
+    /* The caller releases the receiver buffer, also if RESPOND_IF_READY was not sent. */
     status = libspdm_acquire_receiver_buffer (spdm_context, response_size, response);
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
         return status;
     }
+    if (LIBSPDM_STATUS_IS_ERROR(send_status)) {
+        return send_status;
+    }
+
+    /* receive
+     * do not release response buffer in case of error, because caller will release it*/
     LIBSPDM_ASSERT (*response_size >=
                     spdm_context->local_context.capability.transport_header_size);
 

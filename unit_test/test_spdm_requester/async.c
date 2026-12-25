@@ -3935,20 +3935,22 @@ static void req_async_case33(void **state)
  * Test 34: the Responder answers GET_CERTIFICATE with ResponseNotReady, and the transport
  * cannot send RESPOND_IF_READY.
  * Expected behavior: libspdm_async_continue returns the status of
- * libspdm_device_send_message_func, as it does in the other operations, and the operation has
- * ended. LIBSPDM_STATUS_SEND_FAIL is for a GET_CERTIFICATE that cannot be sent.
+ * libspdm_device_send_message_func, and the operation has ended. The result is the same as
+ * with libspdm_get_certificate.
  **/
 static void req_async_case34(void **state)
 {
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* libspdm gave RESPOND_IF_READY to the transport, and cannot tell what the transport did
+     * with it. */
+    m_setting.restart = true;
     m_setting.not_ready = true;
     m_setting.send_fail_code = SPDM_RESPOND_IF_READY;
 
-    libspdm_async_test_get_certificate(state, true, NULL,
-                                       sizeof(m_async_certificate.cert_chain),
-                                       &m_async_certificate, &m_async_result);
-    assert_int_equal(m_async_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
-    assert_int_equal(m_async_result.request_count, 1);
+    libspdm_async_test_compare_certificate(state, NULL,
+                                           sizeof(m_synchronous_certificate.cert_chain), 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
+    assert_int_equal(m_synchronous_result.request_count, 1);
     assert_int_equal(m_state.wait_time_count, 1);
     assert_int_equal(m_state.send_call_count, 2);
 
