@@ -54,6 +54,26 @@
 #define LIBSPDM_ASYNC_TEST_INVALID_MESSAGE_TYPE 0xFF
 /* The handle of a large SPDM response of the mock Responder. */
 #define LIBSPDM_ASYNC_TEST_CHUNK_HANDLE 0x33
+/* The cases of GET_MEASUREMENTS are built. The Requester verifies the signature of MEASUREMENTS
+ * with the certificate chain of the mock Responder. */
+#define LIBSPDM_ASYNC_TEST_MEASUREMENT \
+    ((LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP) && (LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT))
+/* The measurement blocks of the mock Responder have the indexes 1 to this number. The value of
+ * a measurement block is filled with one value, which is this value plus its index. */
+#define LIBSPDM_ASYNC_TEST_BLOCK_COUNT 3
+#define LIBSPDM_ASYNC_TEST_BLOCK_VALUE 0xB0
+/* What the nonce of GET_MEASUREMENTS and the nonce of MEASUREMENTS are filled with. */
+#define LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE 0x3C
+#define LIBSPDM_ASYNC_TEST_RESPONDER_NONCE_VALUE 0x5C
+/* What the requester context that the Integrator gives for GET_MEASUREMENTS is filled with. */
+#define LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE 0x7C
+/* What a test puts into the measurement transcript before GET_MEASUREMENTS is sent, in place of
+ * an earlier GET_MEASUREMENTS without a signature and its MEASUREMENTS: the size and the value
+ * of each byte. */
+#define LIBSPDM_ASYNC_TEST_EARLIER_SIZE 0x40
+#define LIBSPDM_ASYNC_TEST_EARLIER_VALUE 0xE1
+/* The size of the buffer for L1/L2 of the mock Responder. */
+#define LIBSPDM_ASYNC_TEST_L1L2_SIZE 0x400
 
 #pragma pack(1)
 typedef struct {
@@ -102,6 +122,28 @@ typedef struct {
     uint32_t data_transfer_size;
     #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    /* The measurement transcript of the Requester and L1/L2 of the mock Responder are not empty
+     * when GET_MEASUREMENTS is sent. */
+    bool earlier_measurements;
+    /* The signature of MEASUREMENTS is not the signature of the Responder. */
+    bool wrong_signature;
+    /* MEASUREMENTS says that it has one measurement block more than it has. */
+    bool wrong_number_of_blocks;
+    /* libspdm_device_receive_message_func cannot receive a response. */
+    bool receive_fail;
+    /* GET_MEASUREMENTS is answered with ERROR(DecryptError). */
+    bool decrypt_error;
+    /* The connection has SPDM 1.3, in which GET_MEASUREMENTS has a requester context. */
+    bool version_13;
+    /* GET_MEASUREMENTS is answered with a message that is not MEASUREMENTS and not ERROR. */
+    bool other_response;
+    /* The function that gets the measurements: 0 for libspdm_get_measurement_ex2, 1 for
+     * libspdm_get_measurement, 2 for libspdm_get_measurement_ex. */
+    uint8_t measurement_function;
+    /* If not 0, the size of the buffer that the Integrator gives for the measurement record. */
+    uint32_t record_length;
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 } libspdm_async_test_setting_t;
 
 /* What the mock Responder and the mock transport keep for one Requester context. */
@@ -158,6 +200,21 @@ typedef struct {
      * chain. */
     size_t verify_call_count;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    /* The SPDM context of the Requester. The mock Responder signs MEASUREMENTS with it, as the
+     * other tests of signed responses do. */
+    libspdm_context_t *spdm_context;
+    /* The GET_MEASUREMENTS that was sent last. RESPOND_IF_READY for it is answered with its
+     * MEASUREMENTS. */
+    spdm_get_measurements_request_t get_measurements_request;
+    /* The requester context of the GET_MEASUREMENTS of SPDM 1.3 that was sent last. */
+    uint8_t requester_context[SPDM_REQ_CONTEXT_SIZE];
+    /* L1/L2 of the mock Responder: each GET_MEASUREMENTS and its MEASUREMENTS since the last
+     * signature. */
+    size_t l1l2_size;
+    uint8_t l1l2[LIBSPDM_ASYNC_TEST_L1L2_SIZE];
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 } libspdm_async_test_state_t;
 
 /* What a synchronous function and its asynchronous operation are compared in. */
@@ -220,6 +277,29 @@ typedef struct {
 } libspdm_async_test_certificate_t;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ASYNC_TEST_MEASUREMENT
+/* What libspdm_get_measurement_ex2 and libspdm_async_get_measurement_ex2 return, and the
+ * measurement transcript that they leave in the SPDM context. */
+typedef struct {
+    uint8_t content_changed;
+    uint8_t number_of_blocks;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE];
+    uint8_t requester_nonce[SPDM_NONCE_SIZE];
+    uint8_t responder_nonce[SPDM_NONCE_SIZE];
+    size_t opaque_data_size;
+    uint8_t opaque_data[SPDM_MAX_OPAQUE_DATA_SIZE];
+    /* The measurement transcript: if it is empty, and its messages or its hash. */
+    bool message_m_empty;
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    size_t message_m_size;
+    uint8_t message_m[LIBSPDM_MAX_MESSAGE_M_BUFFER_SIZE];
+    #else
+    uint8_t l1l2_hash[LIBSPDM_MAX_HASH_SIZE];
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+} libspdm_async_test_measurement_t;
+#endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
+
 /* How often libspdm_sleep was called. The error tests of the asynchronous Requester use it
  * too. */
 size_t g_libspdm_async_test_sleep_count;
@@ -241,6 +321,22 @@ static libspdm_async_test_certificate_t m_other_certificate;
 static void *m_cert_chain;
 static size_t m_cert_chain_size;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+#if LIBSPDM_ASYNC_TEST_MEASUREMENT
+static libspdm_async_test_measurement_t m_synchronous_measurement;
+static libspdm_async_test_measurement_t m_async_measurement;
+/* The buffers of an operation that a test case cancels, or that libspdm does not start. */
+static libspdm_async_test_measurement_t m_other_measurement;
+/* The last L1/L2 that the mock Responder signed, and its signature. A signature can differ each
+ * time it is made, and the synchronous function and the asynchronous operation are compared in
+ * the messages that they get. */
+static size_t m_signed_l1l2_size;
+static uint8_t m_signed_l1l2[LIBSPDM_ASYNC_TEST_L1L2_SIZE];
+static size_t m_signature_size;
+static uint8_t m_signature[LIBSPDM_MAX_ASYM_SIG_SIZE];
+/* The requester context and the nonce that the Integrator gives for GET_MEASUREMENTS. */
+static uint8_t m_requester_context[SPDM_REQ_CONTEXT_SIZE];
+static uint8_t m_requester_nonce_in[SPDM_NONCE_SIZE];
+#endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 
 /* The SPDM response, with room for the transport header before it. */
 static uint8_t m_response_buffer[LIBSPDM_ASYNC_TEST_MESSAGE_SIZE];
@@ -521,6 +617,166 @@ static size_t libspdm_async_test_build_certificate(void *response)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ASYNC_TEST_MEASUREMENT
+/**
+ * Add a message to L1/L2 of the mock Responder.
+ **/
+static void libspdm_async_test_append_l1l2(const void *message, size_t message_size)
+{
+    assert_true(m_state.l1l2_size + message_size <= sizeof(m_state.l1l2));
+    libspdm_copy_mem(m_state.l1l2 + m_state.l1l2_size, sizeof(m_state.l1l2) - m_state.l1l2_size,
+                     message, message_size);
+    m_state.l1l2_size += message_size;
+}
+
+/**
+ * Build MEASUREMENTS for the GET_MEASUREMENTS that the Requester sent last: the measurement
+ * block that it asks for, or all measurement blocks. If it asks for a signature, MEASUREMENTS
+ * is signed over L1/L2, with the key of the certificate chain of the mock Responder.
+ * If the Requester and the Responder support chunks, a MEASUREMENTS that is larger than the
+ * DataTransferSize of the Requester is a large SPDM response.
+ * In SPDM 1.3 GET_MEASUREMENTS has a requester context after it, which MEASUREMENTS returns.
+ **/
+static size_t libspdm_async_test_build_measurements(void *response)
+{
+    const spdm_get_measurements_request_t *spdm_request;
+    spdm_measurements_response_t *spdm_response;
+    spdm_measurement_block_dmtf_t *measurement_block;
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    spdm_error_response_large_response_t *large_response;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+    bool signature_requested;
+    size_t spdm_request_size;
+    size_t hash_size;
+    size_t signature_size;
+    uint8_t first_index;
+    uint8_t block_count;
+    uint8_t index;
+    uint8_t *ptr;
+
+    spdm_request = &m_state.get_measurements_request;
+    assert_int_equal(spdm_request->header.spdm_version,
+                     libspdm_get_connection_version(m_state.spdm_context));
+    hash_size = libspdm_get_measurement_hash_size(g_libspdm_use_measurement_hash_algo);
+
+    /* The size of the request without the bytes that the transport added to align it. */
+    signature_requested = (spdm_request->header.param1 &
+                           SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE) != 0;
+    if (signature_requested) {
+        spdm_request_size = sizeof(spdm_get_measurements_request_t);
+        signature_size = libspdm_get_asym_signature_size(g_libspdm_use_asym_algo);
+    } else {
+        spdm_request_size = sizeof(spdm_message_header_t);
+        signature_size = 0;
+    }
+
+    if (spdm_request->header.param2 ==
+        SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS) {
+        first_index = 1;
+        block_count = LIBSPDM_ASYNC_TEST_BLOCK_COUNT;
+    } else {
+        first_index = spdm_request->header.param2;
+        block_count = 1;
+    }
+    assert_true((first_index != 0) && (first_index <= LIBSPDM_ASYNC_TEST_BLOCK_COUNT));
+
+    if (m_setting.decrypt_error) {
+        return libspdm_async_test_build_error(spdm_request->header.spdm_version,
+                                              SPDM_ERROR_CODE_DECRYPT_ERROR, response);
+    }
+
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if ((m_setting.data_transfer_size != 0) &&
+        (sizeof(spdm_measurements_response_t) +
+         block_count * (sizeof(spdm_measurement_block_dmtf_t) + hash_size) +
+         SPDM_NONCE_SIZE + sizeof(uint16_t) + signature_size > m_setting.data_transfer_size)) {
+        /* The Responder keeps MEASUREMENTS for CHUNK_GET. */
+        large_response = response;
+        libspdm_async_test_build_error(spdm_request->header.spdm_version,
+                                       SPDM_ERROR_CODE_LARGE_RESPONSE, response);
+        large_response->extend_error_data.handle = LIBSPDM_ASYNC_TEST_CHUNK_HANDLE;
+        return sizeof(spdm_error_response_large_response_t);
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+    spdm_response = response;
+    libspdm_zero_mem(spdm_response, sizeof(spdm_measurements_response_t));
+    spdm_response->header.spdm_version = spdm_request->header.spdm_version;
+    spdm_response->header.request_response_code = SPDM_MEASUREMENTS;
+    if (signature_requested) {
+        /* The slot of the signature, and that no measurement has changed. */
+        spdm_response->header.param2 = spdm_request->slot_id_param |
+                                       SPDM_MEASUREMENTS_RESPONSE_CONTENT_NO_CHANGE_DETECTED;
+    }
+    spdm_response->number_of_blocks = block_count;
+    if (m_setting.wrong_number_of_blocks) {
+        spdm_response->number_of_blocks++;
+    }
+    libspdm_write_uint24(spdm_response->measurement_record_length,
+                         (uint32_t)(block_count *
+                                    (sizeof(spdm_measurement_block_dmtf_t) + hash_size)));
+
+    ptr = (void *)(spdm_response + 1);
+    for (index = first_index; index < first_index + block_count; index++) {
+        measurement_block = (void *)ptr;
+        measurement_block->measurement_block_common_header.index = index;
+        measurement_block->measurement_block_common_header.measurement_specification =
+            SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+        measurement_block->measurement_block_common_header.measurement_size =
+            (uint16_t)(sizeof(spdm_measurement_block_dmtf_header_t) + hash_size);
+        measurement_block->measurement_block_dmtf_header.dmtf_spec_measurement_value_type =
+            SPDM_MEASUREMENT_BLOCK_MEASUREMENT_TYPE_IMMUTABLE_ROM;
+        measurement_block->measurement_block_dmtf_header.dmtf_spec_measurement_value_size =
+            (uint16_t)hash_size;
+        ptr += sizeof(spdm_measurement_block_dmtf_t);
+        libspdm_set_mem(ptr, hash_size, (uint8_t)(LIBSPDM_ASYNC_TEST_BLOCK_VALUE + index));
+        ptr += hash_size;
+    }
+    libspdm_set_mem(ptr, SPDM_NONCE_SIZE, LIBSPDM_ASYNC_TEST_RESPONDER_NONCE_VALUE);
+    ptr += SPDM_NONCE_SIZE;
+    /* No opaque data. */
+    libspdm_write_uint16(ptr, 0);
+    ptr += sizeof(uint16_t);
+
+    libspdm_async_test_append_l1l2(spdm_request, spdm_request_size);
+    if (spdm_request->header.spdm_version >= SPDM_MESSAGE_VERSION_13) {
+        libspdm_async_test_append_l1l2(m_state.requester_context,
+                                       sizeof(m_state.requester_context));
+        libspdm_copy_mem(ptr, sizeof(m_state.requester_context),
+                         m_state.requester_context, sizeof(m_state.requester_context));
+        ptr += sizeof(m_state.requester_context);
+    }
+    libspdm_async_test_append_l1l2(spdm_response, (size_t)(ptr - (uint8_t *)spdm_response));
+
+    if (signature_requested) {
+        if ((m_state.l1l2_size != m_signed_l1l2_size) ||
+            !libspdm_consttime_is_mem_equal(m_state.l1l2, m_signed_l1l2, m_state.l1l2_size)) {
+            m_signature_size = signature_size;
+            assert_true(m_signature_size <= sizeof(m_signature));
+            assert_true(libspdm_responder_data_sign(
+                            m_state.spdm_context,
+                            m_state.spdm_context->connection_info.version,
+                            0, SPDM_MEASUREMENTS,
+                            g_libspdm_use_asym_algo, g_libspdm_use_pqc_asym_algo,
+                            g_libspdm_use_hash_algo, false, m_state.l1l2, m_state.l1l2_size,
+                            m_signature, &m_signature_size));
+            m_signed_l1l2_size = m_state.l1l2_size;
+            libspdm_copy_mem(m_signed_l1l2, sizeof(m_signed_l1l2),
+                             m_state.l1l2, m_state.l1l2_size);
+        }
+        libspdm_copy_mem(ptr, m_signature_size, m_signature, m_signature_size);
+        if (m_setting.wrong_signature) {
+            ptr[0] ^= 0xFF;
+        }
+        ptr += m_signature_size;
+        /* L1/L2 starts again after a signature. */
+        m_state.l1l2_size = 0;
+    }
+
+    return (size_t)(ptr - (uint8_t *)spdm_response);
+}
+#endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
+
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /**
  * RDTExponent and RDTM that the mock Responder puts in ResponseNotReady.
@@ -580,10 +836,33 @@ static size_t libspdm_async_test_build_response(void *response)
         }
     }
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    if (request_code == SPDM_GET_MEASUREMENTS) {
+        libspdm_copy_mem(&m_state.get_measurements_request,
+                         sizeof(m_state.get_measurements_request),
+                         m_state.request, sizeof(spdm_get_measurements_request_t));
+        if (spdm_request->spdm_version >= SPDM_MESSAGE_VERSION_13) {
+            /* The requester context follows the nonce and the slot of the signature, or the
+             * header. */
+            libspdm_copy_mem(
+                m_state.requester_context, sizeof(m_state.requester_context),
+                m_state.request +
+                (((spdm_request->param1 &
+                   SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE) != 0) ?
+                 sizeof(spdm_get_measurements_request_t) : sizeof(spdm_message_header_t)),
+                SPDM_REQ_CONTEXT_SIZE);
+        }
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 
     if ((m_state.busy_done < m_setting.busy_count) &&
         ((m_setting.busy_code == 0) || (m_setting.busy_code == request_code))) {
         m_state.busy_done++;
+        #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+        /* A Requester that gets Busy starts its measurement transcript again, so L1/L2 starts
+         * again too. */
+        m_state.l1l2_size = 0;
+        #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
         return libspdm_async_test_build_error(spdm_request->spdm_version, SPDM_ERROR_CODE_BUSY,
                                               response);
     }
@@ -619,10 +898,18 @@ static size_t libspdm_async_test_build_response(void *response)
         return libspdm_async_test_build_algorithms(response);
     #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
     case SPDM_GET_DIGESTS:
+        #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+        /* A request other than GET_MEASUREMENTS starts L1/L2 again. */
+        m_state.l1l2_size = 0;
+        #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
         return libspdm_async_test_build_digests(response);
     case SPDM_GET_CERTIFICATE:
         return libspdm_async_test_build_certificate(response);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    case SPDM_GET_MEASUREMENTS:
+        return libspdm_async_test_build_measurements(response);
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
     default:
         assert_true(false);
         return 0;
@@ -644,6 +931,14 @@ static void libspdm_async_test_get_message(libspdm_context_t *spdm_context,
 
     spdm_response = m_response_buffer + LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
     spdm_response_size = libspdm_async_test_build_response(spdm_response);
+
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    if (m_setting.other_response &&
+        (((const spdm_message_header_t *)m_state.request)->request_response_code ==
+         SPDM_GET_MEASUREMENTS)) {
+        ((spdm_message_header_t *)spdm_response)->request_response_code = SPDM_DIGESTS;
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 
     #if LIBSPDM_ASYNC_TEST_SESSION
     if (m_state.secured) {
@@ -687,6 +982,12 @@ static libspdm_return_t receive_message(
 
     m_state.receive_call_count++;
     m_state.response_time_us += timeout;
+
+    #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+    if (m_setting.receive_fail) {
+        return LIBSPDM_STATUS_RECEIVE_FAIL;
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
 
     libspdm_async_test_get_message(spdm_context, &message_size, &message);
     assert_true(message_size <= *response_size);
@@ -2788,6 +3089,1434 @@ static void req_async_case35(void **state)
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ASYNC_TEST_MEASUREMENT
+/**
+ * Get the session that holds the measurement transcript of the Requester. It is NULL outside a
+ * session, and if the Requester has freed the session.
+ **/
+static libspdm_session_info_t *libspdm_async_test_get_session_info(
+    libspdm_context_t *spdm_context, const uint32_t *session_id)
+{
+    if (session_id == NULL) {
+        return NULL;
+    }
+
+    return libspdm_get_session_info_via_session_id(spdm_context, *session_id);
+}
+
+/**
+ * Start with a new Requester context that is where it is after GET_CERTIFICATE with the mock
+ * Responder, so that it can verify the signature of MEASUREMENTS.
+ *
+ * @param  session_id  If not NULL, GET_MEASUREMENTS is sent in this session, which is
+ *                     established here.
+ **/
+static libspdm_context_t *libspdm_async_test_new_measurement_context(void **state,
+                                                                     const uint32_t *session_id)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+
+    spdm_context = libspdm_async_test_new_context(state);
+    libspdm_async_test_set_negotiated(spdm_context);
+    libspdm_async_test_set_cert_chain(spdm_context);
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    if (m_setting.version_13) {
+        spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                                SPDM_VERSION_NUMBER_SHIFT_BIT;
+    }
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_context->connection_info.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        g_libspdm_use_measurement_hash_algo;
+
+    /* The certificate chain of slot 0, as GET_CERTIFICATE leaves it. */
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_size = m_cert_chain_size;
+    libspdm_copy_mem(spdm_context->connection_info.peer_used_cert_chain[0].buffer,
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[0].buffer),
+                     m_cert_chain, m_cert_chain_size);
+    #else
+    assert_true(libspdm_hash_all(
+                    g_libspdm_use_hash_algo, m_cert_chain, m_cert_chain_size,
+                    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash));
+    spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
+        libspdm_get_hash_size(g_libspdm_use_hash_algo);
+    libspdm_free_peer_leaf_cert_public_key(spdm_context, 0);
+    assert_true(libspdm_get_leaf_cert_public_key_from_cert_chain(
+                    g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
+                    m_cert_chain, m_cert_chain_size,
+                    &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key));
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    if (session_id != NULL) {
+        libspdm_async_test_set_session(spdm_context);
+        assert_non_null(libspdm_async_test_get_session_info(spdm_context, session_id));
+    }
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if (m_setting.data_transfer_size != 0) {
+        spdm_context->local_context.capability.flags |=
+            SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+        spdm_context->local_context.capability.data_transfer_size = m_setting.data_transfer_size;
+        spdm_context->connection_info.capability.flags |=
+            SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+    m_state.spdm_context = spdm_context;
+    if (m_setting.earlier_measurements) {
+        libspdm_set_mem(m_state.l1l2, LIBSPDM_ASYNC_TEST_EARLIER_SIZE,
+                        LIBSPDM_ASYNC_TEST_EARLIER_VALUE);
+        m_state.l1l2_size = LIBSPDM_ASYNC_TEST_EARLIER_SIZE;
+        status = libspdm_append_message_m(
+            spdm_context, libspdm_async_test_get_session_info(spdm_context, session_id),
+            m_state.l1l2, m_state.l1l2_size);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    }
+
+    return spdm_context;
+}
+
+/**
+ * The same as libspdm_async_test_reconnect, for a Requester that gets measurements. GET_VERSION
+ * resets L1/L2 in the Requester and in the Responder.
+ **/
+static void libspdm_async_test_reconnect_measurement(libspdm_context_t *spdm_context)
+{
+    libspdm_async_test_reconnect(spdm_context, LIBSPDM_CONNECTION_STATE_AUTHENTICATED);
+    libspdm_reset_message_m(spdm_context, NULL);
+    m_state.l1l2_size = 0;
+}
+
+/**
+ * Fill the buffers of a measurement with what libspdm must not leave in them.
+ **/
+static void libspdm_async_test_init_measurement(libspdm_async_test_measurement_t *measurement)
+{
+    libspdm_set_mem(measurement, sizeof(libspdm_async_test_measurement_t),
+                    LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    measurement->measurement_record_length = sizeof(measurement->measurement_record);
+    if (m_setting.record_length != 0) {
+        measurement->measurement_record_length = m_setting.record_length;
+    }
+    measurement->opaque_data_size = sizeof(measurement->opaque_data);
+}
+
+/**
+ * Record the measurement transcript that the Requester keeps.
+ **/
+static void libspdm_async_test_get_message_m(libspdm_context_t *spdm_context,
+                                             const uint32_t *session_id,
+                                             libspdm_async_test_measurement_t *measurement)
+{
+    libspdm_session_info_t *session_info;
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    libspdm_message_m_managed_buffer_t *message_m;
+    #else
+    void *digest_context;
+    void *hash_context;
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+
+    session_info = libspdm_async_test_get_session_info(spdm_context, session_id);
+    measurement->message_m_empty = libspdm_unit_test_is_message_m_empty(spdm_context,
+                                                                        session_info);
+
+    #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    message_m = &spdm_context->transcript.message_m;
+    if (session_info != NULL) {
+        message_m = &session_info->session_transcript.message_m;
+    }
+    measurement->message_m_size = libspdm_get_managed_buffer_size(message_m);
+    libspdm_zero_mem(measurement->message_m, sizeof(measurement->message_m));
+    libspdm_copy_mem(measurement->message_m, sizeof(measurement->message_m),
+                     libspdm_get_managed_buffer(message_m), measurement->message_m_size);
+    #else
+    /* libspdm keeps a hash context for L1/L2. The hash is taken from a copy of it. */
+    digest_context = spdm_context->transcript.digest_context_l1l2;
+    if (session_info != NULL) {
+        digest_context = session_info->session_transcript.digest_context_l1l2;
+    }
+    libspdm_zero_mem(measurement->l1l2_hash, sizeof(measurement->l1l2_hash));
+    if (digest_context != NULL) {
+        hash_context = libspdm_hash_new(g_libspdm_use_hash_algo);
+        assert_non_null(hash_context);
+        assert_true(libspdm_hash_duplicate(g_libspdm_use_hash_algo, digest_context,
+                                           hash_context));
+        assert_true(libspdm_hash_final(g_libspdm_use_hash_algo, hash_context,
+                                       measurement->l1l2_hash));
+        libspdm_hash_free(g_libspdm_use_hash_algo, hash_context);
+    }
+    #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
+}
+
+/**
+ * Start libspdm_async_get_measurement_ex2 for slot 0, with the buffers of a measurement and with
+ * the requester context and the nonce of these tests.
+ **/
+static libspdm_return_t libspdm_async_test_start_measurement(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, uint8_t request_attribute,
+    uint8_t measurement_operation, libspdm_async_test_measurement_t *measurement,
+    libspdm_async_wait_t *wait)
+{
+    libspdm_return_t status;
+
+    libspdm_async_test_init_measurement(measurement);
+    libspdm_set_mem(m_requester_context, sizeof(m_requester_context),
+                    LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+    libspdm_set_mem(m_requester_nonce_in, sizeof(m_requester_nonce_in),
+                    LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+
+    if (m_setting.measurement_function == 1) {
+        status = libspdm_async_get_measurement(
+            spdm_context, session_id, request_attribute, measurement_operation, 0,
+            &measurement->content_changed, &measurement->number_of_blocks,
+            &measurement->measurement_record_length, measurement->measurement_record, wait);
+    } else if (m_setting.measurement_function == 2) {
+        status = libspdm_async_get_measurement_ex(
+            spdm_context, session_id, request_attribute, measurement_operation, 0,
+            &measurement->content_changed, &measurement->number_of_blocks,
+            &measurement->measurement_record_length, measurement->measurement_record,
+            m_requester_nonce_in, measurement->requester_nonce, measurement->responder_nonce,
+            measurement->opaque_data, &measurement->opaque_data_size, wait);
+    } else {
+        status = libspdm_async_get_measurement_ex2(
+            spdm_context, session_id, request_attribute, measurement_operation, 0,
+            m_requester_context, &measurement->content_changed, &measurement->number_of_blocks,
+            &measurement->measurement_record_length, measurement->measurement_record,
+            m_requester_nonce_in, measurement->requester_nonce, measurement->responder_nonce,
+            measurement->opaque_data, &measurement->opaque_data_size, wait);
+    }
+
+    /* libspdm has copied the requester context and the nonce. The Integrator uses its buffers
+     * for something else. */
+    libspdm_set_mem(m_requester_context, sizeof(m_requester_context),
+                    LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    libspdm_set_mem(m_requester_nonce_in, sizeof(m_requester_nonce_in),
+                    LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    return status;
+}
+
+/**
+ * Get measurements with the synchronous function or with the asynchronous operation, in a
+ * Requester context that exists.
+ **/
+static libspdm_return_t libspdm_async_test_run_measurement(
+    libspdm_context_t *spdm_context, bool is_async, const uint32_t *session_id,
+    uint8_t request_attribute, uint8_t measurement_operation,
+    libspdm_async_test_measurement_t *measurement)
+{
+    libspdm_return_t status;
+    libspdm_async_wait_t wait;
+
+    if (is_async) {
+        status = libspdm_async_test_start_measurement(spdm_context, session_id,
+                                                      request_attribute, measurement_operation,
+                                                      measurement, &wait);
+        status = libspdm_async_test_run(spdm_context, status, &wait);
+        assert_int_equal(m_state.receive_call_count, 0);
+        assert_int_equal(g_libspdm_async_test_sleep_count, 0);
+    } else {
+        libspdm_async_test_init_measurement(measurement);
+        libspdm_set_mem(m_requester_context, sizeof(m_requester_context),
+                        LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+        libspdm_set_mem(m_requester_nonce_in, sizeof(m_requester_nonce_in),
+                        LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+        if (m_setting.measurement_function == 1) {
+            status = libspdm_get_measurement(
+                spdm_context, session_id, request_attribute, measurement_operation, 0,
+                &measurement->content_changed, &measurement->number_of_blocks,
+                &measurement->measurement_record_length, measurement->measurement_record);
+        } else if (m_setting.measurement_function == 2) {
+            status = libspdm_get_measurement_ex(
+                spdm_context, session_id, request_attribute, measurement_operation, 0,
+                &measurement->content_changed, &measurement->number_of_blocks,
+                &measurement->measurement_record_length, measurement->measurement_record,
+                m_requester_nonce_in, measurement->requester_nonce,
+                measurement->responder_nonce, measurement->opaque_data,
+                &measurement->opaque_data_size);
+        } else {
+            status = libspdm_get_measurement_ex2(
+                spdm_context, session_id, request_attribute, measurement_operation, 0,
+                m_requester_context, &measurement->content_changed,
+                &measurement->number_of_blocks, &measurement->measurement_record_length,
+                measurement->measurement_record, m_requester_nonce_in,
+                measurement->requester_nonce, measurement->responder_nonce,
+                measurement->opaque_data, &measurement->opaque_data_size);
+        }
+    }
+
+    return status;
+}
+
+/**
+ * Get measurements with the synchronous function or with the asynchronous operation.
+ *
+ * @param  session_id  If not NULL, GET_MEASUREMENTS is sent in this session, which is
+ *                     established here.
+ **/
+static void libspdm_async_test_get_measurement(void **state, bool is_async,
+                                               const uint32_t *session_id,
+                                               uint8_t request_attribute,
+                                               uint8_t measurement_operation,
+                                               libspdm_async_test_measurement_t *measurement,
+                                               libspdm_async_test_result_t *result)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, session_id);
+    status = libspdm_async_test_run_measurement(spdm_context, is_async, session_id,
+                                                request_attribute, measurement_operation,
+                                                measurement);
+
+    #if LIBSPDM_ASYNC_TEST_SESSION
+    assert_int_equal(m_state.secured, (session_id != NULL) && (m_state.request_count != 0));
+    #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+    libspdm_async_test_get_message_m(spdm_context, session_id, measurement);
+    libspdm_async_test_get_result(spdm_context, status, result);
+}
+
+/**
+ * Get measurements both ways, and compare: the requests and the result as for the other
+ * operations, and what is returned in each buffer, with the measurement transcript.
+ *
+ * @param  send_pending_count  How often the transport of the asynchronous operation does not
+ *                             send a message at once.
+ **/
+static void libspdm_async_test_compare_measurement(void **state, const uint32_t *session_id,
+                                                   uint8_t request_attribute,
+                                                   uint8_t measurement_operation,
+                                                   size_t send_pending_count)
+{
+    libspdm_async_test_get_measurement(state, false, session_id, request_attribute,
+                                       measurement_operation, &m_synchronous_measurement,
+                                       &m_synchronous_result);
+
+    m_setting.send_pending_count = send_pending_count;
+    libspdm_async_test_get_measurement(state, true, session_id, request_attribute,
+                                       measurement_operation, &m_async_measurement,
+                                       &m_async_result);
+    m_setting.send_pending_count = 0;
+    libspdm_async_test_assert_same_result();
+    assert_memory_equal(&m_async_measurement, &m_synchronous_measurement,
+                        sizeof(m_synchronous_measurement));
+}
+
+/**
+ * libspdm returned the measurement blocks of the mock Responder from first_index on, their
+ * number and the nonce of the Responder, and wrote nothing after the measurement record.
+ **/
+static void libspdm_async_test_assert_measurement_record(
+    const libspdm_async_test_measurement_t *measurement, uint8_t first_index,
+    uint8_t block_count)
+{
+    const spdm_measurement_block_dmtf_t *measurement_block;
+    const uint8_t *value;
+    size_t hash_size;
+    size_t block_size;
+    uint8_t index;
+
+    hash_size = libspdm_get_measurement_hash_size(g_libspdm_use_measurement_hash_algo);
+    block_size = sizeof(spdm_measurement_block_dmtf_t) + hash_size;
+
+    assert_int_equal(measurement->number_of_blocks, block_count);
+    assert_int_equal(measurement->measurement_record_length, block_count * block_size);
+    for (index = 0; index < block_count; index++) {
+        measurement_block = (const void *)(measurement->measurement_record + index * block_size);
+        assert_int_equal(measurement_block->measurement_block_common_header.index,
+                         first_index + index);
+        value = (const void *)(measurement_block + 1);
+        assert_int_equal(value[0], LIBSPDM_ASYNC_TEST_BLOCK_VALUE + first_index + index);
+        assert_int_equal(value[hash_size - 1],
+                         LIBSPDM_ASYNC_TEST_BLOCK_VALUE + first_index + index);
+    }
+    assert_int_equal(measurement->measurement_record[block_count * block_size],
+                     LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    assert_int_equal(measurement->responder_nonce[0], LIBSPDM_ASYNC_TEST_RESPONDER_NONCE_VALUE);
+    assert_int_equal(measurement->responder_nonce[SPDM_NONCE_SIZE - 1],
+                     LIBSPDM_ASYNC_TEST_RESPONDER_NONCE_VALUE);
+    assert_int_equal(measurement->opaque_data_size, 0);
+}
+
+/**
+ * libspdm wrote nothing of a MEASUREMENTS to the buffers of a measurement.
+ **/
+static void libspdm_async_test_assert_no_measurement(
+    const libspdm_async_test_measurement_t *measurement)
+{
+    assert_int_equal(measurement->content_changed, LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(measurement->number_of_blocks, LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(measurement->measurement_record_length,
+                     sizeof(measurement->measurement_record));
+    assert_int_equal(measurement->measurement_record[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(measurement->responder_nonce[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(measurement->opaque_data_size, sizeof(measurement->opaque_data));
+}
+
+/**
+ * Get a request from the requests that the mock Responder recorded.
+ *
+ * @param  log    Each request that was sent: its size, then its bytes.
+ * @param  index  The number of the request, from 0.
+ **/
+static const spdm_get_measurements_request_t *libspdm_async_test_get_measurements_request(
+    const uint8_t *log, size_t index)
+{
+    uint32_t log_entry_size;
+
+    while (index != 0) {
+        libspdm_copy_mem(&log_entry_size, sizeof(log_entry_size), log, sizeof(log_entry_size));
+        log += sizeof(log_entry_size) + log_entry_size;
+        index--;
+    }
+
+    return (const void *)(log + sizeof(log_entry_size));
+}
+
+/**
+ * A GET_MEASUREMENTS of SPDM 1.3 that asks for a signature has this value in each byte of its
+ * requester context.
+ **/
+static void libspdm_async_test_assert_requester_context(
+    const spdm_get_measurements_request_t *spdm_request, uint8_t value)
+{
+    const uint8_t *requester_context;
+    size_t index;
+
+    assert_int_equal(spdm_request->header.request_response_code, SPDM_GET_MEASUREMENTS);
+    assert_int_equal(spdm_request->header.spdm_version, SPDM_MESSAGE_VERSION_13);
+    requester_context = (const void *)(spdm_request + 1);
+    for (index = 0; index < SPDM_REQ_CONTEXT_SIZE; index++) {
+        assert_int_equal(requester_context[index], value);
+    }
+}
+
+/**
+ * Test 36: libspdm_async_get_measurement_ex2 for one measurement block with a signature, outside
+ * a session, in a connection with SPDM 1.2 and in one with SPDM 1.3.
+ * Expected behavior: the operation sends GET_MEASUREMENTS with the nonce of the Integrator,
+ * waits for MEASUREMENTS as long as a request with cryptographic processing waits, verifies the
+ * signature, and returns the measurement block and the nonces. The measurement transcript is
+ * empty afterwards. libspdm does not call libspdm_device_receive_message_func or libspdm_sleep.
+ * In SPDM 1.3 GET_MEASUREMENTS has the requester context of the Integrator.
+ * The request and the result are the same as with libspdm_get_measurement_ex2.
+ **/
+static void req_async_case36(void **state)
+{
+    const spdm_get_measurements_request_t *spdm_request;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AUTHENTICATED);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_int_equal(m_synchronous_measurement.content_changed,
+                     SPDM_MEASUREMENTS_RESPONSE_CONTENT_NO_CHANGE_DETECTED);
+    assert_int_equal(m_synchronous_measurement.requester_nonce[0],
+                     LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+    assert_int_equal(m_synchronous_measurement.requester_nonce[SPDM_NONCE_SIZE - 1],
+                     LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+    assert_true(m_synchronous_measurement.message_m_empty);
+
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.wait_response_count, 1);
+    assert_int_equal(m_state.send_call_count, 1);
+    spdm_request = libspdm_async_test_get_measurements_request(m_async_result.log, 0);
+    assert_int_equal(spdm_request->header.request_response_code, SPDM_GET_MEASUREMENTS);
+    assert_int_equal(spdm_request->nonce[0], LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+    assert_int_equal(spdm_request->nonce[SPDM_NONCE_SIZE - 1],
+                     LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+
+    m_setting.version_13 = true;
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    libspdm_async_test_assert_requester_context(
+        libspdm_async_test_get_measurements_request(m_async_result.log, 0),
+        LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 37: libspdm_async_get_measurement_ex2 for all measurement blocks with a signature.
+ * Expected behavior: the operation returns the measurement record with each measurement block
+ * of the Responder, and their number. The request and the result are the same as with
+ * libspdm_get_measurement_ex2.
+ **/
+static void req_async_case37(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE,
+        SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1,
+                                                 LIBSPDM_ASYNC_TEST_BLOCK_COUNT);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 38: libspdm_async_get_measurement_ex2 for one measurement block without a signature. The
+ * measurement transcript is not empty before.
+ * Expected behavior: the operation sends GET_MEASUREMENTS without a nonce and returns the
+ * measurement block. GET_MEASUREMENTS and MEASUREMENTS are added to the measurement
+ * transcript, which is then the same as with libspdm_get_measurement_ex2, as the request and the
+ * result are.
+ **/
+static void req_async_case38(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(state, NULL, 0, 2, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 2, 1);
+    assert_int_equal(m_synchronous_measurement.content_changed, 0);
+    assert_int_equal(m_synchronous_measurement.requester_nonce[0], 0);
+    assert_false(m_synchronous_measurement.message_m_empty);
+
+    /* The request is its header only. */
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_synchronous_result.log_size,
+                     sizeof(uint32_t) + sizeof(spdm_message_header_t));
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 39: as test 36, and the transport does not send a message at once.
+ * libspdm_device_send_message_func returns LIBSPDM_STATUS_SEND_PENDING twice for
+ * GET_MEASUREMENTS.
+ * Expected behavior: as test 36, and the operation tells the Integrator to wait for the send.
+ * GET_MEASUREMENTS is built once and given to the transport again.
+ **/
+static void req_async_case39(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_state.wait_send_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 40: the Responder answers GET_MEASUREMENTS with Busy twice, and then with MEASUREMENTS,
+ * in a connection with SPDM 1.2 and in one with SPDM 1.3. The measurement transcript is not
+ * empty before.
+ * Expected behavior: after Busy the measurement transcript is empty, the operation tells the
+ * Integrator to wait for the retry delay time, and libspdm_async_continue builds and sends
+ * GET_MEASUREMENTS again, with the nonce that the Integrator gave when it started the
+ * operation, and in SPDM 1.3 with the requester context that it gave then. The Integrator has
+ * changed its buffers since. The signature of MEASUREMENTS is verified. The requests and the
+ * result are the same as with libspdm_get_measurement_ex2.
+ **/
+static void req_async_case40(void **state)
+{
+    const spdm_get_measurements_request_t *spdm_request;
+    size_t index;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_count = LIBSPDM_ASYNC_TEST_BUSY_COUNT;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+
+    assert_int_equal(m_synchronous_result.request_count, LIBSPDM_ASYNC_TEST_BUSY_COUNT + 1);
+    assert_int_equal(m_state.wait_time_count, LIBSPDM_ASYNC_TEST_BUSY_COUNT);
+    assert_int_equal(m_state.wait_time_us,
+                     LIBSPDM_ASYNC_TEST_BUSY_COUNT * LIBSPDM_ASYNC_TEST_RETRY_DELAY_TIME);
+    spdm_request = libspdm_async_test_get_measurements_request(m_async_result.log, 0);
+    assert_int_equal(spdm_request->nonce[0], LIBSPDM_ASYNC_TEST_REQUESTER_NONCE_VALUE);
+    for (index = 1; index <= LIBSPDM_ASYNC_TEST_BUSY_COUNT; index++) {
+        assert_memory_equal(
+            libspdm_async_test_get_measurements_request(m_async_result.log, index),
+            spdm_request, sizeof(spdm_get_measurements_request_t));
+    }
+
+    m_setting.version_13 = true;
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_int_equal(m_synchronous_result.request_count, LIBSPDM_ASYNC_TEST_BUSY_COUNT + 1);
+    for (index = 0; index <= LIBSPDM_ASYNC_TEST_BUSY_COUNT; index++) {
+        libspdm_async_test_assert_requester_context(
+            libspdm_async_test_get_measurements_request(m_async_result.log, index),
+            LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+    }
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 41: the Responder answers GET_MEASUREMENTS with ResponseNotReady, and then
+ * RESPOND_IF_READY with MEASUREMENTS. The measurement transcript is not empty before.
+ * Expected behavior: after ResponseNotReady the measurement transcript is kept, the operation
+ * tells the Integrator to wait for the time that the Responder asked for, and
+ * libspdm_async_continue sends RESPOND_IF_READY. The operation waits for each of the two
+ * responses as long as a request with cryptographic processing waits. The signature of
+ * MEASUREMENTS is verified. The requests and the result are the same as with
+ * libspdm_get_measurement_ex2.
+ **/
+static void req_async_case41(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.not_ready = true;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+
+    /* GET_MEASUREMENTS and RESPOND_IF_READY. */
+    assert_int_equal(m_synchronous_result.request_count, 2);
+    assert_int_equal(m_synchronous_result.response_time_us,
+                     2 * LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.wait_time_count, 1);
+    assert_int_equal(m_state.wait_time_us, (uint64_t)1 << LIBSPDM_ASYNC_TEST_RD_EXPONENT);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Test 42: libspdm_async_get_measurement_ex2 in a session, in a connection with SPDM 1.2 and
+ * in one with SPDM 1.3. The measurement transcript of the session is not empty before.
+ * Expected behavior: GET_MEASUREMENTS and MEASUREMENTS are secured messages of the session, and
+ * the signature is verified with the measurement transcript of the session. In SPDM 1.3
+ * GET_MEASUREMENTS has the requester context of the Integrator. The request and the result are
+ * the same as with libspdm_get_measurement_ex2, and so are the sequence numbers of the session.
+ **/
+static void req_async_case42(void **state)
+{
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_measurement(
+        state, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    /* One secured request and one secured response. */
+    assert_int_equal(m_async_result.request_sequence_number, 1);
+    assert_int_equal(m_async_result.response_sequence_number, 1);
+
+    m_setting.version_13 = true;
+    libspdm_async_test_compare_measurement(
+        state, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    libspdm_async_test_assert_requester_context(
+        libspdm_async_test_get_measurements_request(m_async_result.log, 0),
+        LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 43: as test 42, and the transport does not send a message at once.
+ * Expected behavior: as test 42. The secured request is encoded once: libspdm_async_continue
+ * gives the transport the same message again, and the sequence number of the requests counts
+ * one message.
+ **/
+static void req_async_case43(void **state)
+{
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_measurement(
+        state, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_int_equal(m_state.wait_send_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+    assert_int_equal(m_async_result.request_sequence_number, 1);
+    assert_int_equal(m_async_result.response_sequence_number, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+
+/**
+ * Test 44: the Integrator cancels libspdm_async_get_measurement_ex2 while it waits for
+ * MEASUREMENTS. The measurement transcript is not empty before.
+ * Expected behavior: libspdm_async_cancel ends the operation and leaves what
+ * libspdm_get_measurement_ex2 leaves when it cannot receive MEASUREMENTS: the measurement
+ * transcript is empty, and the buffers hold no result. MEASUREMENTS, which arrives later, is
+ * not accepted and not written to the buffers of the canceled operation. A new operation then
+ * verifies the signature of its MEASUREMENTS and writes its own buffers only.
+ **/
+static void req_async_case44(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+
+    m_setting.receive_fail = true;
+    libspdm_async_test_get_measurement(
+        state, false, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_synchronous_measurement, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_RECEIVE_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_synchronous_measurement);
+    m_setting.receive_fail = false;
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_other_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_int_equal(m_state.request_count, 1);
+    assert_false(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+
+    /* MEASUREMENTS does not arrive in time. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    assert_null(spdm_context->receiver_buffer);
+    libspdm_async_test_get_message_m(spdm_context, NULL, &m_other_measurement);
+    assert_memory_equal(&m_other_measurement, &m_synchronous_measurement,
+                        sizeof(m_synchronous_measurement));
+
+    /* MEASUREMENTS arrives late. */
+    status = libspdm_async_test_process_message(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+
+    /* GET_MEASUREMENTS is outstanding: a new connection comes first. */
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    libspdm_async_test_reconnect_measurement(spdm_context);
+
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_async_measurement, 1, 1);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+    assert_int_equal(m_state.request_count, 2);
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 45: the signature of MEASUREMENTS is not the signature of the Responder. The measurement
+ * transcript is not empty before.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_VERIF_FAIL, and the measurement
+ * transcript is empty. No measurement block is returned. The result is the same as with
+ * libspdm_get_measurement_ex2.
+ **/
+static void req_async_case45(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.wrong_signature = true;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_VERIF_FAIL);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_async_measurement.number_of_blocks, LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_async_measurement.measurement_record[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 46: MEASUREMENTS has a number of measurement blocks that the Requester does not accept.
+ * The measurement transcript is not empty before.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_INVALID_MSG_FIELD before the
+ * signature is verified, and the measurement transcript is empty, as with
+ * libspdm_get_measurement_ex2. Nothing is written to the buffers.
+ **/
+static void req_async_case46(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.wrong_number_of_blocks = true;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 47: the Responder answers GET_MEASUREMENTS with a message that the transport layer cannot
+ * decode. The measurement transcript is not empty before.
+ * Expected behavior: the operation ends with the status of
+ * libspdm_transport_decode_message_func, and the measurement transcript is empty, as with
+ * libspdm_get_measurement_ex2 when it cannot receive MEASUREMENTS.
+ **/
+static void req_async_case47(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* No response to GET_MEASUREMENTS was decoded. */
+    m_setting.restart = true;
+    m_setting.invalid_message_type_code = SPDM_GET_MEASUREMENTS;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    /* The status of the transport layer of the unit tests for such a message. */
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_UNSUPPORTED_CAP);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+    assert_int_equal(m_state.wait_response_count, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 48: the transport cannot send GET_MEASUREMENTS: at once, and after it has returned
+ * LIBSPDM_STATUS_SEND_PENDING twice. The measurement transcript is not empty before.
+ * Expected behavior: libspdm_async_get_measurement_ex2, or libspdm_async_continue, returns the
+ * status of libspdm_device_send_message_func, and no operation is running. The measurement
+ * transcript is kept. The result, with the message log, is the same as with
+ * libspdm_get_measurement_ex2 and a transport that fails at once.
+ **/
+static void req_async_case48(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* The request was given to the transport, and what the Responder got of it is not known. */
+    m_setting.restart = true;
+    m_setting.send_fail_code = SPDM_GET_MEASUREMENTS;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
+    assert_int_equal(m_synchronous_result.request_count, 0);
+    assert_false(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+    assert_int_equal(m_state.send_call_count, 1);
+    assert_int_equal(m_state.wait_response_count, 0);
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
+    assert_int_equal(m_synchronous_result.request_count, 0);
+    assert_false(m_synchronous_measurement.message_m_empty);
+    assert_int_equal(m_state.wait_send_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count, LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT + 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/**
+ * Test 49: the Requester and the Responder support chunks, and the Requester has the smallest
+ * DataTransferSize of SPDM 1.2. MEASUREMENTS is larger, and the Responder answers with
+ * ERROR(LargeResponse). The measurement transcript is not empty before.
+ * Expected behavior: an asynchronous operation does not read a large SPDM response. The
+ * operation ends with LIBSPDM_STATUS_ERROR_PEER, the measurement transcript is empty, and
+ * nothing is written to the buffers. CHUNK_GET is not sent, and libspdm does not call
+ * libspdm_device_receive_message_func or libspdm_sleep. The Responder keeps the large SPDM
+ * response, so libspdm requires a new connection.
+ * If MEASUREMENTS fits the DataTransferSize of the Requester, the operation returns the
+ * measurement block as libspdm_get_measurement_ex2 does.
+ **/
+static void req_async_case49(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    const spdm_get_measurements_request_t *spdm_request;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.data_transfer_size = SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_get_measurement(
+        state, true, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_ERROR_PEER);
+    assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    assert_true(m_async_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+
+    /* GET_MEASUREMENTS was sent, and nothing after it. */
+    assert_int_equal(m_state.wait_response_count, 1);
+    assert_int_equal(m_state.send_call_count, 1);
+    assert_int_equal(m_state.request_count, 1);
+    spdm_request = libspdm_async_test_get_measurements_request(m_async_result.log, 0);
+    assert_int_equal(spdm_request->header.request_response_code, SPDM_GET_MEASUREMENTS);
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    assert_false(spdm_context->chunk_context.get.chunk_in_use);
+
+    m_setting.data_transfer_size = LIBSPDM_DATA_TRANSFER_SIZE;
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+/**
+ * Test 50: libspdm_async_get_measurement_ex2 is called again while the operation waits for
+ * MEASUREMENTS. The second call asks for all measurement blocks without a signature.
+ * Expected behavior: the second call returns LIBSPDM_STATUS_INVALID_STATE_LOCAL. wait still says
+ * what the running operation waits for, nothing is sent, and the buffers of the second call are
+ * not written. The running operation is not disturbed: it verifies the signature and returns
+ * the measurement block that it asked for.
+ **/
+static void req_async_case50(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, 0,
+        SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS,
+        &m_other_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_CRYPTO_RESPONSE_TIMEOUT);
+    assert_true(spdm_context->async_context.running);
+    assert_int_equal(m_state.send_call_count, 1);
+
+    status = libspdm_async_test_run(spdm_context, LIBSPDM_STATUS_SUCCESS, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_async_measurement, 1, 1);
+    assert_int_equal(m_async_measurement.content_changed,
+                     SPDM_MEASUREMENTS_RESPONSE_CONTENT_NO_CHANGE_DETECTED);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+    assert_int_equal(m_other_measurement.requester_nonce[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_state.request_count, 1);
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 51: libspdm_async_get_measurement_ex2 with NULL for each parameter that may be NULL:
+ * the requester context, the content change, the nonces and the opaque data. The connection
+ * has SPDM 1.3, and an operation with a requester context has ended before.
+ * Expected behavior: the operation sends GET_MEASUREMENTS with a requester context of zeros and
+ * with a nonce that libspdm makes, verifies the signature of MEASUREMENTS and returns the
+ * measurement block, as libspdm_get_measurement_ex2 does with these parameters.
+ **/
+static void req_async_case51(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.version_13 = true;
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+    libspdm_async_test_init_measurement(&m_synchronous_measurement);
+    status = libspdm_get_measurement_ex2(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0,
+        NULL, NULL, &m_synchronous_measurement.number_of_blocks,
+        &m_synchronous_measurement.measurement_record_length,
+        m_synchronous_measurement.measurement_record, NULL, NULL, NULL, NULL, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+    libspdm_async_test_assert_requester_context(
+        libspdm_async_test_get_measurements_request(m_state.log, 0), 0);
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_other_measurement, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_requester_context(
+        libspdm_async_test_get_measurements_request(m_state.log, 0),
+        LIBSPDM_ASYNC_TEST_REQUESTER_CONTEXT_VALUE);
+
+    libspdm_async_test_init_measurement(&m_async_measurement);
+    status = libspdm_async_get_measurement_ex2(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0,
+        NULL, NULL, &m_async_measurement.number_of_blocks,
+        &m_async_measurement.measurement_record_length,
+        m_async_measurement.measurement_record, NULL, NULL, NULL, NULL, NULL, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+    assert_int_equal(m_state.request_count, 2);
+    assert_int_equal(m_state.receive_call_count, 0);
+    assert_int_equal(g_libspdm_async_test_sleep_count, 0);
+    libspdm_async_test_assert_requester_context(
+        libspdm_async_test_get_measurements_request(m_state.log, 1), 0);
+
+    /* The measurement block and its number, and nothing in the other buffers. */
+    assert_int_equal(m_async_measurement.number_of_blocks, 1);
+    assert_memory_equal(&m_async_measurement, &m_synchronous_measurement,
+                        sizeof(m_synchronous_measurement));
+    assert_int_equal(m_async_measurement.responder_nonce[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if (LIBSPDM_RESPOND_IF_READY_SUPPORT) && (LIBSPDM_ASYNC_TEST_SESSION)
+/**
+ * Test 52: in a session, the Responder answers GET_MEASUREMENTS with Busy, the next
+ * GET_MEASUREMENTS with ResponseNotReady, and then RESPOND_IF_READY with MEASUREMENTS. The
+ * transport does not send a message at once. The measurement transcript of the session is not
+ * empty before.
+ * Expected behavior: each request and each response, also Busy and ResponseNotReady, is a
+ * secured message of the session. The operation tells the Integrator to wait for the retry
+ * delay time and for the time that the Responder asked for, and for each send. The signature of
+ * MEASUREMENTS is verified. The requests and the result are the same as with
+ * libspdm_get_measurement_ex2, and so are the sequence numbers of the session.
+ **/
+static void req_async_case52(void **state)
+{
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_code = SPDM_GET_MEASUREMENTS;
+    m_setting.busy_count = 1;
+    m_setting.not_ready = true;
+    m_setting.earlier_measurements = true;
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_measurement(
+        state, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_synchronous_measurement, 1, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+
+    /* GET_MEASUREMENTS, GET_MEASUREMENTS again after Busy, and RESPOND_IF_READY. */
+    assert_int_equal(m_synchronous_result.request_count, 3);
+    assert_int_equal(m_state.wait_time_count, 2);
+    assert_int_equal(m_state.wait_time_us,
+                     LIBSPDM_ASYNC_TEST_RETRY_DELAY_TIME +
+                     ((uint64_t)1 << LIBSPDM_ASYNC_TEST_RD_EXPONENT));
+    assert_int_equal(m_state.wait_send_count, 3 * LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_async_result.request_sequence_number, 3);
+    assert_int_equal(m_async_result.response_sequence_number, 3);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* (LIBSPDM_RESPOND_IF_READY_SUPPORT) && (LIBSPDM_ASYNC_TEST_SESSION) */
+
+/**
+ * Test 53: the Integrator cancels libspdm_async_get_measurement_ex2 while the send of
+ * GET_MEASUREMENTS is pending. The measurement transcript is not empty before.
+ * Expected behavior: libspdm_async_cancel ends the operation, releases the sender buffer, and
+ * leaves what libspdm_get_measurement_ex2 leaves when the transport cannot send
+ * GET_MEASUREMENTS: the measurement transcript is kept, and the buffers hold no result. A new
+ * operation then verifies the signature of its MEASUREMENTS, which the Responder made over
+ * the earlier messages too.
+ **/
+static void req_async_case53(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+
+    m_setting.send_fail_code = SPDM_GET_MEASUREMENTS;
+    libspdm_async_test_get_measurement(
+        state, false, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_synchronous_measurement, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_ASYNC_TEST_SEND_STATUS);
+    assert_false(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_synchronous_measurement);
+    m_setting.send_fail_code = 0;
+
+    m_setting.send_pending_count = LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT;
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_other_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_SEND);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_TEST_RTT);
+    assert_non_null(spdm_context->sender_buffer);
+    assert_int_equal(m_state.request_count, 0);
+
+    /* The transport has not sent GET_MEASUREMENTS when the time for the send is over. */
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_null(spdm_context->sender_buffer);
+    /* The transport of the Integrator drops the message. */
+    m_state.send_in_progress = false;
+    libspdm_async_test_get_message_m(spdm_context, NULL, &m_other_measurement);
+    assert_memory_equal(&m_other_measurement, &m_synchronous_measurement,
+                        sizeof(m_synchronous_measurement));
+
+    m_setting.send_pending_count = 0;
+    /* libspdm gave GET_MEASUREMENTS to the transport, which can have begun to send it: a new
+     * connection comes first. */
+    libspdm_async_test_reconnect_measurement(spdm_context);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_async_measurement, 1, 1);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+    assert_int_equal(m_state.request_count, 1);
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 80: the Responder answers GET_MEASUREMENTS with Busy, and the Integrator cancels the
+ * operation while it waits to send GET_MEASUREMENTS again.
+ * Expected behavior: the Responder answered the request, so libspdm does not require a new
+ * connection: the connection state is the same. Busy has reset L1/L2 in the Requester and in
+ * the Responder, and a new operation gets MEASUREMENTS whose signature verifies.
+ **/
+static void req_async_case80(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.busy_code = SPDM_GET_MEASUREMENTS;
+    m_setting.busy_count = 1;
+    m_setting.earlier_measurements = true;
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_other_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    status = libspdm_async_test_step(spdm_context, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_TIME);
+
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AUTHENTICATED);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+
+    status = libspdm_async_test_start_measurement(
+        spdm_context, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        &m_async_measurement, &wait);
+    status = libspdm_async_test_run(spdm_context, status, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    libspdm_async_test_assert_measurement_record(&m_async_measurement, 1, 1);
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+    assert_int_equal(m_state.request_count, 2);
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 83: the operation of libspdm_get_measurement gets one measurement block without a
+ * signature, and the operation of libspdm_get_measurement_ex gets one with a signature.
+ * Expected behavior: the request and the result are the same as with the synchronous function.
+ * The operation of libspdm_get_measurement does not return the nonces or the opaque data.
+ **/
+static void req_async_case83(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.earlier_measurements = true;
+
+    /* libspdm_get_measurement has no parameter for the nonce of the Requester, so the nonce of
+     * a request with a signature is not the same in the two runs. */
+    m_setting.measurement_function = 1;
+    libspdm_async_test_compare_measurement(state, NULL, 0, 1,
+                                           LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_int_equal(m_async_measurement.number_of_blocks, 1);
+    assert_false(m_async_measurement.message_m_empty);
+    assert_int_equal(m_async_measurement.responder_nonce[0], LIBSPDM_ASYNC_TEST_NOT_WRITTEN);
+    assert_int_equal(m_async_measurement.opaque_data_size,
+                     sizeof(m_async_measurement.opaque_data));
+
+    m_setting.measurement_function = 2;
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1,
+        LIBSPDM_ASYNC_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    libspdm_async_test_assert_measurement_record(&m_async_measurement, 1, 1);
+    assert_true(m_async_measurement.message_m_empty);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 82: the Responder answers GET_MEASUREMENTS with a message that is not MEASUREMENTS and
+ * not ERROR.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_INVALID_MSG_FIELD, as
+ * libspdm_get_measurement_ex2 does. The message does not show that the Responder answered
+ * GET_MEASUREMENTS, so libspdm requires a new connection. It does not after MEASUREMENTS that
+ * it does not accept, as in test 45.
+ **/
+static void req_async_case82(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.restart = true;
+    m_setting.other_response = true;
+    m_setting.earlier_measurements = true;
+
+    libspdm_async_test_compare_measurement(
+        state, NULL, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    assert_true(m_synchronous_measurement.message_m_empty);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 87: MEASUREMENTS without a signature has a measurement record that is larger than the
+ * buffer of the Integrator.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_BUFFER_TOO_SMALL, and the
+ * measurement transcript is empty. The Responder answered GET_MEASUREMENTS, so no new
+ * connection is required. The Responder has the exchange in L1/L2 and the Requester has not, so
+ * the signature of the next MEASUREMENTS does not verify. If GET_DIGESTS is sent before it,
+ * which starts L1/L2 again on both sides, the signature verifies. Each result is the same as
+ * with the synchronous functions.
+ **/
+static void req_async_case87(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_test_measurement_t *measurement;
+    libspdm_async_wait_t wait;
+    uint32_t record_length;
+    size_t index;
+    size_t round;
+    bool is_async;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* One byte less than the measurement record of all measurement blocks. */
+    record_length = (uint32_t)(LIBSPDM_ASYNC_TEST_BLOCK_COUNT *
+                               (sizeof(spdm_measurement_block_dmtf_t) +
+                                libspdm_get_measurement_hash_size(
+                                    g_libspdm_use_measurement_hash_algo)) - 1);
+
+    for (index = 0; index < 2; index++) {
+        is_async = (index == 1);
+        measurement = is_async ? &m_async_measurement : &m_synchronous_measurement;
+        spdm_context = libspdm_async_test_new_measurement_context(state, NULL);
+
+        for (round = 0; round < 2; round++) {
+            m_setting.record_length = record_length;
+            status = libspdm_async_test_run_measurement(
+                spdm_context, is_async, NULL, 0,
+                SPDM_GET_MEASUREMENTS_REQUEST_MEASUREMENT_OPERATION_ALL_MEASUREMENTS,
+                measurement);
+            m_setting.record_length = 0;
+            assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
+            assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+            assert_int_not_equal(m_state.l1l2_size, 0);
+            assert_int_equal(spdm_context->connection_info.connection_state,
+                             LIBSPDM_CONNECTION_STATE_AUTHENTICATED);
+            assert_false(spdm_context->async_context.running);
+
+            if (round == 1) {
+                if (is_async) {
+                    status = libspdm_async_get_digest(spdm_context, NULL,
+                                                      &m_async_digest.slot_mask,
+                                                      m_async_digest.total_digest_buffer, &wait);
+                    status = libspdm_async_test_run(spdm_context, status, &wait);
+                } else {
+                    status = libspdm_get_digest(spdm_context, NULL,
+                                                &m_synchronous_digest.slot_mask,
+                                                m_synchronous_digest.total_digest_buffer);
+                }
+                assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+                assert_int_equal(m_state.l1l2_size, 0);
+            }
+
+            status = libspdm_async_test_run_measurement(
+                spdm_context, is_async, NULL,
+                SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, measurement);
+            if (round == 0) {
+                assert_int_equal(status, LIBSPDM_STATUS_VERIF_FAIL);
+            } else {
+                assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+                libspdm_async_test_assert_measurement_record(measurement, 1, 1);
+            }
+            assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+            assert_int_equal(m_state.l1l2_size, 0);
+        }
+
+        /* GET_MEASUREMENTS four times, and GET_DIGESTS. */
+        assert_int_equal(m_state.request_count, 5);
+    }
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+
+#if LIBSPDM_ASYNC_TEST_SESSION
+/**
+ * Test 54: in a session, the Responder answers GET_MEASUREMENTS with ERROR(DecryptError).
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_SESSION_MSG_ERROR and the Requester
+ * has freed the session, as with libspdm_get_measurement_ex2. Nothing is written to the
+ * buffers.
+ **/
+static void req_async_case54(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.decrypt_error = true;
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    libspdm_async_test_compare_measurement(
+        state, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE, 1, 0);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+    libspdm_async_test_assert_no_measurement(&m_async_measurement);
+
+    spdm_test_context = *state;
+    assert_null(libspdm_async_test_get_session_info(spdm_test_context->spdm_context,
+                                                    &session_id));
+
+    libspdm_async_test_free_cert_chain();
+}
+
+/**
+ * Test 81: in a session, the Integrator stops waiting for MEASUREMENTS and cancels the
+ * operation.
+ * Expected behavior: GET_MEASUREMENTS is outstanding, so libspdm requires a new connection. The
+ * connection state is that before GET_VERSION and the session is freed, which a new connection
+ * does to each session. A start function and a synchronous function do not send a request.
+ **/
+static void req_async_case81(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint32_t session_id;
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_TEST_SESSION_ID;
+
+    spdm_context = libspdm_async_test_new_measurement_context(state, &session_id);
+    status = libspdm_async_test_start_measurement(
+        spdm_context, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE,
+        1, &m_other_measurement, &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(m_state.request_count, 1);
+
+    status = libspdm_async_cancel(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_false(spdm_context->async_context.running);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    assert_null(libspdm_async_test_get_session_info(spdm_context, &session_id));
+
+    status = libspdm_async_test_start_measurement(
+        spdm_context, &session_id, SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE,
+        1, &m_async_measurement, &wait);
+    assert_true(LIBSPDM_STATUS_IS_ERROR(status));
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_false(spdm_context->async_context.running);
+    status = libspdm_get_measurement(
+        spdm_context, NULL, 0, 1, 0, &m_async_measurement.content_changed,
+        &m_async_measurement.number_of_blocks,
+        &m_async_measurement.measurement_record_length,
+        m_async_measurement.measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    libspdm_async_test_assert_no_measurement(&m_other_measurement);
+    assert_int_equal(m_state.request_count, 1);
+    assert_int_equal(m_state.receive_call_count, 0);
+
+    libspdm_async_test_free_cert_chain();
+}
+#endif /* LIBSPDM_ASYNC_TEST_SESSION */
+#endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
+
 int libspdm_req_async_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2849,6 +4578,42 @@ int libspdm_req_async_test(void)
         cmocka_unit_test(req_async_case35),
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+        #if LIBSPDM_ASYNC_TEST_MEASUREMENT
+        cmocka_unit_test(req_async_case36),
+        cmocka_unit_test(req_async_case37),
+        cmocka_unit_test(req_async_case38),
+        cmocka_unit_test(req_async_case39),
+        cmocka_unit_test(req_async_case40),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        cmocka_unit_test(req_async_case41),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+        #if LIBSPDM_ASYNC_TEST_SESSION
+        cmocka_unit_test(req_async_case42),
+        cmocka_unit_test(req_async_case43),
+        #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        cmocka_unit_test(req_async_case44),
+        cmocka_unit_test(req_async_case45),
+        cmocka_unit_test(req_async_case46),
+        cmocka_unit_test(req_async_case47),
+        cmocka_unit_test(req_async_case48),
+        #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+        cmocka_unit_test(req_async_case49),
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+        cmocka_unit_test(req_async_case50),
+        cmocka_unit_test(req_async_case51),
+        #if (LIBSPDM_RESPOND_IF_READY_SUPPORT) && (LIBSPDM_ASYNC_TEST_SESSION)
+        cmocka_unit_test(req_async_case52),
+        #endif /* (LIBSPDM_RESPOND_IF_READY_SUPPORT) && (LIBSPDM_ASYNC_TEST_SESSION) */
+        cmocka_unit_test(req_async_case53),
+        cmocka_unit_test(req_async_case80),
+        cmocka_unit_test(req_async_case82),
+        cmocka_unit_test(req_async_case87),
+        cmocka_unit_test(req_async_case83),
+        #if LIBSPDM_ASYNC_TEST_SESSION
+        cmocka_unit_test(req_async_case54),
+        cmocka_unit_test(req_async_case81),
+        #endif /* LIBSPDM_ASYNC_TEST_SESSION */
+        #endif /* LIBSPDM_ASYNC_TEST_MEASUREMENT */
     };
 
     libspdm_test_context_t test_context = {

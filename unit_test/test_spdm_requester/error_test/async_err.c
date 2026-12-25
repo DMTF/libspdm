@@ -24,6 +24,10 @@
 #define LIBSPDM_ASYNC_ERR_TEST_LOG_SIZE 0x400
 /* The size of a buffer for a certificate chain that libspdm must not write. */
 #define LIBSPDM_ASYNC_ERR_TEST_CERT_CHAIN_SIZE 0x100
+/* The size of a buffer for a measurement record that libspdm must not write. */
+#define LIBSPDM_ASYNC_ERR_TEST_RECORD_SIZE 0x100
+/* What a test fills a buffer with that libspdm must not write. */
+#define LIBSPDM_ASYNC_ERR_TEST_NOT_WRITTEN 0xEE
 /* More steps than an operation of these tests takes. An operation that does not end fails. */
 #define LIBSPDM_ASYNC_ERR_TEST_MAX_STEP_COUNT 0x100
 #define LIBSPDM_ASYNC_ERR_TEST_MESSAGE_SIZE (LIBSPDM_TEST_TRANSPORT_HEADER_SIZE + \
@@ -519,6 +523,11 @@ static void req_async_err_case1(void **state)
     const void *trust_anchor;
     size_t trust_anchor_size;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    uint8_t number_of_blocks;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_ASYNC_ERR_TEST_RECORD_SIZE];
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
     spdm_context = libspdm_async_err_test_new_context(state);
@@ -562,6 +571,23 @@ static void req_async_err_case1(void **state)
                                               NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    measurement_record_length = sizeof(measurement_record);
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_measurement_ex2(NULL, NULL, 0, 1, 0, NULL, NULL,
+                                               &number_of_blocks, &measurement_record_length,
+                                               measurement_record, NULL, NULL, NULL, NULL, NULL,
+                                               &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_NONE);
+    assert_int_equal(wait.time_us, 0);
+    status = libspdm_async_get_measurement_ex2(spdm_context, NULL, 0, 1, 0, NULL, NULL,
+                                               &number_of_blocks, &measurement_record_length,
+                                               measurement_record, NULL, NULL, NULL, NULL, NULL,
+                                               NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_process_message(NULL, sizeof(message), message, &wait);
@@ -645,6 +671,11 @@ static void req_async_err_case3(void **state)
     const void *trust_anchor;
     size_t trust_anchor_size;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    uint8_t number_of_blocks;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_ASYNC_ERR_TEST_RECORD_SIZE];
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
     spdm_context = libspdm_async_err_test_new_context(state);
@@ -684,6 +715,18 @@ static void req_async_err_case3(void **state)
     assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
     assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    measurement_record_length = sizeof(measurement_record);
+    libspdm_set_mem(&wait, sizeof(wait), 0xFF);
+    status = libspdm_async_get_measurement_ex2(spdm_context, NULL, 0, 1, 0, NULL, NULL,
+                                               &number_of_blocks, &measurement_record_length,
+                                               measurement_record, NULL, NULL, NULL, NULL, NULL,
+                                               &wait);
+    assert_int_equal(status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+    assert_int_equal(wait.kind, LIBSPDM_ASYNC_WAIT_RESPONSE);
+    assert_int_equal(wait.time_us, LIBSPDM_ASYNC_ERR_TEST_RESPONSE_TIMEOUT);
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_set_mem(&wait, sizeof(wait), 0xFF);
     status = libspdm_async_continue(spdm_context, &wait);
@@ -1382,6 +1425,68 @@ static void req_async_err_case21(void **state)
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+/**
+ * Put the Requester where it is after VCA with a Responder that has measurements.
+ **/
+static void libspdm_async_err_test_set_measurement(libspdm_context_t *spdm_context)
+{
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.capability.flags =
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+}
+
+/**
+ * Test 22: GET_MEASUREMENTS is to be sent in a session that does not exist.
+ * Expected behavior: libspdm_async_get_measurement_ex2 returns
+ * LIBSPDM_STATUS_INVALID_STATE_LOCAL, as libspdm_get_measurement_ex2 does. Nothing is sent, no
+ * operation is running, and the buffers for the measurement record are not written.
+ **/
+static void req_async_err_case22(void **state)
+{
+    libspdm_return_t status;
+    libspdm_context_t *spdm_context;
+    libspdm_async_wait_t wait;
+    uint32_t session_id;
+    uint8_t number_of_blocks;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_ASYNC_ERR_TEST_RECORD_SIZE];
+
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    session_id = LIBSPDM_ASYNC_ERR_TEST_NO_SESSION_ID;
+    number_of_blocks = LIBSPDM_ASYNC_ERR_TEST_NOT_WRITTEN;
+    measurement_record_length = sizeof(measurement_record);
+    libspdm_set_mem(measurement_record, sizeof(measurement_record),
+                    LIBSPDM_ASYNC_ERR_TEST_NOT_WRITTEN);
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_measurement(spdm_context);
+    status = libspdm_get_measurement_ex2(spdm_context, &session_id, 0, 1, 0, NULL, NULL,
+                                         &number_of_blocks, &measurement_record_length,
+                                         measurement_record, NULL, NULL, NULL, NULL, NULL);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_INVALID_STATE_LOCAL);
+
+    spdm_context = libspdm_async_err_test_new_context(state);
+    libspdm_async_err_test_set_measurement(spdm_context);
+    status = libspdm_async_get_measurement_ex2(spdm_context, &session_id, 0, 1, 0, NULL, NULL,
+                                               &number_of_blocks, &measurement_record_length,
+                                               measurement_record, NULL, NULL, NULL, NULL, NULL,
+                                               &wait);
+    libspdm_async_err_test_assert_ended(spdm_context, &wait);
+    libspdm_async_err_test_get_result(spdm_context, status, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_state.send_call_count, 0);
+    assert_int_equal(number_of_blocks, LIBSPDM_ASYNC_ERR_TEST_NOT_WRITTEN);
+    assert_int_equal(measurement_record_length, sizeof(measurement_record));
+    assert_int_equal(measurement_record[0], LIBSPDM_ASYNC_ERR_TEST_NOT_WRITTEN);
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
 int libspdm_req_async_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1416,6 +1521,9 @@ int libspdm_req_async_error_test(void)
         cmocka_unit_test(req_async_err_case20),
         cmocka_unit_test(req_async_err_case21),
         #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+        #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+        cmocka_unit_test(req_async_err_case22),
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
     };
 
     libspdm_test_context_t test_context = {

@@ -727,6 +727,22 @@ libspdm_return_t libspdm_get_certificate_complete(
     libspdm_context_t *spdm_context, libspdm_get_certificate_progress_t *progress);
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+/* The two halves of GET_MEASUREMENTS, as for the requests above. */
+libspdm_return_t libspdm_get_measurement_build_request(
+    libspdm_context_t *spdm_context, const uint32_t *session_id, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, const void *requester_context,
+    const void *requester_nonce_in, void *requester_nonce,
+    libspdm_session_info_t **session_info_ptr, size_t *request_size, void **request);
+libspdm_return_t libspdm_get_measurement_process_response(
+    libspdm_context_t *spdm_context, const uint32_t *session_id,
+    libspdm_session_info_t *session_info, size_t spdm_response_size,
+    spdm_measurements_response_t *spdm_response, uint8_t request_attribute,
+    uint8_t measurement_operation, uint8_t slot_id_param, uint8_t *content_changed,
+    uint8_t *number_of_blocks, uint32_t *measurement_record_length, void *measurement_record,
+    void *responder_nonce, void *opaque_data, size_t *opaque_data_size);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
 /* The two halves of RESPOND_IF_READY, as for the requests above. */
 libspdm_return_t libspdm_respond_if_ready_build_request(libspdm_context_t *spdm_context,

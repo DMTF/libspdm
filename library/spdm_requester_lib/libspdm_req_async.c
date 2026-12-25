@@ -306,6 +306,20 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
             &request);
         break;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    case SPDM_GET_MEASUREMENTS:
+        status = libspdm_get_measurement_build_request(
+            spdm_context, libspdm_async_get_session_id(spdm_context),
+            spdm_context->async_context.request_attribute,
+            spdm_context->async_context.measurement_operation,
+            spdm_context->async_context.slot_id_param,
+            spdm_context->async_context.requester_context,
+            spdm_context->async_context.requester_nonce_in_valid ?
+            spdm_context->async_context.requester_nonce_in : NULL,
+            spdm_context->async_context.requester_nonce,
+            &spdm_context->async_context.session_info, &request_size, &request);
+        break;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
     #if LIBSPDM_RESPOND_IF_READY_SUPPORT
     case SPDM_RESPOND_IF_READY:
         status = libspdm_respond_if_ready_build_request(spdm_context, &request_size, &request);
@@ -421,6 +435,10 @@ static bool libspdm_async_is_answer(const libspdm_context_t *spdm_context,
     case SPDM_GET_CERTIFICATE:
         return spdm_response->request_response_code == SPDM_CERTIFICATE;
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    case SPDM_GET_MEASUREMENTS:
+        return spdm_response->request_response_code == SPDM_MEASUREMENTS;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
     default:
         return false;
     }
@@ -485,6 +503,23 @@ static libspdm_return_t libspdm_async_process_response(libspdm_context_t *spdm_c
             spdm_context, libspdm_async_get_session_id(spdm_context), response_size, response,
             &spdm_context->async_context.get_certificate);
     #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    case SPDM_GET_MEASUREMENTS:
+        *next_step = 0;
+        return libspdm_get_measurement_process_response(
+            spdm_context, libspdm_async_get_session_id(spdm_context),
+            spdm_context->async_context.session_info, response_size, response,
+            spdm_context->async_context.request_attribute,
+            spdm_context->async_context.measurement_operation,
+            spdm_context->async_context.slot_id_param,
+            spdm_context->async_context.content_changed,
+            spdm_context->async_context.number_of_blocks,
+            spdm_context->async_context.measurement_record_length,
+            spdm_context->async_context.measurement_record,
+            spdm_context->async_context.responder_nonce,
+            spdm_context->async_context.opaque_data,
+            spdm_context->async_context.opaque_data_size);
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
     default:
         LIBSPDM_ASSERT(false);
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
@@ -581,6 +616,15 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
                                                     &next_step);
         }
     }
+
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    if ((context->async_context.step == SPDM_GET_MEASUREMENTS) &&
+        (status != LIBSPDM_STATUS_SUCCESS) && (status != LIBSPDM_STATUS_NOT_READY_PEER)) {
+        /* The same as libspdm_try_get_measurement does when it cannot receive the response or
+         * does not accept it. */
+        libspdm_reset_message_m(context, context->async_context.session_info);
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_release_receiver_buffer(context);
 
@@ -720,6 +764,15 @@ libspdm_return_t libspdm_async_cancel(void *spdm_context)
     if (!context->async_context.running) {
         return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
+
+    #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    if ((context->async_context.step == SPDM_GET_MEASUREMENTS) &&
+        !context->async_context.send_pending) {
+        /* The same as libspdm_try_get_measurement does when it cannot receive the response.
+         * While a send is pending it is as when the request cannot be sent. */
+        libspdm_reset_message_m(context, context->async_context.session_info);
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
     libspdm_async_check_exchange(context);
     libspdm_async_send_done(context);

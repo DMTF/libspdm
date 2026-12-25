@@ -657,6 +657,30 @@ typedef struct {
     /* libspdm_async_get_certificate: the parameters and the progress of the certificate chain. */
     libspdm_get_certificate_progress_t get_certificate;
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+    /* libspdm_async_get_measurement_ex2: its parameters. requester_context and requester_nonce_in
+     * are copied, because GET_MEASUREMENTS is built again after Busy. requester_context is zero
+     * if the parameter is NULL, which gives the same request. */
+    uint8_t request_attribute;
+    uint8_t measurement_operation;
+    uint8_t slot_id_param;
+    uint8_t requester_context[SPDM_REQ_CONTEXT_SIZE];
+    uint8_t *content_changed;
+    uint8_t *number_of_blocks;
+    uint32_t *measurement_record_length;
+    void *measurement_record;
+    bool requester_nonce_in_valid;
+    uint8_t requester_nonce_in[SPDM_NONCE_SIZE];
+    void *requester_nonce;
+    void *responder_nonce;
+    void *opaque_data;
+    size_t *opaque_data_size;
+
+    /* The session of the operation as libspdm_get_measurement_build_request returned it, or
+     * NULL. Its measurement transcript is the one that GET_MEASUREMENTS uses. */
+    libspdm_session_info_t *session_info;
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 } libspdm_async_context_t;
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 

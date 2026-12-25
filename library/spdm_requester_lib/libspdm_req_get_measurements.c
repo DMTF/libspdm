@@ -157,7 +157,7 @@ bool libspdm_verify_measurement_signature(libspdm_context_t *spdm_context,
  *
  * The other parameters are those of libspdm_try_get_measurement.
  **/
-static libspdm_return_t libspdm_get_measurement_build_request(
+libspdm_return_t libspdm_get_measurement_build_request(
     libspdm_context_t *spdm_context, const uint32_t *session_id, uint8_t request_attribute,
     uint8_t measurement_operation, uint8_t slot_id_param, const void *requester_context,
     const void *requester_nonce_in, void *requester_nonce,
@@ -310,7 +310,7 @@ static libspdm_return_t libspdm_get_measurement_build_request(
  *
  * The other parameters are those of libspdm_try_get_measurement.
  **/
-static libspdm_return_t libspdm_get_measurement_process_response(
+libspdm_return_t libspdm_get_measurement_process_response(
     libspdm_context_t *spdm_context, const uint32_t *session_id,
     libspdm_session_info_t *session_info, size_t spdm_response_size,
     spdm_measurements_response_t *spdm_response, uint8_t request_attribute,
@@ -963,5 +963,104 @@ libspdm_return_t libspdm_get_measurement_ex2(void *spdm_context, const uint32_t 
 
     return status;
 }
+
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+libspdm_return_t libspdm_async_get_measurement_ex2(void *spdm_context, const uint32_t *session_id,
+                                                   uint8_t request_attribute,
+                                                   uint8_t measurement_operation,
+                                                   uint8_t slot_id_param,
+                                                   const void *requester_context,
+                                                   uint8_t *content_changed,
+                                                   uint8_t *number_of_blocks,
+                                                   uint32_t *measurement_record_length,
+                                                   void *measurement_record,
+                                                   const void *requester_nonce_in,
+                                                   void *requester_nonce,
+                                                   void *responder_nonce,
+                                                   void *opaque_data,
+                                                   size_t *opaque_data_size,
+                                                   libspdm_async_wait_t *wait)
+{
+    libspdm_context_t *context;
+    libspdm_async_context_t *async_context;
+    libspdm_return_t status;
+
+    context = spdm_context;
+
+    status = libspdm_async_begin(context, session_id, wait);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    async_context = &context->async_context;
+    async_context->request_attribute = request_attribute;
+    async_context->measurement_operation = measurement_operation;
+    async_context->slot_id_param = slot_id_param;
+    if (requester_context != NULL) {
+        libspdm_copy_mem(async_context->requester_context,
+                         sizeof(async_context->requester_context),
+                         requester_context, SPDM_REQ_CONTEXT_SIZE);
+    }
+    async_context->content_changed = content_changed;
+    async_context->number_of_blocks = number_of_blocks;
+    async_context->measurement_record_length = measurement_record_length;
+    async_context->measurement_record = measurement_record;
+    if (requester_nonce_in != NULL) {
+        async_context->requester_nonce_in_valid = true;
+        libspdm_copy_mem(async_context->requester_nonce_in,
+                         sizeof(async_context->requester_nonce_in),
+                         requester_nonce_in, SPDM_NONCE_SIZE);
+    }
+    async_context->requester_nonce = requester_nonce;
+    async_context->responder_nonce = responder_nonce;
+    async_context->opaque_data = opaque_data;
+    async_context->opaque_data_size = opaque_data_size;
+    /* As libspdm_get_measurement_ex2 does. */
+    context->crypto_request = true;
+
+    return libspdm_async_start_step(context, SPDM_GET_MEASUREMENTS, wait);
+}
+
+libspdm_return_t libspdm_async_get_measurement(void *spdm_context, const uint32_t *session_id,
+                                               uint8_t request_attribute,
+                                               uint8_t measurement_operation,
+                                               uint8_t slot_id_param,
+                                               uint8_t *content_changed,
+                                               uint8_t *number_of_blocks,
+                                               uint32_t *measurement_record_length,
+                                               void *measurement_record,
+                                               libspdm_async_wait_t *wait)
+{
+    return libspdm_async_get_measurement_ex2(spdm_context, session_id, request_attribute,
+                                             measurement_operation, slot_id_param, NULL,
+                                             content_changed, number_of_blocks,
+                                             measurement_record_length, measurement_record,
+                                             NULL, NULL, NULL, NULL, NULL, wait);
+}
+
+libspdm_return_t libspdm_async_get_measurement_ex(void *spdm_context, const uint32_t *session_id,
+                                                  uint8_t request_attribute,
+                                                  uint8_t measurement_operation,
+                                                  uint8_t slot_id_param,
+                                                  uint8_t *content_changed,
+                                                  uint8_t *number_of_blocks,
+                                                  uint32_t *measurement_record_length,
+                                                  void *measurement_record,
+                                                  const void *requester_nonce_in,
+                                                  void *requester_nonce,
+                                                  void *responder_nonce,
+                                                  void *opaque_data,
+                                                  size_t *opaque_data_size,
+                                                  libspdm_async_wait_t *wait)
+{
+    return libspdm_async_get_measurement_ex2(spdm_context, session_id, request_attribute,
+                                             measurement_operation, slot_id_param, NULL,
+                                             content_changed, number_of_blocks,
+                                             measurement_record_length, measurement_record,
+                                             requester_nonce_in, requester_nonce,
+                                             responder_nonce, opaque_data, opaque_data_size,
+                                             wait);
+}
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP*/

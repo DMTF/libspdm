@@ -155,6 +155,89 @@ libspdm_return_t libspdm_async_get_certificate_ex(void *spdm_context, const uint
                                                   libspdm_async_wait_t *wait);
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
 
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+/**
+ * Start the operation of libspdm_get_measurement.
+ *
+ * The output parameters must remain valid until the operation has ended or is canceled. They
+ * hold results only if the operation ended without an error.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_measurement.
+ **/
+libspdm_return_t libspdm_async_get_measurement(void *spdm_context, const uint32_t *session_id,
+                                               uint8_t request_attribute,
+                                               uint8_t measurement_operation,
+                                               uint8_t slot_id,
+                                               uint8_t *content_changed,
+                                               uint8_t *number_of_blocks,
+                                               uint32_t *measurement_record_length,
+                                               void *measurement_record,
+                                               libspdm_async_wait_t *wait);
+
+/**
+ * Start the operation of libspdm_get_measurement_ex.
+ *
+ * The output parameters must remain valid until the operation has ended or is canceled. They
+ * hold results only if the operation ended without an error. requester_nonce_in is copied.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_measurement_ex.
+ **/
+libspdm_return_t libspdm_async_get_measurement_ex(void *spdm_context, const uint32_t *session_id,
+                                                  uint8_t request_attribute,
+                                                  uint8_t measurement_operation,
+                                                  uint8_t slot_id,
+                                                  uint8_t *content_changed,
+                                                  uint8_t *number_of_blocks,
+                                                  uint32_t *measurement_record_length,
+                                                  void *measurement_record,
+                                                  const void *requester_nonce_in,
+                                                  void *requester_nonce,
+                                                  void *responder_nonce,
+                                                  void *opaque_data,
+                                                  size_t *opaque_data_size,
+                                                  libspdm_async_wait_t *wait);
+
+/**
+ * Start the operation of libspdm_get_measurement_ex2.
+ *
+ * The output parameters must remain valid until the operation has ended or is canceled. They
+ * hold results only if the operation ended without an error. requester_context and
+ * requester_nonce_in are copied.
+ *
+ * @param  session_id  The secure session of the operation, or NULL. The session is established
+ *                     before the operation starts, with libspdm_start_session.
+ * @param  wait        On output, what the Integrator waits for. It must not be NULL. libspdm
+ *                     does not use it after this function has returned.
+ *
+ * The other parameters are those of libspdm_get_measurement_ex2.
+ **/
+libspdm_return_t libspdm_async_get_measurement_ex2(void *spdm_context, const uint32_t *session_id,
+                                                   uint8_t request_attribute,
+                                                   uint8_t measurement_operation,
+                                                   uint8_t slot_id,
+                                                   const void *requester_context,
+                                                   uint8_t *content_changed,
+                                                   uint8_t *number_of_blocks,
+                                                   uint32_t *measurement_record_length,
+                                                   void *measurement_record,
+                                                   const void *requester_nonce_in,
+                                                   void *requester_nonce,
+                                                   void *responder_nonce,
+                                                   void *opaque_data,
+                                                   size_t *opaque_data_size,
+                                                   libspdm_async_wait_t *wait);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
 /**
  * Process a message that the Integrator received for the running operation.
  *
@@ -209,6 +292,9 @@ libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t
  * response is awaited, and from ResponseNotReady until the response to the request is
  * received, also in a wait after Busy. It is not in the wait after Busy otherwise: a start
  * function can be called again at once.
+ * If the operation gets measurements and no send is pending, the measurement transcript is
+ * reset, as libspdm_get_measurement_ex2 does when it does not receive MEASUREMENTS.
+ * The measurement transcript of a session is freed with the session.
  * The Integrator also drops its own timer and transport notifications for the operation, and
  * discards a response that arrives later.
  *
