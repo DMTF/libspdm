@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2025 DMTF. All rights reserved.
+ *  Copyright 2025-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -8,7 +8,8 @@
 
 #if LIBSPDM_EVENT_RECIPIENT_SUPPORT
 
-bool libspdm_validate_dmtf_event_type(uint16_t event_type_id, uint16_t event_detail_len)
+bool libspdm_validate_dmtf_event_type(uint8_t spdm_version, uint16_t event_type_id,
+                                      uint16_t event_detail_len)
 {
     switch (event_type_id) {
     case SPDM_DMTF_EVENT_TYPE_EVENT_LOST:
@@ -19,6 +20,11 @@ bool libspdm_validate_dmtf_event_type(uint16_t event_type_id, uint16_t event_det
         return (event_detail_len == SPDM_DMTF_EVENT_TYPE_MEASUREMENT_PRE_UPDATE_SIZE);
     case SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED:
         return (event_detail_len == SPDM_DMTF_EVENT_TYPE_CERTIFICATE_CHANGED_SIZE);
+    case SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED:
+        if (spdm_version < SPDM_MESSAGE_VERSION_14) {
+            return false;
+        }
+        return (event_detail_len == SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED_SIZE);
     default:
         return false;
     }

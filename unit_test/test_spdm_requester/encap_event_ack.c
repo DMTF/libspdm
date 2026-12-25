@@ -527,6 +527,69 @@ static void req_encap_event_ack_case5(void **state)
     libspdm_reset_message_m(spdm_context, NULL);
 }
 
+/* Send one CertificateMgmtChanged event when the negotiated SPDM version is 1.4. */
+static void req_encap_event_ack_case6(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    spdm_send_event_request_t *send_event;
+    size_t request_size;
+    spdm_event_ack_response_t *event_ack;
+    size_t response_size = sizeof(m_spdm_response_buffer);
+    uint8_t event_data_size;
+    spdm_dmtf_event_type_certificate_mgmt_changed_t certificate_mgmt_changed;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x06;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_14 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    send_event = (spdm_send_event_request_t *)m_spdm_request_buffer;
+    send_event->header.spdm_version = SPDM_MESSAGE_VERSION_14;
+    send_event->header.request_response_code = SPDM_SEND_EVENT;
+    send_event->header.param1 = 0;
+    send_event->header.param2 = 0;
+    send_event->event_count = 1;
+
+    certificate_mgmt_changed.bank_changed = 1;
+    certificate_mgmt_changed.slot_changed = 0x05;
+
+    generate_dmtf_event_data(send_event + 1, &event_data_size, 0x11223344,
+                             SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED,
+                             &certificate_mgmt_changed);
+
+    m_event_counter = 0;
+    m_expected_event[0].event_instance_id = 0x11223344;
+    m_expected_event[0].svh_id = SPDM_REGISTRY_ID_DMTF;
+    m_expected_event[0].svh_vendor_id_len = 0;
+    m_expected_event[0].event_type_id = SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED;
+    m_expected_event[0].event_detail_len = SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED_SIZE;
+    memcpy(m_expected_event[0].event_detail, &certificate_mgmt_changed,
+           SPDM_DMTF_EVENT_TYPE_CERTIFICATE_MGMT_CHANGED_SIZE);
+
+    request_size = sizeof(spdm_send_event_request_t) + event_data_size;
+
+    status = libspdm_get_encap_response_event_ack(spdm_context,
+                                                  request_size,
+                                                  m_spdm_request_buffer,
+                                                  &response_size,
+                                                  m_spdm_response_buffer);
+
+    event_ack = (spdm_event_ack_response_t *)m_spdm_response_buffer;
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_event_ack_response_t));
+    assert_int_equal(event_ack->header.spdm_version, SPDM_MESSAGE_VERSION_14);
+    assert_int_equal(event_ack->header.request_response_code, SPDM_EVENT_ACK);
+    assert_int_equal(event_ack->header.param1, 0);
+    assert_int_equal(event_ack->header.param2, 0);
+    assert_int_equal(m_event_counter, 1);
+}
+
 int libspdm_req_encap_event_ack_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -534,7 +597,8 @@ int libspdm_req_encap_event_ack_test(void)
         cmocka_unit_test(req_encap_event_ack_case2),
         cmocka_unit_test(req_encap_event_ack_case3),
         cmocka_unit_test(req_encap_event_ack_case4),
-        cmocka_unit_test(req_encap_event_ack_case5)
+        cmocka_unit_test(req_encap_event_ack_case5),
+        cmocka_unit_test(req_encap_event_ack_case6)
     };
 
     libspdm_test_context_t test_context = {
