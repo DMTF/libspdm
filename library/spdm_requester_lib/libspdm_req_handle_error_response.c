@@ -267,21 +267,6 @@ static libspdm_return_t libspdm_handle_response_not_ready(libspdm_context_t *spd
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
-/* What libspdm_handle_error_large_response keeps from one CHUNK_GET to the next: its parameters
- * response_capacity and response_from_chunk, and its local variables that are used for more
- * than one CHUNK_GET. */
-typedef struct {
-    size_t response_capacity;
-    bool response_from_chunk;
-
-    uint8_t chunk_handle;
-    uint32_t chunk_seq_no;
-    uint8_t *large_response;
-    size_t large_response_size;
-    size_t large_response_size_so_far;
-    bool is_last_chunk;
-} libspdm_large_response_progress_t;
-
 /**
  * This function checks ERROR(LargeResponse) and the state for CHUNK_GET, and starts the progress
  * of the large SPDM response. It does not build or send a request.
@@ -293,7 +278,7 @@ typedef struct {
  *
  * The other parameters are those of libspdm_handle_error_large_response.
  **/
-static libspdm_return_t libspdm_large_response_begin(
+libspdm_return_t libspdm_large_response_begin(
     libspdm_context_t *spdm_context, size_t *inout_response_size, void *inout_response,
     size_t response_capacity, bool response_from_chunk,
     libspdm_large_response_progress_t *progress)
@@ -380,7 +365,7 @@ static libspdm_return_t libspdm_large_response_begin(
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static libspdm_return_t libspdm_chunk_get_build_request(
+libspdm_return_t libspdm_chunk_get_build_request(
     libspdm_context_t *spdm_context, const libspdm_large_response_progress_t *progress,
     size_t *request_size, void **request)
 {
@@ -464,7 +449,7 @@ done:
  * @param  response_size  The size in bytes of the response.
  * @param  response       A pointer to the response.
  **/
-static libspdm_return_t libspdm_chunk_get_process_response(
+libspdm_return_t libspdm_chunk_get_process_response(
     libspdm_context_t *spdm_context, libspdm_large_response_progress_t *progress,
     size_t response_size, void *response)
 {
@@ -642,7 +627,7 @@ done:
  * @param  inout_response_size  On output, the size in bytes of the large SPDM response.
  * @param  inout_response       A pointer to the response buffer.
  **/
-static libspdm_return_t libspdm_large_response_complete(
+libspdm_return_t libspdm_large_response_complete(
     const libspdm_large_response_progress_t *progress, size_t *inout_response_size,
     void *inout_response)
 {

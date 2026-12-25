@@ -20,15 +20,19 @@ extern "C" {
  * transport either: libspdm_device_send_message_func can return LIBSPDM_STATUS_SEND_PENDING.
  * See doc/internal/async_requester.md. */
 
-/* Large SPDM messages are not handled in an asynchronous operation. A request that needs
- * CHUNK_SEND ends the operation with LIBSPDM_STATUS_UNSUPPORTED_CAP, and ERROR(LargeResponse)
- * ends it with LIBSPDM_STATUS_ERROR_PEER. Both require a new connection, see below. */
+/* A large SPDM message is transferred as in a synchronous function: a large SPDM request with
+ * CHUNK_SEND, and a large SPDM response with CHUNK_GET. libspdm sends one CHUNK_SEND or CHUNK_GET
+ * in a call. The Integrator waits for CHUNK_SEND_ACK or CHUNK_RESPONSE as for any response, and
+ * passes it to libspdm_async_process_message. Busy in answer to CHUNK_SEND or CHUNK_GET is not
+ * handled as in a synchronous function: the request is not sent again, and the operation ends
+ * with LIBSPDM_STATUS_BUSY_PEER while its exchange is not complete. */
 
 /* An operation can end with an error, or be canceled, while its exchange with the Responder is
  * not complete: libspdm gave a request to libspdm_device_send_message_func and has not received
- * the response to it or an ERROR other than ResponseNotReady and LargeResponse. After
- * ResponseNotReady an ERROR does not complete the exchange. The Responder can then still keep
- * something for the request, and a response can still arrive.
+ * the response to it or an ERROR other than ResponseNotReady and LargeResponse, or a CHUNK_SEND
+ * or CHUNK_GET transfer has not ended. After ResponseNotReady an ERROR does not complete the
+ * exchange. The Responder can then still keep something for the request, and a response can
+ * still arrive.
  *
  * libspdm then sets the connection state to LIBSPDM_CONNECTION_STATE_NOT_STARTED and frees each
  * session, so that the next request is GET_VERSION, with libspdm_async_init_connection or
@@ -242,6 +246,7 @@ libspdm_return_t libspdm_async_get_measurement_ex2(void *spdm_context, const uin
  * Process a message that the Integrator received for the running operation.
  *
  * libspdm validates the response. If the operation has a further request, libspdm sends it.
+ * That request can be CHUNK_SEND or CHUNK_GET for a large SPDM message.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  message_size  Size in bytes of message.
@@ -285,15 +290,19 @@ libspdm_return_t libspdm_async_continue(void *spdm_context, libspdm_async_wait_t
 /**
  * End the running operation, for example when no response arrived in time.
  *
- * If a send is pending, its sender buffer is released.
+ * If a send is pending, its sender buffer is released. A CHUNK_SEND or CHUNK_GET transfer of the
+ * operation is ended in the Requester, as the synchronous function ends it when it does not
+ * receive a response.
  * If the exchange with the Responder is not complete, the connection state is
  * LIBSPDM_CONNECTION_STATE_NOT_STARTED and each session is freed: the next request is
  * GET_VERSION. This is the case while a request or RESPOND_IF_READY is being sent or its
- * response is awaited, and from ResponseNotReady until the response to the request is
- * received, also in a wait after Busy. It is not in the wait after Busy otherwise: a start
- * function can be called again at once.
- * If the operation gets measurements and no send is pending, the measurement transcript is
- * reset, as libspdm_get_measurement_ex2 does when it does not receive MEASUREMENTS.
+ * response is awaited, from ResponseNotReady until the response to the request is received,
+ * also in a wait after Busy, and in a CHUNK_SEND or CHUNK_GET transfer. It is not in the wait
+ * after Busy otherwise: a start function can be called again at once.
+ * If the operation gets measurements, the measurement transcript is reset, as
+ * libspdm_get_measurement_ex2 does when it does not receive MEASUREMENTS. It is kept while the
+ * send of GET_MEASUREMENTS or of RESPOND_IF_READY is pending, and while GET_MEASUREMENTS is
+ * being sent with CHUNK_SEND.
  * The measurement transcript of a session is freed with the session.
  * The Integrator also drops its own timer and transport notifications for the operation, and
  * discards a response that arrives later.

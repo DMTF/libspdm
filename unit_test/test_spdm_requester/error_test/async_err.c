@@ -66,10 +66,13 @@ typedef struct {
     /* The mock Responder does not support chunks, and NEGOTIATE_ALGORITHMS of the Requester is
      * larger than its DataTransferSize. */
     bool small_responder;
+    /* The Requester supports chunks, and its NEGOTIATE_ALGORITHMS is larger than the
+     * DataTransferSize of the mock Responder: it is a large SPDM request. */
+    bool large_request;
     #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     /* The asynchronous operation ends while its exchange with the Responder is not complete:
-     * the Responder did not answer the request. libspdm then requires a new connection, which
-     * the synchronous function does not. */
+     * the Responder did not answer the request, or it can still hold a chunk transfer. libspdm
+     * then requires a new connection, which the synchronous function does not. */
     bool restart;
 } libspdm_async_err_test_setting_t;
 
@@ -410,7 +413,11 @@ static libspdm_context_t *libspdm_async_err_test_new_context(void **state)
     spdm_context->crypto_request = true;
 
     #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
-    if (m_setting.small_responder) {
+    if (m_setting.large_request) {
+        spdm_context->local_context.capability.flags =
+            SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+    }
+    if (m_setting.large_request || m_setting.small_responder) {
         /* NEGOTIATE_ALGORITHMS has an algorithm structure table for each of these, and is then
          * larger than SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12. */
         spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
@@ -948,45 +955,66 @@ static void req_async_err_case9(void **state)
 
 #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
 /**
+ * The Requester ended its CHUNK_SEND transfer as libspdm_handle_large_request ends one that
+ * fails.
+ *
+ * @param  send_handle  The handle of the next large SPDM request.
+ **/
+static void libspdm_async_err_test_assert_no_chunk(void **state, uint8_t send_handle)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+
+    assert_false(spdm_context->chunk_context.send.chunk_in_use);
+    assert_int_equal(spdm_context->chunk_context.send.chunk_handle, send_handle);
+    assert_int_equal(spdm_context->chunk_context.send.chunk_seq_no, 0);
+    assert_int_equal(spdm_context->chunk_context.send.chunk_bytes_transferred, 0);
+    assert_null(spdm_context->chunk_context.send.large_message);
+    assert_false(spdm_context->chunk_context.get.chunk_in_use);
+}
+
+/**
  * Test 10: the Requester and the Responder support chunks, and NEGOTIATE_ALGORITHMS is larger
- * than the DataTransferSize of the Responder, so that it is a large SPDM request.
- * Expected behavior: an asynchronous operation does not send a large SPDM request.
- * libspdm_async_process_message, which sends NEGOTIATE_ALGORITHMS after it has processed
- * CAPABILITIES, returns LIBSPDM_STATUS_UNSUPPORTED_CAP, and the operation has ended. Neither
- * NEGOTIATE_ALGORITHMS nor CHUNK_SEND is given to the transport. The Responder has answered
- * every request that was sent, so the connection state is that after CAPABILITIES.
+ * than the DataTransferSize of the Responder, so that it is a large SPDM request. The Responder
+ * answers the first CHUNK_SEND with ERROR(Unspecified).
+ * Expected behavior: libspdm_async_process_message, which sends the first CHUNK_SEND after it
+ * has processed CAPABILITIES, returns with the wait for the response to it. When the operation
+ * gets the ERROR it ends with LIBSPDM_STATUS_ERROR_PEER, as libspdm_init_connection does, after
+ * the same requests. NEGOTIATE_ALGORITHMS is not in the message log, and the CHUNK_SEND
+ * transfer has ended.
  **/
 static void req_async_err_case10(void **state)
 {
-    libspdm_return_t status;
-    libspdm_context_t *spdm_context;
-    libspdm_async_wait_t wait;
     const spdm_message_header_t *spdm_request;
 
     libspdm_zero_mem(&m_setting, sizeof(m_setting));
-    spdm_context = libspdm_async_err_test_new_context(state);
-    spdm_context->local_context.capability.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
-    /* NEGOTIATE_ALGORITHMS has an algorithm structure table for each of these, and is then
-     * larger than SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12. */
-    spdm_context->local_context.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
-    spdm_context->local_context.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
-    spdm_context->local_context.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
-    spdm_context->local_context.algorithm.key_schedule = g_libspdm_use_key_schedule_algo;
+    /* The Responder can still hold the CHUNK_SEND transfer. */
+    m_setting.restart = true;
+    m_setting.large_request = true;
+    m_setting.request_code = SPDM_CHUNK_SEND;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_UNSPECIFIED;
 
-    status = libspdm_async_init_connection(spdm_context, false, &wait);
-    status = libspdm_async_err_test_run(spdm_context, status, &wait);
-    assert_int_equal(status, LIBSPDM_STATUS_UNSUPPORTED_CAP);
-    libspdm_async_err_test_assert_ended(spdm_context, &wait);
-    assert_int_equal(spdm_context->connection_info.connection_state,
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_ERROR_PEER);
+    libspdm_async_err_test_assert_no_chunk(state, 1);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    assert_int_equal(m_synchronous_result.connection_state,
                      LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES);
-    assert_false(spdm_context->chunk_context.send.chunk_in_use);
+    libspdm_async_err_test_assert_no_chunk(state, 1);
 
-    /* GET_VERSION and GET_CAPABILITIES were sent, and nothing after them. */
-    assert_int_equal(m_state.wait_response_count, 2);
-    assert_int_equal(m_state.send_call_count, 2);
-    assert_int_equal(m_state.request_count, 2);
+    /* GET_VERSION, GET_CAPABILITIES and one CHUNK_SEND were sent. */
+    assert_int_equal(m_state.wait_response_count, 3);
+    assert_int_equal(m_state.send_call_count, 3);
+    assert_int_equal(m_async_result.request_count, 3);
     spdm_request = (const void *)m_state.request;
-    assert_int_equal(spdm_request->request_response_code, SPDM_GET_CAPABILITIES);
+    assert_int_equal(spdm_request->request_response_code, SPDM_CHUNK_SEND);
+    assert_int_equal(((const spdm_chunk_send_request_t *)spdm_request)->chunk_seq_no, 0);
 }
 
 /**
@@ -1487,6 +1515,139 @@ static void req_async_err_case22(void **state)
 }
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/**
+ * Test 23: NEGOTIATE_ALGORITHMS is a large SPDM request, as in test 10, and the Responder
+ * answers each CHUNK_SEND with Busy.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_BUSY_PEER after the first
+ * CHUNK_SEND, although retries are left, and the Integrator is not told to wait. The Responder
+ * can still keep the CHUNK_SEND transfer, so NEGOTIATE_ALGORITHMS is not sent again and libspdm
+ * requires a new connection. The CHUNK_SEND transfer has ended in the Requester.
+ * libspdm_init_connection sends NEGOTIATE_ALGORITHMS again from its first chunk until no retry
+ * is left, and returns the same status.
+ **/
+static void req_async_err_case23(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.large_request = true;
+    m_setting.request_code = SPDM_CHUNK_SEND;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_BUSY;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_BUSY_PEER);
+    /* GET_VERSION, GET_CAPABILITIES, and the first CHUNK_SEND each time. */
+    assert_int_equal(m_synchronous_result.request_count,
+                     2 + LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+    libspdm_async_err_test_assert_no_chunk(state, LIBSPDM_ASYNC_ERR_TEST_RETRY_TIMES + 1);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    assert_int_equal(m_async_result.status, LIBSPDM_STATUS_BUSY_PEER);
+    assert_int_equal(m_async_result.connection_state, LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+    /* GET_VERSION, GET_CAPABILITIES, and the first CHUNK_SEND. */
+    assert_int_equal(m_async_result.request_count, 3);
+    assert_int_equal(m_state.wait_time_count, 0);
+    libspdm_async_err_test_assert_no_chunk(state, 1);
+    /* The transcript and the message log are those of libspdm_init_connection. */
+    assert_int_equal(m_async_result.message_a_size, m_synchronous_result.message_a_size);
+    assert_memory_equal(m_async_result.message_a, m_synchronous_result.message_a,
+                        m_synchronous_result.message_a_size);
+    #if LIBSPDM_ENABLE_MSG_LOG
+    assert_int_equal(m_async_result.msg_log_size, m_synchronous_result.msg_log_size);
+    assert_memory_equal(m_async_result.msg_log, m_synchronous_result.msg_log,
+                        m_synchronous_result.msg_log_size);
+    #endif /* LIBSPDM_ENABLE_MSG_LOG */
+}
+
+/**
+ * Test 24: NEGOTIATE_ALGORITHMS is a large SPDM request, as in test 10, and the Responder
+ * answers the first CHUNK_SEND with ResponseNotReady.
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_NOT_READY_PEER, as
+ * libspdm_init_connection does. RESPOND_IF_READY is not sent for CHUNK_SEND, and the Integrator
+ * is not told to wait.
+ **/
+static void req_async_err_case24(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* The Responder can still hold the CHUNK_SEND transfer. */
+    m_setting.restart = true;
+    m_setting.large_request = true;
+    m_setting.request_code = SPDM_CHUNK_SEND;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+    m_setting.rd_tm = LIBSPDM_ASYNC_ERR_TEST_RD_TM;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_NOT_READY_PEER);
+    /* GET_VERSION, GET_CAPABILITIES and one CHUNK_SEND. */
+    assert_int_equal(m_synchronous_result.request_count, 3);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    libspdm_async_err_test_assert_no_chunk(state, 1);
+    assert_int_equal(m_state.wait_time_count, 0);
+    assert_int_equal(((const spdm_message_header_t *)m_state.request)->request_response_code,
+                     SPDM_CHUNK_SEND);
+}
+
+/**
+ * Test 25: NEGOTIATE_ALGORITHMS is a large SPDM request, as in test 10, and the transport
+ * cannot send the first CHUNK_SEND, at once or after it has not sent it at once.
+ * Expected behavior: the operation ends with the status of libspdm_device_send_message_func, as
+ * libspdm_init_connection does. NEGOTIATE_ALGORITHMS is not in the message log, and the
+ * CHUNK_SEND transfer has ended.
+ **/
+static void req_async_err_case25(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    /* libspdm gave CHUNK_SEND to the transport, and cannot tell what the transport did with it. */
+    m_setting.restart = true;
+    m_setting.large_request = true;
+    m_setting.send_fail_code = SPDM_CHUNK_SEND;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_SEND_FAIL);
+    /* GET_VERSION and GET_CAPABILITIES. */
+    assert_int_equal(m_synchronous_result.request_count, 2);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    libspdm_async_err_test_assert_no_chunk(state, 1);
+    assert_int_equal(m_state.send_call_count, 3);
+
+    m_setting.send_pending_count = LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT;
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    libspdm_async_err_test_assert_no_chunk(state, 1);
+    assert_int_equal(m_state.wait_send_count, 3 * LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT);
+    assert_int_equal(m_state.send_call_count,
+                     3 * (LIBSPDM_ASYNC_ERR_TEST_SEND_PENDING_COUNT + 1));
+}
+
+/**
+ * Test 26: the Responder answers GET_VERSION with ERROR(LargeResponse).
+ * Expected behavior: the operation ends with LIBSPDM_STATUS_UNSUPPORTED_CAP, as
+ * libspdm_init_connection does: the version of the connection is not known, and CHUNK_GET is
+ * not sent.
+ **/
+static void req_async_err_case26(void **state)
+{
+    libspdm_zero_mem(&m_setting, sizeof(m_setting));
+    m_setting.request_code = SPDM_GET_VERSION;
+    m_setting.response_code = SPDM_ERROR;
+    m_setting.error_code = SPDM_ERROR_CODE_LARGE_RESPONSE;
+
+    libspdm_async_err_test_init_connection(state, false, &m_synchronous_result);
+    assert_int_equal(m_synchronous_result.status, LIBSPDM_STATUS_UNSUPPORTED_CAP);
+    assert_int_equal(m_synchronous_result.request_count, 1);
+
+    libspdm_async_err_test_init_connection(state, true, &m_async_result);
+    libspdm_async_err_test_assert_same_result();
+    libspdm_async_err_test_assert_no_chunk(state, 0);
+    assert_int_equal(m_state.wait_response_count, 1);
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
 int libspdm_req_async_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1524,6 +1685,12 @@ int libspdm_req_async_error_test(void)
         #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
         cmocka_unit_test(req_async_err_case22),
         #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+        #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+        cmocka_unit_test(req_async_err_case23),
+        cmocka_unit_test(req_async_err_case24),
+        cmocka_unit_test(req_async_err_case25),
+        cmocka_unit_test(req_async_err_case26),
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     };
 
     libspdm_test_context_t test_context = {

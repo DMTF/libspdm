@@ -397,8 +397,8 @@ libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *se
  * @param  request_size  On output, the size in bytes of the request.
  * @param  request       On output, a pointer to the request.
  **/
-static void libspdm_chunk_send_build_request(libspdm_context_t *spdm_context,
-                                             size_t *request_size, void **request)
+void libspdm_chunk_send_build_request(libspdm_context_t *spdm_context,
+                                      size_t *request_size, void **request)
 {
     spdm_chunk_send_request_t *spdm_request;
     spdm_chunk_send_request_14_t *spdm_request_14;
@@ -492,9 +492,9 @@ static void libspdm_chunk_send_build_request(libspdm_context_t *spdm_context,
  *                         where libspdm_receive_spdm_response takes it. false if a further
  *                         CHUNK_SEND follows.
  **/
-static libspdm_return_t libspdm_chunk_send_process_response(libspdm_context_t *spdm_context,
-                                                            size_t response_size, void *response,
-                                                            bool *response_ready)
+libspdm_return_t libspdm_chunk_send_process_response(libspdm_context_t *spdm_context,
+                                                     size_t response_size, void *response,
+                                                     bool *response_ready)
 {
     libspdm_return_t status;
 
@@ -643,7 +643,7 @@ done:
  *
  * @param  spdm_context  A pointer to the SPDM context.
  **/
-static void libspdm_large_request_reset(libspdm_context_t *spdm_context)
+void libspdm_large_request_reset(libspdm_context_t *spdm_context)
 {
     libspdm_chunk_info_t *send_info;
 
@@ -747,6 +747,14 @@ static libspdm_return_t libspdm_handle_large_request(
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             break;
         }
+
+        #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+        if (spdm_context->async_context.running) {
+            /* The Integrator waits for CHUNK_SEND_ACK. libspdm_async_process_message processes
+             * it and sends the next CHUNK_SEND. */
+            return status;
+        }
+        #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
         response = message;
         response_size = message_size;
@@ -857,17 +865,8 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
             spdm_context->last_spdm_request_size = request_size;
         }
 
-        #if LIBSPDM_ENABLE_ASYNC_REQUESTER
-        if (spdm_context->async_context.running) {
-            /* libspdm_handle_large_request waits for each CHUNK_SEND_ACK. An asynchronous
-             * operation does not send a large SPDM request. */
-            status = LIBSPDM_STATUS_UNSUPPORTED_CAP;
-        } else
-        #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
-        {
-            status = libspdm_handle_large_request(
-                spdm_context, session_id, request_size, request);
-        }
+        status = libspdm_handle_large_request(
+            spdm_context, session_id, request_size, request);
         #else  /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP*/
         status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
         #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP*/
@@ -886,6 +885,12 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
         spdm_context->async_context.send_msg_log_size_valid = true;
         spdm_context->async_context.send_msg_log_size = msg_log_size;
     }
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if (spdm_context->async_context.running && spdm_context->chunk_context.send.chunk_in_use) {
+        /* If a later CHUNK_SEND fails the large SPDM request is reverted then. */
+        spdm_context->async_context.large_request_msg_log_size = msg_log_size;
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
     #endif /* LIBSPDM_ENABLE_MSG_LOG */
 
@@ -904,9 +909,9 @@ libspdm_return_t libspdm_send_spdm_request(libspdm_context_t *spdm_context,
  * @param  response_capacity  On output, the capacity that libspdm_handle_error_large_response
  *                            gets if the response is ERROR(LargeResponse).
  **/
-static void libspdm_large_request_get_response(libspdm_context_t *spdm_context,
-                                               size_t *response_size, void *response,
-                                               size_t *response_capacity)
+void libspdm_large_request_get_response(libspdm_context_t *spdm_context,
+                                        size_t *response_size, void *response,
+                                        size_t *response_capacity)
 {
     libspdm_chunk_info_t *send_info;
 
@@ -939,7 +944,7 @@ static void libspdm_large_request_get_response(libspdm_context_t *spdm_context,
  * @param  spdm_response   A pointer to the response.
  * @param  large_response  On output, true if the response is received with CHUNK_GET.
  **/
-static libspdm_return_t libspdm_check_error_large_response(
+libspdm_return_t libspdm_check_error_large_response(
     const libspdm_context_t *spdm_context, size_t response_size,
     const spdm_message_header_t *spdm_response, bool *large_response)
 {
@@ -969,7 +974,7 @@ receive_done:
  * @param  response_size  The size in bytes of the response.
  * @param  spdm_response  A pointer to the response.
  **/
-static libspdm_return_t libspdm_validate_large_response(
+libspdm_return_t libspdm_validate_large_response(
     size_t response_size, const spdm_message_header_t *spdm_response)
 {
     libspdm_return_t status;

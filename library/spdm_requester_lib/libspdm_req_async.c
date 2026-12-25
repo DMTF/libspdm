@@ -171,10 +171,33 @@ static const uint32_t *libspdm_async_get_session_id(const libspdm_context_t *spd
     return &spdm_context->async_context.session_id;
 }
 
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/**
+ * This function ends the CHUNK_SEND or CHUNK_GET transfer of the operation, if one is active.
+ * It leaves chunk_context as libspdm_handle_large_request and
+ * libspdm_handle_error_large_response leave it when they return.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ **/
+static void libspdm_async_end_chunk_transfer(libspdm_context_t *spdm_context)
+{
+    if (spdm_context->chunk_context.send.chunk_in_use) {
+        /* The large SPDM request was not sent completely. */
+        libspdm_large_request_reset(spdm_context);
+        #if LIBSPDM_ENABLE_MSG_LOG
+        /* The same as libspdm_send_spdm_request does when the request cannot be sent. */
+        spdm_context->msg_log.buffer_size =
+            spdm_context->async_context.large_request_msg_log_size;
+        #endif /* LIBSPDM_ENABLE_MSG_LOG */
+    }
+    spdm_context->chunk_context.get.chunk_in_use = false;
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
 /**
  * This function is called when the operation ends. If the exchange with the Responder is not
  * complete, the Responder can still hold state for the operation: an outstanding request, a
- * response that it keeps for RESPOND_IF_READY or for CHUNK_GET, or the
+ * response that it keeps for RESPOND_IF_READY, a CHUNK_SEND or CHUNK_GET transfer, or the
  * sequence numbers of a secure session. The connection then has to start again with GET_VERSION,
  * which a Requester can send at any time and which clears that state in the Responder.
  *
@@ -216,6 +239,11 @@ static void libspdm_async_check_exchange(libspdm_context_t *spdm_context)
 libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_return_t status,
                                    libspdm_async_wait_t *wait)
 {
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    /* Before a session is freed: libspdm_free_session_id clears a chunk transfer that belongs
+     * to the session, and the message log is restored from the transfer. */
+    libspdm_async_end_chunk_transfer(spdm_context);
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     libspdm_async_check_exchange(spdm_context);
     libspdm_async_send_done(spdm_context);
     spdm_context->async_context.running = false;
@@ -234,7 +262,8 @@ libspdm_return_t libspdm_async_end(libspdm_context_t *spdm_context, libspdm_retu
  *
  * @param  spdm_context  A pointer to the SPDM context.
  *
- * @retval true   The request is GET_CERTIFICATE.
+ * @retval true   The request is GET_CERTIFICATE. CHUNK_GET for CERTIFICATE belongs to its
+ *                response.
  * @retval false  It is another request, or RESPOND_IF_READY for GET_CERTIFICATE.
  **/
 static bool libspdm_async_is_get_certificate(const libspdm_context_t *spdm_context)
@@ -248,6 +277,33 @@ static bool libspdm_async_is_get_certificate(const libspdm_context_t *spdm_conte
     return spdm_context->async_context.step == SPDM_GET_CERTIFICATE;
 }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+
+#if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+/**
+ * This function tells if the request of the current step has been sent, so that the operation
+ * is where the synchronous function receives the response. libspdm_try_get_measurement resets
+ * the measurement transcript from there on.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ *
+ * @retval true   The request has been sent. CHUNK_GET belongs to the response.
+ * @retval false  The send of the request is pending, or the request is being sent with
+ *                CHUNK_SEND.
+ **/
+static bool libspdm_async_is_request_sent(const libspdm_context_t *spdm_context)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if (spdm_context->chunk_context.get.chunk_in_use) {
+        return true;
+    }
+    if (spdm_context->chunk_context.send.chunk_in_use) {
+        return false;
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
+    return !spdm_context->async_context.send_pending;
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
 /**
  * This function builds and sends the request that the operation sends next: the request of the
@@ -336,7 +392,8 @@ static libspdm_return_t libspdm_async_send_step(libspdm_context_t *spdm_context,
     }
 
     /* Send the request and release the sender buffer, as libspdm_try_<request> does. If the
-     * send is pending the sender buffer stays acquired until the send is complete. */
+     * send is pending the sender buffer stays acquired until the send is complete. Of a large
+     * SPDM request the first CHUNK_SEND is sent. */
     status = libspdm_send_spdm_request(spdm_context, libspdm_async_get_session_id(spdm_context),
                                        request_size, request);
     if (!spdm_context->async_context.send_pending) {
@@ -526,6 +583,120 @@ static libspdm_return_t libspdm_async_process_response(libspdm_context_t *spdm_c
     }
 }
 
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/**
+ * This function does with a response what libspdm_handle_large_request and
+ * libspdm_receive_spdm_response do with it for a large SPDM message. It validates
+ * CHUNK_SEND_ACK and sends the next CHUNK_SEND. It sends CHUNK_GET for ERROR(LargeResponse),
+ * and it validates CHUNK_RESPONSE and sends the next CHUNK_GET.
+ *
+ * @param  spdm_context   A pointer to the SPDM context.
+ * @param  buffer_size    The size in bytes of the receiver buffer.
+ * @param  buffer         A pointer to the receiver buffer. The response to a large SPDM request
+ *                        and a large SPDM response are copied to it.
+ * @param  response_size  On input, the size in bytes of the response that was received.
+ *                        On output, the size in bytes of the response to the request of the
+ *                        current step, if chunk_sent is false.
+ * @param  response       On input, a pointer to the response that was received.
+ *                        On output, a pointer to the response to the request of the current
+ *                        step, if chunk_sent is false.
+ * @param  chunk_sent     On output, true if CHUNK_SEND or CHUNK_GET was sent, or its send is
+ *                        pending. The operation waits for the response to it.
+ *
+ * @return An error status if the response is not accepted or the next request cannot be sent.
+ *         A transfer can still be active. libspdm_async_end_chunk_transfer ends it.
+ **/
+static libspdm_return_t libspdm_async_process_chunk(libspdm_context_t *spdm_context,
+                                                    size_t buffer_size, void *buffer,
+                                                    size_t *response_size, void **response,
+                                                    bool *chunk_sent)
+{
+    libspdm_return_t status;
+    libspdm_large_response_progress_t *progress;
+    size_t response_capacity;
+    bool response_from_chunk;
+    bool response_ready;
+    bool large_response;
+    void *request;
+    size_t request_size;
+
+    progress = &spdm_context->async_context.large_response;
+    response_capacity = buffer_size;
+    response_from_chunk = false;
+    *chunk_sent = false;
+
+    if (spdm_context->chunk_context.send.chunk_in_use) {
+        /* The response is that to CHUNK_SEND. */
+        status = libspdm_chunk_send_process_response(spdm_context, *response_size, *response,
+                                                     &response_ready);
+        if (LIBSPDM_STATUS_IS_ERROR(status)) {
+            return status;
+        }
+        if (!response_ready) {
+            libspdm_chunk_send_build_request(spdm_context, &request_size, &request);
+            *chunk_sent = true;
+            return libspdm_send_request(spdm_context,
+                                        libspdm_async_get_session_id(spdm_context), false,
+                                        request_size, request);
+        }
+
+        /* The response to the large SPDM request is taken as libspdm_receive_spdm_response
+         * takes it. */
+        *response = buffer;
+        *response_size = buffer_size;
+        libspdm_large_request_get_response(spdm_context, response_size, *response,
+                                           &response_capacity);
+        response_from_chunk = true;
+    }
+
+    status = libspdm_check_error_large_response(spdm_context, *response_size, *response,
+                                                &large_response);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+
+    if (large_response) {
+        status = libspdm_large_response_begin(spdm_context, response_size, *response,
+                                              response_capacity, response_from_chunk, progress);
+        if (LIBSPDM_STATUS_IS_ERROR(status)) {
+            return status;
+        }
+    } else if (spdm_context->chunk_context.get.chunk_in_use) {
+        /* The response is that to CHUNK_GET. */
+        status = libspdm_chunk_get_process_response(spdm_context, progress, *response_size,
+                                                    *response);
+        if (LIBSPDM_STATUS_IS_ERROR(status)) {
+            return status;
+        }
+        if ((progress->large_response_size_so_far >= progress->large_response_size) ||
+            progress->is_last_chunk) {
+            /* That was the last CHUNK_RESPONSE. The receiver buffer is not smaller than the
+             * largest SPDM message, so the large SPDM response is always copied to it. The
+             * buffer has CHUNK_RESPONSE, which is no longer used, and is cleared first. */
+            libspdm_zero_mem(buffer, buffer_size);
+            *response = buffer;
+            status = libspdm_large_response_complete(progress, response_size, buffer);
+            libspdm_async_end_chunk_transfer(spdm_context);
+            if (LIBSPDM_STATUS_IS_ERROR(status)) {
+                return status;
+            }
+            return libspdm_validate_large_response(*response_size, *response);
+        }
+    } else {
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+
+    status = libspdm_chunk_get_build_request(spdm_context, progress, &request_size, &request);
+    if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        return status;
+    }
+    *chunk_sent = true;
+
+    return libspdm_send_spdm_request(spdm_context, libspdm_async_get_session_id(spdm_context),
+                                     request_size, request);
+}
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
 libspdm_return_t libspdm_async_process_message(void *spdm_context,
                                                size_t message_size, const void *message,
                                                libspdm_async_wait_t *wait)
@@ -539,6 +710,9 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
     size_t response_size;
     uint8_t next_step;
     bool response_complete;
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    bool chunk_sent;
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
     context = spdm_context;
 
@@ -602,6 +776,18 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
         status = libspdm_decode_response(context, libspdm_async_get_session_id(context), false,
                                          message_size, transport_message,
                                          &response_size, &response);
+        #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+        if (!LIBSPDM_STATUS_IS_ERROR(status)) {
+            status = libspdm_async_process_chunk(context, buffer_size, buffer, &response_size,
+                                                 &response, &chunk_sent);
+            if (!LIBSPDM_STATUS_IS_ERROR(status) && chunk_sent) {
+                /* The operation waits for CHUNK_SEND_ACK or CHUNK_RESPONSE. */
+                libspdm_release_receiver_buffer(context);
+                libspdm_async_get_wait(context, wait);
+                return LIBSPDM_STATUS_SUCCESS;
+            }
+        }
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
         #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
         if (LIBSPDM_STATUS_IS_ERROR(status) && libspdm_async_is_get_certificate(context)) {
             /* The same as libspdm_try_get_large_certificate does. */
@@ -609,8 +795,8 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
         }
         #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
         if (!LIBSPDM_STATUS_IS_ERROR(status)) {
-            /* A message that cannot be decoded does not show that the Responder answered the
-             * request. */
+            /* A message that cannot be decoded, or that is not accepted while a transfer is
+             * active, does not show that the Responder answered the request. */
             response_complete = libspdm_async_is_answer(context, response_size, response);
             status = libspdm_async_process_response(context, response_size, response,
                                                     &next_step);
@@ -619,9 +805,11 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
 
     #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     if ((context->async_context.step == SPDM_GET_MEASUREMENTS) &&
-        (status != LIBSPDM_STATUS_SUCCESS) && (status != LIBSPDM_STATUS_NOT_READY_PEER)) {
+        (status != LIBSPDM_STATUS_SUCCESS) && (status != LIBSPDM_STATUS_NOT_READY_PEER) &&
+        libspdm_async_is_request_sent(context)) {
         /* The same as libspdm_try_get_measurement does when it cannot receive the response or
-         * does not accept it. */
+         * does not accept it. It does not when it cannot send the request, which is the case
+         * if CHUNK_SEND fails. */
         libspdm_reset_message_m(context, context->async_context.session_info);
     }
     #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
@@ -642,6 +830,17 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
         return LIBSPDM_STATUS_SUCCESS;
     }
     #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    if ((status == LIBSPDM_STATUS_BUSY_PEER) &&
+        (context->chunk_context.send.chunk_in_use || context->chunk_context.get.chunk_in_use)) {
+        /* Busy in answer to CHUNK_SEND or CHUNK_GET. The Responder can still keep the transfer,
+         * and while it does it accepts no request outside the transfer other than GET_VERSION.
+         * The request is not sent again: the operation ends while its exchange is not
+         * complete. */
+        return libspdm_async_end(context, status, wait);
+    }
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
     if ((status == LIBSPDM_STATUS_BUSY_PEER) && (context->async_context.busy_retry_left != 0)) {
         /* libspdm_async_continue sends the request again. */
@@ -677,7 +876,7 @@ libspdm_return_t libspdm_async_process_message(void *spdm_context,
  * This function gives the message of a pending send to libspdm_device_send_message_func again.
  *
  * The message is not built or encoded again. If the send fails, the operation ends as it does
- * when the request cannot be sent at once.
+ * when the message cannot be sent at once.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  wait          On output, what the Integrator waits for.
@@ -710,6 +909,23 @@ static libspdm_return_t libspdm_async_resume_send(libspdm_context_t *spdm_contex
             spdm_context->msg_log.buffer_size = async_context->send_msg_log_size;
         }
         #endif /* LIBSPDM_ENABLE_MSG_LOG */
+        #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+        if (spdm_context->chunk_context.get.chunk_in_use) {
+            /* The message is CHUNK_GET. The same as libspdm_async_process_message does when the
+             * response to the request of the current step is not received. */
+            #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
+            if (libspdm_async_is_get_certificate(spdm_context)) {
+                status = LIBSPDM_STATUS_RECEIVE_FAIL;
+            }
+            #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
+            #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
+            if (async_context->step == SPDM_GET_MEASUREMENTS) {
+                libspdm_reset_message_m(spdm_context, async_context->session_info);
+            }
+            #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+            return libspdm_async_end(spdm_context, status, wait);
+        }
+        #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
         #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
         if (libspdm_async_is_get_certificate(spdm_context)) {
             /* The same as libspdm_async_send_step does. */
@@ -767,13 +983,17 @@ libspdm_return_t libspdm_async_cancel(void *spdm_context)
 
     #if LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP
     if ((context->async_context.step == SPDM_GET_MEASUREMENTS) &&
-        !context->async_context.send_pending) {
+        libspdm_async_is_request_sent(context)) {
         /* The same as libspdm_try_get_measurement does when it cannot receive the response.
-         * While a send is pending it is as when the request cannot be sent. */
+         * While the request is not sent it is as when the request cannot be sent. */
         libspdm_reset_message_m(context, context->async_context.session_info);
     }
     #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
 
+    #if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    /* Before a session is freed, as in libspdm_async_end. */
+    libspdm_async_end_chunk_transfer(context);
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
     libspdm_async_check_exchange(context);
     libspdm_async_send_done(context);
     context->async_context.running = false;

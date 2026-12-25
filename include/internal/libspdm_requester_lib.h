@@ -753,6 +753,45 @@ libspdm_return_t libspdm_respond_if_ready_process_response(
     uint8_t expected_response_code);
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+/* The parts of libspdm_handle_large_request: the two halves of CHUNK_SEND, as for the requests
+ * above, and the end of a CHUNK_SEND transfer that failed. */
+void libspdm_chunk_send_build_request(libspdm_context_t *spdm_context,
+                                      size_t *request_size, void **request);
+libspdm_return_t libspdm_chunk_send_process_response(libspdm_context_t *spdm_context,
+                                                     size_t response_size, void *response,
+                                                     bool *response_ready);
+void libspdm_large_request_reset(libspdm_context_t *spdm_context);
+
+/* What libspdm_receive_spdm_response does for a large SPDM message: it takes the response to a
+ * large SPDM request, it tells if a response is ERROR(LargeResponse) that is received with
+ * CHUNK_GET, and it validates the response that was received with CHUNK_GET. */
+void libspdm_large_request_get_response(libspdm_context_t *spdm_context,
+                                        size_t *response_size, void *response,
+                                        size_t *response_capacity);
+libspdm_return_t libspdm_check_error_large_response(
+    const libspdm_context_t *spdm_context, size_t response_size,
+    const spdm_message_header_t *spdm_response, bool *large_response);
+libspdm_return_t libspdm_validate_large_response(
+    size_t response_size, const spdm_message_header_t *spdm_response);
+
+/* The parts of libspdm_handle_error_large_response: the start of a CHUNK_GET transfer, the two
+ * halves of CHUNK_GET, as for the requests above, and what follows the last CHUNK_RESPONSE. */
+libspdm_return_t libspdm_large_response_begin(
+    libspdm_context_t *spdm_context, size_t *inout_response_size, void *inout_response,
+    size_t response_capacity, bool response_from_chunk,
+    libspdm_large_response_progress_t *progress);
+libspdm_return_t libspdm_chunk_get_build_request(
+    libspdm_context_t *spdm_context, const libspdm_large_response_progress_t *progress,
+    size_t *request_size, void **request);
+libspdm_return_t libspdm_chunk_get_process_response(
+    libspdm_context_t *spdm_context, libspdm_large_response_progress_t *progress,
+    size_t response_size, void *response);
+libspdm_return_t libspdm_large_response_complete(
+    const libspdm_large_response_progress_t *progress, size_t *inout_response_size,
+    void *inout_response);
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
+
 #if LIBSPDM_ENABLE_ASYNC_REQUESTER
 /* Start an asynchronous operation. session_id is the secure session of the operation, or NULL.
  * On error no operation was started. */

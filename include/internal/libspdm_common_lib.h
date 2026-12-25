@@ -559,6 +559,21 @@ typedef struct {
     libspdm_chunk_info_t send;
     libspdm_chunk_info_t get;
 } libspdm_chunk_context_t;
+
+/* What libspdm_handle_error_large_response keeps from one CHUNK_GET to the next: its parameters
+ * response_capacity and response_from_chunk, and its local variables that are used for more
+ * than one CHUNK_GET. */
+typedef struct {
+    size_t response_capacity;
+    bool response_from_chunk;
+
+    uint8_t chunk_handle;
+    uint32_t chunk_seq_no;
+    uint8_t *large_response;
+    size_t large_response_size;
+    size_t large_response_size_so_far;
+    bool is_last_chunk;
+} libspdm_large_response_progress_t;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
 #if LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT
@@ -614,7 +629,8 @@ typedef struct {
 
     /* The exchange with the Responder is not complete: a request was given to
      * libspdm_device_send_message_func and its response is not processed, RESPOND_IF_READY for
-     * it is due. If the operation ends now, the Responder can still hold state for it. */
+     * it is due, or a CHUNK_SEND or CHUNK_GET transfer has not ended. If the operation ends
+     * now, the Responder can still hold state for it. */
     bool exchange_open;
 
 #if LIBSPDM_RESPOND_IF_READY_SUPPORT
@@ -681,6 +697,18 @@ typedef struct {
      * NULL. Its measurement transcript is the one that GET_MEASUREMENTS uses. */
     libspdm_session_info_t *session_info;
 #endif /* LIBSPDM_ENABLE_CAPABILITY_MEAS_CAP */
+
+#if LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+#if LIBSPDM_ENABLE_MSG_LOG
+    /* The size of the message log before the large SPDM request was appended to it, which is
+     * being sent with CHUNK_SEND. */
+    size_t large_request_msg_log_size;
+#endif /* LIBSPDM_ENABLE_MSG_LOG */
+
+    /* The progress of the large SPDM response that is being received with CHUNK_GET. The
+     * progress of a large SPDM request is in chunk_context.send, as in a synchronous function. */
+    libspdm_large_response_progress_t large_response;
+#endif /* LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 } libspdm_async_context_t;
 #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
