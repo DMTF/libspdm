@@ -7,8 +7,7 @@
 #include "internal/libspdm_responder_lib.h"
 
 /**
- * This function checks the compatibility of the received SPDM version,
- * if received version is valid, subsequent spdm communication will follow this version.
+ * This function checks the compatibility of the received SPDM version.
  *
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  version       The SPDM message version.
@@ -17,7 +16,7 @@
  * @retval true   The received SPDM version is valid.
  * @retval false  The received SPDM version is invalid.
  **/
-static bool libspdm_check_request_version_compatibility(libspdm_context_t *spdm_context,
+static bool libspdm_check_request_version_compatibility(const libspdm_context_t *spdm_context,
                                                         uint8_t version)
 {
     uint8_t local_ver;
@@ -27,7 +26,6 @@ static bool libspdm_check_request_version_compatibility(libspdm_context_t *spdm_
         local_ver = libspdm_get_version_from_version_number(
             spdm_context->local_context.version.spdm_version[index]);
         if (local_ver == version) {
-            spdm_context->connection_info.version = version << SPDM_VERSION_NUMBER_SHIFT_BIT;
             return true;
         }
     }
@@ -262,6 +260,9 @@ libspdm_return_t libspdm_get_response_capabilities(libspdm_context_t *spdm_conte
                                                response);
     }
 
+    spdm_context->connection_info.version =
+        spdm_request->header.spdm_version << SPDM_VERSION_NUMBER_SHIFT_BIT;
+
     libspdm_reset_message_buffer_via_request_code(spdm_context, NULL,
                                                   spdm_request->header.request_response_code);
 
@@ -445,6 +446,7 @@ libspdm_return_t libspdm_get_response_capabilities(libspdm_context_t *spdm_conte
     /* -=[Process Request Phase]=- */
     status = libspdm_append_message_a(spdm_context, spdm_request, request_size);
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        spdm_context->connection_info.version = 0;
         return libspdm_generate_error_response(spdm_context,
                                                SPDM_ERROR_CODE_UNSPECIFIED, 0,
                                                response_size, response);
@@ -452,6 +454,7 @@ libspdm_return_t libspdm_get_response_capabilities(libspdm_context_t *spdm_conte
     status = libspdm_append_message_a(spdm_context, spdm_response, *response_size);
 
     if (LIBSPDM_STATUS_IS_ERROR(status)) {
+        spdm_context->connection_info.version = 0;
         return libspdm_generate_error_response(spdm_context,
                                                SPDM_ERROR_CODE_UNSPECIFIED, 0,
                                                response_size, response);
