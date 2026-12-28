@@ -32,10 +32,17 @@ void libspdm_generate_mel(uint32_t measurement_hash_algo)
     spdm_mel_entry_dmtf_t *mel_entry1;
     spdm_mel_entry_dmtf_t *mel_entry2;
     spdm_mel_entry_dmtf_t *mel_entry3;
+    uint8_t meas_index;
 
     uint8_t rom_informational[] = "ROM";
     uint8_t bootfv_informational[] = "Boot FW";
     uint32_t version = 0x0100030A;
+
+    /* There is no HEM for the entries to extend if the algorithm is raw bitstream only. */
+    meas_index = LIBSPDM_MEASUREMENT_INDEX_HEM;
+    if (measurement_hash_algo == SPDM_ALGORITHMS_MEASUREMENT_HASH_ALGO_RAW_BIT_STREAM_ONLY) {
+        meas_index = 0;
+    }
 
     /*generate MEL*/
     measurement_extension_log = (spdm_measurement_extension_log_dmtf_t *)m_libspdm_mel;
@@ -50,7 +57,7 @@ void libspdm_generate_mel(uint32_t measurement_hash_algo)
     mel_entry1 = (spdm_mel_entry_dmtf_t *)((uint8_t *)measurement_extension_log +
                                            sizeof(spdm_measurement_extension_log_dmtf_t));
     mel_entry1->mel_index = 1;
-    mel_entry1->meas_index = LIBSPDM_MEASUREMENT_INDEX_HEM;
+    mel_entry1->meas_index = meas_index;
     libspdm_write_uint24(mel_entry1->reserved, 0);
     mel_entry1->measurement_block_dmtf_header.dmtf_spec_measurement_value_type =
         SPDM_MEASUREMENT_BLOCK_MEASUREMENT_TYPE_INFORMATIONAL |
@@ -64,7 +71,7 @@ void libspdm_generate_mel(uint32_t measurement_hash_algo)
     mel_entry2 = (spdm_mel_entry_dmtf_t *)((uint8_t *)(mel_entry1 + 1) +
                                            sizeof(rom_informational) - 1);
     mel_entry2->mel_index = 2;
-    mel_entry2->meas_index = LIBSPDM_MEASUREMENT_INDEX_HEM;
+    mel_entry2->meas_index = meas_index;
     libspdm_write_uint24(mel_entry2->reserved, 0);
     mel_entry2->measurement_block_dmtf_header.dmtf_spec_measurement_value_type =
         SPDM_MEASUREMENT_BLOCK_MEASUREMENT_TYPE_INFORMATIONAL |
@@ -78,7 +85,7 @@ void libspdm_generate_mel(uint32_t measurement_hash_algo)
     mel_entry3 = (spdm_mel_entry_dmtf_t *)((uint8_t *)(mel_entry2 + 1) +
                                            sizeof(bootfv_informational) - 1);
     mel_entry3->mel_index = 3;
-    mel_entry3->meas_index = LIBSPDM_MEASUREMENT_INDEX_HEM;
+    mel_entry3->meas_index = meas_index;
     libspdm_write_uint24(mel_entry3->reserved, 0);
     mel_entry3->measurement_block_dmtf_header.dmtf_spec_measurement_value_type =
         SPDM_MEASUREMENT_BLOCK_MEASUREMENT_TYPE_VERSION |
