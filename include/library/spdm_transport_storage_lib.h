@@ -54,10 +54,18 @@ typedef struct {
 #define LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE (1 + 3 + (16 * 1))
 
 /*
- * Within an SPDM Storage Secured Message, this is the offset in the `Num Descriptors`
- * field.
+ * Within the data buffer of an SPDM Storage Secured Message, this is the offset of the
+ * `Num Descriptors` field. In a MAC-only session the offset is 2 bytes less, because the
+ * message does not have the `Application Data Length` field.
  */
 #define LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET (4 + 4 + 2 + 2 + 2 + 2)
+
+/*
+ * DSP0286 places 2 reserved bytes between `Application Data Length` and `Num Descriptors`.
+ * DSP0277 places the Application Data directly after `Application Data Length`, so these
+ * bytes are treated as the start of the Application Data.
+ */
+#define LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES (2)
 
 /*
  * SPDM Storage Secured Messages data buffers begin with 4 reserved bytes as per DSP0286

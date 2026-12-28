@@ -74,31 +74,38 @@ static uint8_t libspdm_storage_get_sequence_number(uint64_t sequence_number,
  *    status when encoding the subsequent response. This is done in `libspdm_transport_storage_encode_message()`
  *
  * @param  spdm_context            A pointer to the SPDM context.
+ * @param  secured_message_context A pointer to the SPDM secured message context.
  * @param  session_id              Secured Session ID
  * @param  message_size            SPDM Message Size.
  *                                 On output, size of the real SPDM Message.
- * @param  message                 Decrypted SPDM Message, pointing to the `num descriptors` field of the message.
+ * @param  message                 Decrypted SPDM Message, pointing to the reserved bytes before the
+ *                                 `num descriptors` field of the message.
  *                                 On output, points the start of the real SPDM Message.
  * @param  is_request_message      Indicates if it is a request message.
  *
  **/
 static libspdm_return_t libspdm_storage_secured_message_decode(
-    void *spdm_context, uint32_t session_id, size_t *message_size, void **message,
-    bool is_request_message)
+    void *spdm_context, void *secured_message_context, uint32_t session_id,
+    size_t *message_size, void **message, bool is_request_message)
 {
     uint8_t *spdm_storage_descriptor_start;
     libspdm_error_struct_t spdm_error;
+    uint32_t num_descriptors_offset;
     uint32_t spdm_msg_offset;
     uint32_t spdm_msg_length;
     spdm_storage_secured_message_descriptor *descriptor;
     uint8_t num_descriptors;
 
     /* The num descriptors byte and the single supported descriptor are read
-     * below, so the decrypted message must be at least that large before any
-     * field is dereferenced. */
-    if (*message_size < LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE) {
+     * below, so the decrypted message must be at least that large, after the
+     * reserved bytes at its start, before any field is dereferenced. */
+    if (*message_size < LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+        LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE) {
         return LIBSPDM_STATUS_INVALID_MSG_SIZE;
     }
+
+    *message = ((uint8_t *)*message) + LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES;
+    *message_size -= LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES;
 
     num_descriptors = ((uint8_t *)(*message))[0];
 
@@ -118,8 +125,16 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
         return LIBSPDM_STATUS_UNSUPPORTED_CAP;
     }
 
-    spdm_storage_descriptor_start = ((uint8_t *)(*message)) + (sizeof(uint8_t) * 3);
+    /* The descriptor begins after num descriptors and 3 reserved bytes */
+    spdm_storage_descriptor_start = ((uint8_t *)(*message)) + (sizeof(uint8_t) * 4);
     descriptor = (void *)spdm_storage_descriptor_start;
+
+    /* A MAC-only session does not have Application Data Length before num descriptors */
+    num_descriptors_offset = LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET;
+    if (libspdm_secured_message_get_session_type(secured_message_context) ==
+        LIBSPDM_SESSION_TYPE_MAC_ONLY) {
+        num_descriptors_offset -= (uint32_t)sizeof(spdm_secured_message_cipher_header_t);
+    }
 
     for (int i = 0; i < num_descriptors; ++i) {
         switch(descriptor->desc_type) {
@@ -132,11 +147,10 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
              * Message Data Buffer. `message` points to the start
              * of `num descriptors` within the decoded Secured Message.
              */
-            if (LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET > descriptor->offset)
+            if (num_descriptors_offset > descriptor->offset)
                 return LIBSPDM_STATUS_INVALID_MSG_FIELD;
 
-            spdm_msg_offset = descriptor->offset -
-                              LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET;
+            spdm_msg_offset = descriptor->offset - num_descriptors_offset;
             if (spdm_msg_offset > *message_size)
                 return LIBSPDM_STATUS_INVALID_MSG_SIZE;
 
@@ -175,6 +189,7 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
  * SPDM message type, encapsulating the SPDM message data buffer.
  *
  * @param  spdm_context            A pointer to the SPDM context.
+ * @param  secured_message_context A pointer to the SPDM secured message context.
  * @param  message_size            SPDM Message Size.
  * @param  message                 SPDM Message.
  * @param  secured_message_size    On output, size in bytes of the secured message to be encrypted.
@@ -186,7 +201,7 @@ static libspdm_return_t libspdm_storage_secured_message_decode(
  *
  **/
 static libspdm_return_t libspdm_storage_secured_message_encode(
-    void *spdm_context, size_t *message_size, void **message,
+    void *spdm_context, void *secured_message_context, size_t *message_size, void **message,
     size_t *secured_message_size, uint8_t **secured_message,
     size_t *transport_message_size, void **transport_message,
     bool is_request_message)
@@ -232,8 +247,8 @@ static libspdm_return_t libspdm_storage_secured_message_encode(
 
     /* Encode Secured Message Storage Descriptor */
     secured_storage_desc_start[0] = num_descriptors;
-    /* 3 reserved bytes before the descriptor begins */
-    descriptor = (void *)(secured_storage_desc_start + (sizeof(uint8_t) * 3));
+    /* The descriptor begins after num descriptors and 3 reserved bytes */
+    descriptor = (void *)(secured_storage_desc_start + (sizeof(uint8_t) * 4));
     descriptor->desc_type = SPDM_STORAGE_SECURED_MSG_DESCRIPTOR_SPDM;
     descriptor->status =
         is_request_message ? 0 : spdm_error.error_code;
@@ -244,18 +259,31 @@ static libspdm_return_t libspdm_storage_secured_message_encode(
     /*
      * The updated `message` means subsequent calls to `libspdm_encode_secured_message()`
      * also encode this `descriptor` as part of the data buffer as specified
-     * by DSP0286: 158.
+     * by DSP0286: 158, with the reserved bytes in front of num descriptors.
      */
-    *message = secured_storage_desc_start;
-    *message_size += LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE;
+    *message = secured_storage_desc_start -
+               LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES;
+    *message_size += LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE;
+
+    /*
+     * A MAC-only session does not have Application Data Length, so the secured
+     * message starts that much closer to the message.
+     */
+    if (libspdm_secured_message_get_session_type(secured_message_context) ==
+        LIBSPDM_SESSION_TYPE_MAC_ONLY) {
+        *secured_message += sizeof(spdm_secured_message_cipher_header_t);
+        *secured_message_size -= sizeof(spdm_secured_message_cipher_header_t);
+    }
 
     /*
      * Only a single descriptor is used, the offset into the secure message data
      * element is calculated as per Table 7 of DSP0286. That is, from the start of
-     * the SPDM Storage Secured Message Header
+     * the SPDM Storage Secured Message Header, which begins with the reserved
+     * bytes in front of the secured message.
      */
-    descriptor->offset = (4 + 4 + 2 + 2 + 2 + 2 +
-                          LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE);
+    descriptor->offset = LIBSPDM_STORAGE_SECURED_MESSAGE_HEADER_RESERVED_BYTES +
+                         (uint32_t)(secured_storage_desc_end - *secured_message);
 
     return LIBSPDM_STATUS_SUCCESS;
 }
@@ -415,8 +443,9 @@ libspdm_return_t libspdm_transport_storage_decode_message(
                 return status;
             }
 
-            status = libspdm_storage_secured_message_decode(spdm_context, **session_id, message_size,
-                                                            message, is_request_message);
+            status = libspdm_storage_secured_message_decode(
+                spdm_context, secured_message_context, **session_id, message_size, message,
+                is_request_message);
             if (LIBSPDM_STATUS_IS_ERROR(status)) {
                 LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR,
                                "libspdm_storage_secured_message_decode - %x\n", status));
@@ -473,8 +502,9 @@ libspdm_return_t libspdm_transport_storage_decode_message(
                 return status;
             }
 
-            status = libspdm_storage_secured_message_decode(spdm_context, received_session_id, message_size,
-                                                            message, is_request_message);
+            status = libspdm_storage_secured_message_decode(
+                spdm_context, secured_message_context, received_session_id, message_size, message,
+                is_request_message);
             if (LIBSPDM_STATUS_IS_ERROR(status)) {
                 LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR,
                                "libspdm_storage_secured_message_decode - %x\n", status));
@@ -596,8 +626,9 @@ libspdm_return_t libspdm_transport_storage_encode_message(
 
         /* Message to secured message*/
         status = libspdm_storage_secured_message_encode(
-            spdm_context, &message_size, &message, &secured_message_size, &secured_message,
-            transport_message_size, transport_message, is_request_message);
+            spdm_context, secured_message_context, &message_size, &message,
+            &secured_message_size, &secured_message, transport_message_size,
+            transport_message, is_request_message);
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_ERROR,
                            "libspdm_storage_secured_message_encode - %x\n", status));
