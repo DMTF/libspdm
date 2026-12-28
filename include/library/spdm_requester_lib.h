@@ -801,6 +801,9 @@ libspdm_return_t libspdm_key_update(void *spdm_context, uint32_t session_id, boo
  * This function starts with the first encapsulated request (such as GET_ENCAPSULATED_REQUEST)
  * and ends with last encapsulated response (such as RESPONSE_PAYLOAD_TYPE_ABSENT or RESPONSE_PAYLOAD_TYPE_REQ_SLOT_NUMBER).
  *
+ * An encapsulated request that is not legal outside of mutual authentication, such as CHALLENGE, is
+ * answered with an ERROR message of ErrorCode=UnexpectedRequest.
+ *
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  session_id    Indicate if the encapsulated request is a secured message.
  *                       If session_id is NULL, it is a normal message.
@@ -831,7 +834,8 @@ typedef libspdm_return_t (*libspdm_get_encap_response_func)(
  * Register an SPDM encapsulated message process function.
  *
  * If the default encapsulated message process function cannot handle the encapsulated message,
- * this function will be invoked.
+ * this function will be invoked. It is not invoked for a request that is not legal in the
+ * encapsulated flow, such as VENDOR_DEFINED_REQUEST.
  *
  * @param  spdm_context             A pointer to the SPDM context.
  * @param  get_encap_response_func  The function to process the encapsulated message.

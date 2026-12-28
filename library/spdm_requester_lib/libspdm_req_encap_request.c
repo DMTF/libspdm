@@ -93,12 +93,6 @@ static libspdm_return_t libspdm_process_encapsulated_request(libspdm_context_t *
     spdm_message_header_t *spdm_requester;
 
     spdm_requester = encap_request;
-    if (encap_request_size < sizeof(spdm_message_header_t)) {
-        return libspdm_generate_encap_error_response(
-            spdm_context, SPDM_ERROR_CODE_UNSUPPORTED_REQUEST,
-            spdm_requester->request_response_code,
-            encap_response_size, encap_response);
-    }
 
     libspdm_reset_message_buffer_via_encap_request_code(
         spdm_context, session_info, spdm_requester->request_response_code);
@@ -162,6 +156,42 @@ static bool libspdm_is_session_mut_auth_request_legal(uint8_t request_code)
 }
 
 /**
+ * Determine whether the Responder can send an encapsulated request in the general flow, which is
+ * the flow outside of mutual authentication.
+ *
+ * @param  spdm_version  The negotiated SPDM version.
+ * @param  in_session    Whether the flow is within a session.
+ * @param  request_code  The encapsulated request.
+ *
+ * @return 0 if the request is legal, or else the ErrorCode with which the Requester answers it.
+ **/
+static uint8_t libspdm_get_general_request_error_code(uint8_t spdm_version, bool in_session,
+                                                      uint8_t request_code)
+{
+    switch (request_code) {
+    case SPDM_GET_DIGESTS:
+    case SPDM_GET_CERTIFICATE:
+    case SPDM_GET_ENDPOINT_INFO:
+    case SPDM_RESPOND_IF_READY:
+        return 0;
+    case SPDM_GET_SUPPORTED_EVENT_TYPES:
+    case SPDM_SUBSCRIBE_EVENT_TYPES:
+    case SPDM_SEND_EVENT:
+    case SPDM_KEY_UPDATE:
+    case SPDM_END_SESSION:
+        if (in_session) {
+            return 0;
+        } else if (spdm_version >= SPDM_MESSAGE_VERSION_12) {
+            return SPDM_ERROR_CODE_SESSION_REQUIRED;
+        } else {
+            return SPDM_ERROR_CODE_UNSPECIFIED;
+        }
+    default:
+        return SPDM_ERROR_CODE_UNEXPECTED_REQUEST;
+    }
+}
+
+/**
  * Exchanges encapsulated requests and responses until the flow ends, as
  * libspdm_encapsulated_request describes.
  *
@@ -202,6 +232,7 @@ static libspdm_return_t libspdm_process_encapsulated_flow(libspdm_context_t *spd
     size_t ack_header_size;
     uint8_t request_code;
     uint8_t last_request_code;
+    uint8_t encap_error_code;
     bool terminate_flow;
     bool encap_error_delivered;
 
@@ -404,8 +435,9 @@ static libspdm_return_t libspdm_process_encapsulated_flow(libspdm_context_t *spd
         if (encapsulated_request_size >= sizeof(spdm_message_header_t)) {
             request_code = ((spdm_message_header_t *)encapsulated_request)->request_response_code;
         }
-        /* A request that mutual authentication does not allow is answered with UnexpectedRequest,
-         * and the flow then ends. */
+        /* A request that the flow does not allow is answered with an ERROR. Mutual authentication
+         * then ends, whereas only the Responder can end the general flow. */
+        encap_error_code = 0;
         switch (flow_type) {
         case LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH:
             terminate_flow = !libspdm_is_basic_mut_auth_request_legal(last_request_code,
@@ -420,12 +452,17 @@ static libspdm_return_t libspdm_process_encapsulated_flow(libspdm_context_t *spd
         case LIBSPDM_ENCAP_FLOW_GENERAL:
         default:
             terminate_flow = false;
+            encap_error_code = libspdm_get_general_request_error_code(
+                libspdm_get_connection_version(spdm_context), session_id != NULL, request_code);
             break;
         }
-
         if (terminate_flow) {
+            encap_error_code = SPDM_ERROR_CODE_UNEXPECTED_REQUEST;
+        }
+
+        if (encap_error_code != 0) {
             status = libspdm_generate_encap_error_response(
-                spdm_context, SPDM_ERROR_CODE_UNEXPECTED_REQUEST, 0,
+                spdm_context, encap_error_code, 0,
                 &encapsulated_response_size, encapsulated_response);
         } else {
             status = libspdm_process_encapsulated_request(

@@ -151,6 +151,13 @@ encapsulated requests:
 - `KEY_UPDATE`
 - `END_SESSION`
 
+`RESPOND_IF_READY` is also legal, both outside of a session and within a session, to resume a flow
+that ended with an encapsulated `ResponseNotReady`.
+
+The Requester answers any other encapsulated request with an `ERROR` response, and the flow
+continues until the Responder terminates it. `ErrorCode` is `SessionRequired` (`Unspecified` in SPDM
+1.1) for a request that is legal only within a session, and `UnexpectedRequest` for all others.
+
 The Responder can terminate the flow by clearing `ENCAPSULATED_RESPONSE_ACK.Param2` or sending an
 `ERROR` response. If the Responder has no encapsulated request messages for the Requester then
 either `UnexpectedRequest` (SPDM 1.1/1.2) or `NoPendingRequests` (SPDM 1.3+) is returned to the

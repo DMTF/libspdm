@@ -10,14 +10,19 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP
 
-/* The encapsulated request that the Responder sends. libspdm has no handler of its own for it. */
-#define ENCAP_REQUEST_CODE SPDM_VENDOR_DEFINED_REQUEST
+/* The encapsulated request that the Responder sends. It is legal in the general flow, but not in
+ * mutual authentication, and libspdm has no handler of its own for it. */
+#define ENCAP_REQUEST_CODE SPDM_RESPOND_IF_READY
 
 static uint32_t m_session_id = 0xFFFFFFFF;
 
-/* The code of the last request, and whether it was a secured message. The Responder answers in
- * kind. */
+/* The encapsulated request that the Responder sends in the test cases that vary it. */
+static uint8_t m_encap_request_code;
+
+/* The code and Param1 of the last request, and whether it was a secured message. The Responder
+ * answers in kind. */
 static uint8_t m_last_request_code;
+static uint8_t m_last_request_param1;
 static bool m_last_request_secured;
 
 /* The number of DELIVER_ENCAPSULATED_RESPONSE requests, and the RequestResponseCode and Param1 of
@@ -40,7 +45,7 @@ static void set_standard_state(libspdm_context_t *spdm_context)
     libspdm_register_get_encap_response_func(spdm_context, NULL);
 }
 
-#if !(LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP)
+#if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
 /* Adds an established session to the standard state. */
 static void set_session_state(libspdm_context_t *spdm_context)
 {
@@ -61,7 +66,7 @@ static void set_session_state(libspdm_context_t *spdm_context)
     libspdm_secured_message_set_session_state(session_info->secured_message_context,
                                               LIBSPDM_SESSION_STATE_ESTABLISHED);
 }
-#endif /* !(LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) */
+#endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 
 /* The Requester's certificate chain in slot 0 in basic mutual authentication. Its content does not
  * matter, as the Responder does not verify the Requester's responses. */
@@ -191,6 +196,15 @@ static libspdm_return_t get_encap_response_fail_sender_buffer(
         spdm_response_size, spdm_response);
 }
 
+/* Answers the encapsulated request with ERROR(InvalidPolicy). */
+static libspdm_return_t get_encap_response_invalid_policy(
+    void *spdm_context, size_t spdm_request_size, void *spdm_request,
+    size_t *spdm_response_size, void *spdm_response)
+{
+    return libspdm_generate_encap_error_response(
+        spdm_context, SPDM_ERROR_CODE_INVALID_POLICY, 0, spdm_response_size, spdm_response);
+}
+
 /* Writes an ERROR message with ErrorCode=ResponseNotReady for request_code, and returns its
  * size. */
 static size_t write_not_ready_response(void *spdm_response, uint8_t spdm_version,
@@ -300,6 +314,7 @@ static libspdm_return_t send_message(
                                       sizeof(libspdm_test_message_header_t));
     }
     m_last_request_code = spdm_request->request_response_code;
+    m_last_request_param1 = spdm_request->param1;
 
     if (m_last_request_code == SPDM_DELIVER_ENCAPSULATED_RESPONSE) {
         encapsulated_response = (const void *)(
@@ -408,6 +423,15 @@ static libspdm_return_t receive_message(
                                  write_get_certificate_request(encapsulated_request,
                                                                spdm_version);
             break;
+        case 0x24:
+            encapsulated_request->request_response_code = m_encap_request_code;
+            break;
+        case 0x25:
+            /* {ERROR} The encapsulated GET_DIGESTS ends before Param2. */
+            encapsulated_request->request_response_code = SPDM_GET_DIGESTS;
+            spdm_response_size = sizeof(spdm_encapsulated_request_response_t) +
+                                 offsetof(spdm_message_header_t, param2);
+            break;
         default:
             break;
         }
@@ -421,7 +445,7 @@ static libspdm_return_t receive_message(
         spdm_encapsulated_response_ack_response->header.param1 = 2;
         spdm_encapsulated_response_ack_response->header.param2 =
             SPDM_ENCAPSULATED_RESPONSE_ACK_RESPONSE_PAYLOAD_TYPE_ABSENT;
-        spdm_encapsulated_response_ack_response->ack_request_id = 1;
+        spdm_encapsulated_response_ack_response->ack_request_id = m_last_request_param1;
         libspdm_zero_mem(spdm_encapsulated_response_ack_response->reserved,
                          sizeof(spdm_encapsulated_response_ack_response->reserved));
         spdm_response_size = sizeof(spdm_encapsulated_response_ack_response_t);
@@ -495,6 +519,12 @@ static libspdm_return_t receive_message(
             break;
         case 0x1D:
             /* {ERROR} The ACK ends basic mutual authentication before CHALLENGE. */
+            break;
+        case 0x24:
+            if (spdm_version < SPDM_MESSAGE_VERSION_12) {
+                /* In SPDM 1.1 the response ends before AckRequestID. */
+                spdm_response_size = sizeof(spdm_message_header_t);
+            }
             break;
         case 0x1F:
             /* {ERROR} The ACK designates a slot for the Requester, which only session-based
@@ -1552,6 +1582,217 @@ static void req_get_encapsulated_request_err_case37(void **state)
     #endif /* LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP */
 }
 
+/**
+ * Test 38: In the general flow, the Responder sends CHALLENGE, which only basic mutual
+ *          authentication allows, and then GET_DIGESTS. The Requester supports both requests.
+ * Expected Behavior: The Requester answers CHALLENGE with ERROR(UnexpectedRequest) and GET_DIGESTS
+ *                    with DIGESTS, and returns LIBSPDM_STATUS_SUCCESS. Unlike mutual
+ *                    authentication, which the Requester shall terminate, the general flow ends
+ *                    only with an ENCAPSULATED_RESPONSE_ACK that carries no request.
+ *                    Skipped when CERT_CAP support is compiled out.
+ **/
+static void req_get_encapsulated_request_err_case38(void **state)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_CERT_CAP
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x1C;
+
+    set_basic_mut_auth_state(spdm_context);
+
+    status = libspdm_send_receive_encap_request(spdm_context, NULL);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_deliver_count, 2);
+    assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_int_equal(m_delivered_code[1], SPDM_DIGESTS);
+
+    clear_basic_mut_auth_state(spdm_context);
+    #else
+    skip();
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_CERT_CAP */
+}
+
+/* Runs the general flow once for each possible request code of the encapsulated request, and checks
+ * that only the legal requests reach a handler, whether libspdm's or the Integrator's. DSP0274
+ * lists the requests that can be encapsulated, of which CHALLENGE belongs to basic mutual
+ * authentication only. RESPOND_IF_READY is legal as well, since the Responder sends it after the
+ * Requester has answered with ResponseNotReady. */
+static void check_general_flow_requests(libspdm_context_t *spdm_context,
+                                        const uint32_t *session_id)
+{
+    const struct {
+        uint8_t request_code;
+        bool requires_session;
+    } legal_request[] = {
+        { SPDM_GET_DIGESTS, false },
+        { SPDM_GET_CERTIFICATE, false },
+        { SPDM_GET_ENDPOINT_INFO, false },
+        { SPDM_RESPOND_IF_READY, false },
+        { SPDM_GET_SUPPORTED_EVENT_TYPES, true },
+        { SPDM_SUBSCRIBE_EVENT_TYPES, true },
+        { SPDM_SEND_EVENT, true },
+        { SPDM_KEY_UPDATE, true },
+        { SPDM_END_SESSION, true },
+    };
+    libspdm_return_t status;
+    uint16_t request_code;
+    size_t index;
+    uint8_t error_code;
+
+    libspdm_register_get_encap_response_func(spdm_context, get_encap_response_invalid_policy);
+
+    for (request_code = 0; request_code <= UINT8_MAX; request_code++) {
+        error_code = SPDM_ERROR_CODE_UNEXPECTED_REQUEST;
+        for (index = 0; index < LIBSPDM_ARRAY_SIZE(legal_request); index++) {
+            if (request_code != legal_request[index].request_code) {
+                continue;
+            }
+            if (!legal_request[index].requires_session || (session_id != NULL)) {
+                error_code = 0;
+            } else if (libspdm_get_connection_version(spdm_context) >= SPDM_MESSAGE_VERSION_12) {
+                error_code = SPDM_ERROR_CODE_SESSION_REQUIRED;
+            } else {
+                error_code = SPDM_ERROR_CODE_UNSPECIFIED;
+            }
+        }
+
+        m_encap_request_code = (uint8_t)request_code;
+        m_deliver_count = 0;
+
+        status = libspdm_send_receive_encap_request(spdm_context, session_id);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_int_equal(m_deliver_count, 1);
+        assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+        if (error_code != 0) {
+            assert_int_equal(m_delivered_param1[0], error_code);
+        } else {
+            /* The Requester supports none of the legal requests, so libspdm's handlers answer with
+             * UnsupportedRequest. */
+            assert_true((m_delivered_param1[0] == SPDM_ERROR_CODE_UNSUPPORTED_REQUEST) ||
+                        (m_delivered_param1[0] == SPDM_ERROR_CODE_INVALID_POLICY));
+        }
+    }
+
+    libspdm_register_get_encap_response_func(spdm_context, NULL);
+}
+
+/**
+ * Test 39: In the general flow outside a session, the Responder encapsulates each possible request
+ *          code in turn.
+ * Expected Behavior: The Requester processes the legal requests. It answers those that require a
+ *                    session with ERROR(SessionRequired) and all others with
+ *                    ERROR(UnexpectedRequest), without consulting the Integrator's handler.
+ **/
+static void req_get_encapsulated_request_err_case39(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x24;
+
+    set_standard_state(spdm_context);
+    check_general_flow_requests(spdm_context, NULL);
+
+    /* SPDM 1.2 is the first version that defines SessionRequired. */
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    check_general_flow_requests(spdm_context, NULL);
+}
+
+/**
+ * Test 40: In the general flow within a session, the Responder encapsulates each possible request
+ *          code in turn.
+ * Expected Behavior: The Requester processes the legal requests, answers all others with
+ *                    ERROR(UnexpectedRequest) without consulting the Integrator's handler, and
+ *                    keeps the session.
+ *                    Skipped when both KEY_EX_CAP and PSK_CAP support are compiled out.
+ **/
+static void req_get_encapsulated_request_err_case40(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x24;
+
+    set_session_state(spdm_context);
+
+    check_general_flow_requests(spdm_context, &m_session_id);
+    assert_true(m_last_request_secured);
+    assert_non_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    libspdm_free_session_id(spdm_context, m_session_id);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
+/**
+ * Test 41: In the general flow of SPDM 1.1 outside a session, the Responder encapsulates each
+ *          possible request code in turn.
+ * Expected Behavior: The Requester behaves as in test 39, except that it answers the requests that
+ *                    require a session with ERROR(Unspecified), as SPDM 1.1 does not define
+ *                    SessionRequired.
+ **/
+static void req_get_encapsulated_request_err_case41(void **state)
+{
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x24;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+
+    check_general_flow_requests(spdm_context, NULL);
+}
+
+/**
+ * Test 42: In the general flow within a session, the Responder encapsulates a GET_DIGESTS request
+ *          that ends before Param2. Outside a session the test transport pads messages to four
+ *          bytes.
+ * Expected Behavior: The Requester answers with ERROR(UnexpectedRequest), as it does for any
+ *                    request that it cannot identify, and returns LIBSPDM_STATUS_SUCCESS.
+ *                    Skipped when both KEY_EX_CAP and PSK_CAP support are compiled out.
+ **/
+static void req_get_encapsulated_request_err_case42(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x25;
+
+    set_session_state(spdm_context);
+    m_deliver_count = 0;
+
+    status = libspdm_send_receive_encap_request(spdm_context, &m_session_id);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_deliver_count, 1);
+    assert_int_equal(m_delivered_code[0], SPDM_ERROR);
+    assert_int_equal(m_delivered_param1[0], SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+
+    libspdm_free_session_id(spdm_context, m_session_id);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
+}
+
 int libspdm_req_get_encapsulated_request_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1592,6 +1833,11 @@ int libspdm_req_get_encapsulated_request_error_test(void)
         cmocka_unit_test(req_get_encapsulated_request_err_case35),
         cmocka_unit_test(req_get_encapsulated_request_err_case36),
         cmocka_unit_test(req_get_encapsulated_request_err_case37),
+        cmocka_unit_test(req_get_encapsulated_request_err_case38),
+        cmocka_unit_test(req_get_encapsulated_request_err_case39),
+        cmocka_unit_test(req_get_encapsulated_request_err_case40),
+        cmocka_unit_test(req_get_encapsulated_request_err_case41),
+        cmocka_unit_test(req_get_encapsulated_request_err_case42),
     };
 
     libspdm_test_context_t test_context = {
