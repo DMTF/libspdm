@@ -273,7 +273,30 @@ function will return an error.
 A buffer to store the measurement record returned by the Responder.
 
 ### Details
-TBD
+Measurements can be collected with several calls, where only the last one requests a signature. This
+signature covers all requests and responses in the L1/L2 transcript. The transcript is reset if a
+call fails, or if any request other than `GET_MEASUREMENTS` is sent, for example `GET_DIGESTS`.
+Measurements that were received before are then no longer covered by a later signature, even if that
+call is successful. Each secure session has its own transcript, and there is another one for
+messages outside of a session.
+
+Outside of a secure session an attacker can change requests and responses. Measurements that were
+received outside of a session without a signature can only be used after a later call with
+`SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE` was successful, if
+- this call was also made outside of a session, with a `session_id` of `NULL`,
+- no call between them failed, and
+- no other request was sent between them outside of a session.
+
+Otherwise discard these measurements and request them again.
+
+In a secure session, the session itself protects measurements that were received without a
+signature. This is also the only way to protect the measurements of a Responder that cannot sign
+them (`MEAS_CAP = 01b`).
+
+If the Responder is busy and the transcript already contains messages, libspdm does not retry the
+request, even if `LIBSPDM_DATA_REQUEST_RETRY_TIMES` is not `0`, and returns
+`LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET`. The signature of a retried request would not cover the
+measurements that were received before.
 
 
 ---
