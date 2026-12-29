@@ -5914,6 +5914,58 @@ static void req_get_measurements_case42(void **state)
     free(data);
 }
 
+/**
+ * Test 43: request a large number of unsigned measurements from a Responder that cannot sign them
+ * (MEAS_CAP = 01b)
+ * Expected Behavior: every request gets a LIBSPDM_STATUS_SUCCESS return code, and
+ * transcript.message_m stays empty.
+ **/
+static void req_get_measurements_case43(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t number_of_block;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE];
+    uint32_t capability_flags;
+    size_t index;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x16;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    capability_flags = spdm_context->connection_info.capability.flags;
+    spdm_context->connection_info.capability.flags &=
+        ~SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_NO_SIG;
+    libspdm_reset_message_m(spdm_context, NULL);
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+
+    for (index = 0; index < TOTAL_MESSAGES; index++) {
+        measurement_record_length = sizeof(measurement_record);
+        status = libspdm_get_measurement(spdm_context, NULL, 0, 1, 0, NULL, &number_of_block,
+                                         &measurement_record_length, measurement_record);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+        assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
+#else
+        assert_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+    }
+
+    spdm_context->connection_info.capability.flags = capability_flags;
+}
+
 int libspdm_req_get_measurements_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -5959,6 +6011,7 @@ int libspdm_req_get_measurements_test(void)
         cmocka_unit_test(req_get_measurements_case40),
         cmocka_unit_test(req_get_measurements_case41),
         cmocka_unit_test(req_get_measurements_case42),
+        cmocka_unit_test(req_get_measurements_case43),
     };
 
     libspdm_test_context_t test_context = {

@@ -2511,6 +2511,9 @@ static void rsp_encapsulated_request_case29(void **state)
     session_info->encap_context.request_id = 0;
     session_info->encap_context.flow_type = LIBSPDM_ENCAP_FLOW_GENERAL;
 
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+
     /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
     libspdm_reset_message_m(spdm_context, NULL);
     status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,

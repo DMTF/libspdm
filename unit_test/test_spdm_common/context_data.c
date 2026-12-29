@@ -4328,6 +4328,8 @@ static void libspdm_test_append_message_m_session_case64(void **state)
     assert_int_equal(libspdm_append_message_a(spdm_context, vca, sizeof(vca)),
                      LIBSPDM_STATUS_SUCCESS);
     session_info = libspdm_test_start_session(spdm_context, false);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
 
     assert_int_equal(libspdm_append_message_m(spdm_context, session_info, message,
                                               sizeof(message)),

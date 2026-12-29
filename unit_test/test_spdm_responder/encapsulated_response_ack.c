@@ -5266,6 +5266,9 @@ static void rsp_encapsulated_response_ack_case66(void **state)
         SPDM_KEY_UPDATE_OPERATIONS_VERIFY_NEW_KEY;
     session_info->encap_context.last_encap_request_header.param2 = 0;
 
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+
     /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
     libspdm_reset_message_m(spdm_context, NULL);
     status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,

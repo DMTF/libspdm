@@ -215,10 +215,21 @@ void libspdm_release_error (libspdm_error_target_t target)
 void libspdm_unit_test_append_message_m(libspdm_context_t *spdm_context, void *session_info)
 {
     const uint8_t message[] = { SPDM_MESSAGE_VERSION_12, SPDM_GET_MEASUREMENTS, 0, 0 };
+    uint32_t *capability_flags;
+    uint32_t saved_capability_flags;
+
+    /* Message M is only recorded if the Responder can sign measurements. */
+    capability_flags = spdm_context->local_context.is_requester ?
+                       &spdm_context->connection_info.capability.flags :
+                       &spdm_context->local_context.capability.flags;
+    saved_capability_flags = *capability_flags;
+    *capability_flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
 
     assert_int_equal(libspdm_append_message_m(spdm_context, session_info,
                                               message, sizeof(message)),
                      LIBSPDM_STATUS_SUCCESS);
+
+    *capability_flags = saved_capability_flags;
 }
 
 bool libspdm_unit_test_is_message_m_empty(libspdm_context_t *spdm_context, void *session_info)
