@@ -207,3 +207,12 @@ spdm_request.header.request_response_code = SPDM_GET_SUPPORTED_EVENT_TYPES;
 spdm_request.header.param1 = 0;
 spdm_request.header.param2 = 0;
 ```
+
+## Skipped Test Cases and Infrastructure Failures
+
+The cmocka `skip()` function is used when a test case cannot run in the current configuration, such
+as when an algorithm is disabled. The test report then lists the test case as skipped, whereas a
+plain `return` would count as a pass.
+
+The cmocka `fail()` function is used when there is an error in the test infrastructure and not in
+the code under test, such as when a test certificate cannot be read.
