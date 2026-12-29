@@ -142,7 +142,7 @@ libspdm_return_t libspdm_start_session(void *spdm_context, bool use_psk,
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
             status = libspdm_encapsulated_request(
                 context, session_id,
-                session_info->mut_auth_requested,
+                LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH,
                 &req_slot_id_param);
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
                            "libspdm_start_session - libspdm_encapsulated_request - %x\n", status));
@@ -275,7 +275,7 @@ libspdm_return_t libspdm_start_session_exchange(void *spdm_context, bool use_psk
 #if (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
             status = libspdm_encapsulated_request(
                 context, session_id,
-                session_info->mut_auth_requested,
+                LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH,
                 &req_slot_id_param);
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO,
                            "libspdm_start_session - libspdm_encapsulated_request - %x\n", status));

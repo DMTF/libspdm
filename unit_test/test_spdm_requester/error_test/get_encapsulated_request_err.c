@@ -116,6 +116,8 @@ static void set_session_mut_auth_state(libspdm_context_t *spdm_context)
     session_info = &spdm_context->session_info[0];
     libspdm_session_info_init(spdm_context, session_info, m_session_id,
                               SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, false);
+    session_info->mut_auth_requested =
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST;
     libspdm_secured_message_set_session_state(session_info->secured_message_context,
                                               LIBSPDM_SESSION_STATE_HANDSHAKING);
 }
@@ -857,7 +859,8 @@ static void req_get_encapsulated_request_err_case14(void **state)
     set_standard_state(spdm_context);
 
     req_slot_id = 0;
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, &req_slot_id);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL,
+                                          &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
@@ -885,7 +888,8 @@ static void req_get_encapsulated_request_err_case15(void **state)
         SPDM_KEY_USAGE_BIT_MASK_CHALLENGE_USE;
 
     req_slot_id = 0;
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, &req_slot_id);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL,
+                                          &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 
     spdm_context->connection_info.multi_key_conn_req = false;
@@ -911,7 +915,8 @@ static void req_get_encapsulated_request_err_case16(void **state)
     set_standard_state(spdm_context);
 
     req_slot_id = 0;
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, &req_slot_id);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL,
+                                          &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
 }
 
@@ -1101,7 +1106,8 @@ static void req_get_encapsulated_request_err_case23(void **state)
     spdm_context->local_context.local_cert_chain_provision_size[1] = 0;
 
     req_slot_id = 0;
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, &req_slot_id);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL,
+                                          &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 }
 
@@ -1127,7 +1133,8 @@ static void req_get_encapsulated_request_err_case24(void **state)
     spdm_context->local_context.local_cert_chain_provision_size[1] = sizeof(cert_chain);
 
     req_slot_id = 0;
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, &req_slot_id);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL,
+                                          &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(req_slot_id, 1);
 
@@ -1179,7 +1186,7 @@ static void req_get_encapsulated_request_err_case26(void **state)
     libspdm_register_get_encap_response_func(spdm_context, get_encap_response_fail);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_ERROR);
@@ -1210,7 +1217,7 @@ static void req_get_encapsulated_request_err_case27(void **state)
     set_basic_mut_auth_state(spdm_context);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_int_equal(m_deliver_count, 2);
     assert_int_equal(m_delivered_code[0], SPDM_DIGESTS);
@@ -1243,7 +1250,7 @@ static void req_get_encapsulated_request_err_case28(void **state)
     set_basic_mut_auth_state(spdm_context);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_int_equal(m_deliver_count, 2);
     assert_int_equal(m_delivered_code[0], SPDM_CHALLENGE_AUTH);
@@ -1276,7 +1283,7 @@ static void req_get_encapsulated_request_err_case29(void **state)
     set_basic_mut_auth_state(spdm_context);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_DIGESTS);
@@ -1307,7 +1314,7 @@ static void req_get_encapsulated_request_err_case30(void **state)
     spdm_context->local_context.capability.flags &= ~SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_ERROR);
@@ -1333,7 +1340,7 @@ static void req_get_encapsulated_request_err_case31(void **state)
     set_basic_mut_auth_state(spdm_context);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
 
     clear_basic_mut_auth_state(spdm_context);
@@ -1357,7 +1364,7 @@ static void req_get_encapsulated_request_err_case32(void **state)
     set_standard_state(spdm_context);
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_ERROR_PEER);
     assert_int_equal(m_last_request_code, SPDM_GET_ENCAPSULATED_REQUEST);
 }
@@ -1383,7 +1390,7 @@ static void req_get_encapsulated_request_err_case33(void **state)
     spdm_context->local_context.capability.flags &= ~SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
 
     status = libspdm_encapsulated_request(
-        spdm_context, NULL, SPDM_CHALLENGE_AUTH_RESPONSE_ATTRIBUTE_BASIC_MUT_AUTH_REQ, NULL);
+        spdm_context, NULL, LIBSPDM_ENCAP_FLOW_BASIC_MUT_AUTH, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_int_equal(m_deliver_count, 2);
     assert_int_equal(m_delivered_code[0], SPDM_ERROR);
@@ -1421,8 +1428,7 @@ static void req_get_encapsulated_request_err_case34(void **state)
 
     req_slot_id = 0;
     status = libspdm_encapsulated_request(
-        spdm_context, &m_session_id,
-        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+        spdm_context, &m_session_id, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH, &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     assert_true(m_last_request_secured);
     assert_int_equal(m_deliver_count, 1);
@@ -1460,8 +1466,7 @@ static void req_get_encapsulated_request_err_case35(void **state)
 
     req_slot_id = 0;
     status = libspdm_encapsulated_request(
-        spdm_context, &m_session_id,
-        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+        spdm_context, &m_session_id, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH, &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_CERTIFICATE);
@@ -1497,8 +1502,7 @@ static void req_get_encapsulated_request_err_case36(void **state)
 
     req_slot_id = 0;
     status = libspdm_encapsulated_request(
-        spdm_context, &m_session_id,
-        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+        spdm_context, &m_session_id, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH, &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_RECEIVE_FAIL);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_ERROR);
@@ -1535,8 +1539,7 @@ static void req_get_encapsulated_request_err_case37(void **state)
 
     req_slot_id = 0;
     status = libspdm_encapsulated_request(
-        spdm_context, &m_session_id,
-        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_ENCAP_REQUEST, &req_slot_id);
+        spdm_context, &m_session_id, LIBSPDM_ENCAP_FLOW_SESS_MUT_AUTH, &req_slot_id);
     assert_int_equal(status, LIBSPDM_STATUS_CRYPTO_ERROR);
     assert_int_equal(m_deliver_count, 1);
     assert_int_equal(m_delivered_code[0], SPDM_ERROR);
