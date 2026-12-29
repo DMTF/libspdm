@@ -2808,6 +2808,61 @@ static void rsp_measurements_case39(void **state)
     assert_int_equal(spdm_response->header.param2, 0);
 }
 
+/**
+ * Test 40: receive a large number of requests for unsigned measurements, and the Responder cannot
+ * sign them (MEAS_CAP = 01b)
+ * Expected Behavior: every request gets a MEASUREMENTS response, and transcript.message_m stays
+ * empty.
+ **/
+static void rsp_measurements_case40(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_measurements_response_t *spdm_response;
+    uint32_t capability_flags;
+    size_t index;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 40;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->last_spdm_request_session_id_valid = false;
+    capability_flags = spdm_context->local_context.capability.flags;
+    spdm_context->local_context.capability.flags &=
+        ~SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_NO_SIG;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        g_libspdm_use_measurement_hash_algo;
+    libspdm_reset_message_m(spdm_context, NULL);
+    libspdm_secret_lib_meas_opaque_data_size = 0;
+
+    for (index = 0; index < TOTAL_MESSAGES; index++) {
+        response_size = sizeof(response);
+        status = libspdm_get_response_measurements(
+            spdm_context, m_libspdm_get_measurements_request9_size,
+            &m_libspdm_get_measurements_request9, &response_size, response);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        spdm_response = (void *)response;
+        assert_int_equal(spdm_response->header.request_response_code, SPDM_MEASUREMENTS);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+        assert_int_equal(spdm_context->transcript.message_m.buffer_size, 0);
+#else
+        assert_null(spdm_context->transcript.digest_context_l1l2);
+#endif
+    }
+
+    spdm_context->local_context.capability.flags = capability_flags;
+}
+
 int libspdm_rsp_measurements_test(void)
 {
     m_libspdm_get_measurements_request11.slot_id_param = SPDM_MAX_SLOT_COUNT - 1;
@@ -2892,6 +2947,8 @@ int libspdm_rsp_measurements_test(void)
         cmocka_unit_test(rsp_measurements_case38),
         /* Error Case: raw bitstream only, request the HEM */
         cmocka_unit_test(rsp_measurements_case39),
+        /* Success Case: large number of requests, but meas_cap = 01b */
+        cmocka_unit_test(rsp_measurements_case40),
     };
 
     libspdm_test_context_t test_context = {

@@ -1846,6 +1846,13 @@ libspdm_return_t libspdm_append_message_m(libspdm_context_t *spdm_context, void 
 {
     libspdm_session_info_t *spdm_session_info;
 
+    /* The L1/L2 transcript is only used for the signature. */
+    if (!libspdm_is_capabilities_flag_supported(
+            spdm_context, spdm_context->local_context.is_requester, 0,
+            SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG)) {
+        return LIBSPDM_STATUS_SUCCESS;
+    }
+
     spdm_session_info = session_info;
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
     if (spdm_session_info == NULL) {

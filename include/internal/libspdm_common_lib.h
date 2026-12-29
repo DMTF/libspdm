@@ -1801,12 +1801,15 @@ libspdm_return_t libspdm_append_message_mut_c(libspdm_context_t *spdm_context, c
  * If session_info is NULL, this function will use M cache of SPDM context,
  * else will use M cache of SPDM session context.
  *
+ * If the Responder cannot sign measurements then the message is not appended, as message M is only
+ * used for the signature.
+ *
  * @param  spdm_context  A pointer to the SPDM context.
  * @param  session_info  A pointer to the SPDM session context.
  * @param  message       Message buffer.
  * @param  message_size  Size in bytes of message buffer.
  *
- * @retval LIBSPDM_STATUS_SUCCESS      message is appended.
+ * @retval LIBSPDM_STATUS_SUCCESS      message is appended, or the Responder cannot sign measurements.
  * @retval LIBSPDM_STATUS_BUFFER_FULL  message is not appended because the internal cache is full.
  **/
 libspdm_return_t libspdm_append_message_m(libspdm_context_t *spdm_context,

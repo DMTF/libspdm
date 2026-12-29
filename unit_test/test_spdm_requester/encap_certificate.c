@@ -825,6 +825,9 @@ static void req_encap_certificate_case11(void **state)
         session_info->secured_message_context,
         LIBSPDM_SESSION_STATE_ESTABLISHED);
 
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+
     /* Both the connection's and the session's L1/L2 hold a GET_MEASUREMENTS request. */
     libspdm_reset_message_m(spdm_context, NULL);
     status = libspdm_append_message_m(spdm_context, NULL, &get_measurements,
@@ -886,7 +889,7 @@ int libspdm_req_encap_certificate_test(void)
 
     libspdm_test_context_t test_context = {
         LIBSPDM_TEST_CONTEXT_VERSION,
-        false,
+        true,
     };
 
     libspdm_setup_test_context(&test_context);
