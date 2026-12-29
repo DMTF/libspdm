@@ -38,7 +38,7 @@ static bool libspdm_generate_aead_key_and_iv(
         return false;
     }
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "key (0x%zx) - ", key_length));
-    LIBSPDM_INTERNAL_DUMP_DATA(key, key_length);
+    LIBSPDM_INTERNAL_DUMP_SECRET_DATA(key, key_length);
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
     bin_str6_size = sizeof(bin_str6);
@@ -56,7 +56,7 @@ static bool libspdm_generate_aead_key_and_iv(
         return false;
     }
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "iv (0x%zx) - ", iv_length));
-    LIBSPDM_INTERNAL_DUMP_DATA(iv, iv_length);
+    LIBSPDM_INTERNAL_DUMP_SECRET_DATA(iv, iv_length);
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
     return true;
@@ -88,7 +88,7 @@ static bool libspdm_generate_finished_key(
         return false;
     }
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "finished_key (0x%zx) - ", hash_size));
-    LIBSPDM_INTERNAL_DUMP_DATA(finished_key, hash_size);
+    LIBSPDM_INTERNAL_DUMP_SECRET_DATA(finished_key, hash_size);
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
     return true;
@@ -141,7 +141,7 @@ bool libspdm_generate_session_handshake_key(void *spdm_secured_message_context,
         } else {
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "[DHE Secret]: "));
         }
-        LIBSPDM_INTERNAL_DUMP_HEX_STR(
+        LIBSPDM_INTERNAL_DUMP_SECRET_HEX_STR(
             secured_message_context->master_secret.shared_secret,
             secured_message_context->shared_key_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
@@ -168,15 +168,17 @@ bool libspdm_generate_session_handshake_key(void *spdm_secured_message_context,
         }
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "handshake_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->master_secret.handshake_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->master_secret.handshake_secret, hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "request_handshake_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->handshake_secret.request_handshake_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->handshake_secret.request_handshake_secret,
+                                          hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "response_handshake_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->handshake_secret.response_handshake_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->handshake_secret.response_handshake_secret,
+                                          hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
     }
 
@@ -293,19 +295,19 @@ bool libspdm_generate_session_data_key(void *spdm_secured_message_context,
         }
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "master_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->master_secret.master_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->master_secret.master_secret, hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "request_data_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->application_secret.request_data_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->application_secret.request_data_secret, hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "response_data_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->application_secret.response_data_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->application_secret.response_data_secret, hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "export_master_secret (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->export_master_secret, hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->export_master_secret, hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
     }
 
@@ -395,8 +397,8 @@ bool libspdm_create_update_session_data_key(void *spdm_secured_message_context,
             return false;
         }
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "RequestDataSecretUpdate (0x%zx) - ", hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->application_secret.request_data_secret,
-                                   hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->application_secret.request_data_secret,
+                                          hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         status = libspdm_generate_aead_key_and_iv(
@@ -450,8 +452,8 @@ bool libspdm_create_update_session_data_key(void *spdm_secured_message_context,
         }
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "ResponseDataSecretUpdate (0x%zx) - ",
                        hash_size));
-        LIBSPDM_INTERNAL_DUMP_DATA(secured_message_context->application_secret.response_data_secret,
-                                   hash_size);
+        LIBSPDM_INTERNAL_DUMP_SECRET_DATA(secured_message_context->application_secret.response_data_secret,
+                                          hash_size);
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "\n"));
 
         status = libspdm_generate_aead_key_and_iv(

@@ -373,6 +373,8 @@ The weekly unit test code coverage report is at https://dmtf.github.io/libspdm/c
 ### [spdm-dump](https://github.com/DMTF/spdm-dump) tool
 
    spdm-dump can be used to parse `pcap` files that capture SPDM traffic for offline analysis.
+   To decrypt the messages of a secure session it needs the shared secret of the session. libspdm
+   prints the secrets of a session only if `LIBSPDM_DEBUG_PRINT_SECRET_ENABLE` is defined as `1`.
 
 ## Features not implemented yet
 
