@@ -103,8 +103,7 @@ static void req_encap_endpoint_info_case1(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -225,8 +224,7 @@ static void req_encap_endpoint_info_case2(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[1] = data_size;
     spdm_context->local_context.local_cert_chain_provision[1] = data;
@@ -344,8 +342,7 @@ static void req_encap_endpoint_info_case3(void **state)
     spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     if (!libspdm_read_requester_public_key(g_libspdm_use_req_asym_algo, &data, &data_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_public_key_provision = data;
     spdm_context->local_context.local_public_key_provision_size = data_size;
@@ -496,8 +493,7 @@ static void req_encap_endpoint_info_case5(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;

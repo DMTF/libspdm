@@ -51,7 +51,7 @@ static void req_encap_certificate_err_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision[0] = data;
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;

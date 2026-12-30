@@ -51,7 +51,7 @@ void libspdm_test_spdm_verify_cert_chain_callback_function(void **state)
 
     spdm_context = (void *)malloc(libspdm_get_context_size());
     if (spdm_context == NULL) {
-        assert_true(false);
+        fail();
     }
     libspdm_init_context(spdm_context);
     spdm_context->local_context.is_requester = true;

@@ -2492,7 +2492,7 @@ static void req_get_measurements_err_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -2598,7 +2598,7 @@ static void req_get_measurements_err_case3(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -2664,7 +2664,7 @@ static void req_get_measurements_err_case4(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -2730,7 +2730,7 @@ static void req_get_measurements_err_case5(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -2836,7 +2836,7 @@ static void req_get_measurements_err_case7(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -2904,7 +2904,7 @@ static void req_get_measurements_err_case8(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3098,7 +3098,7 @@ static void req_get_measurements_err_case12(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3171,7 +3171,7 @@ static void req_get_measurements_err_case13(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3244,7 +3244,7 @@ static void req_get_measurements_err_case14(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3311,7 +3311,7 @@ static void req_get_measurements_err_case15(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3416,7 +3416,7 @@ static void req_get_measurements_err_case17(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3495,7 +3495,7 @@ static void req_get_measurements_err_case19(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3562,7 +3562,7 @@ static void req_get_measurements_err_case20(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3629,7 +3629,7 @@ static void req_get_measurements_err_case21(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3698,7 +3698,7 @@ static void req_get_measurements_err_case22(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3792,7 +3792,7 @@ static void req_get_measurements_err_case24(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3859,7 +3859,7 @@ static void req_get_measurements_err_case25(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3926,7 +3926,7 @@ static void req_get_measurements_err_case26(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -3993,7 +3993,7 @@ static void req_get_measurements_err_case27(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -4062,7 +4062,7 @@ static void req_get_measurements_err_case28(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -4168,7 +4168,7 @@ static void req_get_measurements_err_case33(void **state) {
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
     spdm_context->connection_info.algorithm.measurement_hash_algo =

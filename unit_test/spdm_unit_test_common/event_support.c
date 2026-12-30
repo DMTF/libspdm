@@ -141,7 +141,7 @@ void generate_dmtf_event_data(void *buffer, uint8_t *total_bytes, uint32_t event
         break;
     default:
         event_detail_len = 0;
-        assert(false);
+        fail();
     }
 
     event_data->event_detail_len = event_detail_len;

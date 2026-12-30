@@ -379,8 +379,7 @@ static libspdm_return_t encap_flow_handler(
     }
 #endif /* LIBSPDM_SEND_GET_CERTIFICATE_SUPPORT */
     default:
-        assert_true(false);
-        break;
+        return LIBSPDM_STATUS_INVALID_STATE_LOCAL;
     }
 
     return LIBSPDM_STATUS_SUCCESS;
@@ -445,8 +444,7 @@ static void rsp_encapsulated_response_ack_case1(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -533,8 +531,7 @@ static void rsp_encapsulated_response_ack_case2(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -553,8 +550,7 @@ static void rsp_encapsulated_response_ack_case2(void **state)
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &libspdm_local_certificate_chain,
             &libspdm_local_certificate_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
@@ -631,8 +627,7 @@ static void rsp_encapsulated_response_ack_case3(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -700,6 +695,7 @@ static void rsp_encapsulated_response_ack_case4(void **state)
 
     spdm_test_context->case_id = 0x84;
     m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
 
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
     /* This flow occurs outside of a session, so the connection-wide encapsulated context is
@@ -725,6 +721,7 @@ static void rsp_encapsulated_response_ack_case4(void **state)
     assert_int_equal(spdm_response_requester->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response_requester->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response_requester->header.param2, 0);
+    assert_int_equal(m_handler_calls, 0);
 }
 
 static void rsp_encapsulated_response_ack_case5(void **state)
@@ -740,6 +737,7 @@ static void rsp_encapsulated_response_ack_case5(void **state)
 
     spdm_test_context->case_id = 0x85;
     m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
 
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
     /* No encapsulated flow is in progress on this channel. */
@@ -763,6 +761,7 @@ static void rsp_encapsulated_response_ack_case5(void **state)
     assert_int_equal(spdm_response_requester->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response_requester->header.param1, SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
     assert_int_equal(spdm_response_requester->header.param2, 0);
+    assert_int_equal(m_handler_calls, 0);
 }
 
 static void rsp_encapsulated_response_ack_case6(void **state)
@@ -780,6 +779,7 @@ static void rsp_encapsulated_response_ack_case6(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x86;
     m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
 
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NEED_RESYNC;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
@@ -810,6 +810,7 @@ static void rsp_encapsulated_response_ack_case6(void **state)
     assert_int_equal(spdm_response_requester->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response_requester->header.param1, SPDM_ERROR_CODE_REQUEST_RESYNCH);
     assert_int_equal(spdm_response_requester->header.param2, 0);
+    assert_int_equal(m_handler_calls, 0);
 
     free(data);
 }
@@ -839,6 +840,7 @@ static void rsp_encapsulated_response_ack_case7(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x87;
     m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
 
     /* This flow occurs outside of a session, so the connection-wide encapsulated
      * context is used. */
@@ -857,8 +859,7 @@ static void rsp_encapsulated_response_ack_case7(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -879,8 +880,7 @@ static void rsp_encapsulated_response_ack_case7(void **state)
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &libspdm_local_certificate_chain,
             &libspdm_local_certificate_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
@@ -915,6 +915,7 @@ static void rsp_encapsulated_response_ack_case7(void **state)
     assert_int_equal(spdm_response_requester->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response_requester->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response_requester->header.param2, 0);
+    assert_int_equal(m_handler_calls, 0);
     free(data);
 }
 
@@ -965,8 +966,7 @@ static void rsp_encapsulated_response_ack_case8(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -1598,8 +1598,7 @@ static void rsp_encapsulated_response_ack_case10(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     libspdm_reset_message_a(spdm_context);
@@ -1719,10 +1718,9 @@ static void rsp_encapsulated_response_ack_case11(void **state)
 
     spdm_test_context = *state;
     spdm_context = spdm_test_context->spdm_context;
-    /* No handler case is defined for this case_id. If libspdm consults the Integrator's handler
-     * then its default branch fails the test. */
     spdm_test_context->case_id = 0x8F;
     m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
 
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
@@ -1797,6 +1795,7 @@ static void rsp_encapsulated_response_ack_case11(void **state)
 
     /* The flow continues; it is not torn down. */
     assert_int_equal(session_info->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_GENERAL);
+    assert_int_equal(m_handler_calls, 0);
 #else
     skip();
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
@@ -1840,8 +1839,7 @@ static void rsp_encapsulated_response_ack_case12(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -1955,8 +1953,7 @@ static void rsp_encapsulated_response_ack_case13(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -2066,8 +2063,7 @@ static void rsp_encapsulated_response_ack_case14(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -2168,8 +2164,7 @@ static void rsp_encapsulated_response_ack_case15(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     /* attempt 0: the handler sets the ERROR size. attempt 1: it does not, so libspdm must reject
@@ -2653,8 +2648,7 @@ static bool provision_requester_root_cert(libspdm_context_t *spdm_context, void 
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, cert_chain,
                                                          cert_chain_size, &hash, &hash_size)) {
-        assert_true(false);
-        return false;
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)*cert_chain + sizeof(spdm_cert_chain_t) + hash_size,
@@ -4290,8 +4284,7 @@ static void rsp_encapsulated_response_ack_case33(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -5246,8 +5239,7 @@ static void rsp_encapsulated_response_ack_case66(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;

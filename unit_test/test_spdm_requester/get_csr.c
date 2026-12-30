@@ -57,8 +57,7 @@ static void libspdm_gen_req_info() {
 
     if (!libspdm_read_responder_public_key(g_libspdm_use_asym_algo,
                                            &req_info_pkinfo, &req_info_pkinfo_len)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     /*concat m_right_req_info*/
@@ -121,6 +120,7 @@ static uint8_t m_msg_log_buffer[LIBSPDM_MAX_MESSAGE_L1L2_BUFFER_SIZE * 2];
 
 static const uint32_t m_session_id = 0xFFFFFFFF;
 static uint8_t m_spdm_request_buffer[0x1000];
+static size_t m_request_count;
 /* The Requester does not parse the CSR, so the session test returns placeholder bytes. */
 static const uint8_t m_session_csr[16] = {
     0x30, 0x0E, 0x04, 0x0C, 0x00, 0x01, 0x02, 0x03,
@@ -131,6 +131,8 @@ static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
     libspdm_test_context_t *spdm_test_context;
+
+    m_request_count++;
 
     spdm_test_context = libspdm_get_test_context();
     switch (spdm_test_context->case_id) {
@@ -164,9 +166,6 @@ static libspdm_return_t send_message(
     case 0x5:
         return LIBSPDM_STATUS_SUCCESS;
     case 0x6:
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x7:
-        assert_true(false);
         return LIBSPDM_STATUS_SUCCESS;
     case 0x8: {
         const spdm_get_csr_request_t *spdm_request;
@@ -361,9 +360,6 @@ static libspdm_return_t receive_message(
                                               spdm_response, response_size,
                                               response);
     }
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x7:
-        assert_true(false);
         return LIBSPDM_STATUS_SUCCESS;
     case 0x9: {
         spdm_csr_response_t *spdm_response;
@@ -695,10 +691,13 @@ static void req_get_csr_case7(void **state)
     spdm_context->connection_info.algorithm.other_params_support =
         SPDM_ALGORITHMS_OPAQUE_DATA_FORMAT_0;
 
+    m_request_count = 0;
+
     status = libspdm_get_csr(spdm_context, NULL, NULL, 0, NULL, 0, (void *)&csr_form_get,
                              &csr_len, SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE, 1, &tracking_tag);
 
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(m_request_count, 0);
 }
 
 /**

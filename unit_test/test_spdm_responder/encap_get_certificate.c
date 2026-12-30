@@ -52,12 +52,12 @@ static void rsp_encap_get_certificate_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
     libspdm_dump_hex( root_cert, root_cert_size);
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
@@ -73,8 +73,7 @@ static void rsp_encap_get_certificate_case1(void **state)
                 g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain,
                 &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-            assert_true(false);
-            return;
+            fail();
         }
     }
 
@@ -141,12 +140,12 @@ static void rsp_encap_get_certificate_case2(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;
@@ -204,12 +203,12 @@ static void rsp_encap_get_certificate_case3(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
     libspdm_dump_hex( root_cert, root_cert_size);
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
@@ -225,8 +224,7 @@ static void rsp_encap_get_certificate_case3(void **state)
                 g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain,
                 &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-            assert_true(false);
-            return;
+            fail();
         }
     }
 
@@ -306,12 +304,12 @@ static void rsp_encap_get_certificate_case4(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
     libspdm_dump_hex( root_cert, root_cert_size);
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
@@ -327,8 +325,7 @@ static void rsp_encap_get_certificate_case4(void **state)
                 g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain,
                 &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-            assert_true(false);
-            return;
+            fail();
         }
     }
 
@@ -407,12 +404,12 @@ static void rsp_encap_get_certificate_case5(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
 
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
@@ -422,8 +419,7 @@ static void rsp_encap_get_certificate_case5(void **state)
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &m_libspdm_local_certificate_chain,
             &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
@@ -751,7 +747,7 @@ static void rsp_encap_get_certificate_case8(void **state)
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &m_libspdm_local_certificate_chain,
             &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-        assert(false);
+        fail();
     }
 
     portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
@@ -854,12 +850,12 @@ static void setup_multi_key_retrieval(libspdm_context_t *spdm_context, void **da
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, data,
                                                          data_size, &hash, &hash_size)) {
-        assert_true(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)*data + sizeof(spdm_cert_chain_t) + hash_size,
             *data_size - sizeof(spdm_cert_chain_t) - hash_size, 0, &root_cert, &root_cert_size)) {
-        assert_true(false);
+        fail();
     }
     spdm_context->local_context.peer_root_cert_provision_size[0] = root_cert_size;
     spdm_context->local_context.peer_root_cert_provision[0] = root_cert;

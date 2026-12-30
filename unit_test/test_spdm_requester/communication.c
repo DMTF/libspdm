@@ -715,7 +715,10 @@ static libspdm_return_t receive_message(
             spdm_response->param2 = 0;
             spdm_response_size = sizeof(spdm_end_session_response_t);
             break;
-        case SPDM_HEARTBEAT:
+        default:
+            /* HEARTBEAT is the only other request that the test cases send. */
+            assert_int_equal(request_code, SPDM_HEARTBEAT);
+
             /* {ERROR} The Responder could not decrypt the request. */
             spdm_response->spdm_version = spdm_request->spdm_version;
             spdm_response->request_response_code = SPDM_ERROR;
@@ -723,9 +726,6 @@ static libspdm_return_t receive_message(
             spdm_response->param2 = 0;
             spdm_response_size = sizeof(spdm_error_response_t);
             break;
-        default:
-            assert_true(false);
-            return LIBSPDM_STATUS_RECEIVE_FAIL;
         }
     }
 

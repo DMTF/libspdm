@@ -98,8 +98,7 @@ static libspdm_return_t receive_message(
         spdm_response->portion_length++;
         break;
     default:
-        assert_true(false);
-        break;
+        return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
 
     libspdm_transport_test_encode_message(spdm_context, NULL, false, false, spdm_response_size,

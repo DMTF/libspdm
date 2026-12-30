@@ -548,8 +548,7 @@ static void req_encap_endpoint_info_err_case9(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     for (int i = 0; i < SPDM_MAX_SLOT_COUNT; i++) {
@@ -696,8 +695,7 @@ static void req_encap_endpoint_info_err_case11(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;

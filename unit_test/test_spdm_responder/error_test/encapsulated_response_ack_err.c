@@ -181,7 +181,7 @@ static void rsp_encapsulated_response_ack_err_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
+        fail();
     }
     assert_true(data_size > LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN);
     portion_length = LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN;
@@ -1405,8 +1405,7 @@ static void rsp_encapsulated_response_ack_err_case16(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     libspdm_reset_message_a(spdm_context);
@@ -1420,8 +1419,7 @@ static void rsp_encapsulated_response_ack_err_case16(void **state)
 #else
     if (!libspdm_hash_all(spdm_context->connection_info.algorithm.base_hash_algo, data, data_size,
                           spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->connection_info.peer_used_cert_chain[0].buffer_hash_size =
         libspdm_get_hash_size(spdm_context->connection_info.algorithm.base_hash_algo);
@@ -1430,8 +1428,7 @@ static void rsp_encapsulated_response_ack_err_case16(void **state)
             spdm_context->connection_info.algorithm.base_hash_algo,
             spdm_context->connection_info.algorithm.req_base_asym_alg, data, data_size,
             &spdm_context->connection_info.peer_used_cert_chain[0].leaf_cert_public_key)) {
-        assert_true(false);
-        return;
+        fail();
     }
 #endif /* LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT */
 
@@ -1455,13 +1452,11 @@ static void rsp_encapsulated_response_ack_err_case16(void **state)
 
     ptr = (void *)(challenge_auth + 1);
     if (!libspdm_hash_all(g_libspdm_use_hash_algo, data, data_size, ptr)) {
-        assert_true(false);
-        return;
+        fail();
     }
     ptr += libspdm_get_hash_size(g_libspdm_use_hash_algo);
     if (!libspdm_get_random_number(SPDM_NONCE_SIZE, ptr)) {
-        assert_true(false);
-        return;
+        fail();
     }
     ptr += SPDM_NONCE_SIZE;
     libspdm_write_uint16(ptr, 0);
@@ -1471,8 +1466,7 @@ static void rsp_encapsulated_response_ack_err_case16(void **state)
                 0, SPDM_CHALLENGE_AUTH, g_libspdm_use_req_asym_algo,
                 g_libspdm_use_req_pqc_asym_algo, g_libspdm_use_hash_algo, false,
                 (uint8_t *)challenge_auth, challenge_auth_size - sig_size, ptr, &sig_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     /* Corrupt the signature, so that it does not verify. */
     ptr[0] ^= 0xFF;

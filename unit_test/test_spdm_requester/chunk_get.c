@@ -75,8 +75,7 @@ static void libspdm_requester_chunk_get_test_case1_build_certificates_response(
                 g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain_test_case_1,
                 &m_libspdm_local_certificate_chain_size_test_case_1, NULL, NULL)) {
-            assert_true(false);
-            return;
+            fail();
         }
     }
     LIBSPDM_ASSERT(m_libspdm_local_certificate_chain_test_case_1 != NULL);
@@ -192,8 +191,7 @@ static void libspdm_requester_chunk_get_test_case3_build_challenge_response(
             g_libspdm_use_hash_algo,
             g_libspdm_use_asym_algo, &data,
             &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
     spdm_context->local_context.local_cert_chain_provision[0] = data;
@@ -937,15 +935,13 @@ static void req_chunk_get_case1(void **state)
             g_libspdm_use_hash_algo,
             g_libspdm_use_asym_algo, &data,
             &data_size, &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t*) data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0,
             &root_cert, &root_cert_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "root cert data :\n"));
     libspdm_dump_hex(root_cert, root_cert_size);
@@ -1012,8 +1008,7 @@ static void req_chunk_get_case2(void **state)
     if (!libspdm_read_responder_public_certificate_chain(
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &data, &data_size, &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_m(spdm_context, NULL);
     spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
@@ -1090,8 +1085,7 @@ static void req_chunk_get_case3(void **state)
     if (!libspdm_read_responder_public_certificate_chain(
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &data, &data_size, &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_b(spdm_context);

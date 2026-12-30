@@ -791,8 +791,7 @@ static libspdm_return_t receive_message(
                         g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                         &m_libspdm_local_certificate_chain_test_cert,
                         &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-                    assert_true(false);
-                    return LIBSPDM_STATUS_RECEIVE_FAIL;
+                    fail();
                 }
             }
             if (m_libspdm_local_certificate_chain_test_cert == NULL) {
@@ -823,8 +822,7 @@ static libspdm_return_t receive_message(
                         g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                         &m_libspdm_local_certificate_chain_test_cert,
                         &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-                    assert_true(false);
-                    return LIBSPDM_STATUS_RECEIVE_FAIL;
+                    fail();
                 }
             }
             if (m_libspdm_local_certificate_chain_test_cert == NULL) {
@@ -1487,13 +1485,13 @@ static void req_get_digests_case24(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     if (!libspdm_x509_get_cert_from_cert_chain(
             (uint8_t *)data + sizeof(spdm_cert_chain_t) + hash_size,
             data_size - sizeof(spdm_cert_chain_t) - hash_size, 0,
             &root_cert, &root_cert_size)) {
-        assert(false);
+        fail();
     }
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "root cert data :\n"));
     libspdm_dump_hex(root_cert, root_cert_size);
@@ -1517,8 +1515,7 @@ static void req_get_digests_case24(void **state)
                 g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                 &m_libspdm_local_certificate_chain_test_cert,
                 &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-            assert_true(false);
-            return;
+            fail();
         }
     }
     libspdm_hash_all(g_libspdm_use_hash_algo, m_libspdm_local_certificate_chain_test_cert,

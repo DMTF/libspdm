@@ -52,8 +52,7 @@ static void rsp_encap_get_endpoint_info_case1(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_encap_e(spdm_context, NULL);
@@ -230,8 +229,7 @@ static void rsp_encap_get_endpoint_info_case2(void **state)
     spdm_context->encap_context.payload_buffer_size = 0;
 
     if (!libspdm_read_requester_public_key(g_libspdm_use_req_asym_algo, &data, &data_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.peer_public_key_provision = data;
     spdm_context->local_context.peer_public_key_provision_size = data_size;
@@ -400,8 +398,7 @@ static void rsp_encap_get_endpoint_info_case4(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP;
@@ -793,8 +790,7 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_encap_e(spdm_context, NULL);
@@ -833,7 +829,7 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
 
     ptr = (void *)(spdm_response + 1);
     if (!libspdm_get_random_number(SPDM_NONCE_SIZE, ptr)) {
-        assert(false);
+        fail();
     }
     ptr += SPDM_NONCE_SIZE;
 
@@ -848,8 +844,7 @@ static void rsp_encap_get_endpoint_info_case10(void **state)
                 0, SPDM_ENDPOINT_INFO, g_libspdm_use_req_asym_algo, g_libspdm_use_req_pqc_asym_algo,
                 g_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
                 ptr, &sig_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_process_encap_response_endpoint_info(spdm_context, response_size,
@@ -901,8 +896,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
     if (!libspdm_read_pqc_requester_public_certificate_chain(
             g_libspdm_use_hash_algo, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
             &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_encap_e(spdm_context, NULL);
@@ -962,8 +956,7 @@ static void rsp_encap_get_endpoint_info_case11(void **state)
                 0, SPDM_ENDPOINT_INFO, 0, SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44,
                 g_libspdm_use_hash_algo, false, (uint8_t *)spdm_response, response_size - sig_size,
                 ptr, &sig_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_process_encap_response_endpoint_info(spdm_context, response_size,

@@ -623,8 +623,7 @@ static libspdm_return_t receive_message(
                         g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
                         &m_libspdm_local_certificate_chain_test_cert,
                         &m_libspdm_local_certificate_chain_size, NULL, NULL)) {
-                    assert_true(false);
-                    return LIBSPDM_STATUS_RECEIVE_FAIL;
+                    fail();
                 }
             }
             if (m_libspdm_local_certificate_chain_test_cert == NULL) {
