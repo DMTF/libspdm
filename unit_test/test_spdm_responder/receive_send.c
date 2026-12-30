@@ -93,8 +93,7 @@ static void rsp_receive_send_case1(void **state)
             g_libspdm_use_asym_algo, &data,
             &data_size,
             &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -373,8 +372,7 @@ static void rsp_receive_send_case4(void **state)
             g_libspdm_use_asym_algo, &data,
             &data_size,
             &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -2561,8 +2559,7 @@ static void send_finish_during_mut_auth(libspdm_context_t *spdm_context,
     size_t response_size;
 
     if (!setup_handshaking_session(spdm_context, &session_info, &session_id)) {
-        assert_true(false);
-        return;
+        fail();
     }
     session_info->mut_auth_requested = mut_auth_requested;
     if (flow_started) {
@@ -2828,8 +2825,7 @@ static void rsp_receive_send_case33(void **state)
     spdm_test_context->case_id = 33;
 
     if (!setup_handshaking_session(spdm_context, &session_info, &session_id)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_register_encap_flow_handler(spdm_context, receive_send_encap_handler);
     libspdm_register_session_state_callback_func(spdm_context,
@@ -2959,8 +2955,7 @@ static void rsp_receive_send_case34(void **state)
     libspdm_set_mem(placeholder_th1, sizeof(placeholder_th1), 0xAA);
     if (!libspdm_generate_session_handshake_key(session_info->secured_message_context,
                                                 placeholder_th1)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_secured_message_set_session_state(session_info->secured_message_context,
                                               LIBSPDM_SESSION_STATE_HANDSHAKING);

@@ -40,8 +40,7 @@ static void rsp_encap_challenge_case1(void **state)
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_mut_c(spdm_context);
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
@@ -126,8 +125,7 @@ static void rsp_encap_challenge_case2(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_b(spdm_context);
@@ -192,8 +190,7 @@ static void rsp_encap_challenge_case3(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_b(spdm_context);
@@ -257,8 +254,7 @@ static void rsp_encap_challenge_case4(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     libspdm_reset_message_b(spdm_context);
@@ -326,8 +322,7 @@ static void rsp_encap_challenge_case5(void **state)
     spdm_context->connection_info.algorithm.req_base_asym_alg = g_libspdm_use_req_asym_algo;
 
     if (!libspdm_read_requester_public_key(g_libspdm_use_req_asym_algo, &data, &data_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.peer_public_key_provision = data;
     spdm_context->local_context.peer_public_key_provision_size = data_size;
@@ -404,8 +399,7 @@ static void rsp_encap_challenge_case6(void **state)
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     libspdm_reset_message_mut_c(spdm_context);
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
@@ -623,11 +617,11 @@ static size_t build_challenge_auth(libspdm_context_t *spdm_context, const void *
     spdm_response->header.param2 = (1 << 0);
     ptr = (void *)(spdm_response + 1);
     if (!libspdm_hash_all(g_libspdm_use_hash_algo, cert_chain, cert_chain_size, ptr)) {
-        assert(false);
+        fail();
     }
     ptr += hash_size;
     if (!libspdm_get_random_number(SPDM_NONCE_SIZE, ptr)) {
-        assert(false);
+        fail();
     }
     ptr += SPDM_NONCE_SIZE;
     libspdm_write_uint16(ptr, 0);
@@ -658,8 +652,7 @@ static void rsp_encap_challenge_case9(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     response_size = build_challenge_auth(spdm_context, data, data_size, temp_buf,
                                          sizeof(temp_buf));
@@ -703,8 +696,7 @@ static void rsp_encap_challenge_case10(void **state)
     if (!libspdm_read_requester_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     response_size = build_challenge_auth(spdm_context, data, data_size, temp_buf,
                                          sizeof(temp_buf));

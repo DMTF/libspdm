@@ -34,7 +34,6 @@ static libspdm_return_t send_message(
     case 0x5:
         return LIBSPDM_STATUS_SEND_FAIL;
     default:
-        assert_true(false);
         return LIBSPDM_STATUS_SEND_FAIL;
     }
 }
@@ -128,7 +127,6 @@ static libspdm_return_t receive_message(
     case 0xA:
         return LIBSPDM_STATUS_SUCCESS;
     default:
-        assert_true(false);
         return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
 }

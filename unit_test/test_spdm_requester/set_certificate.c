@@ -10,6 +10,8 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP
 
+static size_t m_request_count;
+
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
@@ -21,6 +23,8 @@ static libspdm_return_t send_message(
     size_t app_message_size;
     uint8_t message_buffer[LIBSPDM_SENDER_BUFFER_SIZE];
     spdm_set_certificate_request_t *spdm_request;
+
+    m_request_count++;
 
     memcpy(message_buffer, request, request_size);
     libspdm_transport_test_decode_message(spdm_context, &session_id, &is_app_message, true,
@@ -39,10 +43,6 @@ static libspdm_return_t send_message(
         assert_int_equal(spdm_request->header.param1 & SPDM_SET_CERTIFICATE_REQUEST_SLOT_ID_MASK,
                          0);
         assert_int_equal(spdm_request->header.param2, 0);
-
-        return LIBSPDM_STATUS_SUCCESS;
-    case 0x3:
-        assert_true(false);
 
         return LIBSPDM_STATUS_SUCCESS;
     case 0x4:
@@ -97,9 +97,6 @@ static libspdm_return_t send_message(
         assert_int_equal(spdm_request->header.param2, 0);
 
         return LIBSPDM_STATUS_SUCCESS;
-    case 0x8:
-        assert_true(false);
-        return LIBSPDM_STATUS_SEND_FAIL;
     case 0x9:
         spdm_request = (spdm_set_certificate_request_t *)app_message;
 
@@ -279,10 +276,6 @@ static libspdm_return_t receive_message(
     }
         return LIBSPDM_STATUS_SUCCESS;
 
-    case 0x8:
-        assert_true(false);
-        return LIBSPDM_STATUS_RECEIVE_FAIL;
-
     case 0x9: {
         spdm_set_certificate_response_t *spdm_response;
         size_t spdm_response_size;
@@ -336,8 +329,7 @@ static void req_set_certificate_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_set_certificate(spdm_context, NULL, 0, data, data_size);
@@ -372,8 +364,7 @@ static void req_set_certificate_case2(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_set_certificate(spdm_context, NULL, 0, data, data_size);
@@ -402,9 +393,12 @@ static void req_set_certificate_case3(void **state)
     spdm_context->connection_info.capability.flags |=
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_SET_CERT_CAP;
 
+    m_request_count = 0;
+
     status = libspdm_set_certificate(spdm_context, NULL, 0, NULL, 0);
 
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(m_request_count, 0);
 }
 
 /**
@@ -447,8 +441,7 @@ static void req_set_certificate_case5(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     session_id = 0xFFFFFFFF;
@@ -495,8 +488,7 @@ static void req_set_certificate_case6(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_set_certificate(spdm_context, NULL, 0, data, data_size);
@@ -558,9 +550,10 @@ static void req_set_certificate_case8(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
+
+    m_request_count = 0;
 
     status = libspdm_set_certificate_ex(spdm_context, NULL, 0, data, data_size,
                                         (SPDM_CERTIFICATE_INFO_CERT_MODEL_NONE <<
@@ -568,6 +561,7 @@ static void req_set_certificate_case8(void **state)
                                         1);
 
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_PARAMETER);
+    assert_int_equal(m_request_count, 0);
 
     free(data);
 }
@@ -599,8 +593,7 @@ static void req_set_certificate_case9(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_set_certificate_ex(spdm_context, NULL, 3, data, data_size,
@@ -641,8 +634,7 @@ static void req_set_certificate_case10(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo,
                                                          &data, &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     status = libspdm_set_certificate_ex(spdm_context, NULL, 0, data, data_size,
@@ -697,8 +689,7 @@ static void req_set_certificate_case11(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     session_id = 0xFFFFFFFF;
@@ -756,8 +747,7 @@ static void req_set_certificate_case12(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     session_id = 0xFFFFFFFF;

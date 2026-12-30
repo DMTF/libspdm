@@ -59,8 +59,7 @@ static void rsp_set_certificate_rsp_case1(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -98,8 +97,7 @@ static void rsp_set_certificate_rsp_case1(void **state)
                                                                   g_libspdm_use_asym_algo,
                                                                   &cert_chain_slot_1,
                                                                   &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -185,8 +183,7 @@ static void rsp_set_certificate_rsp_case2(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_set_certificate_request_t *m_libspdm_set_certificate_request;
@@ -256,8 +253,7 @@ static void rsp_set_certificate_rsp_case3(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_set_certificate_request_t *m_libspdm_set_certificate_request;
@@ -330,8 +326,7 @@ static void rsp_set_certificate_rsp_case4(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -420,8 +415,7 @@ static void rsp_set_certificate_rsp_case5(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -493,8 +487,7 @@ static void rsp_set_certificate_rsp_case6(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -568,8 +561,7 @@ static void rsp_set_certificate_rsp_case7(void **state)
     if (!libspdm_read_responder_public_certificate_chain_alias_cert_till_dev_cert_ca(
             g_libspdm_use_hash_algo, g_libspdm_use_asym_algo,
             &cert_chain, &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -642,8 +634,7 @@ static void rsp_set_certificate_rsp_case8(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -716,8 +707,7 @@ static void rsp_set_certificate_rsp_case9(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -838,10 +828,8 @@ static void rsp_set_certificate_rsp_case10(void **state)
 
 #if defined(_WIN32) || (defined(__clang__) && (defined (LIBSPDM_CPU_AARCH64) || \
     defined(LIBSPDM_CPU_ARM)))
-    if ((fp_out = fopen(file_name, "r")) == NULL) {
-        printf("Unable to open file %s\n", file_name);
-        assert_false(true);
-    }
+    fp_out = fopen(file_name, "r");
+    assert_non_null(fp_out);
 
     /*check the cert is erased*/
     fseek(fp_out, 0, SEEK_END);
@@ -850,13 +838,11 @@ static void rsp_set_certificate_rsp_case10(void **state)
 
     fclose(fp_out);
 #else
-    if ((fp_out = open(file_name, O_RDONLY)) == -1) {
-        printf("Unable to open file %s\n", file_name);
-        assert_false(true);
-    }
+    fp_out = open(file_name, O_RDONLY);
+    assert_int_not_equal(fp_out, -1);
 
     if (fstat(fp_out, &file_stat) != 0) {
-        assert_false(true);
+        fail();
     }
 
     cert_file_size = file_stat.st_size;
@@ -928,8 +914,7 @@ static void rsp_set_certificate_rsp_case11(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -1023,8 +1008,7 @@ static void rsp_set_certificate_rsp_case12(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -1100,8 +1084,7 @@ static void rsp_set_certificate_rsp_case13(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -1201,8 +1184,7 @@ static void rsp_set_certificate_rsp_case14(void **state)
                                                          g_libspdm_use_asym_algo,
                                                          &cert_chain_a, &cert_chain_a_size,
                                                          NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
     if (!libspdm_read_responder_public_certificate_chain_per_slot(1, g_libspdm_use_hash_algo,
                                                                   g_libspdm_use_asym_algo,
@@ -1416,8 +1398,7 @@ static void rsp_set_certificate_rsp_case15(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     m_libspdm_set_certificate_request = malloc(sizeof(spdm_set_certificate_request_t) +
@@ -1520,8 +1501,7 @@ static void rsp_set_certificate_rsp_case16(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_request_size = sizeof(spdm_set_certificate_request_t) + cert_chain_size;
@@ -1626,8 +1606,7 @@ static void rsp_set_certificate_rsp_case17(void **state)
     if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
                                                          g_libspdm_use_asym_algo, &cert_chain,
                                                          &cert_chain_size, NULL, NULL)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     spdm_request_size = sizeof(spdm_set_certificate_request_t) + cert_chain_size;

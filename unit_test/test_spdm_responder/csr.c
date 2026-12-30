@@ -69,8 +69,7 @@ static void libspdm_gen_req_info()
 
     if (!libspdm_read_responder_public_key(g_libspdm_use_asym_algo,
                                            &req_info_pkinfo, &req_info_pkinfo_len)) {
-        assert_true(false);
-        return;
+        fail();
     }
 
     /*concat m_right_req_info*/
@@ -654,7 +653,7 @@ static void rsp_csr_case6(void **state)
     size_t csr_len;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);
@@ -1185,7 +1184,7 @@ static void rsp_csr_case12(void **state)
     size_t csr_len;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);
@@ -1294,7 +1293,7 @@ static void rsp_csr_case13(void **state)
     csr_tracking_tag = 0;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);
@@ -1410,7 +1409,7 @@ static void rsp_csr_case14(void **state)
     csr_tracking_tag = 0;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);
@@ -1553,7 +1552,7 @@ static void rsp_csr_case15(void **state)
     csr_tracking_tag = 0;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);
@@ -1768,7 +1767,7 @@ static void rsp_csr_case16(void **state)
     csr_tracking_tag = 0;
 
     if (!libspdm_test_read_cached_csr(&csr_pointer, &csr_len)) {
-        assert_false(true);
+        fail();
     }
 
     libspdm_copy_mem(cached_csr, LIBSPDM_MAX_CSR_SIZE, csr_pointer, csr_len);

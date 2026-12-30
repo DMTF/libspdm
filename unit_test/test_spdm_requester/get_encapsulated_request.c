@@ -850,7 +850,7 @@ static void req_get_encapsulated_request_case1(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -905,7 +905,7 @@ static void req_get_encapsulated_request_case2(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -963,7 +963,7 @@ static void req_get_encapsulated_request_case4(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -1017,7 +1017,7 @@ static void req_get_encapsulated_request_case5(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -1075,7 +1075,7 @@ static void req_get_encapsulated_request_case7(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -1129,7 +1129,7 @@ static void req_get_encapsulated_request_case8(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision[0] = data;
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -1190,7 +1190,7 @@ static void req_get_encapsulated_request_case9(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision[0] = data;
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -1328,8 +1328,7 @@ static void req_get_encapsulated_request_case13(void **state)
                                                          g_libspdm_use_req_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert_true(false);
-        return;
+        fail();
     }
     spdm_context->local_context.local_cert_chain_provision[0] = data;
     spdm_context->local_context.local_cert_chain_provision_size[0] = data_size;
@@ -1393,7 +1392,7 @@ static void req_get_encapsulated_request_case14(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
@@ -1452,7 +1451,7 @@ static void req_get_encapsulated_request_case15(void **state)
                                                          g_libspdm_use_asym_algo, &data,
                                                          &data_size,
                                                          &hash, &hash_size)) {
-        assert(false);
+        fail();
     }
     libspdm_reset_message_a(spdm_context);
     spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;

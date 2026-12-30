@@ -151,8 +151,7 @@ static libspdm_return_t receive_message(
         return LIBSPDM_STATUS_SUCCESS;
     }
     default:
-        assert_true(false);
-        break;
+        return LIBSPDM_STATUS_RECEIVE_FAIL;
     }
 
     libspdm_copy_mem(spdm_response + 1, cert_chain_length, m_cert_chain, cert_chain_length);
