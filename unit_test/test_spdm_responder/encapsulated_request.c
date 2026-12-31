@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -2548,6 +2548,100 @@ static void rsp_encapsulated_request_case29(void **state)
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) */
 }
 
+/**
+ * Test 30 (GET_ENCAPSULATED_REQUEST) before NEGOTIATE_ALGORITHMS. ENCAP_CAP is already negotiated,
+ * but the encapsulated requests need the algorithms.
+ * Expected behavior: the Responder returns an UnexpectedRequest error, does not call the handler,
+ * and does not start a flow.
+ **/
+static void rsp_encapsulated_request_case30(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    spdm_error_response_t *spdm_response;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x3;
+    m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_encapsulated_request(spdm_context,
+                                                       m_libspdm_encapsulated_request_t2_size,
+                                                       &m_libspdm_encapsulated_request_t2,
+                                                       &response_size,
+                                                       response);
+
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_13);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_UNEXPECTED_REQUEST);
+    assert_int_equal(spdm_response->header.param2, 0);
+    assert_int_equal(m_handler_calls, 0);
+    assert_int_equal(spdm_context->encap_context.flow_type, LIBSPDM_ENCAP_FLOW_NONE);
+}
+
+/**
+ * Test 31 (GET_ENCAPSULATED_REQUEST) twice while response_state is need_resync. The first response
+ * sets the connection state to NOT_STARTED.
+ * Expected behavior: the Responder returns a RequestResynch error both times and does not call the
+ * handler.
+ **/
+static void rsp_encapsulated_request_case31(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    spdm_error_response_t *spdm_response;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    size_t index;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x3;
+    m_case_id = spdm_test_context->case_id;
+    m_handler_calls = 0;
+
+    set_standard_state(spdm_context);
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_13 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NEED_RESYNC;
+
+    for (index = 0; index < 2; index++) {
+        response_size = sizeof(response);
+        status = libspdm_get_response_encapsulated_request(spdm_context,
+                                                           m_libspdm_encapsulated_request_t2_size,
+                                                           &m_libspdm_encapsulated_request_t2,
+                                                           &response_size,
+                                                           response);
+
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        assert_int_equal(response_size, sizeof(spdm_error_response_t));
+        spdm_response = (void *)response;
+        assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_13);
+        assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+        assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_REQUEST_RESYNCH);
+        assert_int_equal(spdm_response->header.param2, 0);
+        assert_int_equal(spdm_context->connection_info.connection_state,
+                         LIBSPDM_CONNECTION_STATE_NOT_STARTED);
+        assert_int_equal(m_handler_calls, 0);
+    }
+
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
+}
+
 int libspdm_rsp_encapsulated_request_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2633,6 +2727,10 @@ int libspdm_rsp_encapsulated_request_test(void)
         cmocka_unit_test(rsp_encapsulated_request_case25),
         /* GET_ENCAPSULATED_REQUEST in a session re-initializes only the session's L1/L2 */
         cmocka_unit_test(rsp_encapsulated_request_case29),
+        /* GET_ENCAPSULATED_REQUEST before NEGOTIATE_ALGORITHMS */
+        cmocka_unit_test(rsp_encapsulated_request_case30),
+        /* GET_ENCAPSULATED_REQUEST twice while the Responder needs a resynchronization */
+        cmocka_unit_test(rsp_encapsulated_request_case31),
     };
 
     libspdm_test_context_t test_context = {

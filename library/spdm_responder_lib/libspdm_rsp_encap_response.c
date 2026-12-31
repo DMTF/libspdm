@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -408,6 +408,12 @@ libspdm_return_t libspdm_get_response_encapsulated_request(
             spdm_context,
             spdm_request->header.request_response_code,
             response_size, response);
+    }
+
+    if (spdm_context->connection_info.connection_state < LIBSPDM_CONNECTION_STATE_NEGOTIATED) {
+        return libspdm_generate_error_response(spdm_context,
+                                               SPDM_ERROR_CODE_UNEXPECTED_REQUEST, 0,
+                                               response_size, response);
     }
 
     if (encap_context->flow_type == LIBSPDM_ENCAP_FLOW_NONE) {
