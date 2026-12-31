@@ -42,6 +42,7 @@ typedef enum {
     SCRATCH_GUARD_LARGE_SENDER_RECEIVER,
     SCRATCH_GUARD_LAST_REQUEST,
     SCRATCH_GUARD_CACHE_REQUEST,
+    SCRATCH_GUARD_ASYNC_MESSAGE,
     /* Not in the scratch buffer: the sender or receiver buffer that the harness supplies. */
     SCRATCH_GUARD_DEVICE,
     SCRATCH_GUARD_REGION_COUNT
@@ -415,6 +416,14 @@ static void scratch_guard_install(void *spdm_context)
     scratch_guard_add_region(SCRATCH_GUARD_CACHE_REQUEST, context->cache_spdm_request,
                              libspdm_get_scratch_buffer_cache_spdm_request_capacity(context), 0, 0);
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP
+    /* libspdm copies the transport message that the Integrator received to this region, which is
+     * between the last request and the cache request. */
+    scratch_guard_add_region(SCRATCH_GUARD_ASYNC_MESSAGE,
+                             scratch_buffer +
+                             libspdm_get_scratch_buffer_async_message_offset(context),
+                             libspdm_get_scratch_buffer_async_message_capacity(context), 0, 0);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER && !LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP */
 
     SCRATCH_GUARD_HOOK(send_message);
     SCRATCH_GUARD_HOOK(receive_message);

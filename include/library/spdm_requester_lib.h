@@ -1135,4 +1135,8 @@ libspdm_return_t libspdm_vendor_send_request_receive_response(
 }
 #endif
 
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+#include "library/asynchronous/spdm_requester_lib.h"
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 #endif /* SPDM_REQUESTER_LIB_H */

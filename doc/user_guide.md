@@ -600,6 +600,9 @@ change between libspdm releases, so check that the static size is at least the v
 | 1 | 0 | `5 * M + 3 * T` |
 | 1 | 1 | `6 * M + 3 * T` |
 
+If `LIBSPDM_ENABLE_ASYNC_REQUESTER` is set and `LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP` is not, add
+`M + T` to the size of the first two rows.
+
 Which row applies depends on how libspdm is built, not on the capabilities that the endpoint
 advertises.
 

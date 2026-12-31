@@ -47,6 +47,7 @@ target_sources(test_spdm_requester
         get_endpoint_info.c
         send_event.c
         communication.c
+        async.c
         error_test/get_version_err.c
         error_test/get_capabilities_err.c
         error_test/negotiate_algorithms_err.c
@@ -70,6 +71,7 @@ target_sources(test_spdm_requester
         error_test/psk_exchange_err.c
         error_test/get_certificate_err.c
         error_test/get_encapsulated_request_err.c
+        error_test/async_err.c
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common/common.c
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common/algo.c
         ${LIBSPDM_DIR}/unit_test/spdm_unit_test_common/support.c

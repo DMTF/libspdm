@@ -124,6 +124,11 @@ int libspdm_req_get_endpoint_info_test(void);
 int libspdm_req_get_endpoint_info_error_test(void);
 #endif /* LIBSPDM_SEND_GET_ENDPOINT_INFO_SUPPORT */
 
+#if LIBSPDM_ENABLE_ASYNC_REQUESTER
+int libspdm_req_async_test(void);
+int libspdm_req_async_error_test(void);
+#endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
+
 int main(void)
 {
     int return_value = 0;
@@ -377,6 +382,15 @@ int main(void)
     if (libspdm_req_communication_test() != 0) {
         return_value = 1;
     }
+
+    #if LIBSPDM_ENABLE_ASYNC_REQUESTER
+    if (libspdm_req_async_test() != 0) {
+        return_value = 1;
+    }
+    if (libspdm_req_async_error_test() != 0) {
+        return_value = 1;
+    }
+    #endif /* LIBSPDM_ENABLE_ASYNC_REQUESTER */
 
     return return_value;
 }

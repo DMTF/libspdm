@@ -188,6 +188,12 @@ typedef uint32_t libspdm_return_t;
 #define LIBSPDM_STATUS_RECEIVE_FAIL \
     LIBSPDM_STATUS_CONSTRUCT(LIBSPDM_SEVERITY_ERROR, LIBSPDM_SOURCE_TRANSPORT, 0x0001)
 
+/* The send of the message is not complete, and libspdm_device_send_message_func is called again
+ * with the same message. Only libspdm_device_send_message_func returns it, and only in an
+ * asynchronous Requester operation. */
+#define LIBSPDM_STATUS_SEND_PENDING \
+    LIBSPDM_STATUS_CONSTRUCT(LIBSPDM_SEVERITY_ERROR, LIBSPDM_SOURCE_TRANSPORT, 0x0002)
+
 /* - Measurement Collection Errors - */
 
 /* Unable to collect measurement because of invalid index. */

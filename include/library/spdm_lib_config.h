@@ -143,6 +143,14 @@
 #define LIBSPDM_RESPOND_IF_READY_SUPPORT 1
 #endif
 
+/* If 1 then a Requester has the asynchronous operations (libspdm_async_*). With them libspdm does
+ * not wait for the Responder: the Integrator waits for and receives each response in its event
+ * loop and passes it to libspdm. If 0 then the public API and the SPDM context are unchanged.
+ */
+#ifndef LIBSPDM_ENABLE_ASYNC_REQUESTER
+#define LIBSPDM_ENABLE_ASYNC_REQUESTER 0
+#endif
+
 /* Enables FIPS 140-3 mode. */
 #ifndef LIBSPDM_FIPS_MODE
 #define LIBSPDM_FIPS_MODE 0
