@@ -79,6 +79,7 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
     libspdm_session_info_t *session_info;
     libspdm_session_state_t session_state;
     bool chunk_enabled;
+    bool buffer_too_small;
     uint8_t cert_model;
     uint32_t req_msg_length;
     uint32_t req_msg_offset;
@@ -189,6 +190,7 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
                                                SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP);
 
     remainder_length = 0;
+    buffer_too_small = false;
     total_responder_cert_chain_buffer_length = 0;
     if (!slot_storage_size_requested){
         cert_chain_capacity = *cert_chain_size;
@@ -399,15 +401,12 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
             if (req_msg_offset == 0) {
                 total_responder_cert_chain_buffer_length = rsp_msg_portion_length +
                                                            rsp_msg_remainder_length;
-                if (total_responder_cert_chain_buffer_length > cert_chain_capacity) {
-                    *cert_chain_size = total_responder_cert_chain_buffer_length;
-                    libspdm_release_receiver_buffer (spdm_context);
-                    status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
-                    goto done;
-                }
+                buffer_too_small =
+                    (total_responder_cert_chain_buffer_length > cert_chain_capacity);
 #if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
-                if (total_responder_cert_chain_buffer_length >
-                    sizeof(spdm_context->connection_info.peer_used_cert_chain[slot_id].buffer)) {
+                if (!buffer_too_small &&
+                    (total_responder_cert_chain_buffer_length >
+                     sizeof(spdm_context->connection_info.peer_used_cert_chain[slot_id].buffer))) {
                     libspdm_release_receiver_buffer (spdm_context);
                     status = LIBSPDM_STATUS_BUFFER_FULL;
                     goto done;
@@ -442,6 +441,15 @@ static libspdm_return_t libspdm_try_get_large_certificate(libspdm_context_t *spd
                 libspdm_release_receiver_buffer (spdm_context);
                 goto done;
             }
+        }
+
+        if (buffer_too_small) {
+            /* The Integrator can call the function again with a larger buffer. The Responder has
+             * recorded this exchange in M1/M2, so it must stay in message_b. */
+            *cert_chain_size = total_responder_cert_chain_buffer_length;
+            libspdm_release_receiver_buffer (spdm_context);
+            status = LIBSPDM_STATUS_BUFFER_TOO_SMALL;
+            goto done;
         }
 
         if (slot_storage_size_requested) {

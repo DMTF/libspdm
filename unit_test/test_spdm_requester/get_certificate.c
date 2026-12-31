@@ -4557,6 +4557,7 @@ static void req_get_certificate_case30(void **state)
 /**
  * Test 31: Fail case, input buffer size too small for holding cert chain.
  * Expected Behavior: returns BUFFER_TOO_SMALL and sets cert_chain_size to the peer-reported size.
+ * The Responder has sent a CERTIFICATE response, so the exchange is in message_b.
  **/
 static void req_get_certificate_case31(void **state)
 {
@@ -4626,6 +4627,14 @@ static void req_get_certificate_case31(void **state)
     status = libspdm_get_certificate(spdm_context, NULL, 0, &cert_chain_size, cert_chain);
     assert_int_equal(status, LIBSPDM_STATUS_BUFFER_TOO_SMALL);
     assert_int_equal(cert_chain_size, data_size);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(spdm_context->transcript.message_b.buffer_size,
+                     sizeof(spdm_get_certificate_request_t) +
+                     sizeof(spdm_certificate_response_t) +
+                     LIBSPDM_MIN(data_size, LIBSPDM_MAX_CERT_CHAIN_BLOCK_LEN));
+#else
+    assert_non_null(spdm_context->transcript.digest_context_m1m2);
+#endif
     free(data);
     if (m_libspdm_local_certificate_chain != NULL) {
         free(m_libspdm_local_certificate_chain);
