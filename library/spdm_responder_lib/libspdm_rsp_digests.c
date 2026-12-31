@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2024 DMTF. All rights reserved.
+ *  Copyright 2021-2026 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -30,7 +30,8 @@ libspdm_return_t libspdm_get_response_digests(libspdm_context_t *spdm_context, s
     size_t additional_size;
     spdm_key_pair_id_t *key_pair_id;
     spdm_certificate_info_t *cert_info;
-    spdm_key_usage_bit_mask_t *key_usage_bit_mask;
+    /* The KeyUsageMask fields may be unaligned. */
+    uint8_t *key_usage_bit_mask;
 
     spdm_request = request;
 
@@ -139,9 +140,7 @@ libspdm_return_t libspdm_get_response_digests(libspdm_context_t *spdm_context, s
     key_pair_id = (spdm_key_pair_id_t *)((uint8_t *)digest + hash_size * slot_count);
     cert_info = (spdm_certificate_info_t *)((uint8_t *)key_pair_id +
                                             sizeof(spdm_key_pair_id_t) * slot_count);
-    key_usage_bit_mask = (spdm_key_usage_bit_mask_t *)((uint8_t *)cert_info +
-                                                       sizeof(spdm_certificate_info_t) *
-                                                       slot_count);
+    key_usage_bit_mask = (uint8_t *)cert_info + sizeof(spdm_certificate_info_t) * slot_count;
 
     slot_index = 0;
     for (index = 0; index < SPDM_MAX_SLOT_COUNT; index++) {
@@ -154,8 +153,9 @@ libspdm_return_t libspdm_get_response_digests(libspdm_context_t *spdm_context, s
                 spdm_context->connection_info.multi_key_conn_rsp) {
                 key_pair_id[slot_index] = spdm_context->local_context.local_key_pair_id[index];
                 cert_info[slot_index] = spdm_context->local_context.local_cert_info[index];
-                key_usage_bit_mask[slot_index] =
-                    spdm_context->local_context.local_key_usage_bit_mask[index];
+                libspdm_write_uint16(
+                    key_usage_bit_mask + sizeof(spdm_key_usage_bit_mask_t) * slot_index,
+                    spdm_context->local_context.local_key_usage_bit_mask[index]);
             }
             slot_index++;
             if (!result) {

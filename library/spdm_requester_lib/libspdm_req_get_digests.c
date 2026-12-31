@@ -65,7 +65,9 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
     size_t additional_size;
     spdm_key_pair_id_t *key_pair_id;
     spdm_certificate_info_t *cert_info;
-    spdm_key_usage_bit_mask_t *key_usage_bit_mask;
+    /* The KeyUsageMask fields may be unaligned. */
+    const uint8_t *key_usage_bit_mask;
+    spdm_key_usage_bit_mask_t peer_key_usage_bit_mask;
     size_t slot_index;
     uint8_t cert_model;
     uint8_t zero_digest[LIBSPDM_MAX_HASH_SIZE] = {0};
@@ -229,8 +231,7 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
         (spdm_certificate_info_t *)((uint8_t *)key_pair_id + sizeof(spdm_key_pair_id_t) *
                                     digest_count);
     key_usage_bit_mask =
-        (spdm_key_usage_bit_mask_t *)((uint8_t *)cert_info + sizeof(spdm_certificate_info_t) *
-                                      digest_count);
+        (const uint8_t *)cert_info + sizeof(spdm_certificate_info_t) * digest_count;
     for (index = 0; index < digest_count; index++) {
         LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "digest (0x%zx) - ", index));
         LIBSPDM_INTERNAL_DUMP_DATA(&spdm_response->digest[digest_size * index], digest_size);
@@ -248,7 +249,8 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
         }
         for (index = 0; index < digest_count; index++) {
             LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "key_usage_bit_mask (0x%zx) - 0x%04x\n", index,
-                           key_usage_bit_mask[index]));
+                           libspdm_read_uint16(key_usage_bit_mask +
+                                               sizeof(spdm_key_usage_bit_mask_t) * index)));
         }
     }
 
@@ -278,6 +280,8 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
             if (spdm_response->header.param2 & (1 << index)) {
                 spdm_context->connection_info.peer_key_pair_id[index] = key_pair_id[slot_index];
                 cert_model = cert_info[slot_index] & SPDM_CERTIFICATE_INFO_CERT_MODEL_MASK;
+                peer_key_usage_bit_mask = libspdm_read_uint16(
+                    key_usage_bit_mask + sizeof(spdm_key_usage_bit_mask_t) * slot_index);
                 if (cert_model > SPDM_CERTIFICATE_INFO_CERT_MODEL_GENERIC_CERT) {
                     status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
                     goto receive_done;
@@ -287,7 +291,7 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
                         status = LIBSPDM_STATUS_INVALID_MSG_FIELD;
                         goto receive_done;
                     }
-                    if ((key_usage_bit_mask[slot_index] &
+                    if ((peer_key_usage_bit_mask &
                          (SPDM_KEY_USAGE_BIT_MASK_KEY_EX_USE |
                           SPDM_KEY_USAGE_BIT_MASK_CHALLENGE_USE |
                           SPDM_KEY_USAGE_BIT_MASK_MEASUREMENT_USE |
@@ -306,7 +310,7 @@ static libspdm_return_t libspdm_try_get_digest(libspdm_context_t *spdm_context,
                 }
                 spdm_context->connection_info.peer_cert_info[index] = cert_model;
                 spdm_context->connection_info.peer_key_usage_bit_mask[index] =
-                    key_usage_bit_mask[slot_index];
+                    peer_key_usage_bit_mask;
                 slot_index++;
             }
         }
