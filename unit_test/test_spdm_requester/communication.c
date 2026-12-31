@@ -566,6 +566,41 @@ static void clear_mut_auth_connection_state(libspdm_context_t *spdm_context,
 }
 #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 
+/* Builds an ERROR message with ErrorCode=ResponseNotReady for the given request. */
+static size_t build_response_not_ready(uint8_t *buffer, uint8_t request_code)
+{
+    spdm_error_response_data_response_not_ready_t *spdm_response;
+
+    spdm_response = (void *)buffer;
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_ERROR;
+    spdm_response->header.param1 = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+    spdm_response->header.param2 = 0;
+    spdm_response->extend_error_data.rd_exponent = 1;
+    spdm_response->extend_error_data.rd_tm = 2;
+    spdm_response->extend_error_data.request_code = request_code;
+    spdm_response->extend_error_data.token = 0;
+
+    return sizeof(spdm_error_response_data_response_not_ready_t);
+}
+
+/* Builds an ERROR message with ErrorCode=LargeResponse. */
+static size_t build_large_response(uint8_t *buffer)
+{
+    spdm_error_response_t *spdm_response;
+    spdm_error_data_large_response_t *extended_error_data;
+
+    spdm_response = (void *)buffer;
+    spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_response->header.request_response_code = SPDM_ERROR;
+    spdm_response->header.param1 = SPDM_ERROR_CODE_LARGE_RESPONSE;
+    spdm_response->header.param2 = 0;
+    extended_error_data = (void *)(spdm_response + 1);
+    extended_error_data->handle = 0;
+
+    return sizeof(spdm_error_response_t) + sizeof(spdm_error_data_large_response_t);
+}
+
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
 {
@@ -659,6 +694,12 @@ static libspdm_return_t receive_message(
         libspdm_copy_mem(spdm_response, sizeof(m_app_response),
                          m_app_response, sizeof(m_app_response));
         spdm_response_size = sizeof(m_app_response);
+    } else if (((spdm_test_context->case_id == 0x27) && (request_code == SPDM_HEARTBEAT)) ||
+               ((spdm_test_context->case_id == 0x28) && (request_code == SPDM_PSK_FINISH)) ||
+               ((spdm_test_context->case_id == 0x2B) && (request_code == SPDM_FINISH))) {
+        spdm_response_size = build_response_not_ready((void *)spdm_response, request_code);
+    } else if ((spdm_test_context->case_id == 0x29) && (request_code == SPDM_HEARTBEAT)) {
+        spdm_response_size = build_large_response((void *)spdm_response);
     } else {
         switch (request_code) {
         case SPDM_GET_VERSION:
@@ -716,8 +757,10 @@ static libspdm_return_t receive_message(
             spdm_response_size = sizeof(spdm_end_session_response_t);
             break;
         default:
-            /* HEARTBEAT is the only other request that the test cases send. */
-            assert_int_equal(request_code, SPDM_HEARTBEAT);
+            /* These are the only other requests that the test cases send. */
+            assert_true((request_code == SPDM_HEARTBEAT) ||
+                        (request_code == SPDM_RESPOND_IF_READY) ||
+                        (request_code == SPDM_CHUNK_GET) || (request_code == SPDM_CHUNK_SEND));
 
             /* {ERROR} The Responder could not decrypt the request. */
             spdm_response->spdm_version = spdm_request->spdm_version;
@@ -742,6 +785,12 @@ static libspdm_return_t receive_message(
                                                    response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     rewind_sequence_number(spdm_context, false);
+
+    if (((spdm_test_context->case_id == 0x2C) && (request_code == SPDM_PSK_FINISH)) ||
+        ((spdm_test_context->case_id == 0x2D) && (request_code == SPDM_FINISH))) {
+        /* {ERROR} The encrypted message is corrupted in transit. */
+        ((uint8_t *)*response)[LIBSPDM_TEST_TRANSPORT_HEADER_SIZE] ^= 0xFF;
+    }
 
     return LIBSPDM_STATUS_SUCCESS;
 }
@@ -2055,6 +2104,294 @@ static void req_communication_case38(void **state)
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 }
 
+/**
+ * Test 39: The Responder answers HEARTBEAT with ERROR(ResponseNotReady), and then RESPOND_IF_READY
+ *          with ERROR(DecryptError).
+ * Expected Behavior: libspdm_heartbeat returns LIBSPDM_STATUS_SESSION_MSG_ERROR and the session is
+ *                    freed.
+ *                    Skipped when HBEAT_CAP or RESPOND_IF_READY support is compiled out.
+ **/
+static void req_communication_case39(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && (LIBSPDM_RESPOND_IF_READY_SUPPORT) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x27;
+
+    set_session_state(spdm_context, LIBSPDM_SESSION_STATE_ESTABLISHED, false);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HBEAT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP;
+    spdm_context->session_info[0].heartbeat_period = 1;
+
+    status = libspdm_heartbeat(spdm_context, m_session_id);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_request_count, 2);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_RESPOND_IF_READY);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && (...) */
+}
+
+/**
+ * Test 40: The Responder answers PSK_FINISH with ERROR(ResponseNotReady), and then RESPOND_IF_READY
+ *          with ERROR(DecryptError). PSK_FINISH frees the session when it fails.
+ * Expected Behavior: libspdm_start_session returns LIBSPDM_STATUS_SESSION_MSG_ERROR and the session
+ *                    is freed only once.
+ *                    Skipped when PSK_CAP or RESPOND_IF_READY support is compiled out.
+ **/
+static void req_communication_case40(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) && (LIBSPDM_RESPOND_IF_READY_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t heartbeat_period;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x28;
+
+    set_connection_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP_RESPONDER_WITH_CONTEXT;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER;
+
+    status = libspdm_start_session(spdm_context, true, LIBSPDM_TEST_PSK_HINT_STRING,
+                                   sizeof(LIBSPDM_TEST_PSK_HINT_STRING),
+                                   SPDM_PSK_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
+                                   &session_id, &heartbeat_period, measurement_hash);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_request_count, 3);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_RESPOND_IF_READY);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP) && (LIBSPDM_RESPOND_IF_READY_SUPPORT) */
+}
+
+/**
+ * Test 41: The Responder answers HEARTBEAT with ERROR(LargeResponse), and then CHUNK_GET with
+ *          ERROR(DecryptError).
+ * Expected Behavior: libspdm_heartbeat returns LIBSPDM_STATUS_SESSION_MSG_ERROR and the session is
+ *                    freed.
+ *                    Skipped when HBEAT_CAP or CHUNK_CAP support is compiled out.
+ **/
+static void req_communication_case41(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x29;
+
+    set_session_state(spdm_context, LIBSPDM_SESSION_STATE_ESTABLISHED, false);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_HBEAT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_HBEAT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+    spdm_context->session_info[0].heartbeat_period = 1;
+
+    status = libspdm_heartbeat(spdm_context, m_session_id);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_request_count, 2);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code, SPDM_CHUNK_GET);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+    assert_false(spdm_context->chunk_context.get.chunk_in_use);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_HBEAT_CAP) && (...) */
+}
+
+/**
+ * Test 42: The Requester sends a large request in a session, and the Responder answers the first
+ *          CHUNK_SEND with ERROR(DecryptError).
+ * Expected Behavior: libspdm_send_spdm_request returns LIBSPDM_STATUS_SESSION_MSG_ERROR and the
+ *                    session is freed.
+ *                    Skipped when CHUNK_CAP support is compiled out.
+ **/
+static void req_communication_case42(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) && \
+    ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP))
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t data_transfer_size;
+    uint8_t request[2 * SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12];
+    spdm_message_header_t *spdm_request;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2A;
+
+    set_session_state(spdm_context, LIBSPDM_SESSION_STATE_ESTABLISHED, false);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_CHUNK_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHUNK_CAP;
+    data_transfer_size = spdm_context->connection_info.capability.data_transfer_size;
+    spdm_context->connection_info.capability.data_transfer_size =
+        SPDM_MIN_DATA_TRANSFER_SIZE_VERSION_12;
+
+    libspdm_zero_mem(request, sizeof(request));
+    spdm_request = (void *)request;
+    spdm_request->spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request->request_response_code = SPDM_VENDOR_DEFINED_REQUEST;
+
+    status = libspdm_send_spdm_request(spdm_context, &m_session_id, sizeof(request), request);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_request_count, 1);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code, SPDM_CHUNK_SEND);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+    assert_false(spdm_context->chunk_context.send.chunk_in_use);
+
+    spdm_context->connection_info.capability.data_transfer_size = data_transfer_size;
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_CHUNK_CAP) && (...) */
+}
+
+/**
+ * Test 43: The Responder answers FINISH with ERROR(ResponseNotReady), and then RESPOND_IF_READY with
+ *          ERROR(DecryptError). FINISH frees the session when it fails.
+ * Expected Behavior: libspdm_start_session returns LIBSPDM_STATUS_SESSION_MSG_ERROR and the session
+ *                    is freed only once.
+ *                    Skipped when KEY_EX_CAP, MUT_AUTH_CAP, ENCAP_CAP, CERT_CAP or RESPOND_IF_READY
+ *                    support is compiled out.
+ **/
+static void req_communication_case43(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
+    (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP) && \
+    (LIBSPDM_RESPOND_IF_READY_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t heartbeat_period;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+    void *local_cert_chain;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2B;
+
+    local_cert_chain = set_mut_auth_connection_state(spdm_context);
+
+    status = libspdm_start_session(spdm_context, false, NULL, 0,
+                                   SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
+                                   &session_id, &heartbeat_period, measurement_hash);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_RESPOND_IF_READY);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    clear_mut_auth_connection_state(spdm_context, local_cert_chain);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+}
+
+/**
+ * Test 44: PSK_FINISH_RSP is corrupted in transit, so the Requester cannot decrypt it. The session is
+ *          freed when the response is received, and PSK_FINISH frees the session when it fails.
+ * Expected Behavior: libspdm_start_session fails and the session is freed only once.
+ *                    Skipped when PSK_CAP support is compiled out.
+ **/
+static void req_communication_case44(void **state)
+{
+    #if LIBSPDM_ENABLE_CAPABILITY_PSK_CAP
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t heartbeat_period;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2C;
+
+    set_connection_state(spdm_context);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP_RESPONDER_WITH_CONTEXT;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP_REQUESTER;
+
+    status = libspdm_start_session(spdm_context, true, LIBSPDM_TEST_PSK_HINT_STRING,
+                                   sizeof(LIBSPDM_TEST_PSK_HINT_STRING),
+                                   SPDM_PSK_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
+                                   &session_id, &heartbeat_period, measurement_hash);
+    assert_true(LIBSPDM_STATUS_IS_ERROR(status));
+    assert_int_equal(m_request_count, 2);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_PSK_FINISH);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+    #else
+    skip();
+    #endif /* LIBSPDM_ENABLE_CAPABILITY_PSK_CAP */
+}
+
+/**
+ * Test 45: FINISH_RSP is corrupted in transit, so the Requester cannot decrypt it. The session is
+ *          freed when the response is received, and FINISH frees the session when it fails.
+ * Expected Behavior: libspdm_start_session fails and the session is freed only once.
+ *                    Skipped when KEY_EX_CAP, MUT_AUTH_CAP, ENCAP_CAP or CERT_CAP support is
+ *                    compiled out.
+ **/
+static void req_communication_case45(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_MUT_AUTH_CAP) && \
+    (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) && (LIBSPDM_ENABLE_CAPABILITY_CERT_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    uint8_t heartbeat_period;
+    uint8_t measurement_hash[LIBSPDM_MAX_HASH_SIZE];
+    void *local_cert_chain;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2D;
+
+    local_cert_chain = set_mut_auth_connection_state(spdm_context);
+
+    status = libspdm_start_session(spdm_context, false, NULL, 0,
+                                   SPDM_KEY_EXCHANGE_REQUEST_NO_MEASUREMENT_SUMMARY_HASH, 0, 0,
+                                   &session_id, &heartbeat_period, measurement_hash);
+    assert_true(LIBSPDM_STATUS_IS_ERROR(status));
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code, SPDM_FINISH);
+    assert_null(libspdm_get_session_info_via_session_id(spdm_context, m_session_id));
+
+    clear_mut_auth_connection_state(spdm_context, local_cert_chain);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+}
+
 int libspdm_req_communication_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2106,6 +2443,13 @@ int libspdm_req_communication_test(void)
         cmocka_unit_test(req_communication_case36),
         cmocka_unit_test(req_communication_case37),
         cmocka_unit_test(req_communication_case38),
+        cmocka_unit_test(req_communication_case39),
+        cmocka_unit_test(req_communication_case40),
+        cmocka_unit_test(req_communication_case41),
+        cmocka_unit_test(req_communication_case42),
+        cmocka_unit_test(req_communication_case43),
+        cmocka_unit_test(req_communication_case44),
+        cmocka_unit_test(req_communication_case45),
     };
 
     libspdm_test_context_t test_context = {

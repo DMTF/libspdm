@@ -304,7 +304,7 @@ static libspdm_return_t libspdm_try_negotiate_algorithms(libspdm_context_t *spdm
                 (void **)&spdm_response, SPDM_NEGOTIATE_ALGORITHMS, SPDM_ALGORITHMS);
         } else {
             status = libspdm_handle_simple_error_response(
-                spdm_context, spdm_response->header.param1);
+                spdm_context, NULL, spdm_response->header.param1);
         }
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             goto receive_done;

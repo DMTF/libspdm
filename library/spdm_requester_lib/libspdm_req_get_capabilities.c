@@ -335,7 +335,7 @@ static libspdm_return_t libspdm_try_get_capabilities(libspdm_context_t *spdm_con
                 (void **)&spdm_response, SPDM_GET_CAPABILITIES, SPDM_CAPABILITIES);
         } else {
             status = libspdm_handle_simple_error_response(
-                spdm_context, spdm_response->header.param1);
+                spdm_context, NULL, spdm_response->header.param1);
         }
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             goto receive_done;

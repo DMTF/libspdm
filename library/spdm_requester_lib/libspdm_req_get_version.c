@@ -114,7 +114,8 @@ static libspdm_return_t libspdm_try_get_version(libspdm_context_t *spdm_context,
             status = LIBSPDM_STATUS_ERROR_PEER;
             goto receive_done;
         }
-        status = libspdm_handle_simple_error_response(spdm_context, spdm_response->header.param1);
+        status = libspdm_handle_simple_error_response(spdm_context, NULL,
+                                                      spdm_response->header.param1);
         if (LIBSPDM_STATUS_IS_ERROR(status)) {
             goto receive_done;
         }
