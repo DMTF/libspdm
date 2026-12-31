@@ -292,6 +292,11 @@ libspdm_return_t libspdm_get_response_chunk_send(libspdm_context_t *spdm_context
                 spdm_context, reject_error_code, 0,
                 &chunk_response_size, chunk_response);
         } else {
+            libspdm_reset_transcripts_via_request(
+                spdm_context,
+                spdm_context->last_spdm_request_session_id_valid ?
+                &spdm_context->last_spdm_request_session_id : NULL,
+                opcode);
             status = response_func(
                 spdm_context,
                 send_info->large_message_size, send_info->large_message,

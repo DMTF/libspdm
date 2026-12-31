@@ -948,4 +948,19 @@ bool libspdm_is_request_unexpected_for_mut_auth_encap(libspdm_context_t *spdm_co
                                                       uint8_t request_code,
                                                       uint8_t *error_code);
 
+/**
+ * Apply the transcript rules of a request before its handler runs.
+ *
+ * The Requester applies the same rules when it issues a request, whatever the response is. The
+ * transcripts of both endpoints therefore only match if the Responder also applies the rules to a
+ * request that it refuses.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  session_id    The session the request arrived on, or NULL if outside of a session.
+ * @param  request_code  The request code. For a large request delivered by CHUNK_SEND this is the
+ *                       assembled request rather than CHUNK_SEND itself.
+ **/
+void libspdm_reset_transcripts_via_request(libspdm_context_t *spdm_context,
+                                           const uint32_t *session_id, uint8_t request_code);
+
 #endif /* SPDM_RESPONDER_LIB_INTERNAL_H */
