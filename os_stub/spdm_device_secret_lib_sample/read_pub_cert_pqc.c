@@ -568,17 +568,59 @@ bool libspdm_read_pqc_responder_public_certificate_chain(
     return true;
 }
 
-/*This alias cert chain is partial, from root CA to device certificate CA.*/
-bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cert_ca(
-    uint32_t base_hash_algo, uint32_t pqc_asym_algo, void **data,
-    size_t *size, void **hash, size_t *hash_size)
+/* The directory of the sample certificates of the PQC asymmetric algorithm. */
+static const char *libspdm_get_pqc_asym_dir(uint32_t pqc_asym_algo)
+{
+    switch (pqc_asym_algo) {
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44:
+        return "mldsa44";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_65:
+        return "mldsa65";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_87:
+        return "mldsa87";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128S:
+        return "slh-dsa-sha2-128s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128S:
+        return "slh-dsa-shake-128s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128F:
+        return "slh-dsa-sha2-128f";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128F:
+        return "slh-dsa-shake-128f";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192S:
+        return "slh-dsa-sha2-192s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192S:
+        return "slh-dsa-shake-192s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192F:
+        return "slh-dsa-sha2-192f";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192F:
+        return "slh-dsa-shake-192f";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256S:
+        return "slh-dsa-sha2-256s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256S:
+        return "slh-dsa-shake-256s";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256F:
+        return "slh-dsa-sha2-256f";
+    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256F:
+        return "slh-dsa-shake-256f";
+    default:
+        return NULL;
+    }
+}
+
+/* Read the alias certificate chain of the Responder in slot_id, which is 0, 1 or 4.
+ * The chain is partial, from root CA to device certificate CA, if is_partial is true.
+ * Otherwise it is entire, from root CA to leaf certificate. */
+static bool libspdm_read_pqc_responder_alias_cert_chain_per_slot(
+    uint8_t slot_id, bool is_partial, uint32_t base_hash_algo, uint32_t pqc_asym_algo,
+    void **data, size_t *size, void **hash, size_t *hash_size)
 {
     bool res;
     void *file_data;
     size_t file_size;
     spdm_cert_chain_t *cert_chain;
     size_t cert_chain_size;
-    char *file;
+    char file[128];
+    const char *dir;
     const uint8_t *root_cert;
     size_t root_cert_len;
     size_t digest_size;
@@ -607,55 +649,22 @@ bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cer
         return false;
     }
 
-    switch (pqc_asym_algo) {
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44:
-        file = "mldsa44/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_65:
-        file = "mldsa65/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_87:
-        file = "mldsa87/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128S:
-        file = "slh-dsa-sha2-128s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128S:
-        file = "slh-dsa-shake-128s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128F:
-        file = "slh-dsa-sha2-128f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128F:
-        file = "slh-dsa-shake-128f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192S:
-        file = "slh-dsa-sha2-192s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192S:
-        file = "slh-dsa-shake-192s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192F:
-        file = "slh-dsa-sha2-192f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192F:
-        file = "slh-dsa-shake-192f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256S:
-        file = "slh-dsa-sha2-256s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256S:
-        file = "slh-dsa-shake-256s/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256F:
-        file = "slh-dsa-sha2-256f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256F:
-        file = "slh-dsa-shake-256f/bundle_responder.certchain_alias_cert_partial_set.der";
-        break;
-    default:
+    /* The device sample has the alias certificate chains of slot 0, 1 and 4. */
+    if ((slot_id != 0) && (slot_id != 1) && (slot_id != 4)) {
+        return false;
+    }
+
+    dir = libspdm_get_pqc_asym_dir(pqc_asym_algo);
+    if (dir == NULL) {
         LIBSPDM_ASSERT(false);
         return false;
+    }
+    if (slot_id == 0) {
+        snprintf(file, sizeof(file), "%s/bundle_responder.certchain_alias%s.der", dir,
+                 is_partial ? "_cert_partial_set" : "");
+    } else {
+        snprintf(file, sizeof(file), "%s/bundle_responder.certchain%u_alias%s.der", dir,
+                 (unsigned int)slot_id, is_partial ? "_cert_partial_set" : "");
     }
     res = libspdm_read_input_file(file, &file_data, &file_size);
     if (!res) {
@@ -682,11 +691,19 @@ bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cer
         return res;
     }
 
-    res = libspdm_x509_set_cert_certificate_check(
-        SPDM_MESSAGE_VERSION_14,
-        leaf_cert, leaf_cert_len,
-        0, pqc_asym_algo, base_hash_algo,
-        is_requester_cert, cert_model);
+    if (is_partial) {
+        res = libspdm_x509_set_cert_certificate_check(
+            SPDM_MESSAGE_VERSION_14,
+            leaf_cert, leaf_cert_len,
+            0, pqc_asym_algo, base_hash_algo,
+            is_requester_cert, cert_model);
+    } else {
+        res = libspdm_x509_certificate_check(
+            SPDM_MESSAGE_VERSION_14,
+            leaf_cert, leaf_cert_len,
+            0, pqc_asym_algo, base_hash_algo,
+            is_requester_cert, cert_model);
+    }
     if (!res) {
         free(file_data);
         free(cert_chain);
@@ -738,174 +755,41 @@ bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cer
     return true;
 }
 
+
+/*This alias cert chain is partial, from root CA to device certificate CA.*/
+bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cert_ca_per_slot(
+    uint8_t slot_id, uint32_t base_hash_algo, uint32_t pqc_asym_algo, void **data,
+    size_t *size, void **hash, size_t *hash_size)
+{
+    return libspdm_read_pqc_responder_alias_cert_chain_per_slot(
+        slot_id, true, base_hash_algo, pqc_asym_algo, data, size, hash, hash_size);
+}
+
+/*This alias cert chain is entire, from root CA to leaf certificate.*/
+bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_per_slot(
+    uint8_t slot_id, uint32_t base_hash_algo, uint32_t pqc_asym_algo, void **data,
+    size_t *size, void **hash, size_t *hash_size)
+{
+    return libspdm_read_pqc_responder_alias_cert_chain_per_slot(
+        slot_id, false, base_hash_algo, pqc_asym_algo, data, size, hash, hash_size);
+}
+
+/*This alias cert chain is partial, from root CA to device certificate CA.*/
+bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert_till_dev_cert_ca(
+    uint32_t base_hash_algo, uint32_t pqc_asym_algo, void **data,
+    size_t *size, void **hash, size_t *hash_size)
+{
+    return libspdm_read_pqc_responder_alias_cert_chain_per_slot(
+        0, true, base_hash_algo, pqc_asym_algo, data, size, hash, hash_size);
+}
+
 /*This alias cert chain is entire, from root CA to leaf certificate.*/
 bool libspdm_read_pqc_responder_public_certificate_chain_alias_cert(
     uint32_t base_hash_algo, uint32_t pqc_asym_algo, void **data,
     size_t *size, void **hash, size_t *hash_size)
 {
-    bool res;
-    void *file_data;
-    size_t file_size;
-    spdm_cert_chain_t *cert_chain;
-    size_t cert_chain_size;
-    char *file;
-    const uint8_t *root_cert;
-    size_t root_cert_len;
-    size_t digest_size;
-#if LIBSPDM_CERT_PARSE_SUPPORT
-    const uint8_t *leaf_cert;
-    size_t leaf_cert_len;
-    bool is_requester_cert;
-    uint8_t cert_model;
-
-    is_requester_cert = false;
-
-    /*default is alias cert*/
-    cert_model = SPDM_CERTIFICATE_INFO_CERT_MODEL_ALIAS_CERT;
-#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
-
-    *data = NULL;
-    *size = 0;
-    if (hash != NULL) {
-        *hash = NULL;
-    }
-    if (hash_size != NULL) {
-        *hash_size = 0;
-    }
-
-    if (pqc_asym_algo == 0) {
-        return false;
-    }
-
-    switch (pqc_asym_algo) {
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_44:
-        file = "mldsa44/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_65:
-        file = "mldsa65/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_ML_DSA_87:
-        file = "mldsa87/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128S:
-        file = "slh-dsa-sha2-128s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128S:
-        file = "slh-dsa-shake-128s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_128F:
-        file = "slh-dsa-sha2-128f/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_128F:
-        file = "slh-dsa-shake-128f/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192S:
-        file = "slh-dsa-sha2-192s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192S:
-        file = "slh-dsa-shake-192s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_192F:
-        file = "slh-dsa-sha2-192f/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_192F:
-        file = "slh-dsa-shake-192f/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256S:
-        file = "slh-dsa-sha2-256s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256S:
-        file = "slh-dsa-shake-256s/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHA2_256F:
-        file = "slh-dsa-sha2-256f/bundle_responder.certchain_alias.der";
-        break;
-    case SPDM_ALGORITHMS_PQC_ASYM_ALGO_SLH_DSA_SHAKE_256F:
-        file = "slh-dsa-shake-256f/bundle_responder.certchain_alias.der";
-        break;
-    default:
-        LIBSPDM_ASSERT(false);
-        return false;
-    }
-    res = libspdm_read_input_file(file, &file_data, &file_size);
-    if (!res) {
-        return res;
-    }
-
-    digest_size = libspdm_get_hash_size(base_hash_algo);
-
-    cert_chain_size = sizeof(spdm_cert_chain_t) + digest_size + file_size;
-    cert_chain = (void *)malloc(cert_chain_size);
-    if (cert_chain == NULL) {
-        free(file_data);
-        return false;
-    }
-    cert_chain->length = (uint32_t)cert_chain_size;
-
-#if LIBSPDM_CERT_PARSE_SUPPORT
-    /* Get leaf Certificate*/
-    res = libspdm_x509_get_cert_from_cert_chain(file_data, file_size, -1, &leaf_cert,
-                                                &leaf_cert_len);
-    if (!res) {
-        free(file_data);
-        free(cert_chain);
-        return res;
-    }
-
-    res = libspdm_x509_certificate_check(
-        SPDM_MESSAGE_VERSION_14,
-        leaf_cert, leaf_cert_len,
-        0, pqc_asym_algo, base_hash_algo,
-        is_requester_cert, cert_model);
-    if (!res) {
-        free(file_data);
-        free(cert_chain);
-        return res;
-    }
-#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
-
-    /* Get Root Certificate*/
-    res = libspdm_get_root_cert_from_cert_chain(file_data, file_size, &root_cert,
-                                                &root_cert_len);
-    if (!res) {
-        free(file_data);
-        free(cert_chain);
-        return res;
-    }
-
-#if LIBSPDM_CERT_PARSE_SUPPORT
-    /*verify cert_chain*/
-    res = libspdm_x509_verify_cert_chain(root_cert, root_cert_len, file_data, file_size);
-    if (!res) {
-        free(file_data);
-        free(cert_chain);
-        return res;
-    }
-#endif /* LIBSPDM_CERT_PARSE_SUPPORT */
-
-    /*calculate hash value*/
-    res = libspdm_hash_all(base_hash_algo, root_cert, root_cert_len,
-                           (uint8_t *)(cert_chain + 1));
-    if (!res) {
-        free(file_data);
-        free(cert_chain);
-        return res;
-    }
-    libspdm_copy_mem((uint8_t *)cert_chain + sizeof(spdm_cert_chain_t) + digest_size,
-                     cert_chain_size - (sizeof(spdm_cert_chain_t) + digest_size),
-                     file_data, file_size);
-
-    *data = cert_chain;
-    *size = cert_chain_size;
-    if (hash != NULL) {
-        *hash = (cert_chain + 1);
-    }
-    if (hash_size != NULL) {
-        *hash_size = digest_size;
-    }
-
-    free(file_data);
-    return true;
+    return libspdm_read_pqc_responder_alias_cert_chain_per_slot(
+        0, false, base_hash_algo, pqc_asym_algo, data, size, hash, hash_size);
 }
 
 bool libspdm_read_pqc_responder_public_certificate_chain_per_slot(
