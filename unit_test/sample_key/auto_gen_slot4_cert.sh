@@ -27,7 +27,7 @@ CNF=../openssl.cnf
 #   $3 csr/x509 hash flag (e.g. -sha256, -sm3, or empty for EdDSA/PQC), and for SM2 the
 #      identifier options.
 gen_slot4 () {
-    local dir="$1"
+    dir="$1"
     local newkey_cmd="$2"
     local hash="$3"
 
@@ -57,6 +57,25 @@ gen_slot4 () {
     # slot_4 bundles: existing ca + existing inter + new leaf.
     cat ca.cert.der inter.cert.der end_responder4.cert.der > bundle_responder.certchain4.der
     cat ca.cert.der inter.cert.der end_requester4.cert.der > bundle_requester.certchain4.der
+
+    # slot_4 alias cert chain of the responder: the partial alias cert is signed by the existing
+    # inter, and the entire chain has end_responder4 as the leaf.
+    eval "$newkey_cmd end_responder4_alias_partial.key"
+    $OPENSSL req -new -key end_responder4_alias_partial.key -out end_responder4_alias_partial.req \
+        $hash -batch -subj "/CN=DMTF libspdm $dir responder alias cert slot4"
+    $OPENSSL x509 -req -in end_responder4_alias_partial.req \
+        -out end_responder4_alias_cert_partial_set.cert -CA inter.cert -CAkey inter.key $hash \
+        -days 3650 -set_serial 0x43 -extensions v3_end_alias_part -extfile $CNF
+    $OPENSSL asn1parse -in end_responder4_alias_cert_partial_set.cert \
+        -out end_responder4_alias_cert_partial_set.cert.der > /dev/null
+    cat ca.cert.der inter.cert.der end_responder4_alias_cert_partial_set.cert.der \
+        > bundle_responder.certchain4_alias_cert_partial_set.der
+    $OPENSSL x509 -req -in end_responder4.req -out end_responder4_alias.cert \
+        -CA end_responder4_alias_cert_partial_set.cert -CAkey end_responder4_alias_partial.key \
+        $hash -days 3650 -set_serial 0x44 -extensions v3_end_alias_entire -extfile $CNF
+    $OPENSSL asn1parse -in end_responder4_alias.cert -out end_responder4_alias.cert.der > /dev/null
+    cat ca.cert.der inter.cert.der end_responder4_alias_cert_partial_set.cert.der \
+        end_responder4_alias.cert.der > bundle_responder.certchain4_alias.der
 
     popd > /dev/null
     echo "  [done] $dir"

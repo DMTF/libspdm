@@ -67,6 +67,15 @@ gen_pqc_key () {
 	../openssl x509 -req -in end_responder.req -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha256 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 	../openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 	cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+	# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+	../openssl req -nodes -newkey $PQC_ALGO -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -batch -subj "/CN=DMTF libspdm $PQC_ALGO alias cert slot1"
+	../openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+	../openssl asn1parse -in end_responder1_alias_partial.key -out end_responder1_alias_partial.key.der
+	../openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+	cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+	../openssl x509 -req -in end_responder.req -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha256 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+	../openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+	cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 	cd ..
 }
 
