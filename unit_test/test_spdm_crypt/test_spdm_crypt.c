@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -2997,6 +2997,81 @@ static void libspdm_test_crypt_verify_req_info(void **state)
     assert_false(libspdm_verify_req_info(no_attributes_tag, sizeof(no_attributes_tag)));
 }
 
+static void libspdm_test_crypt_x509_certificate_check_rsa_public_key(void **state)
+{
+#if (LIBSPDM_RSA_SSA_2048_SUPPORT) && (LIBSPDM_SHA256_SUPPORT)
+    /* The start of the subjectPublicKeyInfo of an RSA 2048 certificate, from the
+     * AlgorithmIdentifier to the header of the modulus. */
+    static const uint8_t spki_start[] = {
+        /* SEQUENCE { OID rsaEncryption, NULL } */
+        0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05, 0x00,
+        /* BIT STRING of 271 bytes, the first of which is the number of unused bits */
+        0x03, 0x82, 0x01, 0x0F, 0x00,
+        /* RSAPublicKey SEQUENCE of 266 bytes */
+        0x30, 0x82, 0x01, 0x0A,
+        /* modulus INTEGER of 257 bytes */
+        0x02, 0x82, 0x01, 0x01
+    };
+    void *data;
+    uint8_t *cert;
+    size_t cert_size;
+    size_t offset;
+    uint8_t *unused_bits;
+    uint8_t *public_key_length;
+
+    libspdm_test_read_key_file("rsa2048", "end_requester.cert.der", &data, &cert_size);
+    cert = data;
+
+    for (offset = 0; offset + sizeof(spki_start) <= cert_size; offset++) {
+        if (libspdm_consttime_is_mem_equal(cert + offset, spki_start, sizeof(spki_start))) {
+            break;
+        }
+    }
+    assert_true(offset + sizeof(spki_start) <= cert_size);
+    unused_bits = cert + offset + 19;
+    public_key_length = cert + offset + 22;
+
+    assert_true(libspdm_x509_certificate_check(
+                    SPDM_MESSAGE_VERSION_12, cert, cert_size,
+                    SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048, 0,
+                    SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
+                    true, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
+
+    /* None of the changes below leaves a DER-encoded RSAPublicKey in subjectPublicKey, so the
+     * certificate must not pass as one that holds an RSA 2048 key. */
+
+    /* An RSAPublicKey is a whole number of bytes, so the BIT STRING has no unused bits. */
+    *unused_bits = 0x01;
+    assert_false(libspdm_x509_certificate_check(
+                     SPDM_MESSAGE_VERSION_12, cert, cert_size,
+                     SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048, 0,
+                     SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
+                     true, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
+    *unused_bits = 0x00;
+
+    /* An empty RSAPublicKey. The header of the modulus follows it, but is not part of it. */
+    public_key_length[0] = 0x00;
+    public_key_length[1] = 0x00;
+    assert_false(libspdm_x509_certificate_check(
+                     SPDM_MESSAGE_VERSION_12, cert, cert_size,
+                     SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048, 0,
+                     SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
+                     true, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
+
+    /* An RSAPublicKey that ends inside the header of the modulus. */
+    public_key_length[1] = 0x02;
+    assert_false(libspdm_x509_certificate_check(
+                     SPDM_MESSAGE_VERSION_12, cert, cert_size,
+                     SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_RSASSA_2048, 0,
+                     SPDM_ALGORITHMS_BASE_HASH_ALGO_TPM_ALG_SHA_256,
+                     true, SPDM_CERTIFICATE_INFO_CERT_MODEL_DEVICE_CERT));
+
+    free(data);
+#else
+    skip();
+#endif /* (LIBSPDM_RSA_SSA_2048_SUPPORT) && (LIBSPDM_SHA256_SUPPORT) */
+}
+
 static int libspdm_crypt_lib_setup(void **state)
 {
     return 0;
@@ -3043,6 +3118,7 @@ static int libspdm_crypt_lib_test_main(void)
         cmocka_unit_test(libspdm_test_crypt_spdm_verify_certificate_chain_buffer_malformed),
         cmocka_unit_test(libspdm_test_crypt_spdm_verify_certificate_chain_buffer_length_width),
         cmocka_unit_test(libspdm_test_crypt_verify_req_info),
+        cmocka_unit_test(libspdm_test_crypt_x509_certificate_check_rsa_public_key),
     };
 
     return cmocka_run_group_tests(test_cases,

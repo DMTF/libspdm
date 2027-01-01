@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -912,6 +912,9 @@ static bool libspdm_get_public_key_oid(
         }
     }
 
+    /* Nothing that is read below may lie outside of subjectPublicKeyInfo. */
+    end = ptr + obj_len;
+
     if (base_asym_algo != 0) {
         switch (base_asym_algo)
         {
@@ -933,6 +936,13 @@ static bool libspdm_get_public_key_oid(
                 return false;
             }
 
+            /* The BIT STRING starts with its number of unused bits, which is zero as it
+             * holds a DER-encoded RSAPublicKey. */
+            if ((obj_len < 1) || (*ptr != 0)) {
+                return false;
+            }
+            end = ptr + obj_len;
+
             /*get rsa key len*/
             ptr++;
             ret = libspdm_asn1_get_tag(&ptr, end, &obj_len,
@@ -940,6 +950,12 @@ static bool libspdm_get_public_key_oid(
             if (!ret) {
                 return false;
             }
+
+            /* The header of the modulus must lie inside RSAPublicKey. */
+            if (obj_len < oid_size) {
+                return false;
+            }
+
             libspdm_copy_mem(oid, oid_size, ptr, oid_size);
             break;
         case SPDM_ALGORITHMS_BASE_ASYM_ALGO_TPM_ALG_ECDSA_ECC_NIST_P256:
