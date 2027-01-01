@@ -659,6 +659,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha256 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey ec:param.pem -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha256 -batch -subj "/CN=DMTF libspdm ECP256 responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha256 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha256 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== ecc384 Certificate alias Chains ===
@@ -671,6 +679,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req  -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha384 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey ec:param.pem -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha384 -batch -subj "/CN=DMTF libspdm ECP384 responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha384 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req  -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha384 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== ecc521 Certificate alias Chains ===
@@ -683,6 +699,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req  -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha512 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey ec:param.pem -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha512 -batch -subj "/CN=DMTF libspdm ECP521 responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha512 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req  -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha512 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== rsa2048 Certificate alias Chains ===
@@ -695,6 +719,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req  -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha256 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey rsa:2048 -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha256 -batch -subj "/CN=DMTF libspdm RSA responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha256 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req  -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha256 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== rsa3072 Certificate alias Chains ===
@@ -707,6 +739,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req  -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha384 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey rsa:3072 -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha384 -batch -subj "/CN=DMTF libspdm RSA responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha384 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req  -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha384 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== rsa4096 Certificate alias Chains ===
@@ -719,6 +759,14 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -in end_responder.req  -out end_responder_alias.cert -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -sha512 -days 3650 -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl req -nodes -newkey rsa:4096 -keyout end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sha512 -batch -subj "/CN=DMTF libspdm RSA responder alias end cert slot1"
+openssl x509 -req -in end_responder1_alias_partial.req -out end_responder1_alias_cert_partial_set.cert -CA inter1.cert -CAkey inter.key -sha512 -days 3650 -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -in end_responder.req  -out end_responder1_alias.cert -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -sha512 -days 3650 -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== ed25519 Certificate alias Chains ===
@@ -732,6 +780,15 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -days 3650 -in end_responder.req -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -out end_responder_alias.cert -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl genpkey -algorithm ed25519 -out end_responder1_alias_partial.key
+openssl req -new -key end_responder1_alias_partial.key -out end_responder1_alias_partial.req -batch -subj "/CN=DMTF libspdm ED25519 responder alias end cert slot1"
+openssl x509 -req -days 3650 -in end_responder1_alias_partial.req -CA inter1.cert -CAkey inter.key -out end_responder1_alias_cert_partial_set.cert -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -days 3650 -in end_responder.req -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -out end_responder1_alias.cert -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== ed448 Certificate Chains ===
@@ -745,6 +802,15 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -days 3650 -in end_responder.req -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -out end_responder_alias.cert -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl genpkey -algorithm ed448 -out end_responder1_alias_partial.key
+openssl req -new -key end_responder1_alias_partial.key -out end_responder1_alias_partial.req -batch -subj "/CN=DMTF libspdm ED448 responder alias end cert slot1"
+openssl x509 -req -days 3650 -in end_responder1_alias_partial.req -CA inter1.cert -CAkey inter.key -out end_responder1_alias_cert_partial_set.cert -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -days 3650 -in end_responder.req -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -out end_responder1_alias.cert -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
 #=== sm2 Certificate Chains ===
@@ -758,7 +824,95 @@ cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der > b
 openssl x509 -req -days 3650 -in end_responder.req -CA end_responder_alias_cert_partial_set.cert -CAkey end_responder_alias_partial.key -out end_responder_alias.cert -set_serial 4 -extensions v3_end_alias_entire -extfile ../openssl.cnf $SM2_ID_OPTS
 openssl asn1parse -in end_responder_alias.cert -out end_responder_alias.cert.der
 cat ca.cert.der inter.cert.der end_responder_alias_cert_partial_set.cert.der end_responder_alias.cert.der > bundle_responder.certchain_alias.der
+# alias cert of slot 1: ca1 and inter1, and the leaf key of slot 0
+openssl ecparam -genkey -name SM2 -out end_responder1_alias_partial.key
+openssl req -new -key end_responder1_alias_partial.key -out end_responder1_alias_partial.req -sm3 -batch -subj "/CN=DMTF libspdm SM2 responder alias end cert slot1" $SM2_ID_OPTS
+openssl x509 -req -days 3650 -in end_responder1_alias_partial.req -CA inter1.cert -CAkey inter.key -out end_responder1_alias_cert_partial_set.cert -set_serial 5 -extensions v3_end_alias_part -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl asn1parse -in end_responder1_alias_cert_partial_set.cert -out end_responder1_alias_cert_partial_set.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der > bundle_responder.certchain1_alias_cert_partial_set.der
+openssl x509 -req -days 3650 -in end_responder.req -CA end_responder1_alias_cert_partial_set.cert -CAkey end_responder1_alias_partial.key -out end_responder1_alias.cert -set_serial 6 -extensions v3_end_alias_entire -extfile ../openssl.cnf $SM2_ID_OPTS
+openssl asn1parse -in end_responder1_alias.cert -out end_responder1_alias.cert.der
+cat ca1.cert.der inter1.cert.der end_responder1_alias_cert_partial_set.cert.der end_responder1_alias.cert.der > bundle_responder.certchain1_alias.der
 popd
 
+
+#==== slot_4 certificate chain ====
+# slot_4 (rather than the next contiguous slot) is used on purpose to demonstrate a NON-CONTIGUOUS
+# slot configuration: slots 0, 1 and 4 are populated while slots 2 and 3 are empty.
+#
+# Unlike bundle_*.certchain1.der (slot 1), which reuses the slot 0 leaf key under a new CA, the
+# slot_4 chain uses a genuinely DIFFERENT leaf key endorsed by the EXISTING ca/inter of each
+# algorithm directory. It does not touch the slot 0 / slot 1 artifacts, and it only writes the new
+# end_*4.* and bundle_*.certchain4.der files. The alias chain of slot_4 of the responder is made too.
+OPENSSL=${OPENSSL:-openssl}
+CNF=../openssl.cnf
+
+# Generate the slot_4 chain for one directory.
+#   $1 dir, $2 new-leaf-key openssl command (writes end_responder4.key / end_requester4.key),
+#   $3 csr/x509 hash flag (e.g. -sha256, -sm3, or empty for EdDSA/PQC), and for SM2 the
+#      identifier options.
+gen_slot4 () {
+    dir="$1"
+    local newkey_cmd="$2"
+    local hash="$3"
+
+    pushd "$dir" > /dev/null
+
+    # New, different leaf keys for slot 4 (responder and requester).
+    eval "$newkey_cmd end_responder4.key"
+    eval "$newkey_cmd end_requester4.key"
+
+    # CSRs for the new leaf keys.
+    $OPENSSL req -new -key end_responder4.key -out end_responder4.req $hash -batch \
+        -subj "/CN=DMTF libspdm $dir responder cert slot4"
+    $OPENSSL req -new -key end_requester4.key -out end_requester4.req $hash -batch \
+        -subj "/CN=DMTF libspdm $dir requester cert slot4"
+
+    # Sign with the EXISTING intermediate (reuse ca/inter; no new CA).
+    $OPENSSL x509 -req -in end_responder4.req -out end_responder4.cert \
+        -CA inter.cert -CAkey inter.key $hash -days 3650 -set_serial 0x41 \
+        -extensions v3_end -extfile $CNF
+    $OPENSSL x509 -req -in end_requester4.req -out end_requester4.cert \
+        -CA inter.cert -CAkey inter.key $hash -days 3650 -set_serial 0x42 \
+        -extensions v3_end -extfile $CNF
+
+    $OPENSSL asn1parse -in end_responder4.cert -out end_responder4.cert.der > /dev/null
+    $OPENSSL asn1parse -in end_requester4.cert -out end_requester4.cert.der > /dev/null
+
+    # slot_4 bundles: existing ca + existing inter + new leaf.
+    cat ca.cert.der inter.cert.der end_responder4.cert.der > bundle_responder.certchain4.der
+    cat ca.cert.der inter.cert.der end_requester4.cert.der > bundle_requester.certchain4.der
+
+    # slot_4 alias cert chain of the responder: the partial alias cert is signed by the existing
+    # inter, and the entire chain has end_responder4 as the leaf.
+    eval "$newkey_cmd end_responder4_alias_partial.key"
+    $OPENSSL req -new -key end_responder4_alias_partial.key -out end_responder4_alias_partial.req \
+        $hash -batch -subj "/CN=DMTF libspdm $dir responder alias cert slot4"
+    $OPENSSL x509 -req -in end_responder4_alias_partial.req \
+        -out end_responder4_alias_cert_partial_set.cert -CA inter.cert -CAkey inter.key $hash \
+        -days 3650 -set_serial 0x43 -extensions v3_end_alias_part -extfile $CNF
+    $OPENSSL asn1parse -in end_responder4_alias_cert_partial_set.cert \
+        -out end_responder4_alias_cert_partial_set.cert.der > /dev/null
+    cat ca.cert.der inter.cert.der end_responder4_alias_cert_partial_set.cert.der \
+        > bundle_responder.certchain4_alias_cert_partial_set.der
+    $OPENSSL x509 -req -in end_responder4.req -out end_responder4_alias.cert \
+        -CA end_responder4_alias_cert_partial_set.cert -CAkey end_responder4_alias_partial.key \
+        $hash -days 3650 -set_serial 0x44 -extensions v3_end_alias_entire -extfile $CNF
+    $OPENSSL asn1parse -in end_responder4_alias.cert -out end_responder4_alias.cert.der > /dev/null
+    cat ca.cert.der inter.cert.der end_responder4_alias_cert_partial_set.cert.der \
+        end_responder4_alias.cert.der > bundle_responder.certchain4_alias.der
+
+    popd > /dev/null
+}
+
+gen_slot4 rsa2048 "$OPENSSL req -nodes -newkey rsa:2048 -batch -subj /CN=tmp -keyout" "-sha256"
+gen_slot4 rsa3072 "$OPENSSL req -nodes -newkey rsa:3072 -batch -subj /CN=tmp -keyout" "-sha384"
+gen_slot4 rsa4096 "$OPENSSL req -nodes -newkey rsa:4096 -batch -subj /CN=tmp -keyout" "-sha512"
+gen_slot4 ecp256 "$OPENSSL genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out" "-sha256"
+gen_slot4 ecp384 "$OPENSSL genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out" "-sha384"
+gen_slot4 ecp521 "$OPENSSL genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-521 -out" "-sha512"
+gen_slot4 ed25519 "$OPENSSL genpkey -algorithm ed25519 -out" ""
+gen_slot4 ed448 "$OPENSSL genpkey -algorithm ed448 -out" ""
+gen_slot4 sm2 "$OPENSSL ecparam -genkey -name SM2 -out" "-sm3 $SM2_ID_OPTS"
 
 echo "All cert generated, please check the log to ensure that there are no issues."
