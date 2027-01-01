@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -2214,14 +2214,14 @@ bool libspdm_x509_get_cert_from_cert_chain(const uint8_t *cert_chain,
                                            const int32_t cert_index, const uint8_t **cert,
                                            size_t *cert_length)
 {
-    size_t asn1_len;
+    long asn1_len;
     int32_t current_index;
     size_t current_cert_len;
     const uint8_t *current_cert;
     const uint8_t *tmp_ptr;
     int32_t ret;
-    uint32_t asn1_tag;
-    uint32_t obj_class;
+    int32_t asn1_tag;
+    int32_t obj_class;
 
 
     /* Check input parameters.*/
@@ -2232,6 +2232,8 @@ bool libspdm_x509_get_cert_from_cert_chain(const uint8_t *cert_chain,
     }
 
     asn1_len = 0;
+    asn1_tag = 0;
+    obj_class = 0;
     current_cert_len = 0;
     current_cert = cert_chain;
     current_index = -1;
@@ -2243,17 +2245,20 @@ bool libspdm_x509_get_cert_from_cert_chain(const uint8_t *cert_chain,
         tmp_ptr = current_cert;
 
         /* Get asn1 object and taglen*/
-        ret = ASN1_get_object(
-            (const uint8_t **)&tmp_ptr, (long *)&asn1_len,
-            (int *)&asn1_tag, (int *)&obj_class,
-            (long)(cert_chain_length + cert_chain - tmp_ptr));
-        if (asn1_tag != V_ASN1_SEQUENCE || ret & OPENSSL_ASN1_ERROR_MASK) {
+        ret = ASN1_get_object(&tmp_ptr, &asn1_len, &asn1_tag, &obj_class,
+                              (long)(cert_chain_length + cert_chain - tmp_ptr));
+
+        /* A certificate is a universal, constructed SEQUENCE of definite length, so
+         * V_ASN1_CONSTRUCTED is the only bit in the return value. Check that first, as
+         * ASN1_get_object() does not set the tag and the class when it cannot read the header. */
+        if ((ret != V_ASN1_CONSTRUCTED) ||
+            (obj_class != V_ASN1_UNIVERSAL) || (asn1_tag != V_ASN1_SEQUENCE)) {
             break;
         }
 
         /* Calculate current_cert length;*/
 
-        current_cert_len = tmp_ptr - current_cert + asn1_len;
+        current_cert_len = (size_t)(tmp_ptr - current_cert) + (size_t)asn1_len;
         current_index++;
 
         if (current_index == cert_index) {
