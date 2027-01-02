@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 #include <time.h>
@@ -961,6 +961,46 @@ static void libspdm_test_crypt_x509_construct_certificate_stack(void **state)
     libspdm_x509_stack_free(x509_stack);
 }
 
+/* libspdm_x509_get_cert_from_cert_chain() splits a chain at the SEQUENCE header of each
+ * certificate, without parsing the certificates. */
+static void libspdm_test_crypt_x509_get_cert_from_cert_chain(void **state)
+{
+    /* Two SEQUENCEs stand in for two certificates. */
+    const uint8_t chain[] = { 0x30, 0x00, 0x30, 0x01, 0x00 };
+    const uint8_t application_class[] = { 0x70, 0x00 };
+    const uint8_t context_specific_class[] = { 0xB0, 0x00 };
+    const uint8_t primitive[] = { 0x10, 0x00 };
+    const uint8_t indefinite_length[] = { 0x30, 0x80, 0x00, 0x00 };
+    const uint8_t *cert;
+    size_t cert_len;
+
+    assert_true(libspdm_x509_get_cert_from_cert_chain(chain, sizeof(chain), 0, &cert, &cert_len));
+    assert_ptr_equal(cert, chain);
+    assert_int_equal(cert_len, 2);
+    assert_true(libspdm_x509_get_cert_from_cert_chain(chain, sizeof(chain), -1, &cert, &cert_len));
+    assert_ptr_equal(cert, chain + 2);
+    assert_int_equal(cert_len, 3);
+    assert_false(libspdm_x509_get_cert_from_cert_chain(chain, sizeof(chain), 2, &cert, &cert_len));
+
+    /* A chain that is empty, or that ends inside its first header, holds no certificate. */
+    assert_false(libspdm_x509_get_cert_from_cert_chain(chain, 0, 0, &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(chain, 0, -1, &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(chain, 1, 0, &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(chain, 1, -1, &cert, &cert_len));
+
+    /* Tag number 16 alone does not make a SEQUENCE. A certificate starts with the universal,
+     * constructed tag 0x30 and a definite length. */
+    assert_false(libspdm_x509_get_cert_from_cert_chain(
+                     application_class, sizeof(application_class), 0, &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(
+                     context_specific_class, sizeof(context_specific_class), 0,
+                     &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(
+                     primitive, sizeof(primitive), 0, &cert, &cert_len));
+    assert_false(libspdm_x509_get_cert_from_cert_chain(
+                     indefinite_length, sizeof(indefinite_length), 0, &cert, &cert_len));
+}
+
 void libspdm_dump_hex_str(const uint8_t *buffer, size_t buffer_size)
 {
     size_t index;
@@ -1035,6 +1075,7 @@ int libspdm_crypt_x509_test(void)
         cmocka_unit_test(libspdm_test_crypt_x509_pathlen_constraints),
         cmocka_unit_test(libspdm_test_crypt_x509_name_constraints),
         cmocka_unit_test(libspdm_test_crypt_x509_construct_certificate_stack),
+        cmocka_unit_test(libspdm_test_crypt_x509_get_cert_from_cert_chain),
         cmocka_unit_test(libspdm_test_crypt_x509_ecp384),
         cmocka_unit_test(libspdm_test_crypt_x509_rsa2048),
         cmocka_unit_test(libspdm_test_crypt_x509_rsa3072),
