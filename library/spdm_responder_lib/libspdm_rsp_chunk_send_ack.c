@@ -280,6 +280,18 @@ libspdm_return_t libspdm_get_response_chunk_send(libspdm_context_t *spdm_context
             libspdm_generate_error_response(
                 spdm_context, SPDM_ERROR_CODE_INVALID_REQUEST, 0,
                 &chunk_response_size, chunk_response);
+        } else if ((opcode == SPDM_GET_VERSION) &&
+                   !spdm_context->last_spdm_request_session_id_valid) {
+            /* GET_VERSION is never a large SPDM message, and outside of a session its handler
+             * would reset the context, which zeroes the large message that holds the request.
+             * The ERROR is the response to a GET_VERSION, so its SPDMVersion is 0x10. Within a
+             * session the handler rejects GET_VERSION before it resets anything. */
+            status = LIBSPDM_STATUS_SUCCESS;
+            libspdm_generate_error_response(
+                spdm_context, SPDM_ERROR_CODE_INVALID_REQUEST, 0,
+                &chunk_response_size, chunk_response);
+            ((spdm_error_response_t *)chunk_response)->header.spdm_version =
+                SPDM_MESSAGE_VERSION_10;
         } else if (libspdm_is_request_unexpected_for_mut_auth_encap(
                        spdm_context,
                        spdm_context->last_spdm_request_session_id_valid ?
