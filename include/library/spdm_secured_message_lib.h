@@ -61,6 +61,16 @@ libspdm_session_state_t libspdm_secured_message_get_session_state(
     void *spdm_secured_message_context);
 
 /**
+ * Return session_type of an SPDM secured message context.
+ *
+ * @param  spdm_secured_message_context    A pointer to the SPDM secured message context.
+ *
+ * @return the SPDM session type.
+ */
+libspdm_session_type_t libspdm_secured_message_get_session_type(
+    void *spdm_secured_message_context);
+
+/**
  * Import the Shared Secret to an SPDM secured message context.
  *
  * @param  spdm_secured_message_context  A pointer to the SPDM secured message context.

@@ -61,6 +61,15 @@ void libspdm_secured_message_set_session_type(void *spdm_secured_message_context
     secured_message_context->session_type = session_type;
 }
 
+libspdm_session_type_t
+libspdm_secured_message_get_session_type(void *spdm_secured_message_context)
+{
+    libspdm_secured_message_context_t *secured_message_context;
+
+    secured_message_context = spdm_secured_message_context;
+    return secured_message_context->session_type;
+}
+
 void libspdm_secured_message_set_algorithms(void *spdm_secured_message_context,
                                             spdm_version_number_t version,
                                             spdm_version_number_t secured_message_version,

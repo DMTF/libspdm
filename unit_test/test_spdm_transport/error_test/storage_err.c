@@ -680,7 +680,8 @@ static void libspdm_test_transport_storage_err_case16(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE - 1];
+    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE - 1];
     size_t transport_message_size;
     uint32_t *session_id;
     bool is_app_message;
@@ -694,7 +695,7 @@ static void libspdm_test_transport_storage_err_case16(void **state)
 
     /* {ERROR} The application data ends within the descriptor. */
     libspdm_zero_mem(app_data, sizeof(app_data));
-    app_data[0] = 1;
+    app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES] = 1;
     transport_message_size = build_secured_request(spdm_context, app_data, sizeof(app_data));
 
     rewind_sequence_number(spdm_context, true);
@@ -720,7 +721,8 @@ static void libspdm_test_transport_storage_err_case17(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message)];
+    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message)];
     size_t transport_message_size;
     uint32_t *session_id;
     bool is_app_message;
@@ -764,7 +766,8 @@ static void libspdm_test_transport_storage_err_case18(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE +
+    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE +
                      sizeof(spdm_storage_secured_message_descriptor) + sizeof(m_spdm_message)];
     size_t transport_message_size;
     uint32_t *session_id;
@@ -780,7 +783,7 @@ static void libspdm_test_transport_storage_err_case18(void **state)
 
     /* {ERROR} Num Descriptors is 2. */
     libspdm_zero_mem(app_data, sizeof(app_data));
-    app_data[0] = 2;
+    app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES] = 2;
     transport_message_size = build_secured_request(spdm_context, app_data, sizeof(app_data));
 
     rewind_sequence_number(spdm_context, true);
@@ -1041,7 +1044,9 @@ static void libspdm_test_transport_storage_err_case31(void **state)
     libspdm_return_t status;
     libspdm_test_context_t *spdm_test_context;
     libspdm_context_t *spdm_context;
-    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message)];
+    uint8_t app_data[LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES +
+                     LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE + sizeof(m_spdm_message)];
+    uint8_t *num_descriptors;
     spdm_storage_secured_message_descriptor *descriptor;
     size_t transport_message_size;
     uint32_t *session_id;
@@ -1057,13 +1062,14 @@ static void libspdm_test_transport_storage_err_case31(void **state)
     /* {ERROR} The length is within the application data, but not within the data after the
      * offset. */
     libspdm_zero_mem(app_data, sizeof(app_data));
-    app_data[0] = 1;
-    descriptor = (void *)(app_data + 3);
+    num_descriptors = app_data + LIBSPDM_STORAGE_SECURED_MESSAGE_APP_DATA_RESERVED_BYTES;
+    num_descriptors[0] = 1;
+    descriptor = (void *)(num_descriptors + 4);
     descriptor->desc_type = SPDM_STORAGE_SECURED_MSG_DESCRIPTOR_SPDM;
     descriptor->length = sizeof(m_spdm_message) + 8;
     descriptor->offset = LIBSPDM_STORAGE_SECURED_MESSAGE_NUM_DESCRIPTORS_OFFSET +
                          LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE;
-    libspdm_copy_mem(app_data + LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE,
+    libspdm_copy_mem(num_descriptors + LIBSPDM_STORAGE_SECURED_MESSAGE_DESCRIPTOR_MIN_SIZE,
                      sizeof(m_spdm_message), m_spdm_message, sizeof(m_spdm_message));
     transport_message_size = build_secured_request(spdm_context, app_data, sizeof(app_data));
 
