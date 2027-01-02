@@ -708,6 +708,14 @@ static libspdm_return_t receive_message(
             spdm_response_size = sizeof(spdm_finish_response_t);
             break;
         #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
+        case SPDM_GET_ENCAPSULATED_REQUEST:
+            /* The Responder has no encapsulated request. */
+            spdm_response->spdm_version = spdm_request->spdm_version;
+            spdm_response->request_response_code = SPDM_ERROR;
+            spdm_response->param1 = SPDM_ERROR_CODE_UNEXPECTED_REQUEST;
+            spdm_response->param2 = 0;
+            spdm_response_size = sizeof(spdm_error_response_t);
+            break;
         case SPDM_END_SESSION:
             spdm_response->spdm_version = spdm_request->spdm_version;
             spdm_response->request_response_code = SPDM_END_SESSION_ACK;
@@ -2055,6 +2063,45 @@ static void req_communication_case38(void **state)
     #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (...) */
 }
 
+/**
+ * Test 39: libspdm_send_receive_encap_request in an established session whose KEY_EXCHANGE_RSP
+ *          requested mutual authentication with the encapsulated GET_DIGESTS flow.
+ * Expected Behavior: The Requester sends GET_ENCAPSULATED_REQUEST, as only mutual authentication
+ *                    begins with an implied GET_DIGESTS. The Responder has no encapsulated request,
+ *                    and LIBSPDM_STATUS_SUCCESS is returned.
+ *                    Skipped when KEY_EX_CAP or ENCAP_CAP support is compiled out.
+ **/
+static void req_communication_case39(void **state)
+{
+    #if (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x27;
+
+    set_session_state(spdm_context, LIBSPDM_SESSION_STATE_ESTABLISHED, false);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCAP_CAP;
+    spdm_context->session_info[0].mut_auth_requested =
+        SPDM_KEY_EXCHANGE_RESPONSE_MUT_AUTH_REQUESTED_WITH_GET_DIGESTS;
+
+    status = libspdm_send_receive_encap_request(spdm_context, &m_session_id);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_request_count, 1);
+    assert_true(m_request_is_secured);
+    assert_int_equal(((spdm_message_header_t *)m_request)->request_response_code,
+                     SPDM_GET_ENCAPSULATED_REQUEST);
+
+    libspdm_free_session_id(spdm_context, m_session_id);
+    #else
+    skip();
+    #endif /* (LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) && (LIBSPDM_ENABLE_CAPABILITY_ENCAP_CAP) */
+}
+
 int libspdm_req_communication_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2106,6 +2153,7 @@ int libspdm_req_communication_test(void)
         cmocka_unit_test(req_communication_case36),
         cmocka_unit_test(req_communication_case37),
         cmocka_unit_test(req_communication_case38),
+        cmocka_unit_test(req_communication_case39),
     };
 
     libspdm_test_context_t test_context = {

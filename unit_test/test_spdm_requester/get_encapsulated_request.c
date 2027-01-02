@@ -865,7 +865,7 @@ static void req_get_encapsulated_request_case1(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SEND_FAIL);
     free(data);
 }
@@ -920,7 +920,7 @@ static void req_get_encapsulated_request_case2(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
 }
@@ -978,7 +978,7 @@ static void req_get_encapsulated_request_case4(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_SIZE);
     free(data);
 }
@@ -1032,7 +1032,7 @@ static void req_get_encapsulated_request_case5(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_INVALID_MSG_FIELD);
     free(data);
 }
@@ -1090,7 +1090,7 @@ static void req_get_encapsulated_request_case7(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
 }
@@ -1147,7 +1147,7 @@ static void req_get_encapsulated_request_case8(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_certificate);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
 }
@@ -1208,7 +1208,7 @@ static void req_get_encapsulated_request_case9(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_key_update);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
 }
@@ -1237,7 +1237,7 @@ static void req_get_encapsulated_request_case10(void **state)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
 
     libspdm_register_get_encap_response_func(spdm_context, NULL);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
@@ -1265,7 +1265,7 @@ static void req_get_encapsulated_request_case11(void **state)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
 
     libspdm_register_get_encap_response_func(spdm_context, NULL);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
@@ -1293,7 +1293,7 @@ static void req_get_encapsulated_request_case12(void **state)
         SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCAP_CAP;
 
     libspdm_register_get_encap_response_func(spdm_context, NULL);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
 }
 
@@ -1348,7 +1348,7 @@ static void req_get_encapsulated_request_case13(void **state)
 
     libspdm_register_get_encap_response_func(spdm_context,
                                              libspdm_get_encap_response_endpoint_info);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     free(data);
 }
@@ -1407,7 +1407,7 @@ static void req_get_encapsulated_request_case14(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_RESYNCH_PEER);
     assert_int_equal(spdm_context->connection_info.connection_state,
                      LIBSPDM_CONNECTION_STATE_NOT_STARTED);
@@ -1466,7 +1466,7 @@ static void req_get_encapsulated_request_case15(void **state)
 #endif
 
     libspdm_register_get_encap_response_func(spdm_context, libspdm_get_encap_response_digest);
-    status = libspdm_encapsulated_request(spdm_context, NULL, 0, NULL);
+    status = libspdm_encapsulated_request(spdm_context, NULL, LIBSPDM_ENCAP_FLOW_GENERAL, NULL);
     assert_int_equal(status, LIBSPDM_STATUS_RESYNCH_PEER);
     assert_int_equal(spdm_context->connection_info.connection_state,
                      LIBSPDM_CONNECTION_STATE_NOT_STARTED);
