@@ -694,7 +694,9 @@ static libspdm_return_t libspdm_try_send_receive_finish(
 receive_done:
     libspdm_release_receiver_buffer (spdm_context);
 error:
-    if (status != LIBSPDM_STATUS_BUSY_PEER) {
+    /* Sending or receiving can have freed the session already. */
+    if ((status != LIBSPDM_STATUS_BUSY_PEER) &&
+        (libspdm_get_session_info_via_session_id(spdm_context, session_id) != NULL)) {
         libspdm_free_session_id(spdm_context, session_id);
     }
 

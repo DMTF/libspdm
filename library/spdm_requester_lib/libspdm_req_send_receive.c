@@ -502,7 +502,7 @@ static libspdm_return_t libspdm_handle_large_request(
 
         if (spdm_response->header.request_response_code == SPDM_ERROR
             && spdm_response->header.param1 != SPDM_ERROR_CODE_LARGE_RESPONSE) {
-            status = libspdm_handle_simple_error_response(spdm_context,
+            status = libspdm_handle_simple_error_response(spdm_context, session_id,
                                                           spdm_response->header.param1);
             break;
         }

@@ -53,7 +53,12 @@ libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *se
 /**
  * This function handles simple error code.
  *
+ * For error code DECRYPT_ERROR, end the session: free session id and session key.
+ *
  * @param  spdm_context                  A pointer to the SPDM context.
+ * @param  session_id                    Indicates if it is a secured message protected via SPDM session.
+ *                                       If session_id is NULL, it is a normal message.
+ *                                       If session_id is NOT NULL, it is a secured message.
  * @param  error_code                    Indicate the error code.
  *
  * @retval LIBSPDM_STATUS_NOT_READY_PEER       If the error code is RESPONSE_NOT_READY.
@@ -61,9 +66,11 @@ libspdm_return_t libspdm_receive_response(void *spdm_context, const uint32_t *se
  * @retval LIBSPDM_STATUS_RESET_REQUIRED_PEER  If the error code is RESET_REQUIRED for SET_CERTIFICATE, GET_CSR, or SET_KEY_PAIR_INFO,
  *                                             and the Responder supports the reset.
  * @retval LIBSPDM_STATUS_RESYNCH_PEER         If the error code is REQUEST_RESYNCH.
+ * @retval LIBSPDM_STATUS_SESSION_MSG_ERROR    If the error code is DECRYPT_ERROR and session_id is NOT NULL.
  * @retval LIBSPDM_STATUS_ERROR_PEER           For any other error code.
  **/
 libspdm_return_t libspdm_handle_simple_error_response(libspdm_context_t *spdm_context,
+                                                      const uint32_t *session_id,
                                                       uint8_t error_code);
 
 /**

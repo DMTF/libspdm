@@ -87,7 +87,8 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
         return LIBSPDM_STATUS_INVALID_MSG_FIELD;
     }
     if (spdm_response->request_response_code == SPDM_ERROR) {
-        status = libspdm_handle_simple_error_response(spdm_context, spdm_response->param1);
+        status = libspdm_handle_simple_error_response(spdm_context, session_id,
+                                                      spdm_response->param1);
         return status;
     }
     if (spdm_response->request_response_code != expected_response_code) {
@@ -99,9 +100,15 @@ static libspdm_return_t libspdm_requester_respond_if_ready(libspdm_context_t *sp
 #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
 
 libspdm_return_t libspdm_handle_simple_error_response(libspdm_context_t *spdm_context,
+                                                      const uint32_t *session_id,
                                                       uint8_t error_code)
 {
     spdm_set_certificate_request_t *last_spdm_request;
+
+    if ((error_code == SPDM_ERROR_CODE_DECRYPT_ERROR) && (session_id != NULL)) {
+        libspdm_free_session_id(spdm_context, *session_id);
+        return LIBSPDM_STATUS_SESSION_MSG_ERROR;
+    }
 
     if (error_code == SPDM_ERROR_CODE_RESPONSE_NOT_READY) {
         return LIBSPDM_STATUS_NOT_READY_PEER;
@@ -355,7 +362,7 @@ libspdm_return_t libspdm_handle_error_large_response(
         }
         spdm_response = (void*) (response);
         if (spdm_response->header.request_response_code == SPDM_ERROR) {
-            status = libspdm_handle_simple_error_response(spdm_context,
+            status = libspdm_handle_simple_error_response(spdm_context, session_id,
                                                           spdm_response->header.param1);
             break;
         }
@@ -514,10 +521,7 @@ libspdm_return_t libspdm_handle_error_response_main(
     spdm_response = *response;
     LIBSPDM_ASSERT(spdm_response->request_response_code == SPDM_ERROR);
 
-    if ((spdm_response->param1 == SPDM_ERROR_CODE_DECRYPT_ERROR) && (session_id != NULL)) {
-        libspdm_free_session_id(spdm_context, *session_id);
-        return LIBSPDM_STATUS_SESSION_MSG_ERROR;
-    } else if (spdm_response->param1 == SPDM_ERROR_CODE_RESPONSE_NOT_READY) {
+    if (spdm_response->param1 == SPDM_ERROR_CODE_RESPONSE_NOT_READY) {
         #if LIBSPDM_RESPOND_IF_READY_SUPPORT
         return libspdm_handle_response_not_ready(spdm_context, session_id,
                                                  response_size, response,
@@ -527,6 +531,7 @@ libspdm_return_t libspdm_handle_error_response_main(
         return LIBSPDM_STATUS_NOT_READY_PEER;
         #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
     } else {
-        return libspdm_handle_simple_error_response(spdm_context, spdm_response->param1);
+        return libspdm_handle_simple_error_response(spdm_context, session_id,
+                                                    spdm_response->param1);
     }
 }
