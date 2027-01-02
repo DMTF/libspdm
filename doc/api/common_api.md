@@ -256,6 +256,8 @@ Enumeration value used for the `libspdm_set_data` and/or `libspdm_get_data` func
 - `LIBSPDM_DATA_REQUEST_RETRY_TIMES`
     - Specifies the number of times a Requester will retry a request message if the Responder
       returns a `Busy` error response.
+    - `GET_MEASUREMENTS` is not retried if the L1/L2 transcript already contains messages. See
+      [`libspdm_get_measurement`](requester_api.md#libspdm_get_measurement).
 - `LIBSPDM_DATA_REQUEST_RETRY_DELAY_TIME`
     - Specifies the amount of time to wait before resending a request due to a `Busy` error response
       from the Responder.

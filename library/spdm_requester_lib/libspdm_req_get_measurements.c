@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -143,6 +143,30 @@ bool libspdm_verify_measurement_signature(libspdm_context_t *spdm_context,
 
     LIBSPDM_DEBUG((LIBSPDM_DEBUG_INFO, "!!! verify_measurement_signature - PASS !!!\n"));
     return true;
+}
+
+/**
+ * This function returns if the L1/L2 transcript contains earlier measurement messages.
+ *
+ * @param  spdm_context  A pointer to the SPDM context.
+ * @param  session_info  A pointer to the SPDM session context, or NULL outside of a session.
+ **/
+static bool libspdm_is_message_m_used(const libspdm_context_t *spdm_context,
+                                      const libspdm_session_info_t *session_info)
+{
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    if (session_info == NULL) {
+        return spdm_context->transcript.message_m.buffer_size != 0;
+    } else {
+        return session_info->session_transcript.message_m.buffer_size != 0;
+    }
+#else
+    if (session_info == NULL) {
+        return spdm_context->transcript.digest_context_l1l2 != NULL;
+    } else {
+        return session_info->session_transcript.digest_context_l1l2 != NULL;
+    }
+#endif
 }
 
 /**
@@ -761,6 +785,12 @@ static libspdm_return_t libspdm_try_get_measurement(libspdm_context_t *spdm_cont
 receive_done:
     if ((status != LIBSPDM_STATUS_SUCCESS) &&
         (status != LIBSPDM_STATUS_NOT_READY_PEER)) {
+        if ((status == LIBSPDM_STATUS_BUSY_PEER) &&
+            libspdm_is_message_m_used(spdm_context, session_info)) {
+            /* The signature of a retried request would not cover the measurements that were received
+             * before. Do not retry and tell the Integrator. */
+            status = LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET;
+        }
         libspdm_reset_message_m(spdm_context, session_info);
     }
     libspdm_release_receiver_buffer (spdm_context);

@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -149,6 +149,11 @@ typedef uint32_t libspdm_return_t;
 /* A parameter passed by the Integrator was overridden. */
 #define LIBSPDM_STATUS_OVERRIDDEN_PARAMETER \
     LIBSPDM_STATUS_CONSTRUCT(LIBSPDM_SEVERITY_WARNING, LIBSPDM_SOURCE_CORE, 0x0014)
+
+/* The peer is busy, and the L1/L2 transcript was reset. Measurements that were received before
+ * without a signature are not covered by a later signature and must be requested again. */
+#define LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET \
+    LIBSPDM_STATUS_CONSTRUCT(LIBSPDM_SEVERITY_ERROR, LIBSPDM_SOURCE_CORE, 0x0015)
 
 /* - Cryptography Errors - */
 

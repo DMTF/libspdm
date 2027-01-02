@@ -193,6 +193,12 @@ Refer to spdm_client_init() in [spdm_requester_spdm.c](https://github.com/DMTF/s
    4.2, Send `GET_MEASUREMENTS` to get measurement one by one. Each call sets `number_of_blocks` to
    the number of blocks in its response, and `measurement_record_length` is the size of
    `measurement_record` on input, so save the total first and reset the length before each call.
+
+   Only the last call requests a signature, which covers the messages of all these calls. Do not use
+   the measurements before the last call was successful. If a call fails, which includes
+   `LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET`, discard the measurements and start again with step
+   4.1. Do not send other requests between these calls. See
+   [`libspdm_get_measurement`](api/requester_api.md#libspdm_get_measurement) for the details.
    ```C
    total_number_of_blocks = number_of_blocks;
    for (index = 1; index <= total_number_of_blocks; index++) {
@@ -200,7 +206,7 @@ Refer to spdm_client_init() in [spdm_requester_spdm.c](https://github.com/DMTF/s
        request_attribute = SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE;
      }
      measurement_record_length = sizeof(measurement_record);
-     libspdm_get_measurement (
+     status = libspdm_get_measurement (
        spdm_context,
        NULL,
        request_attribute,
@@ -210,6 +216,9 @@ Refer to spdm_client_init() in [spdm_requester_spdm.c](https://github.com/DMTF/s
        &number_of_blocks,
        &measurement_record_length,
        measurement_record);
+     if (LIBSPDM_STATUS_IS_ERROR(status)) {
+       break; // discard the measurements and start again with step 4.1
+     }
    }
    ```
 

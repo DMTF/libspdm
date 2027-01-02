@@ -1,6 +1,6 @@
 /**
  *  Copyright Notice:
- *  Copyright 2021-2026 DMTF. All rights reserved.
+ *  Copyright 2021-2027 DMTF. All rights reserved.
  *  License: BSD 3-Clause License. For full text see link: https://github.com/DMTF/libspdm/blob/main/LICENSE.md
  **/
 
@@ -407,6 +407,8 @@ static libspdm_return_t send_message(
         libspdm_copy_mem(m_libspdm_local_buffer, sizeof(m_libspdm_local_buffer),
                          (const uint8_t *)request + header_size, message_size);
         m_libspdm_local_buffer_size += message_size;
+        return LIBSPDM_STATUS_SUCCESS;
+    case 0x26:
         return LIBSPDM_STATUS_SUCCESS;
     default:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -1439,12 +1441,10 @@ static libspdm_return_t receive_message(
         .measurement_size =
             (uint16_t)(sizeof(spdm_measurement_block_dmtf_header_t) +
                        libspdm_get_measurement_hash_size( g_libspdm_use_measurement_hash_algo));
-        libspdm_write_uint16((uint8_t *)spdm_response +
-                             sizeof(spdm_measurements_response_t) +
-                             sizeof(spdm_measurement_block_dmtf_t) +
-                             libspdm_get_measurement_hash_size( g_libspdm_use_measurement_hash_algo), 0);
         ptr = (uint8_t *)spdm_response + spdm_response_size - SPDM_NONCE_SIZE - sizeof(uint16_t);
         libspdm_get_random_number(SPDM_NONCE_SIZE,ptr);
+        ptr += SPDM_NONCE_SIZE;
+        libspdm_write_uint16(ptr, 0);
         libspdm_transport_test_encode_message(spdm_context, NULL, false,
                                               false, spdm_response_size,
                                               spdm_response, response_size,
@@ -2455,6 +2455,43 @@ static libspdm_return_t receive_message(
                                               false, spdm_response_size,
                                               spdm_response, response_size,
                                               response);
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
+    case 0x26: {
+        spdm_error_response_t *spdm_response;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        uint32_t session_id;
+        libspdm_session_info_t *session_info;
+        uint8_t *scratch_buffer;
+        size_t scratch_buffer_size;
+
+        session_id = 0xFFFFFFFF;
+        session_info = libspdm_get_session_info_via_session_id(spdm_context, session_id);
+        if (session_info == NULL) {
+            return LIBSPDM_STATUS_RECEIVE_FAIL;
+        }
+
+        /* For a secured message, the plaintext is in the scratch buffer. */
+        libspdm_get_scratch_buffer (spdm_context, (void **)&scratch_buffer, &scratch_buffer_size);
+        spdm_response_size = sizeof(spdm_error_response_t);
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        spdm_response = (void *)(scratch_buffer + transport_header_size);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_11;
+        spdm_response->header.request_response_code = SPDM_ERROR;
+        spdm_response->header.param1 = SPDM_ERROR_CODE_BUSY;
+        spdm_response->header.param2 = 0;
+
+        libspdm_transport_test_encode_message(spdm_context, &session_id, false,
+                                              false, spdm_response_size,
+                                              spdm_response, response_size,
+                                              response);
+        /* WALKAROUND: If just use single context to encode message and then decode message */
+        ((libspdm_secured_message_context_t
+          *)(session_info->secured_message_context))
+        ->application_secret.response_data_sequence_number--;
     }
         return LIBSPDM_STATUS_SUCCESS;
 
@@ -4249,6 +4286,164 @@ static void req_get_measurements_err_case37(void **state)
 {
 }
 
+/**
+ * Sets the connection up for the tests of a Busy response with retries.
+ *
+ * @param  meas_cap  The value of MEAS_CAP of the Responder.
+ **/
+static void set_up_busy_retry(libspdm_context_t *spdm_context, uint32_t meas_cap)
+{
+    spdm_context->retry_times = 3;
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_11 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->connection_info.capability.flags &= ~SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP;
+    spdm_context->connection_info.capability.flags |= meas_cap;
+    spdm_context->connection_info.algorithm.measurement_spec = g_libspdm_use_measurement_spec;
+    spdm_context->connection_info.algorithm.measurement_hash_algo =
+        g_libspdm_use_measurement_hash_algo;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->local_context.algorithm.measurement_spec = SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+    libspdm_reset_message_m(spdm_context, NULL);
+}
+
+/**
+ * Test 38: the Responder always returns Busy for a request with a signature, buffer M already
+ * contains messages, and retries are enabled.
+ * Expected Behavior: get a LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET return code without a retry,
+ * with an empty transcript.message_m. The next request can be retried again.
+ **/
+static void req_get_measurements_err_case38(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t number_of_block;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE];
+    uint8_t request_attribute;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5;
+    set_up_busy_retry(spdm_context, SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG);
+    libspdm_unit_test_append_message_m(spdm_context, NULL);
+
+    request_attribute = SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE;
+
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, NULL, request_attribute, 1, 0, NULL,
+                                     &number_of_block, &measurement_record_length,
+                                     measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, NULL, request_attribute, 1, 0, NULL,
+                                     &number_of_block, &measurement_record_length,
+                                     measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+}
+
+/**
+ * Test 39: the Responder cannot sign measurements (MEAS_CAP = 01b). It returns a measurement, and
+ * then always Busy. Retries are enabled.
+ * Expected Behavior: the second request is retried, and get a LIBSPDM_STATUS_BUSY_PEER return code.
+ **/
+static void req_get_measurements_err_case39(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint8_t number_of_block;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE];
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    set_up_busy_retry(spdm_context, SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_NO_SIG);
+
+    spdm_test_context->case_id = 0x16;
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, NULL, 0, 1, 0, NULL, &number_of_block,
+                                     &measurement_record_length, measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    spdm_test_context->case_id = 0x5;
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, NULL, 0, 1, 0, NULL, &number_of_block,
+                                     &measurement_record_length, measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER);
+}
+
+/**
+ * Test 40: the same as test 38, but in a session. Buffer M of the session contains messages, while
+ * the one of the connection is empty.
+ * Expected Behavior: get a LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET return code without a retry,
+ * with an empty message_m of the session. The next request can be retried again.
+ *
+ * Skipped if LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP and LIBSPDM_ENABLE_CAPABILITY_PSK_CAP are both
+ * disabled or LIBSPDM_AEAD_AES_256_GCM_SUPPORT is disabled, as the case runs in a session that
+ * uses AES-256-GCM.
+ **/
+static void req_get_measurements_err_case40(void **state)
+{
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    uint32_t session_id;
+    libspdm_session_info_t *session_info;
+    uint8_t number_of_block;
+    uint32_t measurement_record_length;
+    uint8_t measurement_record[LIBSPDM_MAX_MEASUREMENT_RECORD_SIZE];
+    uint8_t request_attribute;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x26;
+    set_up_busy_retry(spdm_context, SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG);
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_PSK_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->local_context.capability.flags |=
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_PSK_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP |
+        SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+    session_id = 0xFFFFFFFF;
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
+    libspdm_unit_test_append_message_m(spdm_context, session_info);
+
+    request_attribute = SPDM_GET_MEASUREMENTS_REQUEST_ATTRIBUTES_GENERATE_SIGNATURE;
+
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, &session_id, request_attribute, 1, 0, NULL,
+                                     &number_of_block, &measurement_record_length,
+                                     measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER_TRANSCRIPT_RESET);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+
+    measurement_record_length = sizeof(measurement_record);
+    status = libspdm_get_measurement(spdm_context, &session_id, request_attribute, 1, 0, NULL,
+                                     &number_of_block, &measurement_record_length,
+                                     measurement_record);
+    assert_int_equal(status, LIBSPDM_STATUS_BUSY_PEER);
+    assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, session_info));
+#else
+    skip();
+#endif
+}
+
 int libspdm_req_get_measurements_error_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -4289,6 +4484,9 @@ int libspdm_req_get_measurements_error_test(void)
         cmocka_unit_test(req_get_measurements_err_case35),
         cmocka_unit_test(req_get_measurements_err_case36),
         cmocka_unit_test(req_get_measurements_err_case37),
+        cmocka_unit_test(req_get_measurements_err_case38),
+        cmocka_unit_test(req_get_measurements_err_case39),
+        cmocka_unit_test(req_get_measurements_err_case40),
     };
 
     libspdm_test_context_t test_context = {
