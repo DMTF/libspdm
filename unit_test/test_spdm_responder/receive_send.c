@@ -3046,6 +3046,91 @@ static void rsp_receive_send_case34(void **state)
 }
 
 
+/**
+ * Test 35: the Responder refuses a request outside of a session.
+ * Expected behavior: the transcripts are the same as if the request had been successful, as the
+ * Requester applies the transcript rules when it issues the request.
+ **/
+static void rsp_receive_send_case35(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    void *response;
+    spdm_message_header_t *spdm_response;
+    spdm_message_header_t spdm_request;
+    void *message;
+    size_t message_size;
+    size_t index;
+    const struct {
+        uint8_t request_code;
+        bool is_m1m2_reset;
+    } test_vectors[] = {
+        { SPDM_GET_DIGESTS, true },
+        /* GET_CERTIFICATE is part of M1/M2. */
+        { SPDM_GET_CERTIFICATE, false },
+        { SPDM_GET_MEASUREMENTS, true },
+        { SPDM_HEARTBEAT, true },
+        /* libspdm has no handler for this request code. */
+        { 0x00, true },
+    };
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 35;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    /* The Responder refuses GET_DIGESTS and GET_CERTIFICATE without CERT_CAP, and
+     * GET_MEASUREMENTS as no measurement specification is negotiated. */
+    spdm_context->local_context.capability.flags =
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MEAS_CAP_SIG;
+    spdm_context->connection_info.algorithm.measurement_spec = 0;
+
+    libspdm_zero_mem(&spdm_request, sizeof(spdm_request));
+    spdm_request.spdm_version = SPDM_MESSAGE_VERSION_12;
+
+    for (index = 0; index < LIBSPDM_ARRAY_SIZE(test_vectors); index++) {
+        libspdm_reset_message_b(spdm_context);
+        libspdm_reset_message_m(spdm_context, NULL);
+        status = libspdm_append_message_b(spdm_context, &spdm_request, sizeof(spdm_request));
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        libspdm_unit_test_append_message_m(spdm_context, NULL);
+        spdm_context->connection_info.digest_transcript_window_closed = false;
+
+        spdm_request.request_response_code = test_vectors[index].request_code;
+        libspdm_copy_mem(spdm_context->last_spdm_request,
+                         libspdm_get_scratch_buffer_last_spdm_request_capacity(spdm_context),
+                         &spdm_request, sizeof(spdm_request));
+        spdm_context->last_spdm_request_size = sizeof(spdm_request);
+
+        status = libspdm_acquire_sender_buffer(spdm_context, &message_size, &message);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        response = message;
+        response_size = message_size;
+        status = libspdm_build_response(spdm_context, NULL, false, &response_size, &response);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        spdm_response = (void *)((uint8_t *)message +
+                                 spdm_context->local_context.capability.transport_header_size);
+        assert_int_equal(spdm_response->request_response_code, SPDM_ERROR);
+        libspdm_release_sender_buffer(spdm_context);
+
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+        assert_int_equal(spdm_context->transcript.message_b.buffer_size == 0,
+                         test_vectors[index].is_m1m2_reset);
+#else
+        assert_int_equal(spdm_context->transcript.digest_context_m1m2 == NULL,
+                         test_vectors[index].is_m1m2_reset);
+#endif
+        assert_true(libspdm_unit_test_is_message_m_empty(spdm_context, NULL));
+        assert_int_equal(spdm_context->connection_info.digest_transcript_window_closed,
+                         test_vectors[index].request_code != SPDM_GET_DIGESTS);
+    }
+}
+
 int libspdm_rsp_receive_send_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -3170,6 +3255,9 @@ int libspdm_rsp_receive_send_test(void)
                                libspdm_unit_test_reset_context),
         /* A chunked FINISH_RSP establishes the session after its last chunk */
         cmocka_unit_test_setup(rsp_receive_send_case34,
+                               libspdm_unit_test_reset_context),
+        /* A request that the Responder refuses resets the transcripts */
+        cmocka_unit_test_setup(rsp_receive_send_case35,
                                libspdm_unit_test_reset_context),
     };
 

@@ -559,6 +559,37 @@ bool libspdm_is_request_unexpected_for_mut_auth_encap(libspdm_context_t *spdm_co
     return false;
 }
 
+void libspdm_reset_transcripts_via_request(libspdm_context_t *spdm_context,
+                                           const uint32_t *session_id, uint8_t request_code)
+{
+    void *session_info;
+
+    switch (request_code) {
+    case SPDM_CHUNK_SEND:
+    case SPDM_CHUNK_GET:
+    case SPDM_RESPOND_IF_READY:
+        /* These transfer or repeat another request, which has its own rules. */
+        return;
+    case SPDM_GET_ENCAPSULATED_REQUEST:
+    case SPDM_DELIVER_ENCAPSULATED_RESPONSE:
+        /* The session of the flow can differ from the session of the message, so the handlers of
+         * these requests reset the transcripts. */
+        return;
+    default:
+        break;
+    }
+
+    session_info = NULL;
+    if (session_id != NULL) {
+        session_info = libspdm_get_session_info_via_session_id(spdm_context, *session_id);
+    } else if (request_code == SPDM_FINISH) {
+        /* FINISH belongs to the session even if the handshake is in the clear. */
+        session_info = libspdm_get_session_info_via_session_id(spdm_context,
+                                                               spdm_context->latest_session_id);
+    }
+    libspdm_reset_message_buffer_via_request_code(spdm_context, session_info, request_code);
+}
+
 libspdm_return_t libspdm_build_response(void *spdm_context, const uint32_t *session_id,
                                         bool is_app_message,
                                         size_t *response_size,
@@ -735,12 +766,17 @@ libspdm_return_t libspdm_build_response(void *spdm_context, const uint32_t *sess
                 status = libspdm_generate_error_response(
                     context, reject_error_code, 0, &my_response_size, my_response);
             } else {
+                libspdm_reset_transcripts_via_request(
+                    context, session_id, spdm_request->request_response_code);
                 status = get_response_func(
                     context,
                     context->last_spdm_request_size,
                     context->last_spdm_request,
                     &my_response_size, my_response);
             }
+        } else {
+            libspdm_reset_transcripts_via_request(
+                context, session_id, spdm_request->request_response_code);
         }
     }
     if (is_app_message || (get_response_func == NULL)) {

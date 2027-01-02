@@ -2599,6 +2599,96 @@ static void rsp_chunk_send_ack_case28(void **state)
     rsp_chunk_send_ack_empty_chunk(state, 28, SPDM_CHUNK_SEND_REQUEST_ATTRIBUTE_LAST_CHUNK);
 }
 
+/**
+ * Test 29: a large SET_CERTIFICATE request is delivered by CHUNK_SEND, and the Responder refuses
+ * it as it does not support SET_CERT_CAP.
+ * Expected Behavior: the last CHUNK_SEND_ACK carries ERROR(UnsupportedRequest), and message_b is
+ * reset, as the Requester resets it when it issues the request.
+ **/
+static void rsp_chunk_send_ack_case29(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t request_size;
+    size_t response_size;
+    uint8_t request[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    uint8_t large_request[CHUNK_SEND_ACK_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE * 2];
+    spdm_message_header_t *spdm_request;
+    spdm_chunk_send_request_t *chunk_send_request;
+    spdm_error_response_t *error_response;
+    uint32_t bytes_sent;
+    uint16_t chunk_seq_no;
+    size_t header_size;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 29;
+
+    libspdm_test_responder_chunk_send_ack_setup_algo_state(spdm_context);
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_NEGOTIATED;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+
+    libspdm_zero_mem(large_request, sizeof(large_request));
+    spdm_request = (void *)large_request;
+    spdm_request->spdm_version = SPDM_MESSAGE_VERSION_12;
+    spdm_request->request_response_code = SPDM_SET_CERTIFICATE;
+
+    libspdm_reset_message_b(spdm_context);
+    status = libspdm_append_message_b(spdm_context, large_request, sizeof(spdm_message_header_t));
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    bytes_sent = 0;
+    chunk_seq_no = 0;
+    do {
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+        assert_int_not_equal(spdm_context->transcript.message_b.buffer_size, 0);
+#else
+        assert_non_null(spdm_context->transcript.digest_context_m1m2);
+#endif
+        libspdm_zero_mem(request, sizeof(request));
+        chunk_send_request = (void *)request;
+        chunk_send_request->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+        chunk_send_request->header.request_response_code = SPDM_CHUNK_SEND;
+        chunk_send_request->header.param2 = (uint8_t)spdm_test_context->case_id;
+        chunk_send_request->chunk_seq_no = chunk_seq_no;
+        header_size = sizeof(spdm_chunk_send_request_t);
+        if (chunk_seq_no == 0) {
+            libspdm_write_uint32(request + header_size, sizeof(large_request));
+            header_size += sizeof(uint32_t);
+        }
+        chunk_send_request->chunk_size = (uint32_t)LIBSPDM_MIN(
+            sizeof(large_request) - bytes_sent,
+            CHUNK_SEND_ACK_RESPONDER_UNIT_TEST_DATA_TRANSFER_SIZE - header_size);
+        libspdm_copy_mem(request + header_size, sizeof(request) - header_size,
+                         large_request + bytes_sent, chunk_send_request->chunk_size);
+        request_size = header_size + chunk_send_request->chunk_size;
+        bytes_sent += chunk_send_request->chunk_size;
+        if (bytes_sent == sizeof(large_request)) {
+            chunk_send_request->header.param1 = SPDM_CHUNK_SEND_REQUEST_ATTRIBUTE_LAST_CHUNK;
+        }
+
+        response_size = sizeof(response);
+        status = libspdm_get_response_chunk_send(spdm_context, request_size, request,
+                                                 &response_size, response);
+        assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+        chunk_seq_no++;
+    } while (bytes_sent < sizeof(large_request));
+
+    assert_int_equal(response_size, sizeof(spdm_chunk_send_ack_response_t) +
+                     sizeof(spdm_error_response_t));
+    error_response = (void *)(response + sizeof(spdm_chunk_send_ack_response_t));
+    assert_int_equal(error_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(error_response->header.param1, SPDM_ERROR_CODE_UNSUPPORTED_REQUEST);
+    assert_int_equal(error_response->header.param2, SPDM_SET_CERTIFICATE);
+#if LIBSPDM_RECORD_TRANSCRIPT_DATA_SUPPORT
+    assert_int_equal(spdm_context->transcript.message_b.buffer_size, 0);
+#else
+    assert_null(spdm_context->transcript.digest_context_m1m2);
+#endif
+}
+
 int libspdm_rsp_chunk_send_ack_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -2666,6 +2756,9 @@ int libspdm_rsp_chunk_send_ack_test(void)
         /* Request has ChunkSize 0, with LastChunk clear and then set */
         cmocka_unit_test(rsp_chunk_send_ack_case27),
         cmocka_unit_test(rsp_chunk_send_ack_case28),
+        /* A large request that the Responder refuses resets message_b */
+        cmocka_unit_test_setup(rsp_chunk_send_ack_case29,
+                               libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
