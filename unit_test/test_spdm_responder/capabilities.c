@@ -536,6 +536,49 @@ static void rsp_capabilities_case4(void **state)
     assert_int_equal(spdm_context->response_state, LIBSPDM_RESPONSE_STATE_NEED_RESYNC);
 }
 
+#if LIBSPDM_RESPOND_IF_READY_SUPPORT
+/**
+ * Test 5: receiving a GET_CAPABILITIES request before an SPDM version is selected, while the
+ * Responder is not ready.
+ * Expected behavior: the Responder produces an ERROR message indicating the ResponseNotReady, which
+ * is sent in SPDM 1.0.
+ **/
+static void rsp_capabilities_case5(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_error_response_t *spdm_response;
+    spdm_error_data_response_not_ready_t *error_data;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x5;
+    spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NOT_READY;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_capabilities(
+        spdm_context, m_libspdm_get_capabilities_request4_size,
+        &m_libspdm_get_capabilities_request4, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size,
+                     sizeof(spdm_error_response_t) +
+                     sizeof(spdm_error_data_response_not_ready_t));
+    spdm_response = (void *)response;
+    error_data = (spdm_error_data_response_not_ready_t *)(spdm_response + 1);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
+    assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_RESPONSE_NOT_READY);
+    assert_int_equal(spdm_response->header.param2, 0);
+    assert_int_equal(spdm_context->response_state, LIBSPDM_RESPONSE_STATE_NOT_READY);
+    assert_int_equal(error_data->request_code, SPDM_GET_CAPABILITIES);
+}
+#endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
+
 static void rsp_capabilities_case6(void **state)
 {
     libspdm_return_t status;
@@ -583,6 +626,7 @@ static void rsp_capabilities_case7(void **state)
     spdm_test_context->case_id = 0x7;
     spdm_context->response_state = LIBSPDM_RESPONSE_STATE_NORMAL;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -591,8 +635,7 @@ static void rsp_capabilities_case7(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request7.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -710,6 +753,7 @@ static void rsp_capabilities_case11(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xB;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     libspdm_zero_mem(&request, sizeof(request));
     request.header.spdm_version = SPDM_MESSAGE_VERSION_12;
@@ -722,6 +766,7 @@ static void rsp_capabilities_case11(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -748,6 +793,7 @@ static void rsp_capabilities_case12(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xC;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     libspdm_zero_mem(&request, sizeof(request));
     request.header.spdm_version = SPDM_MESSAGE_VERSION_11;
@@ -762,6 +808,7 @@ static void rsp_capabilities_case12(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -780,6 +827,7 @@ static void rsp_capabilities_case13(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xd;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -788,8 +836,7 @@ static void rsp_capabilities_case13(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request9.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -808,6 +855,7 @@ static void rsp_capabilities_case14(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xe;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -816,8 +864,7 @@ static void rsp_capabilities_case14(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request10.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -836,6 +883,7 @@ static void rsp_capabilities_case15(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0xf;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -844,8 +892,7 @@ static void rsp_capabilities_case15(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request11.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -864,6 +911,7 @@ static void rsp_capabilities_case16(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x10;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -872,8 +920,7 @@ static void rsp_capabilities_case16(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request12.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -892,6 +939,7 @@ static void rsp_capabilities_case17(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x11;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -900,8 +948,7 @@ static void rsp_capabilities_case17(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request13.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -920,6 +967,7 @@ static void rsp_capabilities_case18(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x12;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     libspdm_reset_message_a(spdm_context);
 
@@ -930,8 +978,7 @@ static void rsp_capabilities_case18(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request14.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -950,6 +997,7 @@ static void rsp_capabilities_case19(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x13;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -958,8 +1006,7 @@ static void rsp_capabilities_case19(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request15.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -978,6 +1025,7 @@ static void rsp_capabilities_case20(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x14;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -986,8 +1034,7 @@ static void rsp_capabilities_case20(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request16.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -1160,6 +1207,7 @@ static void rsp_capabilities_case25(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x19;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -1168,8 +1216,7 @@ static void rsp_capabilities_case25(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request25.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -1188,6 +1235,7 @@ static void rsp_capabilities_case26(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x1A;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
@@ -1196,8 +1244,7 @@ static void rsp_capabilities_case26(void **state)
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     assert_int_equal(response_size, sizeof(spdm_error_response_t));
     spdm_response = (void *)response;
-    assert_int_equal(m_libspdm_get_capabilities_request26.header.spdm_version,
-                     spdm_response->header.spdm_version);
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
     assert_int_equal(spdm_response->header.param2, 0);
@@ -1664,12 +1711,14 @@ static void rsp_capabilities_case39(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x27;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
 
     libspdm_zero_mem(&request, sizeof(request));
     request.header.spdm_version = SPDM_MESSAGE_VERSION_13;
     request.header.request_response_code = SPDM_GET_CAPABILITIES;
     request.header.param1 = SPDM_GET_CAPABILITIES_REQUEST_PARAM1_SUPPORTED_ALGORITHMS;
-    request.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP;
+    request.flags = SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CERT_CAP |
+                    SPDM_GET_CAPABILITIES_REQUEST_FLAGS_CHAL_CAP;
     request.data_transfer_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
     request.max_spdm_msg_size = LIBSPDM_MAX_SPDM_MSG_SIZE;
 
@@ -1678,6 +1727,7 @@ static void rsp_capabilities_case39(void **state)
                                                &request, &response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_INVALID_REQUEST);
 }
 
@@ -1782,15 +1832,17 @@ static void rsp_capabilities_case41(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x29;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
     spdm_context->transcript.message_a.buffer_size =
         spdm_context->transcript.message_a.max_buffer_size;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
-        spdm_context, m_libspdm_get_capabilities_request1_size,
-        &m_libspdm_get_capabilities_request1, &response_size, response);
+        spdm_context, m_libspdm_get_capabilities_request4_size,
+        &m_libspdm_get_capabilities_request4, &response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_UNSPECIFIED);
 
@@ -1814,16 +1866,18 @@ static void rsp_capabilities_case42(void **state)
     spdm_context = spdm_test_context->spdm_context;
     spdm_test_context->case_id = 0x2A;
     spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
     spdm_context->transcript.message_a.buffer_size =
         spdm_context->transcript.message_a.max_buffer_size -
-        m_libspdm_get_capabilities_request1_size;
+        m_libspdm_get_capabilities_request4_size;
 
     response_size = sizeof(response);
     status = libspdm_get_response_capabilities(
-        spdm_context, m_libspdm_get_capabilities_request1_size,
-        &m_libspdm_get_capabilities_request1, &response_size, response);
+        spdm_context, m_libspdm_get_capabilities_request4_size,
+        &m_libspdm_get_capabilities_request4, &response_size, response);
     assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
     spdm_response = (void *)response;
+    assert_int_equal(spdm_response->header.spdm_version, SPDM_MESSAGE_VERSION_10);
     assert_int_equal(spdm_response->header.request_response_code, SPDM_ERROR);
     assert_int_equal(spdm_response->header.param1, SPDM_ERROR_CODE_UNSPECIFIED);
 
@@ -1870,6 +1924,53 @@ static void rsp_capabilities_case43(void **state)
     free(request);
 }
 
+/**
+ * Test 44: an SPDM 1.2 GET_CAPABILITIES request fails, and then an SPDM 1.1 one succeeds.
+ * Expected behavior: the failed request does not select a version, so its ERROR response is sent in
+ * SPDM 1.0. The successful request selects SPDM 1.1.
+ **/
+static void rsp_capabilities_case44(void **state)
+{
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+    size_t response_size;
+    uint8_t response[LIBSPDM_MAX_SPDM_MSG_SIZE];
+    spdm_message_header_t *spdm_response;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0x2C;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AFTER_VERSION;
+    spdm_context->connection_info.version = 0;
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_capabilities(
+        spdm_context, m_libspdm_get_capabilities_request26_size,
+        &m_libspdm_get_capabilities_request26, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(response_size, sizeof(spdm_error_response_t));
+    spdm_response = (void *)response;
+    assert_int_equal(spdm_response->spdm_version, SPDM_MESSAGE_VERSION_10);
+    assert_int_equal(spdm_response->request_response_code, SPDM_ERROR);
+    assert_int_equal(spdm_response->param1, SPDM_ERROR_CODE_INVALID_REQUEST);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_VERSION);
+    assert_int_equal(spdm_context->connection_info.version, 0);
+
+    response_size = sizeof(response);
+    status = libspdm_get_response_capabilities(
+        spdm_context, m_libspdm_get_capabilities_request4_size,
+        &m_libspdm_get_capabilities_request4, &response_size, response);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(spdm_response->spdm_version, SPDM_MESSAGE_VERSION_11);
+    assert_int_equal(spdm_response->request_response_code, SPDM_CAPABILITIES);
+    assert_int_equal(spdm_context->connection_info.connection_state,
+                     LIBSPDM_CONNECTION_STATE_AFTER_CAPABILITIES);
+    assert_int_equal(spdm_context->connection_info.version,
+                     SPDM_MESSAGE_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT);
+}
+
 int libspdm_rsp_capabilities_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -1881,6 +1982,10 @@ int libspdm_rsp_capabilities_test(void)
         cmocka_unit_test(rsp_capabilities_case3),
         /* response_state: LIBSPDM_RESPONSE_STATE_NEED_RESYNC*/
         cmocka_unit_test(rsp_capabilities_case4),
+        #if LIBSPDM_RESPOND_IF_READY_SUPPORT
+        /* response_state: LIBSPDM_RESPONSE_STATE_NOT_READY*/
+        cmocka_unit_test(rsp_capabilities_case5),
+        #endif /* LIBSPDM_RESPOND_IF_READY_SUPPORT */
         /* connection_state Check*/
         cmocka_unit_test(rsp_capabilities_case6),
         /* Invalid requester capabilities flag (random flag)*/
@@ -1943,6 +2048,8 @@ int libspdm_rsp_capabilities_test(void)
         cmocka_unit_test(rsp_capabilities_case41),
         cmocka_unit_test(rsp_capabilities_case42),
         cmocka_unit_test(rsp_capabilities_case43),
+        /* A failed request does not select an SPDM version */
+        cmocka_unit_test(rsp_capabilities_case44),
     };
 
     libspdm_test_context_t test_context = {
