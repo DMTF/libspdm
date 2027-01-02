@@ -10,7 +10,58 @@
 
 #if LIBSPDM_ENABLE_CAPABILITY_SET_CERT_CAP
 
+static const uint32_t m_session_id = 0xFFFFFFFF;
+static uint8_t m_spdm_request_buffer[LIBSPDM_SENDER_BUFFER_SIZE];
 static size_t m_request_count;
+
+/* Check that a request of cases 13 and 14 is sent in the session. */
+static libspdm_return_t send_message_in_session(
+    void *spdm_context, size_t request_size, const void *request, uint32_t case_id)
+{
+    libspdm_return_t status;
+    libspdm_session_info_t *session_info;
+    uint32_t *session_id;
+    bool is_app_message;
+    const spdm_message_header_t *spdm_request;
+    void *request_buffer;
+    size_t request_buffer_size;
+    uint8_t message_buffer[LIBSPDM_SENDER_BUFFER_SIZE];
+
+    /* Workaround request being const. */
+    libspdm_copy_mem(message_buffer, sizeof(message_buffer), request, request_size);
+
+    session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
+    assert_non_null(session_info);
+
+    /* Workaround: Use single context to encode message and then decode message. */
+    ((libspdm_secured_message_context_t *)(session_info->secured_message_context))->
+    application_secret.request_data_sequence_number--;
+
+    session_id = NULL;
+    request_buffer = m_spdm_request_buffer;
+    request_buffer_size = sizeof(m_spdm_request_buffer);
+    status = libspdm_transport_test_decode_message(spdm_context, &session_id,
+                                                   &is_app_message, true,
+                                                   request_size, message_buffer,
+                                                   &request_buffer_size, &request_buffer);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+
+    /* Every request, including RESPOND_IF_READY, is sent in the session. */
+    assert_non_null(session_id);
+    assert_int_equal(libspdm_read_uint32((const uint8_t *)session_id), m_session_id);
+
+    spdm_request = request_buffer;
+    if (m_request_count == 1) {
+        assert_int_equal(spdm_request->request_response_code, SPDM_SET_CERTIFICATE);
+    } else {
+        assert_int_equal(case_id, 0xD);
+        assert_int_equal(spdm_request->request_response_code, SPDM_RESPOND_IF_READY);
+        assert_int_equal(spdm_request->param1, SPDM_SET_CERTIFICATE);
+        assert_int_equal(spdm_request->param2, 1);
+    }
+
+    return LIBSPDM_STATUS_SUCCESS;
+}
 
 static libspdm_return_t send_message(
     void *spdm_context, size_t request_size, const void *request, uint64_t timeout)
@@ -26,12 +77,17 @@ static libspdm_return_t send_message(
 
     m_request_count++;
 
+    spdm_test_context = libspdm_get_test_context();
+    if ((spdm_test_context->case_id == 0xD) || (spdm_test_context->case_id == 0xE)) {
+        return send_message_in_session(spdm_context, request_size, request,
+                                       spdm_test_context->case_id);
+    }
+
     memcpy(message_buffer, request, request_size);
     libspdm_transport_test_decode_message(spdm_context, &session_id, &is_app_message, true,
                                           request_size, message_buffer, &app_message_size,
                                           (void **)&app_message);
 
-    spdm_test_context = libspdm_get_test_context();
     switch (spdm_test_context->case_id) {
     case 0x1:
         return LIBSPDM_STATUS_SEND_FAIL;
@@ -294,6 +350,57 @@ static libspdm_return_t receive_message(
                                               false, spdm_response_size,
                                               spdm_response, response_size,
                                               response);
+    }
+        return LIBSPDM_STATUS_SUCCESS;
+
+    case 0xD:
+    case 0xE: {
+        spdm_error_response_t *spdm_response;
+        spdm_error_data_response_not_ready_t *error_data;
+        size_t spdm_response_size;
+        size_t transport_header_size;
+        libspdm_session_info_t *session_info;
+        uint8_t *scratch_buffer;
+        size_t scratch_buffer_size;
+
+        session_info = libspdm_get_session_info_via_session_id(spdm_context, m_session_id);
+        assert_non_null(session_info);
+
+        /* The response of a secured message is built in the scratch buffer.
+         * transport_message is always in the receiver buffer. */
+        transport_header_size = LIBSPDM_TEST_TRANSPORT_HEADER_SIZE;
+        libspdm_get_scratch_buffer(spdm_context, (void **)&scratch_buffer, &scratch_buffer_size);
+        spdm_response = (void *)(scratch_buffer + transport_header_size);
+        spdm_response_size = sizeof(spdm_error_response_t);
+
+        spdm_response->header.spdm_version = SPDM_MESSAGE_VERSION_12;
+        spdm_response->header.param2 = 0;
+        if (spdm_test_context->case_id == 0xE) {
+            spdm_response->header.request_response_code = SPDM_ERROR;
+            spdm_response->header.param1 = SPDM_ERROR_CODE_DECRYPT_ERROR;
+        } else if (m_request_count == 1) {
+            spdm_response->header.request_response_code = SPDM_ERROR;
+            spdm_response->header.param1 = SPDM_ERROR_CODE_RESPONSE_NOT_READY;
+            error_data = (void *)(spdm_response + 1);
+            error_data->rd_exponent = 1;
+            error_data->request_code = SPDM_SET_CERTIFICATE;
+            error_data->token = 1;
+            error_data->rd_tm = 2;
+            spdm_response_size += sizeof(spdm_error_data_response_not_ready_t);
+        } else {
+            spdm_response->header.request_response_code = SPDM_SET_CERTIFICATE_RSP;
+            /* slot id is 1 */
+            spdm_response->header.param1 = 1;
+        }
+
+        libspdm_transport_test_encode_message(spdm_context, &m_session_id, false,
+                                              false, spdm_response_size,
+                                              spdm_response, response_size,
+                                              response);
+
+        /* Workaround: Use single context to encode message and then decode message. */
+        ((libspdm_secured_message_context_t *)(session_info->secured_message_context))->
+        application_secret.response_data_sequence_number--;
     }
         return LIBSPDM_STATUS_SUCCESS;
 
@@ -757,6 +864,103 @@ static void req_set_certificate_case12(void **state)
     free(data);
 }
 
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+/* Set the certificate of slot 1 in an established session. */
+static libspdm_return_t set_certificate_in_session(libspdm_context_t *spdm_context)
+{
+    libspdm_return_t status;
+    libspdm_session_info_t *session_info;
+    void *data;
+    size_t data_size;
+
+    m_request_count = 0;
+
+    spdm_context->connection_info.version = SPDM_MESSAGE_VERSION_12 <<
+                                            SPDM_VERSION_NUMBER_SHIFT_BIT;
+    spdm_context->connection_info.connection_state = LIBSPDM_CONNECTION_STATE_AUTHENTICATED;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_ENCRYPT_CAP;
+    spdm_context->connection_info.capability.flags |= SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_MAC_CAP;
+    spdm_context->connection_info.capability.flags |=
+        SPDM_GET_CAPABILITIES_RESPONSE_FLAGS_SET_CERT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_ENCRYPT_CAP;
+    spdm_context->local_context.capability.flags |= SPDM_GET_CAPABILITIES_REQUEST_FLAGS_MAC_CAP;
+    spdm_context->connection_info.algorithm.base_hash_algo = g_libspdm_use_hash_algo;
+    spdm_context->connection_info.algorithm.base_asym_algo = g_libspdm_use_asym_algo;
+    spdm_context->connection_info.algorithm.dhe_named_group = g_libspdm_use_dhe_algo;
+    spdm_context->connection_info.algorithm.aead_cipher_suite = g_libspdm_use_aead_algo;
+
+    if (!libspdm_read_responder_public_certificate_chain(g_libspdm_use_hash_algo,
+                                                         g_libspdm_use_asym_algo, &data,
+                                                         &data_size, NULL, NULL)) {
+        fail();
+    }
+
+    session_info = &spdm_context->session_info[0];
+    libspdm_session_info_init(spdm_context, session_info, m_session_id,
+                              SECURED_SPDM_VERSION_11 << SPDM_VERSION_NUMBER_SHIFT_BIT, true);
+    libspdm_secured_message_set_session_state(session_info->secured_message_context,
+                                              LIBSPDM_SESSION_STATE_ESTABLISHED);
+
+    status = libspdm_set_certificate(spdm_context, &m_session_id, 1, data, data_size);
+
+    free(data);
+    return status;
+}
+#endif
+
+/**
+ * Test 13: The Responder answers SET_CERTIFICATE in a secure session with ResponseNotReady, and
+ * then RESPOND_IF_READY with SET_CERTIFICATE_RSP.
+ * Expected Behavior: RESPOND_IF_READY is sent in the same session, and the Requester returns
+ * LIBSPDM_STATUS_SUCCESS.
+ * Skipped if sessions, AES-256-GCM or RESPOND_IF_READY are not supported.
+ **/
+static void req_set_certificate_case13(void **state)
+{
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT) && (LIBSPDM_RESPOND_IF_READY_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+
+    spdm_test_context = *state;
+    spdm_test_context->case_id = 0xD;
+
+    status = set_certificate_in_session(spdm_test_context->spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SUCCESS);
+    assert_int_equal(m_request_count, 2);
+#else
+    skip();
+#endif
+}
+
+/**
+ * Test 14: The Responder answers SET_CERTIFICATE in a secure session with DecryptError.
+ * Expected Behavior: the Requester returns LIBSPDM_STATUS_SESSION_MSG_ERROR and frees the session.
+ * Skipped if sessions or AES-256-GCM are not supported.
+ **/
+static void req_set_certificate_case14(void **state)
+{
+#if ((LIBSPDM_ENABLE_CAPABILITY_KEY_EX_CAP) || (LIBSPDM_ENABLE_CAPABILITY_PSK_CAP)) && \
+    (LIBSPDM_AEAD_AES_256_GCM_SUPPORT)
+    libspdm_return_t status;
+    libspdm_test_context_t *spdm_test_context;
+    libspdm_context_t *spdm_context;
+
+    spdm_test_context = *state;
+    spdm_context = spdm_test_context->spdm_context;
+    spdm_test_context->case_id = 0xE;
+
+    status = set_certificate_in_session(spdm_context);
+    assert_int_equal(status, LIBSPDM_STATUS_SESSION_MSG_ERROR);
+    assert_int_equal(m_request_count, 1);
+    assert_int_equal(spdm_context->session_info[0].session_id, INVALID_SESSION_ID);
+#else
+    skip();
+#endif
+}
+
 int libspdm_req_set_certificate_test(void)
 {
     const struct CMUnitTest test_cases[] = {
@@ -780,6 +984,10 @@ int libspdm_req_set_certificate_test(void)
         cmocka_unit_test_setup(req_set_certificate_case11, libspdm_unit_test_reset_context),
         /* Set certificate with an invalid session ID */
         cmocka_unit_test_setup(req_set_certificate_case12, libspdm_unit_test_reset_context),
+        /* ResponseNotReady in a secure session */
+        cmocka_unit_test_setup(req_set_certificate_case13, libspdm_unit_test_reset_context),
+        /* DecryptError in a secure session */
+        cmocka_unit_test_setup(req_set_certificate_case14, libspdm_unit_test_reset_context),
     };
 
     libspdm_test_context_t test_context = {
